@@ -36,10 +36,16 @@ describe("échecs récents : compteur et liste", () => {
       join(process.cwd(), "src/app/[locale]/(admin)/[adminPrefix]/layout.tsx"),
       "utf8",
     );
-    const lien =
-      /id: "failed_jobs",[\s\S]*?href: `\$\{adminBase\}\/content-gen\/jobs\?([^`]+)`/.exec(layout);
-    expect(lien).not.toBeNull();
-    const { filtres } = lireFiltresJobs(Object.fromEntries(new URLSearchParams(lien![1])));
+    // La cloche mène à la section « En panne » ; la liste contrôlée est celle que cette section lit.
+    expect(layout).toMatch(
+      /id: "failed_jobs",\s*href: lienConsole\(adminPrefix, "relire", undefined, "en-panne"\)/,
+    );
+    const section = readFileSync(
+      join(process.cwd(), "src/features/console-contenus/relire/panne.ts"),
+      "utf8",
+    );
+    expect(section).toContain("listJobs({ echecsRecents: true");
+    const { filtres } = lireFiltresJobs({ echecs: "recents" });
 
     await getFailedJobsCount();
     const compteur = (m.count.mock.calls[0]![0] as Appel).where;

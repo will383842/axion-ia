@@ -11,7 +11,7 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
+import { MAX_URLS_PAR_PURGE, revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { prisma } from "@/lib/prisma";
 import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 
@@ -43,6 +43,40 @@ export async function purgerArticleRetire(
     await revalidateAndPurge(cheminsArticleRetire(input), (c) => revalidatePath(c), contexte);
   } catch (err) {
     console.warn(`[article-purge] ${contexte} — purge échouée pour ${input.slug} :`, err);
+  }
+}
+
+/**
+ * Rafraîchit les pages de plusieurs articles modifiés d'un coup (pose de photos) : chaque page puis
+ * les listes, par paquets qui tiennent sous le plafond d'une purge. Au mieux, sans jamais lever.
+ */
+export async function purgerArticlesModifies(
+  slugs: ReadonlyArray<string>,
+  contexte: string,
+): Promise<void> {
+  if (slugs.length === 0) return;
+  try {
+    const lignes = await prisma.articleTranslation
+      .findMany({
+        where: { locale: "fr", slug: { in: [...slugs] } },
+        select: { slug: true, article: { select: { isNews: true } } },
+      })
+      .catch(() => []);
+    const actualites = new Set(lignes.filter((l) => l.article.isNews).map((l) => l.slug));
+    const chemins = Array.from(
+      new Set(
+        slugs.flatMap((slug) => cheminsArticleRetire({ slug, isNews: actualites.has(slug) })),
+      ),
+    );
+    for (let i = 0; i < chemins.length; i += MAX_URLS_PAR_PURGE) {
+      await revalidateAndPurge(
+        chemins.slice(i, i + MAX_URLS_PAR_PURGE),
+        (c) => revalidatePath(c),
+        contexte,
+      );
+    }
+  } catch (err) {
+    console.warn(`[article-purge] ${contexte} : pages non rafraîchies :`, err);
   }
 }
 

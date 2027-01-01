@@ -1,0 +1,630 @@
+[
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>16 500 €</td>",
+      "<td>15 000 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr></tbody></table>",
+      "<p>La première année, le coût total est de 7 500 € et la marge de 16 500 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>16 500 €</td>",
+      "<td>15 000 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr></tbody></table>",
+      "<p>La première année, la marge passe à 16 500 € une fois le coût total compté.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Marge brute</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr><tr>",
+      "<td>Marge nette</td>",
+      "<td>3 200 €</td>",
+      "<td>4 100 €</td></tr></tbody></table>",
+      "<p>La première année, la marge brute est de 3 200 € et la marge nette de 7 500 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>16 500 €</td>",
+      "<td>15 000 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr></tbody></table>",
+      "<p>La première année, le coût total est de 16 500 € et la marge de 7 500 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>16 500 €</td>",
+      "<td>15 000 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr></tbody></table>",
+      "<p>La première année, la marge passe à 7 500 € une fois le coût total compté.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Marge brute</td>",
+      "<td>7 500 €</td>",
+      "<td>9 000 €</td></tr><tr>",
+      "<td>Marge nette</td>",
+      "<td>3 200 €</td>",
+      "<td>4 100 €</td></tr></tbody></table>",
+      "<p>La première année, la marge brute est de 7 500 € et la marge nette de 3 200 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Dans cet exemple, la marge atteint 7 500 € avec l'IA.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Sans l'IA, la marge est de 6 000 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>La marge passe de 6 000 € sans l'IA à 7 500 € avec l'IA.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Dans cet exemple, la marge atteint 9 000 € avec l'IA.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Dans cet exemple, l'IA porte la marge à 7 500 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Dans cet exemple, la marge atteint 7 500 € avec l'IA grâce à un logiciel.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>Dans cet exemple, l'IA fait gagner 1 500 € sur chaque lot.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot.</p><table><thead><tr><th>Poste</th><th>Sans l'IA</th><th>Avec l'IA</th></tr></thead><tbody><tr>",
+      "<td>Coût total</td>",
+      "<td>18 000 €</td>",
+      "<td>16 500 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>6 000 €</td>",
+      "<td>7 500 €</td></tr></tbody></table>",
+      "<p>La marge atteint 7 500 € avec l'IA, et ce logiciel la porte à 7 500 € pour ces séries.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Avec le défaut qui revient, la marge est de 5 898,40 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge atteint 6 034,60 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Les années suivantes, la marge atteint 7 900 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge gagne 136,20 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Les années suivantes, le gain de marge est de 2 001,60 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La marge passe à 6 034,60 € la première année et à 7 900 € les années suivantes.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge passe à 6 034,60 €, puis à 7 900 € les années suivantes.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, l'écart de marge est de 136,20 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Les années suivantes, la marge compte 2 001,60 € de plus.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Pour ces séries, la marge est de 7 900 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, true]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Les années suivantes, la marge atteint 7 950 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Les années suivantes, la marge monterait à 16 100 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Pour ces séries, la marge monterait à 16 100 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge a un écart de 660 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Pour ces séries, la marge a un écart de 660 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Pour ces séries, l'écart atteint 660 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge atteint 7 900 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>Pour ces séries, la première année, la marge atteint 7 900 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La marge est de 7 900 € la première année et de 6 034,60 € les années suivantes.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge est de 7 900 €, puis de 6 034,60 € les années suivantes.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La marge atteint 400 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La marge atteint 6 034,60 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge atteint 136,20 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge gagne 6 034,60 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge baisse de 136,20 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, le gain de marge atteint 2 001,60 €.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  },
+  {
+    "segments": [
+      "<p>Hypothèses de calcul : prix de vente 24 000 € HT par lot ; contrôle 660 € ; reprise 400 €.</p><table><thead><tr><th>Poste</th><th>Défaut qui revient</th><th>Première année</th><th>Années suivantes</th></tr></thead><tbody><tr>",
+      "<td>Coûts</td>",
+      "<td>18 101,60 €</td>",
+      "<td>17 965,40 €</td>",
+      "<td>16 100 €</td></tr><tr>",
+      "<td>Marge</td>",
+      "<td>5 898,40 €</td>",
+      "<td>6 034,60 €</td>",
+      "<td>7 900 €</td></tr></tbody></table>",
+      "<p>La première année, la marge atteint 6 034,60 € grâce à l'IA.</p>"
+    ],
+    "editeurs": [],
+    "main": [true, true, true, true, true, true, true, true, true, false]
+  }
+]

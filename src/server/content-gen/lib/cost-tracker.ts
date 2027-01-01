@@ -182,7 +182,7 @@ async function handleCostCapHit(provider: ProviderKey, spent: number, cap: numbe
               `Cause : toute la chaîne texte (OpenAI seul) en cost cap mensuel.\n` +
               `Dernier provider tombé : \`${provider}\`.\n` +
               `Workers content-gen en pause. Levée AUTOMATIQUE au reset du 1er du mois,\n` +
-              `ou avant : augmenter le cap puis admin /content-gen/settings/kill-switch.`,
+              `ou avant : augmenter le cap puis admin /contenus/reglages (Reprendre).`,
             silent: false,
           });
       } catch {

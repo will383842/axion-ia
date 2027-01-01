@@ -1,0 +1,112 @@
+/* Fiche d'une campagne : compléments à contenus.css et campagnes.css, préfixés `cc-`. */
+.cc-app .cc-fc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-fc-barre {
+  height: 14px;
+  margin: 0 0 14px;
+}
+.cc-app .cc-fc-chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin: 0 0 20px;
+}
+.cc-app .cc-fc-chiffres dt {
+  color: var(--cc-fg2);
+  font-size: 14px;
+}
+.cc-app .cc-fc-chiffres dd {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.cc-app .cc-fc-inconnu {
+  font-size: 15px;
+  font-weight: 700;
+}
+.cc-app .cc-fc-principale {
+  margin: 0 0 20px;
+}
+.cc-app .cc-fc-champ {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  border: 2px solid var(--cc-gris-s);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--cc-ivoire);
+  color: var(--cc-fg);
+}
+.cc-app input[type="number"].cc-fc-champ {
+  width: 110px;
+}
+.cc-app .cc-fc-saisie {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cc-app .cc-fc .cc-liste {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+/* Deux colonnes : le titre prend la place, l'état garde sa largeur. */
+.cc-app .cc-fc .cc-ligne {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.cc-app .cc-fc-lien {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.cc-app .cc-fc-details {
+  margin: 0 0 14px;
+}
+.cc-app .cc-fc-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cc-app .cc-fc-details summary::before {
+  content: "▸";
+}
+.cc-app .cc-fc-details[open] summary::before {
+  content: "▾";
+}
+.cc-app .cc-fc-paire {
+  display: contents;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-fc-chiffres {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cc-app .cc-fc .cc-btn {
+    min-height: 44px;
+  }
+  .cc-app .cc-fc-chiffres a,
+  .cc-app .cc-fc .cc-date a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (max-width: 500px) {
+  .cc-app .cc-fc .cc-ligne {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 4px;
+  }
+  .cc-app .cc-fc .cc-ligne > div {
+    max-width: 100%;
+  }
+  .cc-app .cc-fc .cc-nv-couts {
+    grid-template-columns: 1fr;
+  }
+}

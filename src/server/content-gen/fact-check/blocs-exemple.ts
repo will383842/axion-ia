@@ -14,6 +14,7 @@ import {
 } from "./lecture-tableau";
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
+import { estPhraseStricte } from "./phrase-stricte-tableau";
 
 /** Résultat attribué à quelqu'un : tout passé composé, ou « grâce à ». */
 export const ATTRIBUE =
@@ -180,7 +181,7 @@ function vientDeLExemple(x: Compte, exemple: ReadonlyArray<Compte>, texte: strin
   );
 }
 
-/** Le segment `k` est-il le commentaire, tout entier tiré de l'exemple, du tableau qui le précède ? */
+/** Le segment `k` est-il le commentaire du tableau qui le précède : tiré de l'exemple, ou strict ? */
 function commenteLeTableau(
   segments: ReadonlyArray<string>,
   hypotheses: ReadonlyArray<boolean>,
@@ -195,6 +196,41 @@ function commenteLeTableau(
   const finDuTableau = avant.toLowerCase().lastIndexOf("</table>");
   if (finDuTableau < 0 || texteDe(avant.slice(finDuTableau)) !== "") return false;
   if (texteDe(segment.slice(paragraphe.length)) !== "") return false;
+  let debut = k - 1;
+  while (debut > 0 && hypotheses[debut - 1]) debut -= 1;
+  const bloc = segments.slice(debut, k);
+  return (
+    commentaireTireDeLExemple(bloc, paragraphe, editeurs) ||
+    phraseStricteAdmise(bloc.join(""), paragraphe, editeurs)
+  );
+}
+
+/** La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis. */
+function phraseStricteAdmise(
+  html: string,
+  paragraphe: string,
+  editeurs: ReadonlyArray<string | null | undefined>,
+): boolean {
+  if (!estPhraseStricte(paragraphe, html)) return false;
+  const garde = paragraphe.replace(
+    /(?<!\p{L})indique(?=(?:\s|&nbsp;|<\/?[a-z]+>)*[+\-−–]?\d)/giu,
+    "donne",
+  );
+  const texte = texteDe(garde).normalize("NFKC");
+  return (
+    !refuseLAdmission(garde, editeurs) &&
+    !HORS_CALCUL.test(texte) &&
+    !ATTRIBUE.test(texte) &&
+    !naturesSensibles(texte).some((n) => n !== "chiffre")
+  );
+}
+
+/** Le contrôle d'un commentaire libre : chacun de ses nombres vient de l'exemple. */
+function commentaireTireDeLExemple(
+  bloc: ReadonlyArray<string>,
+  paragraphe: string,
+  editeurs: ReadonlyArray<string | null | undefined>,
+): boolean {
   const texte = texteDe(paragraphe).normalize("NFKC");
   if (
     refuseLAdmission(paragraphe, editeurs) ||
@@ -206,15 +242,12 @@ function commenteLeTableau(
   ) {
     return false;
   }
-  let debut = k - 1;
-  while (debut > 0 && hypotheses[debut - 1]) debut -= 1;
-  const sources = segments
-    .slice(debut, k)
+  const sources = bloc
     .filter((s) => !refuseLAdmission(s, editeurs))
     .map((s) => texteDe(s).normalize("NFKC"));
   const exemple = sources.flatMap((s) => nombresComptes(s));
   const ecrit = sources.join(" ");
-  const html = segments.slice(debut, k).join("");
+  const html = bloc.join("");
   if (!parleDesCas(texte, ecrit, quantitesDuTableau(html), lireTableau(html))) return false;
   const nombres = nombresComptes(texte).filter((n) => n.notable);
   return (

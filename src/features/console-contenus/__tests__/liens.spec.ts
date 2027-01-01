@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   PAGES_CONSOLE,
+  PAGES_REGLAGE,
   cleFiche,
+  lienCampagne,
   lienConsole,
   lienConsoleAxion,
   lienFiche,
+  lienReglage,
   lireCleFiche,
   lireCleFicheUrl,
 } from "../liens";
@@ -67,6 +70,26 @@ describe("liens de la console contenus", () => {
   it("lienFiche et retour vers la console Axion-IA.com", () => {
     expect(lienFiche(P, "j-42")).toBe(`/fr/${P}/contenus/article/j-42`);
     expect(lienConsoleAxion(P)).toBe(`/fr/${P}`);
+  });
+});
+
+describe("pages intérieures de la console", () => {
+  it("fiche d'une campagne : identifiant encodé, requête et ancre", () => {
+    expect(lienCampagne(P, "c1")).toBe(`/fr/${P}/contenus/campagnes/c1`);
+    expect(lienCampagne(P, "a/b", { ajouter: 3, vide: "" }, "articles")).toBe(
+      `/fr/${P}/contenus/campagnes/a%2Fb?ajouter=3#articles`,
+    );
+  });
+
+  it("les six réglages restent dans la nouvelle console", () => {
+    expect(PAGES_REGLAGE.map((n) => lienReglage(P, n))).toEqual([
+      `/fr/${P}/contenus/reglages/rythme`,
+      `/fr/${P}/contenus/reglages/mots-cles`,
+      `/fr/${P}/contenus/reglages/sources`,
+      `/fr/${P}/contenus/reglages/photos`,
+      `/fr/${P}/contenus/reglages/connaissances`,
+      `/fr/${P}/contenus/reglages/phrases`,
+    ]);
   });
 });
 

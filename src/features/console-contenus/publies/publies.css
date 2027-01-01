@@ -67,6 +67,58 @@
   }
 }
 
+.cc-app .cc-pub-unite {
+  display: none;
+}
+/* Téléphone : une carte par article, rien ne défile de côté. */
+@media (max-width: 600px) {
+  .cc-app .cc-pub-tableau {
+    display: block;
+    min-width: 0;
+  }
+  .cc-app .cc-pub-tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .cc-app .cc-pub-tableau tbody {
+    display: block;
+  }
+  .cc-app .cc-pub-tableau tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--cc-sable);
+  }
+  .cc-app .cc-pub-tableau tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .cc-app .cc-pub-tableau tbody th,
+  .cc-app .cc-pub-tableau tbody td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .cc-app .cc-pub-tableau tbody th {
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .cc-app .cc-pub-tableau tbody th .cc-une-ligne {
+    white-space: normal;
+  }
+  .cc-app .cc-pub-tableau tbody td:last-child {
+    margin-left: auto;
+  }
+  .cc-app .cc-pub-unite {
+    display: inline;
+  }
+}
+
 /* Bandeau du filtre par campagne. */
 .cc-app .cc-pub-campagne {
   display: flex;
