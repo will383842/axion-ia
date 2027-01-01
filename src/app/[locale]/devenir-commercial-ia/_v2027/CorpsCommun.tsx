@@ -109,7 +109,6 @@ const ECRANS_ESPACE = [
   ["espaceTel", "espaceBureau", true],
   ["suiviTel", "suiviBureau", false],
   ["commissionsTel", "commissionsBureau", true],
-  ["supportsTel", "supportsBureau", false],
 ] as const;
 
 /** Une vraie capture, cadre dessiné en CSS autour ; rien si la capture n'est pas encore prise. */

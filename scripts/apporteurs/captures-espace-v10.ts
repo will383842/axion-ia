@@ -5,18 +5,25 @@
 // Serveur lancé à part (voir le LISEZ-MOI de `apporteurs-ui/outillage`), avec les MÊMES variables que ce script :
 //   APPORTEUR_ESPACE_V10_ENABLED, APPORTEUR_SUPPORTS_FICHES_ENABLED, APPORTEUR_CARTE_VISITE_ENABLED,
 //   APPORTEUR_KIT_RESEAUX_ENABLED, APPORTEUR_MES_COMMISSIONS_ENABLED, APPORTEUR_CHANGEMENT_IBAN_ENABLED,
-//   APPORTEURS_VALIDATION_RDV : toutes à « true ».
+//   APPORTEURS_VALIDATION_RDV, APPORTEUR_VERSEMENT_MENSUEL_ENABLED, APPORTEURS_CONTRAT_2_11,
+//   APPORTEURS_CONTRAT_2_13 : toutes à « true ».
+// Les données sont celles d'un contrat 2.13 (versement mensuel : au plus tard le 10 du mois qui suit le paiement du
+// client, `src/features/apporteurs-reseau/echeance-contrat-regles.ts` et `versement-affiche.ts`). Les dates affichées
+// sont CALCULÉES par l'espace : serveur et script tournent avec la même horloge fictive (`horloge-fictive.cjs`).
 // Usage, depuis la racine :
 //   npx tsx scripts/apporteurs/captures-espace-v10.ts public/refonte/pages/landing-apporteurs
+// « Mes supports » n'est pas capturé tant que les flyers changent : `CAPTURE_SUPPORTS=1` pour le refaire.
 // Sortie : WebP, téléphone 390×844 et ordinateur 1440×900, échelle 2, zone visible seulement.
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "@playwright/test";
 import sharp from "sharp";
 
+import { CONTRAT_VERSION_2_13 } from "@/features/apporteurs-reseau/contrat-v2-13";
 import { jetonDossier } from "@/features/apporteurs-reseau/jeton";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { PROTECTION_MOIS, ajouterMois } from "@/features/apporteurs-reseau/regles";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { creerOuRetrouverClient } from "@/server/qualiopi/crm/porte-client";
 import { armerBacASable } from "../../tests/e2e/apporteurs-ui/outillage/bac-a-sable";
@@ -29,11 +36,14 @@ if (!["localhost", "127.0.0.1"].includes(new URL(BASE).hostname))
 if (process.env["APPORTEUR_ESPACE_V10_ENABLED"] !== "true")
   throw new Error("APPORTEUR_ESPACE_V10_ENABLED=true requis (serveur et script)");
 
+const JOUR = 86_400_000;
 const sortie = process.argv[2];
 if (!sortie) throw new Error("dossier de sortie requis");
+const HORLOGE = process.env["CAPTURE_HORLOGE"];
+if (!HORLOGE || Math.abs(Date.now() - Date.parse(HORLOGE)) > JOUR)
+  throw new Error("CAPTURE_HORLOGE et le préchargement de horloge-fictive.cjs requis");
 mkdirSync(sortie, { recursive: true });
 
-const JOUR = 86_400_000;
 const u = String(Date.now());
 const COMMISSION_CENTS = 50_000;
 const HT_JOURNEE_CENTS = 149_000;
@@ -47,6 +57,41 @@ const ids = {
   factures: [] as string[],
   commissions: [] as string[],
 };
+
+/** Midi, heure de Paris (dates d'hiver). */
+const le = (jour: string): Date => new Date(`${jour}T12:00:00+01:00`);
+
+// Dates fictives, cohérentes entre elles et avec l'horloge (début mars 2027).
+const ENTREPRISES = [
+  // Versée : payée en janvier, virée début février.
+  {
+    nom: "Menuiserie Exemple",
+    siren: "900000019",
+    recue: "2027-01-05",
+    piece: {
+      devis: "2027-01-11",
+      facture: "2027-01-14",
+      payee: "2027-01-20",
+      autofacture: "2027-02-01",
+      versee: "2027-02-03",
+    },
+  },
+  // Due : payée en février, donc versée au plus tard le 10 du mois suivant.
+  {
+    nom: "Boulangerie Exemple",
+    siren: "900000027",
+    recue: "2027-01-07",
+    piece: {
+      devis: "2027-02-08",
+      facture: "2027-02-11",
+      payee: "2027-02-18",
+      autofacture: "2027-03-01",
+      versee: null,
+    },
+  },
+  { nom: "Atelier Exemple", siren: "900000035", recue: "2027-01-12", piece: null },
+  { nom: "Garage Exemple", siren: "900000043", recue: "2027-02-23", piece: null },
+] as const;
 
 async function semer(): Promise<string> {
   const maintenant = new Date();
@@ -66,9 +111,9 @@ async function semer(): Promise<string> {
       // Numéro de la plage réservée à la fiction par l’ARCEP (06 39 98 …).
       telephone: encryptPii("06 39 98 00 00")!,
       iban: encryptPii("FR7630006000011234567890189")!,
-      signeParApporteurAt: new Date(maintenant.getTime() - 90 * JOUR),
-      signeParSocieteAt: new Date(maintenant.getTime() - 90 * JOUR),
-      signatureApporteur: { version: "2.8", nom: "Julie Exemple" },
+      signeParApporteurAt: le("2027-01-04"),
+      signeParSocieteAt: le("2027-01-04"),
+      signatureApporteur: { version: CONTRAT_VERSION_2_13, nom: "Julie Exemple" },
     },
     select: { id: true, versionLien: true },
   });
@@ -124,13 +169,7 @@ async function semer(): Promise<string> {
   ids.fiche = fiche.id;
 
   // Entreprises manifestement fictives : une commission versée, une due (prochain virement), les autres en cours.
-  const entreprises = [
-    ["Menuiserie Exemple", "900000019"],
-    ["Boulangerie Exemple", "900000027"],
-    ["Atelier Exemple", "900000035"],
-    ["Garage Exemple", "900000043"],
-  ] as const;
-  for (const [i, [nom, siren]] of entreprises.entries()) {
+  for (const [i, { nom, siren, recue, piece }] of ENTREPRISES.entries()) {
     const siret = `${siren}0001${i}`;
     const p = await prisma.presentationEntreprise.create({
       data: {
@@ -139,13 +178,13 @@ async function semer(): Promise<string> {
         denomination: nom,
         personneNom: encryptPii("Personne Exemple")!,
         personneEmail: encryptPii(`contact.${i}.${u}@exemple.invalid`)!,
-        recueAt: new Date(maintenant.getTime() - (60 - i * 12) * JOUR),
+        recueAt: le(recue),
         statut: i === 3 ? "reservee" : "confirmee",
         ...(i === 3
           ? {}
           : {
-              confirmeeAt: new Date(maintenant.getTime() - (20 - i) * JOUR),
-              protegeeJusquAt: new Date(maintenant.getTime() + 150 * JOUR),
+              confirmeeAt: new Date(le(recue).getTime() + 2 * JOUR),
+              protegeeJusquAt: ajouterMois(le(recue), PROTECTION_MOIS),
             }),
       },
     });
@@ -153,9 +192,8 @@ async function semer(): Promise<string> {
     await prisma.presentationEtablissement.create({
       data: { presentationId: p.id, siret, entreprise: true },
     });
-    if (i > 1) continue;
-    const versee = i === 0;
-    const ilYA = (j: number): Date => new Date(maintenant.getTime() - (versee ? j + 20 : j) * JOUR);
+    if (!piece) continue;
+    const versee = piece.versee !== null;
     // Par la porte unique des fiches client, comme le produit (jamais `client.create` ici).
     const client = await creerOuRetrouverClient(
       prisma,
@@ -182,9 +220,9 @@ async function semer(): Promise<string> {
         montantTotalHtCents: HT_JOURNEE_CENTS,
         mentionTva: "TVA 20 %",
         statut: "accepte",
-        dateValidite: new Date(maintenant.getTime() + 30 * JOUR),
-        sentAt: ilYA(10),
-        acceptedAt: ilYA(8),
+        dateValidite: new Date(le(piece.devis).getTime() + 30 * JOUR),
+        sentAt: new Date(le(piece.devis).getTime() - 2 * JOUR),
+        acceptedAt: le(piece.devis),
         journeeIa: true,
       },
     });
@@ -202,8 +240,8 @@ async function semer(): Promise<string> {
         montantTtcCents: Math.round(HT_JOURNEE_CENTS * 1.2),
         lignes,
         statut: "payee",
-        emiseAt: ilYA(6),
-        paidAt: ilYA(4),
+        emiseAt: le(piece.facture),
+        paidAt: le(piece.payee),
       },
     });
     ids.factures.push(facture.id);
@@ -217,8 +255,8 @@ async function semer(): Promise<string> {
         montantCents: COMMISSION_CENTS,
         statut: versee ? "versee" : "due",
         autofactureNumero: `AXI-APP-C-${u.slice(-6)}-${i}`,
-        autofactureEmiseAt: ilYA(2),
-        ...(versee ? { verseeAt: ilYA(1) } : {}),
+        autofactureEmiseAt: le(piece.autofacture),
+        ...(piece.versee ? { verseeAt: le(piece.versee) } : {}),
       },
       select: { id: true },
     });
@@ -249,7 +287,7 @@ const ECRANS = [
   ["accueil", ""],
   ["suivi-entreprises", "/entreprises"],
   ["commissions-virements", "/mes-commissions"],
-  ["supports", "/supports"],
+  ...(process.env["CAPTURE_SUPPORTS"] === "1" ? ([["supports", "/supports"]] as const) : []),
 ] as const;
 const TAILLES = [
   ["telephone", { width: 390, height: 844 }, true],
@@ -292,6 +330,7 @@ async function main(): Promise<void> {
         timezoneId: "Europe/Paris",
         reducedMotion: "reduce",
       });
+      await contexte.clock.setFixedTime(new Date());
       for (const [nom, suite] of ECRANS) {
         const page = await contexte.newPage();
         page.setDefaultNavigationTimeout(300_000);
@@ -306,6 +345,12 @@ async function main(): Promise<void> {
           await page.reload({ waitUntil: "load" });
         }
         await preparer(page);
+        // Garde : un écran daté sans « au plus tard le 10 » (ancienne règle, réglage oublié) n'est pas enregistré.
+        if (nom === "accueil" || nom === "commissions-virements") {
+          const texte = await page.locator("body").innerText();
+          if (!/au plus tard le 10 /i.test(texte))
+            throw new Error(`${nom} : pas de versement au 10`);
+        }
         const png = await page.screenshot({ animations: "disabled" });
         const fichier = join(sortie!, `espace-apporteur-affaires-${nom}-${taille}.webp`);
         // Qualité 80, abaissée par pas de 4 seulement si le fichier dépasse 150 Ko.

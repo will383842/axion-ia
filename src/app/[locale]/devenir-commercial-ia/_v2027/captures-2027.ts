@@ -32,8 +32,6 @@ export const CAPTURES: {
   suiviBureau: CaptureEcran | null;
   commissionsTel: CaptureEcran | null;
   commissionsBureau: CaptureEcran | null;
-  supportsTel: CaptureEcran | null;
-  supportsBureau: CaptureEcran | null;
 } = {
   pageTel: {
     src: "/refonte/pages/landing-apporteurs/page-tel.webp",
@@ -53,56 +51,42 @@ export const CAPTURES: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-accueil-telephone.webp",
     largeur: 780,
     hauteur: 1688,
-    alt: "Accueil de l’espace apporteur d’affaires Axion-IA.com sur téléphone : prochain versement et sa date limite, bouton « Déclarer une entreprise » et début de la liste des entreprises en cours.",
-    legende: "Exemple avec des données fictives : l’accueil de l’espace apporteur.",
+    alt: "Exemple, données fictives. Accueil de l’espace apporteur d’affaires Axion-IA.com sur téléphone : prochain versement et sa date limite, bouton « Déclarer une entreprise » et début de la liste des entreprises en cours.",
+    legende: "Exemple, données fictives : l’accueil de l’espace apporteur.",
   },
   espaceBureau: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-accueil-ordinateur.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Accueil de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : menu, prochain versement, bouton « Déclarer une entreprise » et trois entreprises fictives en cours.",
-    legende: "Exemple avec des données fictives : l’accueil de l’espace apporteur.",
+    alt: "Exemple, données fictives. Accueil de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : menu, prochain versement, bouton « Déclarer une entreprise » et trois entreprises fictives en cours.",
+    legende: "Exemple, données fictives : l’accueil de l’espace apporteur.",
   },
   suiviTel: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-suivi-entreprises-telephone.webp",
     largeur: 780,
     hauteur: 1688,
-    alt: "Écran « Mes entreprises » de l’espace apporteur d’affaires Axion-IA.com sur téléphone : le chemin d’une vente, de la déclaration au versement, et le nombre d’entreprises à suivre et protégées.",
-    legende: "Exemple avec des données fictives : le suivi des entreprises.",
+    alt: "Exemple, données fictives. Écran « Mes entreprises » de l’espace apporteur d’affaires Axion-IA.com sur téléphone : le chemin d’une vente, de la déclaration au versement, et le nombre d’entreprises à suivre et protégées.",
+    legende: "Exemple, données fictives : le suivi des entreprises.",
   },
   suiviBureau: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-suivi-entreprises-ordinateur.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Écran « Mes entreprises » de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : le chemin d’une vente, les entreprises à suivre, protégées et terminées, et une entreprise fictive en attente de réponse.",
-    legende: "Exemple avec des données fictives : le suivi des entreprises.",
+    alt: "Exemple, données fictives. Écran « Mes entreprises » de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : le chemin d’une vente, les entreprises à suivre, protégées et terminées, et une entreprise fictive en vérification.",
+    legende: "Exemple, données fictives : le suivi des entreprises.",
   },
   commissionsTel: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-commissions-virements-telephone.webp",
     largeur: 780,
     hauteur: 1688,
-    alt: "Écran « Mes commissions » de l’espace apporteur d’affaires Axion-IA.com sur téléphone : prochain versement, date limite et facture que ce versement contient.",
-    legende: "Exemple avec des données fictives : les commissions et les virements.",
+    alt: "Exemple, données fictives. Écran « Mes commissions » de l’espace apporteur d’affaires Axion-IA.com sur téléphone : prochain versement, date limite et facture que ce versement contient.",
+    legende: "Exemple, données fictives : les commissions et les virements.",
   },
   commissionsBureau: {
     src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-commissions-virements-ordinateur.webp",
     largeur: 2880,
     hauteur: 1800,
-    alt: "Écran « Mes commissions » de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : prochain versement, date limite, facture à télécharger et commission à venir d’une entreprise fictive.",
-    legende: "Exemple avec des données fictives : les commissions et les virements.",
-  },
-  supportsTel: {
-    src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-supports-telephone.webp",
-    largeur: 780,
-    hauteur: 1688,
-    alt: "Écran « Mes supports » de l’espace apporteur d’affaires Axion-IA.com sur téléphone : onglets Fiches, Ma carte, Pour moi, Kit réseaux et Imprimer, puis les premiers supports à remettre aux clients.",
-    legende: "Exemple avec des données fictives : les supports à remettre.",
-  },
-  supportsBureau: {
-    src: "/refonte/pages/landing-apporteurs/espace-apporteur-affaires-supports-ordinateur.webp",
-    largeur: 2880,
-    hauteur: 1800,
-    alt: "Écran « Mes supports » de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : quatre flyers à remettre aux clients, sur les formations, les automatisations, les apports de l’IA et l’audit.",
-    legende: "Exemple avec des données fictives : les supports à remettre.",
+    alt: "Exemple, données fictives. Écran « Mes commissions » de l’espace apporteur d’affaires Axion-IA.com sur ordinateur : prochain versement, date limite, facture à télécharger et commission à venir d’une entreprise fictive.",
+    legende: "Exemple, données fictives : les commissions et les virements.",
   },
 };
