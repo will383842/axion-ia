@@ -1,7 +1,8 @@
 /**
  * Les affiches et flyers d'Axion-IA.com : SOURCE UNIQUE de la page `/fr/affiches-ia`, de ses données structurées et du
  * plan des images. Données seules, aucun import serveur. Images : `scripts/affiches/preparer.mts` (édition web fabriquée
- * dans le dépôt des plans, dossier `67-edition-web`). Aucun montant dans un texte alternatif, une légende ou un nom.
+ * dans le dépôt des plans, dossier `67-edition-web`). Aucun montant dans une image
+ * (charte § 13.5), un texte alternatif, une légende ou un nom.
  */
 
 /** Interrupteur : `false` = page en 404, absente du plan des images et des menus. */
@@ -320,13 +321,13 @@ export const affichesDe = (famille: FamilleAffiche): ReadonlyArray<Affiche> =>
 export const srcAffiche = (a: Pick<Affiche, "fichier">): string =>
   `${DOSSIER_AFFICHES}/${a.fichier}.jpg`;
 
-/** Vue d'ensemble (partage et image principale) : cinq affiches sans montant, côte à côte. */
+/** Vue d'ensemble (partage et image principale) : cinq affiches d'offres, côte à côte. */
 export const VUE_ENSEMBLE = {
   fichier: "affiches-flyers-ia-entreprise-axion-ia",
   largeur: 1200,
   hauteur: 630,
   titre: "Affiches et flyers d’Axion-IA.com",
   alt: "Cinq affiches d’Axion-IA.com côte à côte, chacune avec sa couleur et son dessin",
-  /** Clés des affiches montrées : aucune ne porte de montant. */
+  /** Clés des affiches montrées. */
   cles: ["formations", "automatisations", "audit", "apports-ia", "dirigeants"],
 } as const;

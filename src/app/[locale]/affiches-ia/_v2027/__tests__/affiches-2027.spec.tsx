@@ -57,7 +57,8 @@ describe("liste des affiches", () => {
     for (const a of AFFICHES) {
       expect(a.alt.length, a.cle).toBeGreaterThanOrEqual(30);
       expect(a.alt.length, a.cle).toBeLessThanOrEqual(125);
-      for (const t of [a.alt, a.legende, a.titre, a.fichier]) expect(t, a.cle).not.toMatch(MONTANT);
+      for (const t of [a.alt, a.legende, a.texte, a.titre, a.fichier])
+        expect(t, a.cle).not.toMatch(MONTANT);
     }
     expect(VUE_ENSEMBLE.alt).not.toMatch(MONTANT);
     for (const cle of VUE_ENSEMBLE.cles) expect(AFFICHES.some((a) => a.cle === cle)).toBe(true);
@@ -81,6 +82,15 @@ describe("liste des affiches", () => {
         const f = join(PUBLIC, DOSSIER_AFFICHES, `${a.fichier}-800.${ext}`);
         expect(existsSync(f), f).toBe(true);
       }
+    }
+  });
+
+  // Charte § 13.5 : aucun prix dans une image publique. Les pixels ne se relisent pas ici : c'est la fabrique (dépôt des
+  // plans, `67-edition-web/fabrique-web.cjs`) qui échoue sur un prix. Ici, le poids : 300 Ko au plus en JPEG 1600 px.
+  it("chaque JPEG pleine taille pèse 300 Ko au plus", () => {
+    for (const a of AFFICHES) {
+      const f = join(PUBLIC, DOSSIER_AFFICHES, `${a.fichier}.jpg`);
+      expect(readFileSync(f).length, a.fichier).toBeLessThanOrEqual(300_000);
     }
   });
 
