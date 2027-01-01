@@ -20,6 +20,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
+import { clePortail } from "./session-portail";
 import { decryptPii } from "@/lib/pii-crypto";
 import { signedDocumentPdfUrl, TTL_LECTURE_NOMINATIVE_S } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -392,7 +393,7 @@ export async function verifierToken(token: string): Promise<{ traineeId: string 
   // La recherche se fait par le HASH : la base ne contient plus le secret, et
   // un porteur de dump n'y trouve rien de rejouable.
   const acces = await prisma.portailAcces.findUnique({
-    where: { tokenHash: hacherToken(token) },
+    where: { tokenHash: clePortail(token) },
     select: { id: true, traineeId: true, expiresAt: true, revoked: true, lastUsedAt: true },
   });
 

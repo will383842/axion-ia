@@ -2,19 +2,34 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 vi.mock("@/server/qualiopi/portail/portail-service", () => ({ verifierToken: vi.fn() }));
-vi.mock("@/server/qualiopi/portail/cookie", () => ({ setPortailCookie: vi.fn() }));
+vi.mock("@/server/qualiopi/portail/cookie", () => ({
+  setPortailCookie: vi.fn(),
+  getPortailToken: vi.fn(),
+}));
+vi.mock("@/server/qualiopi/portail/session-portail", () => ({
+  estJetonDeSession: (j: string) => j.startsWith("s."),
+  ouvrirSessionPortail: vi.fn(),
+  fermerSessionPortail: vi.fn(),
+}));
 vi.mock("@/lib/rate-limit", () => ({
   checkRateLimit: vi.fn().mockResolvedValue({ allowed: true }),
 }));
 vi.mock("@/server/qualiopi/portail/ouvertures-espace", () => ({ tracerOuvertureEspace: vi.fn() }));
 
 import { verifierToken } from "@/server/qualiopi/portail/portail-service";
-import { setPortailCookie } from "@/server/qualiopi/portail/cookie";
+import { getPortailToken, setPortailCookie } from "@/server/qualiopi/portail/cookie";
+import {
+  fermerSessionPortail,
+  ouvrirSessionPortail,
+} from "@/server/qualiopi/portail/session-portail";
 import { tracerOuvertureEspace } from "@/server/qualiopi/portail/ouvertures-espace";
 import { GET } from "./route";
 
 const verif = verifierToken as ReturnType<typeof vi.fn>;
 const trace = tracerOuvertureEspace as ReturnType<typeof vi.fn>;
+const ouvrir = ouvrirSessionPortail as ReturnType<typeof vi.fn>;
+const ancienCookie = getPortailToken as ReturnType<typeof vi.fn>;
+const SESSION = { jeton: "s.session", expiresAt: new Date("2030-01-01T00:00:00Z") };
 const appel = (headers: Record<string, string> = {}) =>
   GET(new NextRequest("https://axion-ia.com/fr/portail/acces/tok", { headers }), {
     params: Promise.resolve({ locale: "fr", token: "tok" }),
@@ -23,6 +38,8 @@ const appel = (headers: Record<string, string> = {}) =>
 beforeEach(() => {
   vi.clearAllMocks();
   verif.mockResolvedValue({ traineeId: "t1" });
+  ouvrir.mockResolvedValue(SESSION);
+  ancienCookie.mockResolvedValue(null);
 });
 
 describe("portail/acces/[token] — trace d'ouverture", () => {
@@ -33,7 +50,7 @@ describe("portail/acces/[token] — trace d'ouverture", () => {
       "sec-fetch-dest": "document",
       "sec-fetch-mode": "navigate",
     });
-    expect(setPortailCookie).toHaveBeenCalledWith("tok");
+    expect(setPortailCookie).toHaveBeenCalledWith(SESSION.jeton, SESSION.expiresAt);
     expect(trace).toHaveBeenCalledWith("t1", "navigateur");
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toMatch(/\/fr\/portail\/mon-espace$/);
@@ -70,7 +87,7 @@ describe("portail/acces/[token] — destination nommée (REFONTE-517)", () => {
     const url = await versQuoi("?vers=documents");
     expect(url.pathname).toBe("/fr/portail/mon-espace/documents");
     expect(url.search).toBe("");
-    expect(setPortailCookie).toHaveBeenCalledWith("tok");
+    expect(setPortailCookie).toHaveBeenCalledWith(SESSION.jeton, SESSION.expiresAt);
     expect(trace).toHaveBeenCalledWith("t1", expect.any(String));
   });
 
@@ -101,6 +118,41 @@ describe("portail/acces/[token] — destination nommée (REFONTE-517)", () => {
     const url = await versQuoi("?vers=documents");
     expect(url.pathname).toBe("/fr/portail/acces-invalide");
     expect(url.search).toBe("");
+    expect(setPortailCookie).not.toHaveBeenCalled();
+    expect(trace).not.toHaveBeenCalled();
+  });
+});
+
+describe("portail/acces/[token] — le lien est échangé contre une session (REFONTE-524)", () => {
+  it("le cookie n'est jamais le jeton du lien", async () => {
+    await appel();
+    expect(ouvrir).toHaveBeenCalledWith("tok");
+    expect(vi.mocked(setPortailCookie).mock.calls[0]?.[0]).not.toBe("tok");
+    expect(fermerSessionPortail).not.toHaveBeenCalled();
+  });
+
+  it("la session précédente du navigateur est fermée, après la pose de la nouvelle", async () => {
+    ancienCookie.mockResolvedValue("s.ancienne");
+    await appel();
+    expect(fermerSessionPortail).toHaveBeenCalledWith("s.ancienne");
+    expect(vi.mocked(setPortailCookie).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(fermerSessionPortail).mock.invocationCallOrder[0] as number,
+    );
+  });
+
+  it("un jeton de session dans l'adresse est refusé, même encore vivant", async () => {
+    const r = await GET(new NextRequest("https://axion-ia.com/fr/portail/acces/s.abc"), {
+      params: Promise.resolve({ locale: "fr", token: "s.abc" }),
+    });
+    expect(r.headers.get("location")).toMatch(/acces-invalide$/);
+    expect(ouvrir).not.toHaveBeenCalled();
+    expect(setPortailCookie).not.toHaveBeenCalled();
+  });
+
+  it("session non ouverte (lien révoqué entre-temps) : refus, ni cookie ni trace", async () => {
+    ouvrir.mockResolvedValue(null);
+    const r = await appel();
+    expect(r.headers.get("location")).toMatch(/acces-invalide$/);
     expect(setPortailCookie).not.toHaveBeenCalled();
     expect(trace).not.toHaveBeenCalled();
   });

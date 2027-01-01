@@ -16,6 +16,7 @@
  * Server Component. Force-dynamic. Robots noindex.
  */
 
+import { SANS_SESSIONS } from "@/server/qualiopi/portail/session-portail";
 import { BadgeEssai } from "@/components/admin/qualiopi/BadgeEssai";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -314,7 +315,7 @@ function chargerInscriptions(id: string, colonneDeclaration: boolean) {
           // chiffré n'est pas chargé.
           situationHandicap: true,
           portailAcces: {
-            where: { revoked: false },
+            where: { revoked: false, ...SANS_SESSIONS },
             orderBy: { expiresAt: "desc" },
             take: 1,
             select: { id: true, expiresAt: true, revoked: true },

@@ -50,6 +50,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { headers } from "next/headers";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { getPortailToken, clearPortailCookie } from "@/server/qualiopi/portail/cookie";
+import { fermerSessionPortail } from "@/server/qualiopi/portail/session-portail";
 import { creerDemandeRgpd } from "@/server/qualiopi/portail/rgpd-service";
 import { soumettreReponses } from "@/server/qualiopi/satisfaction/satisfaction-service";
 import { assainirReponses } from "@/server/qualiopi/pedagogie/assainir-reponses";
@@ -228,9 +229,11 @@ export async function demanderAccesPortailAction(input: {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Déconnecte le stagiaire en supprimant le cookie de session portail.
+ * Déconnecte le stagiaire : ferme SA session côté serveur, puis efface le cookie.
  */
 export async function quitterPortailAction(): Promise<ActionResult<{ ok: boolean }>> {
+  const jeton = await getPortailToken();
+  if (jeton) await fermerSessionPortail(jeton);
   await clearPortailCookie();
   return { data: { ok: true } };
 }
