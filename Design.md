@@ -502,6 +502,5 @@ Fichiers de référence :
 ### 16.7 — Anti-données obsolètes
 
 - Tarifs audit : toujours synchroniser avec `src/content/audit.ts` (pyramide actuelle Flash 490 € → Stratégique ETI 12 000 €+). Source unique pour tout texte mentionnant des tarifs.
-- Couleurs : toujours `--color-primary` v3 `#1a4dd9` (jamais `#146ef5` ancien Webflow).
 - Easings : `--ease-out-editorial` (jamais `--ease-out-webflow`).
 - ADR Webflow `0001` est superseded par ADR `0002` (Editorial Premium v3). Aucun nouveau code ne doit référencer ADR 0001 ni la doctrine Webflow.

@@ -106,7 +106,7 @@ export async function PublicationsV2({
             {/* 🔴 `slice(0, 70)` coupait le titre SANS points de suspension et
                 sans infobulle : rien n'indiquait qu'il était incomplet. */}
             <Link
-              href={`${base}/${a.id}/edit`}
+              href={`${base}/${a.id}/edit?ancien=1`}
               className="admin-link block max-w-md truncate"
               title={t.title}
             >
@@ -210,11 +210,12 @@ export async function PublicationsV2({
               </select>
             </div>
           </div>
+          <input type="hidden" name="ancien" value="1" />
           <div className="admin-filters-actions">
             <button type="submit" className="admin-button-secondary">
               Filtrer
             </button>
-            <Link href={base} className="admin-button-ghost">
+            <Link href={`${base}?ancien=1`} className="admin-button-ghost">
               Réinitialiser
             </Link>
           </div>
@@ -228,7 +229,7 @@ export async function PublicationsV2({
             description={`Il y a ${total} article${total > 1 ? "s" : ""} sur ${totalPages} page${totalPages > 1 ? "s" : ""} seulement.`}
             primaryAction={
               <Link
-                href={`${base}?status=${where.status}${where.indexationTier ? `&tier=${where.indexationTier}` : ""}`}
+                href={`${base}?ancien=1&status=${where.status}${where.indexationTier ? `&tier=${where.indexationTier}` : ""}`}
                 className="admin-button-secondary"
               >
                 Revenir à la page 1
@@ -263,7 +264,7 @@ export async function PublicationsV2({
           page={page}
           totalPages={totalPages}
           baseHref={base}
-          preservedParams={{ status: sp.status, tier: sp.tier }}
+          preservedParams={{ ancien: "1", status: sp.status, tier: sp.tier }}
         />
       </AdminCard>
     </AdminPageShell>
@@ -305,7 +306,7 @@ function ActionsCell({
   return (
     <div className="flex flex-wrap gap-[var(--space-admin-2)]">
       <Link
-        href={`/fr/${adminPrefix}/content-gen/publications/${articleId}/edit`}
+        href={`/fr/${adminPrefix}/content-gen/publications/${articleId}/edit?ancien=1`}
         className="admin-button-ghost admin-button-xs"
       >
         Éditer

@@ -37,6 +37,22 @@ vi.mock("node:fs/promises", async (orig) => {
   const s = { ...reel, unlink: m.unlink, rm: m.rm };
   return { ...s, default: s };
 });
+// Ces essais portent sur les QUOTAS, tous avec la même photo : le vrai traitement d'image (recadrages, AVIF,
+// WebP) est joué une fois par contenu, son résultat rendu ensuite tel quel (le circuit ne le modifie pas).
+// Le traitement lui-même est éprouvé par `candidate.spec.ts` et `circuit-changer.spec.ts`.
+vi.mock("../candidate", async (orig) => {
+  const reel = await orig<typeof import("../candidate")>();
+  const faites = new Map<string, ReturnType<typeof reel.preparerCandidate>>();
+  return {
+    ...reel,
+    preparerCandidate: (octets: Buffer) => {
+      const cle = octets.toString("base64");
+      let c = faites.get(cle);
+      if (c === undefined) faites.set(cle, (c = reel.preparerCandidate(octets)));
+      return c;
+    },
+  };
+});
 import { viderCacheInterrupteursEquipe } from "../../interrupteurs";
 import { changerPhotoApporteur, revenirPhotoPrecedente } from "../circuit";
 import { debutJourParis } from "../jour-paris";
@@ -58,8 +74,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+let photo: Promise<Buffer> | undefined;
+const maPhoto = () => (photo ??= imageNette());
 const deposer = async () =>
-  changerPhotoApporteur({ dossier: DOSSIER, octets: await imageNette(), origine: "espace" });
+  changerPhotoApporteur({ dossier: DOSSIER, octets: await maPhoto(), origine: "espace" });
 
 describe("jour de Paris", () => {
   it("minuit heure de Paris, été comme hiver, et jours de changement d'heure", () => {
@@ -128,7 +146,7 @@ describe("3 changements par jour", () => {
   it("deux envois simultanés à 2 changements : un seul passe", async () => {
     await deposer();
     await deposer();
-    const octets = await imageNette();
+    const octets = await maPhoto();
     const [a, b] = await Promise.all([
       changerPhotoApporteur({ dossier: DOSSIER, octets, origine: "espace" }),
       changerPhotoApporteur({ dossier: DOSSIER, octets, origine: "espace" }),

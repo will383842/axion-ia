@@ -10,6 +10,8 @@
 // 30/12/2026 : HTML et texte réenregistrés pour la nouvelle phrase de signature (REFONTE-456) ; c'est le
 // seul écart, vérifié en remplaçant l'ancienne phrase par la nouvelle dans les anciennes références.
 //
+// 01/01/2027 : pages du lien (GET et 404) réenregistrées pour la charte (REFONTE-550) : couleurs, police, « Axion-IA.com ».
+//
 //   · l'e-mail « Votre guide » (sujet, HTML, texte) FR/EN pour chaque variante réellement envoyée ;
 //   · la charge passée à `enqueueEmail` par chacun des appelants à aimant `guide-ia` (aucune clé en trop) ;
 //   · la page du lien (GET) et la redirection (POST 303 vers `urlGuideIa()`), sans jamais lire `cibles_reseau`.

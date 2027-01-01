@@ -36,6 +36,9 @@ import type { JourLettre } from "@/server/qualiopi/formateurs-independants/lettr
  * facture établie quand tout est complet, virement 30 jours après sa date, URSSAF). Aucun
  * formateur n'a signé de contrat-cadre avant la v4 (décision du 14/10/2026) : la v3
  * s'émet à tous. La v2 reste figée dans `archives/`, pour rejouer ce qui aurait été émis.
+ *
+ * Numérotation, lettre de mission : 1 = archive, 2 et 3 = lettre d'une page (versions arrêtées),
+ * 4 = lettre longue au nouveau dessin ; la prochaine lettre d'une page portera le numéro 5.
  */
 export const VERSION_LETTRE_EMISE = 3;
 

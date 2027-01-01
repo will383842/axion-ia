@@ -33,6 +33,11 @@
 .cc-app a {
   color: var(--cc-brique-f);
 }
+/* Un lien placé dans une phrase est souligné : la couleur seule ne le distingue pas (WCAG 1.4.1). */
+.cc-app .cc-main p > a:not([class]),
+.cc-app .cc-main li > a:not([class]) {
+  text-decoration: underline;
+}
 .cc-app :focus-visible {
   outline: 3px solid var(--cc-brique);
   outline-offset: 2px;
@@ -202,7 +207,7 @@
   color: #fff;
 }
 .cc-app .cc-t1 .cc-a {
-  color: #ffd27a;
+  color: var(--cc-clair);
 }
 .cc-app .cc-t2 {
   background: var(--cc-safran);
@@ -384,7 +389,7 @@
   background: #f6f2ec;
 }
 .cc-app .cc-jour.cc-passe b {
-  color: var(--cc-fg3, #9a8f84);
+  color: var(--cc-fg2);
 }
 .cc-app .cc-etat-leg {
   display: flex;

@@ -17,6 +17,7 @@
 import { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { normaliserRequete } from "../strategie/carte-requetes";
+import { CLE_RETIRE } from "../publication/retrait-marque";
 import { prefixeReservation } from "../porte-qualite/contexte-reel";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 
@@ -130,12 +131,14 @@ async function lire(): Promise<InstantaneLu> {
            COALESCE("outputJsonRaw"->'contexteGeneration'->>'resolvedKeyword',
                     "inputPayload"->>'primaryKeyword',
                     CASE WHEN "contentType"::text IN ('blog_article', 'blog_from_keywords', 'guide_pilier')
+                              OR "outputJsonRaw"->>${CLE_RETIRE} = 'true'
                          THEN "outputJsonRaw"->>'primaryKeyword' END) AS mot,
            "inputPayload"->>'title' AS titre,
            status AS status,
            "createdAt" AS "createdAt"
     FROM content_gen_jobs
     WHERE status = ANY(${[...STATUTS_VISANT_UN_MOT_CLE]}::"ContentGenJobStatus"[])
+       OR (status = 'cancelled' AND "outputJsonRaw"->>${CLE_RETIRE} = 'true')
     ORDER BY "createdAt" DESC
     LIMIT ${LIMITE_JOBS}
   `);

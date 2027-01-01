@@ -1,8 +1,8 @@
-// Six cartes de réglages (lot L7, refait F161). Chaque carte ouvre l'écran EXISTANT de
-// `content-gen` dans la console Axion-IA.com : icône dans un carré coloré, titre, UNE phrase,
+// Six cartes de réglages (lot L7, refait F161). Chaque carte ouvre sa page dans la console
+// contenus : icône dans un carré coloré, titre, UNE phrase,
 // puis le lien chiffré en gras brique. Le préfixe vient de `adminPrefix`, jamais écrit ici.
 
-import { lienConsoleAxion } from "../liens";
+import { lienReglage, type PageReglage } from "../liens";
 
 export interface ChiffresReglages {
   readonly rythme: number | null;
@@ -21,10 +21,9 @@ interface DefTuile {
   readonly couleur: string;
   /** Texte après le nombre : « 2 par jour », « 340 mots-clés ». */
   readonly unite: string;
-  readonly chemin: string;
+  readonly page: PageReglage;
 }
 
-/** Chemins sous le dossier `content-gen` de la console Axion-IA.com. */
 const TUILES: readonly DefTuile[] = [
   {
     cle: "rythme",
@@ -33,7 +32,7 @@ const TUILES: readonly DefTuile[] = [
     icone: "⏱",
     couleur: "var(--cc-safran)",
     unite: "par jour",
-    chemin: "plan-365",
+    page: "rythme",
   },
   {
     cle: "motsCles",
@@ -42,7 +41,7 @@ const TUILES: readonly DefTuile[] = [
     icone: "🔑",
     couleur: "var(--cc-lime)",
     unite: "mots-clés",
-    chemin: "keyword-strategy",
+    page: "mots-cles",
   },
   {
     cle: "sources",
@@ -51,7 +50,7 @@ const TUILES: readonly DefTuile[] = [
     icone: "📰",
     couleur: "var(--cc-framb-doux)",
     unite: "sources",
-    chemin: "rss",
+    page: "sources",
   },
   {
     cle: "photos",
@@ -60,7 +59,7 @@ const TUILES: readonly DefTuile[] = [
     icone: "🖼",
     couleur: "var(--cc-or-pale)",
     unite: "photos",
-    chemin: "hero-images",
+    page: "photos",
   },
   {
     cle: "connaissances",
@@ -69,7 +68,7 @@ const TUILES: readonly DefTuile[] = [
     icone: "📚",
     couleur: "var(--cc-prune-pale)",
     unite: "situations",
-    chemin: "kb-readonly",
+    page: "connaissances",
   },
   {
     cle: "phrases",
@@ -78,20 +77,19 @@ const TUILES: readonly DefTuile[] = [
     icone: "🚫",
     couleur: "var(--cc-peche-vive)",
     unite: "phrases",
-    chemin: "settings/banned-phrases",
+    page: "phrases",
   },
 ];
-
-export function lienTuile(adminPrefix: string, chemin: string): string {
-  return `${lienConsoleAxion(adminPrefix)}/content-gen/${chemin}`;
-}
 
 export function Tuiles({
   adminPrefix,
   chiffres,
+  budget = null,
 }: {
   adminPrefix: string;
   chiffres: ChiffresReglages;
+  /** Fournisseur le plus près de son plafond, en clair ; `null` : masqué (rôle ou panne). */
+  budget?: string | null;
 }) {
   return (
     <section aria-labelledby="reg-tuiles-titre">
@@ -102,7 +100,7 @@ export function Tuiles({
         {TUILES.map((t) => {
           const n = chiffres[t.cle];
           return (
-            <a key={t.cle} className="cc-reglage" href={lienTuile(adminPrefix, t.chemin)}>
+            <a key={t.cle} className="cc-reglage" href={lienReglage(adminPrefix, t.page)}>
               <span className="cc-ico" style={{ background: t.couleur }} aria-hidden="true">
                 {t.icone}
               </span>
@@ -117,7 +115,8 @@ export function Tuiles({
                 ) : (
                   n.toLocaleString("fr-FR")
                 )}{" "}
-                {t.unite} →
+                {t.unite}
+                {t.cle === "rythme" && budget !== null ? ` · ${budget}` : ""} →
               </span>
             </a>
           );

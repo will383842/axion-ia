@@ -1,8 +1,7 @@
-// Carte « Publication automatique » (lot L7). Composant serveur ; seuls les boutons sont clients.
+// Carte « Publier dès que j'approuve » (lot L7). Composant serveur ; seuls les boutons sont clients.
 // `etat === null` : lecture impossible (base factice du build, erreur) → on le dit, sans boutons.
 
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
-import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { mettreEnPause, reprendre } from "./actions";
 
 export interface EtatPause {
@@ -26,10 +25,13 @@ export function Pause({
   etat,
   peutAgir,
   erreur = null,
+  rienSansAccord = false,
 }: {
   etat: EtatPause | null;
   /** Message de refus renvoyé par l'action (`?erreur=`). */
   erreur?: string | null;
+  /** Vrai seulement si tout est lu et qu'aucune publication ne se fait sans une personne. */
+  rienSansAccord?: boolean;
   /** Rôle autorisé à agir (administrateurs) : sinon les boutons sont masqués. */
   peutAgir: boolean;
 }) {
@@ -42,16 +44,29 @@ export function Pause({
       data-etat={etat === null ? "inconnu" : enPause ? "pause" : "active"}
     >
       <div>
-        <h3 id="reg-pause-titre">Publication automatique</h3>
+        <h3 id="reg-pause-titre">Publier dès que j’approuve</h3>
         <div className="cc-info">
           <span>
             {etat === null
               ? "L’état n’a pas pu être lu. Réessayez dans un instant."
               : enPause
-                ? `Aucun écrit ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
-                : "Les articles approuvés sont publiés tout de suite."}
+                ? `Rien ne s’écrit ni ne part tant que la pause dure${depuis ? ` (depuis le ${depuis})` : ""}.`
+                : rienSansAccord
+                  ? "Rien ne part sans votre accord."
+                  : "Un article approuvé part en ligne tout de suite, dans la limite du jour."}
           </span>
         </div>
+        {etat !== null ? (
+          <div className="cc-info">
+            <strong>
+              {enPause
+                ? "Arrêt d’urgence activé."
+                : peutAgir
+                  ? "Arrêt d’urgence : « Tout mettre en pause »."
+                  : "Arrêt d’urgence non activé."}
+            </strong>
+          </div>
+        ) : null}
         {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}
         {erreur ? (
           <p role="alert" className="cc-tag cc-framb">
@@ -64,15 +79,18 @@ export function Pause({
       ) : (
         <span className={enPause ? "cc-inter cc-off" : "cc-inter"} role="status">
           <i aria-hidden="true" />
-          {enPause ? "En pause" : "Allumée"}
+          {enPause ? "En pause" : "Oui"}
         </span>
       )}
       {etat !== null && peutAgir ? (
         enPause ? (
           <form action={reprendre}>
-            <SubmitButton className="cc-btn cc-btn-p cc-sm" pendingLabel="Reprise…">
+            <ConfirmSubmitButton
+              className="cc-btn cc-btn-p cc-sm"
+              confirmMessage="Relancer la génération ? Les tâches en attente reprendront et peuvent coûter de l'argent."
+            >
               Reprendre
-            </SubmitButton>
+            </ConfirmSubmitButton>
           </form>
         ) : (
           <details className="cc-menu-plus cc-reg-fenetre">
@@ -82,7 +100,7 @@ export function Pause({
               <input id="reg-motif" name="motif" type="text" required maxLength={280} />
               <ConfirmSubmitButton
                 className="cc-btn cc-btn-s cc-sm"
-                confirmMessage="Mettre toute la publication automatique en pause ? Plus rien ne partira jusqu’à la reprise."
+                confirmMessage="Mettre toute la publication automatique en pause ? Plus rien ne s’écrira ni ne partira jusqu’à la reprise."
               >
                 Confirmer la pause
               </ConfirmSubmitButton>

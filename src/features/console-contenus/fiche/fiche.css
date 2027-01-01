@@ -42,3 +42,72 @@
   color: var(--cc-fg2);
   font-size: 14px;
 }
+/* Barre de décision et gestes repliés. */
+.cc-app .cc-fiche-barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 12px 0;
+}
+.cc-app .cc-fiche-approuver {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cc-app .cc-fiche-geste > summary,
+.cc-app .cc-fiche-replie > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+.cc-app .cc-fiche-geste > summary::-webkit-details-marker {
+  display: none;
+}
+.cc-app .cc-fiche-geste[open] {
+  flex: 1 1 100%;
+}
+.cc-app .cc-fiche-replie {
+  margin: 8px 0;
+}
+.cc-app .cc-fiche-replie > summary {
+  list-style: revert;
+  font-weight: 800;
+  padding: 10px 0;
+}
+.cc-app .cc-fiche-geste form,
+.cc-app .cc-fiche-replie form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  max-width: 640px;
+}
+.cc-app .cc-fiche textarea,
+.cc-app .cc-fiche input[type="text"],
+.cc-app .cc-fiche select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--cc-sable-f);
+  background: #fff;
+  font: inherit;
+}
+.cc-app .cc-fiche-case {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.cc-app .cc-fiche-extrait {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-fiche [role="alert"] {
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+}

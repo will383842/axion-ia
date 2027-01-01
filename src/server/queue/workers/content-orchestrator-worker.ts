@@ -16,6 +16,7 @@
  * pour éviter doublons si le worker tick re-trigger plus tôt que prévu.
  */
 
+import { OU_RETIRE_JAMAIS_PUBLIE } from "@/server/content-gen/publication/retrait-marque";
 import { MAX_DEMARRAGES_CRON } from "@/server/queue/lib/max-demarrages-cron";
 import { type PolitiquesRelecture } from "@/server/content-gen/quality/relecture-obligatoire";
 import { Queue, Worker, type Job } from "bullmq";
@@ -604,7 +605,8 @@ async function processSequentialCampaign(
     where: {
       campaignId: campaign.id,
       anchorVilleSlug: currentCitySlug,
-      status: { not: "cancelled" },
+      // Un article retiré « pour de bon » couvre toujours sa ville : rien n'est réécrit.
+      OR: [{ status: { not: "cancelled" } }, OU_RETIRE_JAMAIS_PUBLIE],
     },
   });
 

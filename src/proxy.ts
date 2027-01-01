@@ -48,6 +48,7 @@ import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
 import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
 import { cibleRedirectionSeo } from "./lib/seo/redirections-edge";
 import { cheminVisibilite } from "./lib/visibilite-redirections";
+import { cheminContenus } from "./lib/contenus-redirections";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
 import { marquerArticleRetire } from "./lib/content/articles-retires-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
@@ -634,6 +635,22 @@ const authPipeline = auth(async (req) => {
     if (destVisibilite) {
       const res = NextResponse.redirect(new URL(destVisibilite, req.url), 308);
       // Page de console : jamais servie par un cache partagé.
+      res.headers.set("Cache-Control", "private, no-store");
+      return res;
+    }
+  }
+
+  // 0septies-bis. Anciens écrans du générateur → console contenus. 307 et non 308 : un 308 est gardé
+  //   par le navigateur, difficile à annuler. GET/HEAD seulement (formulaires et actions intacts) ;
+  //   `?ancien=1` garde l'ancien écran. Retour arrière : retirer ce bloc.
+  if (req.method === "GET" || req.method === "HEAD") {
+    const destContenus = cheminContenus(
+      req.nextUrl.pathname,
+      req.nextUrl.searchParams,
+      segmentConsole(),
+    );
+    if (destContenus) {
+      const res = NextResponse.redirect(new URL(destContenus, req.url), 307);
       res.headers.set("Cache-Control", "private, no-store");
       return res;
     }

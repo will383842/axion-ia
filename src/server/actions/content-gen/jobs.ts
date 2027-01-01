@@ -8,6 +8,10 @@
 
 "use server";
 
+import {
+  estRetireJamaisPublie,
+  MESSAGE_RETIRE,
+} from "@/server/content-gen/publication/retrait-marque";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
@@ -103,6 +107,7 @@ const JobsListFiltersSchema = z
     dateDebut: z.string().max(10).optional(),
     dateFin: z.string().max(10).optional(),
     echecsRecents: z.boolean().optional(),
+    enPanne: z.boolean().optional(),
     page: z.number().int().min(1).max(100_000).optional(),
   })
   .strict();
@@ -166,6 +171,8 @@ export interface JobsListFilters {
   readonly dateFin?: string;
   /** Vue de la notification « jobs en échec » : même règle que le compteur. */
   readonly echecsRecents?: boolean;
+  /** En échec ou mis de côté, quelle que soit la date (lien « En panne » d'une campagne). */
+  readonly enPanne?: boolean;
   readonly page?: number;
 }
 
@@ -215,6 +222,17 @@ export async function listJobs(filters: JobsListFilters = {}): Promise<JobsListR
     // Sous `AND` : ne pas écraser le `status` ni le `OR` de la recherche.
     ...(filters.echecsRecents ? { AND: [filtreEchecsRecents()] } : {}),
     ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.enPanne
+      ? {
+          status: {
+            in: [
+              "failed",
+              "quarantined_critical",
+              "quarantined_factcheck",
+            ] as ContentGenJobStatus[],
+          },
+        }
+      : {}),
     ...(filters.contentType ? { contentType: filters.contentType } : {}),
     ...(filters.templateId ? { templateId: filters.templateId } : {}),
     ...(filters.campaignId ? { campaignId: filters.campaignId } : {}),
@@ -314,8 +332,14 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     if (!dbJob) {
       return { ok: false, message: "Cette génération n'existe plus." };
     }
+    if (estRetireJamaisPublie(dbJob.outputJsonRaw)) {
+      return { ok: false, message: MESSAGE_RETIRE };
+    }
     if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
-      return { ok: false, message: "Ce sujet se relance depuis l'écran Plan 365." };
+      return {
+        ok: false,
+        message: "Ce sujet se relance depuis Réglages, Rythme (sujets bloqués).",
+      };
     }
     if (estJobPorteur(dbJob)) {
       return {

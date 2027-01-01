@@ -161,7 +161,7 @@ describe("bloc « Campagnes du mois »", () => {
       "Camp e — sans date, non lancée",
     ]);
     expect(within(bloc).getByRole("link", { name: "Camp r" }).getAttribute("href")).toBe(
-      `/fr/${P}/content-gen/coverage/r`,
+      `/fr/${P}/contenus/campagnes/r`,
     );
     expect(within(bloc).queryByRole("link", { name: /Lancer/ })).toBeNull();
   });

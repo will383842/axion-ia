@@ -3,6 +3,7 @@
  * Aucune migration : `ContentGenJob` et `ContentGenConfig` existants.
  */
 
+import { noteEstUnRetrait } from "../publication/retrait-marque";
 import { HORS_ATTENTE_SANS_TEXTE } from "../queue/budget-article-motif";
 import type { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
@@ -259,6 +260,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           status: true,
           errorMessage: true,
           retryCount: true,
+          reviewQueue: { select: { reviewNotes: true } },
         },
       });
       return enrichirPagesCitees(
@@ -268,6 +270,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           status: l.status,
           errorMessage: l.errorMessage,
           retryCount: l.retryCount,
+          ...(noteEstUnRetrait(l.reviewQueue?.reviewNotes) ? { retire: true } : {}),
         })),
       );
     },
@@ -282,6 +285,7 @@ export function creerPortsPlan365(queue: Queue | null): PortsPlan365 {
           inputPayload: true,
           retryCount: true,
           status: true,
+          outputJsonRaw: true,
         },
       });
       if (!ligne) return false;
