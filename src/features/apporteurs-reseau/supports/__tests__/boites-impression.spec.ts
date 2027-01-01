@@ -59,7 +59,7 @@ describe("boîtes d'impression", () => {
     expect(poserBoitesImpression(autre, 3)).toBe(autre);
   });
 
-  it("un flyer imprimeur : A4 fini et 3 mm ; en bureau, rien d'ajouté", async () => {
+  it("un flyer imprimeur : A4 fini et 1,5 mm (gabarit Vistaprint) ; en bureau, rien d'ajouté", async () => {
     const flyer = FLYERS_2027.find((f) => f.cle === "audit")!;
     const modele = {
       nom: "Camille Essai",
@@ -71,7 +71,8 @@ describe("boîtes d'impression", () => {
       [210, 297],
       [210, 297],
     ]);
-    expect(tailles(imprimeur, "BleedBox")[0]).toEqual([216, 303]);
+    expect(tailles(imprimeur, "BleedBox")[0]).toEqual([213, 300]);
+    expect(tailles(imprimeur, "MediaBox")[0]).toEqual([213, 300]);
     expect(tailles(await rendreFlyerPdf(flyer, modele, "bureau"), "TrimBox")).toEqual([]);
   }, 60_000);
 });

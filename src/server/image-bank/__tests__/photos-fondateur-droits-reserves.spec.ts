@@ -36,6 +36,7 @@ import { ensureAsciiSlug } from "../utils/slug";
 import { lireXmpAvif } from "../xmp-avif";
 import { lireXmpJpeg } from "../xmp-jpeg";
 import { lireXmpWebp } from "../xmp-webp";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const RACINE = process.cwd();
 const lire = (rel: string) => readFileSync(join(RACINE, rel));
@@ -124,15 +125,15 @@ describe("licence affichée", () => {
       expect(estSousLicenceLibre(image)).toBe(false);
       const p = jsonLd(image);
       expect(p["copyrightNotice"]).toBe(`© 2026 Axion IA SAS — ${PHRASE}.`);
-      expect(p).not.toHaveProperty("license");
-      expect(p).not.toHaveProperty("acquireLicensePage");
+      expect(p["license"]).toBe(urlLicenceDesImages());
+      expect(p["acquireLicensePage"]).toBe(urlContactLicenceImages());
     }
   });
 
   it("reconnue par le slug de l'image quand la traduction a le sien", () => {
     const image = { ...ligne(SLUGS_PHOTOS_FONDATEUR[0]!, "cc-by-4.0"), slug: "other-slug" };
     expect(estSousLicenceLibre(image)).toBe(false);
-    expect(jsonLd(image)).not.toHaveProperty("license");
+    expect(jsonLd(image)["license"]).toBe(urlLicenceDesImages());
   });
 
   it("les autres fiches du dépôt restent en CC BY 4.0", () => {
@@ -214,8 +215,8 @@ describe("portraits hors de la galerie (`/illustrations/…`)", () => {
     const vus = noeuds.filter((n) => estFichierPhotoDuFondateur(n.contentUrl));
     expect(vus).toHaveLength(7);
     for (const n of vus) {
-      expect(n).not.toHaveProperty("license");
-      expect(n).not.toHaveProperty("acquireLicensePage");
+      expect(n.license).toBe(urlLicenceDesImages());
+      expect(n.acquireLicensePage).toBe(urlContactLicenceImages());
       expect(n.copyrightNotice).toMatch(/— (Tous droits réservés|All rights reserved)$/);
       expect(JSON.stringify(n)).not.toMatch(/creativecommons|CC BY/i);
     }

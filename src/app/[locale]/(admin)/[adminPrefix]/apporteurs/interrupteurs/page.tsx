@@ -221,7 +221,9 @@ export default async function InterrupteursApporteursPage({
                   <AdminBadge tone={r.pose ? "success" : "neutral"}>
                     {r.pose ? "Posé" : "Absent"}
                   </AdminBadge>
+                  {r.risque ? <AdminBadge tone="warning">Fait partir des envois</AdminBadge> : null}
                 </div>
+                {r.conteneur ? <span>{LIBELLE_CONTENEUR[r.conteneur]}</span> : null}
                 <DetailTechnique nom={r.nom} />
               </li>
             ))}

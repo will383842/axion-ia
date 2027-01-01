@@ -65,8 +65,10 @@ describe("dates et données structurées", () => {
     expect(PAGE).not.toContain("toISOString().slice(0, 10)");
   });
 
-  it("la date de fin balisée (validThrough) est aussi affichée", () => {
-    expect(PAGE).toMatch(/offer\.validThrough && !isClosed/);
+  it("la date de fin balisée (validThrough) est aussi affichée, par la même fonction", () => {
+    expect(PAGE).toMatch(/dateFinAffichee\(offer\.validThrough, maintenant\)/);
+    expect(PAGE).toMatch(/const mentionFin = !isClosed/);
+    expect(PAGE).toMatch(/buildJobPostingJsonLd\(offer, loc, \{[\s\S]{0,200}maintenant/);
     expect(PAGE.match(/\$\{mentionFin\}/g)).toHaveLength(2);
   });
 

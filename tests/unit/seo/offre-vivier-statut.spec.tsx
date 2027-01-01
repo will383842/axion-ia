@@ -151,7 +151,11 @@ describe("vivier : la même phrase partout", () => {
     expect(visible).toContain('data-cta="career-apply-hero"');
     expect(String(jsonLd[0]?.description).startsWith(`<p>${PHRASE}</p>`)).toBe(true);
     expect(jsonLd[0]?.title).toBe("Développeur");
-    expect(jsonLd[0]).not.toHaveProperty("validThrough");
+    expect(String(jsonLd[0]?.validThrough)).toMatch(/^\d{4}-12-31T23:59:59\+01:00$/);
+    // La page dit la même date que la balise.
+    expect(visible).toContain(
+      `candidatures jusqu’au 31 décembre ${String(jsonLd[0]?.validThrough).slice(0, 4)}`,
+    );
     const faq = JSON.stringify(buildOfferFaq(offre(), "Développeur", true));
     expect(faq).toContain(PHRASE);
     expect(faq).not.toContain("Recrutement permanent");

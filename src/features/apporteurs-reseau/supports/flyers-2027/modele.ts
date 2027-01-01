@@ -20,6 +20,8 @@ export interface ChampTexte {
 export interface Gabarit {
   /** Page fabriquée, fond perdu compris. */
   readonly page: { readonly largeur: number; readonly hauteur: number; readonly fondPerdu: number };
+  /** Fond perdu gardé dans le fichier « imprimeur » (mm par côté) : celui du gabarit de Vistaprint, lu le 31/12/2026. */
+  readonly fondPerduImprimeur: number;
   /** Les deux faces, dans l'ordre du PDF. Leur nom est celui du fond. */
   readonly faces: readonly [FaceFlyer, FaceFlyer];
   /** La face qui porte le nom, le téléphone et le QR. */
@@ -58,6 +60,8 @@ export const CHAMPS = {
 
 const A4: Gabarit = {
   page: PAGE_FLYER,
+  // Flyer A4 non plié : fichier de 213 × 300 mm.
+  fondPerduImprimeur: 1.5,
   faces: ["recto", "verso"],
   faceChamps: "verso",
   zone: { x: 12, y: 234, l: 190, h: 34 },
@@ -78,6 +82,8 @@ const A4_FORMATIONS: Gabarit = {
 /** Le dépliant : une A4 pliée en deux. À l'extérieur, le dos est la moitié gauche, la couverture la droite. */
 const A4_PLIE: Gabarit = {
   page: { largeur: 303, hauteur: 216, fondPerdu: 3 },
+  // Flyer A5 à deux volets : fichier de 303 × 216 mm à plat.
+  fondPerduImprimeur: 3,
   faces: ["exterieur", "interieur"],
   faceChamps: "exterieur",
   zone: { x: 12, y: 108, l: 132, h: 34 },

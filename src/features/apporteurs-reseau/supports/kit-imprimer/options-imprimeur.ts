@@ -1,10 +1,8 @@
 /**
  * Les réglages à choisir chez un imprimeur, document par document.
  *
- * ⚠️ À CONFIRMER AVANT ALLUMAGE. Tout ce fichier vient de résumés de recherche du 29/12/2026 : le site de
- * Vistaprint n'a pas pu être ouvert, et le fond perdu d'un flyer A4 n'est pas connu (aucun chiffre n'en est
- * écrit ici, ni ailleurs sur la page). Une personne doit déposer un fichier d'essai et relire chaque ligne avant
- * d'allumer `APPORTEUR_KIT_IMPRIMER_ENABLED`. Aucun prix d'impression, jamais.
+ * Formats, pliage et papier des flyers relus sur le site de Vistaprint le 31/12/2026 (rubriques « Caractéristiques et
+ * gabarit » et « Options du produit ») ; le dépliant y est un flyer à deux volets. Aucun prix d'impression, jamais.
  */
 import type { CleKit } from "./documents";
 
@@ -33,8 +31,8 @@ export const OPTIONS_IMPRIMEUR: Readonly<Record<CleKit, OptionsImpression>> = {
     impression: "Recto verso, en couleur",
   },
   depliant: {
-    produit: "Dépliants",
-    format: "A5 une fois plié, 2 volets",
+    produit: "Flyers, pliage « Deux volets »",
+    format: "A5 une fois plié, 148 × 210 mm",
     sens: "Vertical",
     papier: "Mat, 170 g",
     impression: "Recto verso, en couleur",

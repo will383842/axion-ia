@@ -507,3 +507,16 @@
 .p27 .rdm .mot summary.plus{font-size:1rem}
 .p27 .rdm .ch select{font-size:1rem}
 }
+
+/* Étape 2, retouche après contrôle en ligne (31/12/2026) : à 320, 360, 600 et
+   1 024 px, les pastilles de taille et le bouton « Téléphone » dépassaient du
+   cadre de 3 à 7 px. Marges internes resserrées, sans changer la hauteur de
+   touche (48 px). Placé en fin de feuille pour l'emporter sur les règles
+   précédentes. */
+.p27 .rdm .form-blocs .lg2 .pastilles{gap:6px}
+.p27 .rdm .form-blocs .lg2 .pastilles .opt>span{padding:6px 4px}
+@media(max-width:399px){.p27 .rdm .seg{gap:6px}
+.p27 .rdm .seg .opt>span{gap:4px;padding:6px 2px}
+}
+@media(max-width:359px){.p27 .rdm .seg .opt>span svg,.p27 .rdm .seg .opt input:checked+span svg{width:18px;height:18px}
+}

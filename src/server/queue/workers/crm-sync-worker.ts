@@ -213,6 +213,16 @@ async function processJob(job: Job<CrmSyncJobData>): Promise<void> {
           `${abs.refus} refus, ${abs.ecartees} ligne(s) écartée(s), arrêt ${abs.arret ?? "aucun"}`,
       );
     }
+    // Apporteurs à ne pas démarcher : nombres seulement, une fois par envoi.
+    const app = abs.apporteurs;
+    if (app && (abs.envoyes > 0 || abs.arret !== null)) {
+      console.warn(
+        `[crm-reseau] apporteurs à ne pas démarcher : ${app.lus} lu(s), ${app.envoyees} ligne(s) envoyée(s), ` +
+          `${app.sansSiren} sans SIREN, ${app.sirenMalForme} SIREN mal formé(s), ` +
+          `${app.essais} essai(s) écarté(s), ${app.effaces} effacé(s) écarté(s), ` +
+          `${app.recues} reçue(s) par le CRM`,
+      );
+    }
     // En dernier. Ne lève pas. Les lignes partent ensuite par le balayage de l'outbox.
     const his = await balayerHistoriqueReseau(new Date());
     if (his.ecrites > 0 || his.arret !== null) {

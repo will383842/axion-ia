@@ -55,7 +55,8 @@ const AJOUTS_ADMIS = new Set(mots(`${SLOGAN_AXION_COURT} Axion IA com page n`));
 
 /**
  * Retraits écrits : l'en-tête « Organisme de formation » (remplacé par le slogan) ; au
- * positionnement, « ≥ » devient « et plus » (la police n'a pas le signe).
+ * positionnement, « ≥ » devient « et plus » (la police n'a pas le signe) ; au règlement
+ * intérieur, « email » s'écrit « e-mail » (REFONTE-521).
  */
 const RETRAITS_ADMIS = new Set(["organisme"]);
 
@@ -80,7 +81,12 @@ describe("REFONTE-511 : mêmes mots qu'avant", () => {
       expect(avant.length).toBeGreaterThan(30);
       const ajouts = new Set(AJOUTS_ADMIS);
       if (cas.piece === "positionnement") for (const m of ["et", "plus"]) ajouts.add(m);
-      expect(avant.filter((m) => !apres.has(m) && !RETRAITS_ADMIS.has(m))).toEqual([]);
+      const retraits = new Set(RETRAITS_ADMIS);
+      if (cas.piece === "reglement") {
+        retraits.add("email");
+        ajouts.add("mail");
+      }
+      expect(avant.filter((m) => !apres.has(m) && !retraits.has(m))).toEqual([]);
       const connus = new Set(avant);
       expect([...apres].filter((m) => !connus.has(m) && !ajouts.has(m))).toEqual([]);
     });

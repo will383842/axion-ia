@@ -1,6 +1,6 @@
 // Un document 2027 (flyer ou dépliant) en PDF : deux pages. Le fond est la face fabriquée à 300 points par pouce ; le
 // nom, le téléphone et le QR (vectoriels) sont posés dessus aux cotes de la maquette. Sorties : « bureau » =
-// A4 exact (le fond perdu est rogné) ; « imprimeur » = fond perdu de 3 mm compris.
+// A4 exact (le fond perdu est rogné) ; « imprimeur » = fond perdu demandé par l'imprimeur compris.
 import { poserBoitesImpression } from "../../boites-impression";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -62,7 +62,8 @@ export async function rendreFlyerPdf(
 ): Promise<Buffer> {
   enregistrerPolice();
   const { page, faces, faceChamps, zone: z, champs } = flyer.gabarit;
-  const rogne = sortie === "bureau" ? page.fondPerdu : 0;
+  const garde = sortie === "imprimeur" ? flyer.gabarit.fondPerduImprimeur : 0;
+  const rogne = page.fondPerdu - garde;
   const taille: [number, number] = [mm(page.largeur - 2 * rogne), mm(page.hauteur - 2 * rogne)];
   const corps = corpsDe(modele, champs);
   const q = champs.qr;
@@ -143,5 +144,5 @@ export async function rendreFlyerPdf(
       {face(faces[1])}
     </Document>,
   );
-  return sortie === "imprimeur" ? poserBoitesImpression(pdf, page.fondPerdu) : pdf;
+  return sortie === "imprimeur" ? poserBoitesImpression(pdf, garde) : pdf;
 }

@@ -42,6 +42,7 @@ vi.mock("@/lib/refonte/choix", () => ({
 
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
 import ImageDetailPublicPage from "../page";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const LICENCE_LIBRE =
   /CC[\s-]?BY|creative\s*commons|réutilisez[^.<]{0,30}librement|libre de droits/i;
@@ -116,8 +117,8 @@ describe.each([
     const html = await rendre(s);
     expect(html).not.toMatch(LICENCE_LIBRE);
     expect(html).not.toContain("/telecharger");
-    expect(html).not.toContain("acquireLicensePage");
-    expect(html).not.toMatch(/"license":/);
+    expect(html).toContain(`"license":"${urlLicenceDesImages()}"`);
+    expect(html).toContain(`"acquireLicensePage":"${urlContactLicenceImages()}"`);
     expect(html).toContain("Tous droits réservés");
   });
 
