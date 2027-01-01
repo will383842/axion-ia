@@ -860,7 +860,7 @@ describe("renvoi d'un chiffre calculé de l'exemple", () => {
 
   it("un montant d'une cellule : dit comment l'écrire", async () => {
     const a = await attendus("Ce poste pèse 740 €.");
-    expect(a.join(" ")).toContain("la ligne « … » donne");
+    expect(a.join(" ")).toContain("la ligne « LIGNE » donne");
   });
 
   it.each(["Soit 1 110 € au total.", "Soit 777 € en plus."])(
@@ -868,7 +868,7 @@ describe("renvoi d'un chiffre calculé de l'exemple", () => {
     async (phrase) => {
       const a = await attendus(phrase);
       expect(a.join(" ")).toContain("ou le sourcer");
-      expect(a.join(" ")).not.toContain("la ligne « … » donne");
+      expect(a.join(" ")).not.toContain("la ligne « LIGNE » donne");
     },
   );
 });

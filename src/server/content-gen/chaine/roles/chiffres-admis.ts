@@ -13,12 +13,8 @@ import { nombresComptes, refuseLAdmission } from "../../fact-check/blocs-exemple
 import { marquerBlocsHypotheses } from "./nombres";
 import { porteAutreSens } from "./nuance-sans-risque";
 
-export {
-  calculesDeLExemple,
-  cleAdmise,
-  marquerBlocsExemple,
-  refuseLAdmission,
-} from "../../fact-check/blocs-exemple";
+export { cleAdmise, marquerBlocsExemple, refuseLAdmission } from "../../fact-check/blocs-exemple";
+export { montantsDesCellules } from "../../fact-check/phrase-stricte-tableau";
 
 const texteDe = (html: string) =>
   html

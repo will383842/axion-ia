@@ -9,13 +9,12 @@ import { motifsAutorite } from "./autorites-sans-source";
 import {
   lirePhraseDansTableau,
   lireTableau,
-  masquerLibellesCites,
   sansColonnesCitees,
-  sansParenthesesCitees,
   type TableauLu,
 } from "./lecture-tableau";
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
+import { estPhraseStricte } from "./phrase-stricte-tableau";
 
 /** Résultat attribué à quelqu'un : tout passé composé, ou « grâce à ». */
 export const ATTRIBUE =
@@ -89,22 +88,9 @@ export function nombresComptes(texte: string) {
 
 /** Client, lecteur, promesse, garantie : la phrase n'est plus un commentaire de calcul. */
 const HORS_CALCUL =
-  /(?<![\p{L}])(?:vous|votre|vos|nous|notre|nos|clients?|chez|garant\p{L}*|promet\p{L}*|promess\p{L}*|assur\p{L}*|certain\p{L}*|à coup sûr|toujours|forcément|acquise?s?|(?:un|une|cet|cette) (?:atelier|entreprise|pme|tpe|artisan|dirigeante?|usineur)|\p{L}+(?:ra|ront|rez|rons))(?![\p{L}])/iu;
-/** Mot à majuscule ailleurs qu'en tête de phrase (même après « l' » ou « ( ») : un nom possible. */
-const NOM_PROPRE = /[^.!?…\s](?:\s+|(?<=['’(«"“]))\p{Lu}\p{Ll}/u;
-/** Mots qui ouvrent couramment une phrase de lecture d'un tableau. */
-const OUVERTURE =
-  /^(?:à|ainsi|après|au|aux|avec|avant|car|ce|cela|celle|celles|celui|ces|cet|cette|ceux|chaque|colonne|côté|dans|de|dès|deux|donc|elle|elles|en|enfin|entre|et|ici|il|ils|la|le|les|leur|leurs|ligne|lorsque|mais|même|or|par|pour|puis|quand|quant|sa|sans|ses|si|soit|son|sous|sur|total|un|une|autrement|bilan|concrètement|finalement|l|on|seul|seule)$/iu;
-
-/**
- * La phrase ouvre sur un mot (avec ou sans majuscule) qui n'est ni un mot d'ouverture ni un mot de
- * l'exemple : un nom d'entreprise en tête de phrase.
- */
-function ouvreSurUnNom(phrase: string, exemple: string): boolean {
-  const mot = /^[«"“(\s]*(\p{L}+)/u.exec(phrase)?.[1];
-  if (mot === undefined || OUVERTURE.test(mot)) return false;
-  return !exemple.split(/[^\p{L}]+/u).includes(mot.toLowerCase());
-}
+  /(?<![\p{L}])(?:vous|votre|vos|nous|notre|nos|clients?|chez|garant\p{L}*|promet\p{L}*|promess\p{L}*|assur\p{L}*|certain\p{L}*|à coup sûr|toujours|forcément|(?:un|une|cet|cette) (?:atelier|entreprise|pme|tpe|artisan|dirigeante?|usineur)|\p{L}+(?:ra|ront|rez|rons))(?![\p{L}])/iu;
+/** Mot à majuscule ailleurs qu'en tête de phrase : un nom propre possible. */
+const NOM_PROPRE = /[^.!?…\s]\s+\p{Lu}\p{Ll}/u;
 
 /*
  * Bornes du commentaire : chaque phrase chiffrée parle d'un CAS du tableau. Motifs volontairement
@@ -152,15 +138,11 @@ function parleDesCas(
       // Une lecture juste : « avec l'IA » est le nom d'une colonne, pas un résultat prêté à l'outil.
       const sujet =
         tableau !== null && lecture === "juste" ? sansColonnesCitees(phrase, tableau) : phrase;
-      const offre =
-        tableau !== null && lecture === "juste" ? sansParenthesesCitees(phrase, tableau) : phrase;
       return (
         lecture !== "faux" &&
-        // Lue dans le tableau, la phrase ne commence pas non plus par un nom (« Durand : … »).
-        !(lecture === "juste" && ouvreSurUnNom(phrase, lu)) &&
         !GENERALITE.test(phrase) &&
         !SUJET_OUTIL.test(sujet) &&
-        !NOM_D_OFFRE.test(offre) &&
+        !NOM_D_OFFRE.test(phrase) &&
         (phrase.match(PERIODICITE) ?? []).every((p) => lu.includes(p.toLowerCase())) &&
         (lecture === "juste" ||
           (!VERBE_DE_GAIN.test(phrase) &&
@@ -199,7 +181,7 @@ function vientDeLExemple(x: Compte, exemple: ReadonlyArray<Compte>, texte: strin
   );
 }
 
-/** Le segment `k` est-il le commentaire, tout entier tiré de l'exemple, du tableau qui le précède ? */
+/** Le segment `k` est-il le commentaire du tableau qui le précède : tiré de l'exemple, ou strict ? */
 function commenteLeTableau(
   segments: ReadonlyArray<string>,
   hypotheses: ReadonlyArray<boolean>,
@@ -214,28 +196,59 @@ function commenteLeTableau(
   const finDuTableau = avant.toLowerCase().lastIndexOf("</table>");
   if (finDuTableau < 0 || texteDe(avant.slice(finDuTableau)) !== "") return false;
   if (texteDe(segment.slice(paragraphe.length)) !== "") return false;
-  const texte = texteDe(paragraphe).normalize("NFKC");
   let debut = k - 1;
   while (debut > 0 && hypotheses[debut - 1]) debut -= 1;
-  const html = segments.slice(debut, k).join("");
-  const tableau = lireTableau(html);
+  const bloc = segments.slice(debut, k);
+  return (
+    commentaireTireDeLExemple(bloc, paragraphe, editeurs) ||
+    phraseStricteAdmise(bloc.join(""), paragraphe, editeurs)
+  );
+}
+
+/** La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis. */
+function phraseStricteAdmise(
+  html: string,
+  paragraphe: string,
+  editeurs: ReadonlyArray<string | null | undefined>,
+): boolean {
+  if (!estPhraseStricte(paragraphe, html)) return false;
+  const garde = paragraphe.replace(
+    /(?<!\p{L})indique(?=(?:\s|&nbsp;|<\/?[a-z]+>)*[+\-−–]?\d)/giu,
+    "donne",
+  );
+  const texte = texteDe(garde).normalize("NFKC");
+  return (
+    !refuseLAdmission(garde, editeurs) &&
+    !HORS_CALCUL.test(texte) &&
+    !ATTRIBUE.test(texte) &&
+    !naturesSensibles(texte).some((n) => n !== "chiffre")
+  );
+}
+
+/** Le contrôle d'un commentaire libre : chacun de ses nombres vient de l'exemple. */
+function commentaireTireDeLExemple(
+  bloc: ReadonlyArray<string>,
+  paragraphe: string,
+  editeurs: ReadonlyArray<string | null | undefined>,
+): boolean {
+  const texte = texteDe(paragraphe).normalize("NFKC");
   if (
     refuseLAdmission(paragraphe, editeurs) ||
     HORS_CALCUL.test(texte) ||
-    NOM_PROPRE.test(tableau === null ? texte : masquerLibellesCites(texte, tableau)) ||
+    NOM_PROPRE.test(texte) ||
     ATTRIBUE.test(texte) ||
     naturesSensibles(texte).some((n) => n !== "chiffre") ||
     nombresDe(texte).some((n) => n.annee)
   ) {
     return false;
   }
-  const sources = segments
-    .slice(debut, k)
+  const sources = bloc
     .filter((s) => !refuseLAdmission(s, editeurs))
     .map((s) => texteDe(s).normalize("NFKC"));
   const exemple = sources.flatMap((s) => nombresComptes(s));
   const ecrit = sources.join(" ");
-  if (!parleDesCas(texte, ecrit, quantitesDuTableau(html), tableau)) return false;
+  const html = bloc.join("");
+  if (!parleDesCas(texte, ecrit, quantitesDuTableau(html), lireTableau(html))) return false;
   const nombres = nombresComptes(texte).filter((n) => n.notable);
   return (
     nombres.length > 0 &&
@@ -244,28 +257,6 @@ function commenteLeTableau(
         ? exemple.some((a) => a.valeur === n.valeur)
         : vientDeLExemple(n, exemple, ecrit),
     )
-  );
-}
-
-/**
- * Les montants de `texte` écrits dans une cellule du tableau d'exemple de cette section : les seuls
- * qu'une phrase lue dans le tableau peut redire.
- */
-export function calculesDeLExemple(segments: ReadonlyArray<string>, texte: string): Set<string> {
-  const bloc = marquerBlocsHypotheses(segments).flatMap((h, k) => (h ? [segments[k]!] : []));
-  const tableau = lireTableau(bloc.join(""));
-  if (tableau === null) return new Set();
-  const cellules = new Set(
-    tableau.lignes.flatMap((l) =>
-      l.cellules.flatMap((c) =>
-        c !== null && c.unite.includes("€") ? [`${Math.abs(c.valeur)}|${c.unite}`] : [],
-      ),
-    ),
-  );
-  return new Set(
-    nombresComptes(texte)
-      .map((n) => n.valeur)
-      .filter((v) => cellules.has(v)),
   );
 }
 
