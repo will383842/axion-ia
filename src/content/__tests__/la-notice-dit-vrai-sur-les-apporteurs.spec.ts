@@ -297,6 +297,15 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(FR()).toMatch(/ni vendues ni cédées/);
   });
 
+  it("🔴 l'historique de visites : les deux usages ajoutés suivent les finalités (phrases accordées)", () => {
+    expect(FR() ?? "").toContain(
+      "Finalités : la sécurité de votre espace et l'aide que nous vous apportons pour y accéder. Cet historique nous sert aussi à savoir si vous avez pu lire, dans votre espace, une information sur vos données, et à améliorer les espaces personnels.",
+    );
+    expect(EN() ?? "").toContain(
+      "Purposes: the security of your space and the help we give you to access it. We also use this history to know whether you were able to read, in your space, information about your data, and to improve the personal spaces.",
+    );
+  });
+
   it("🔴 annonce l'envoi du contrat d'apporteur au CRM, parmi les destinataires (phrase acceptée)", () => {
     const fr = FR() ?? "";
     const en = EN() ?? "";
