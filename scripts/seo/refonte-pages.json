@@ -402,6 +402,9 @@
     },
     "departement": {
       "motif": "^/fr/implantations/departement/[^/]+$"
+    },
+    "catalogue": {
+      "exclu": "page éteinte, redirigée vers /fr/formations tant que la clé vaut ancienne"
     }
   }
 }
