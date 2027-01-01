@@ -95,12 +95,15 @@ export function KitImprimer({
   carte,
   flyers,
   erreur = false,
+  sansQuoi = false,
 }: {
   ctx: ContexteEspace;
   carte: DonneesCarte;
   flyers: DonneesFlyers;
   /** Le dossier compressé vient d'échouer (`?kit=erreur`). */
   erreur?: boolean;
+  /** L'écran en tiroirs range déjà les supports par personne : « À qui je donne quoi ? » sort du kit. */
+  sansQuoi?: boolean;
 }): React.JSX.Element {
   const telephone = flyers.personne !== null;
   const apparence = apparenceCarte(carte.contexteCarte, carte.accord);
@@ -180,38 +183,40 @@ export function KitImprimer({
         </div>
       </Bloc>
 
-      <div className="mt-6">
-        <Titre icone="clients" texte={T.quoi.titre} />
-        <ul className="mt-3 grid gap-3 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
-          {T.quoi.moments.map((m) => (
-            <li key={m.titre} className="flex min-w-0 flex-col">
-              <Bloc className="h-full">
-                <div className="grid h-full grid-cols-[6rem_minmax(0,1fr)] content-start gap-x-3 gap-y-2 min-[640px]:flex min-[640px]:flex-col">
-                  <div className="bg-sand row-span-2 flex flex-col items-center justify-center gap-2 self-start rounded-2xl p-2 min-[640px]:h-36 min-[640px]:flex-row min-[640px]:gap-3 min-[640px]:self-stretch">
-                    {m.cles.map((cle) => (
-                      <Vignette
-                        key={cle}
-                        cle={cle}
-                        flyers={flyers}
-                        className={
-                          cle === "carte" ? "w-full min-[640px]:w-32" : "w-16 min-[640px]:w-20"
-                        }
-                      />
-                    ))}
+      {sansQuoi ? null : (
+        <div className="mt-6">
+          <Titre icone="clients" texte={T.quoi.titre} />
+          <ul className="mt-3 grid gap-3 min-[640px]:grid-cols-2 min-[1100px]:grid-cols-3">
+            {T.quoi.moments.map((m) => (
+              <li key={m.titre} className="flex min-w-0 flex-col">
+                <Bloc className="h-full">
+                  <div className="grid h-full grid-cols-[6rem_minmax(0,1fr)] content-start gap-x-3 gap-y-2 min-[640px]:flex min-[640px]:flex-col">
+                    <div className="bg-sand row-span-2 flex flex-col items-center justify-center gap-2 self-start rounded-2xl p-2 min-[640px]:h-36 min-[640px]:flex-row min-[640px]:gap-3 min-[640px]:self-stretch">
+                      {m.cles.map((cle) => (
+                        <Vignette
+                          key={cle}
+                          cle={cle}
+                          flyers={flyers}
+                          className={
+                            cle === "carte" ? "w-full min-[640px]:w-32" : "w-16 min-[640px]:w-20"
+                          }
+                        />
+                      ))}
+                    </div>
+                    <h3 className="text-[20px] leading-snug font-extrabold">{m.titre}</h3>
+                    <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
+                      {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
+                    </p>
+                    <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
+                      {`«\u00a0${m.phrase}\u00a0»`}
+                    </blockquote>
                   </div>
-                  <h3 className="text-[20px] leading-snug font-extrabold">{m.titre}</h3>
-                  <p className="text-terracotta-deep text-[18px] leading-snug font-extrabold">
-                    {m.cles.map((c) => DOCUMENTS_KIT[c].nom).join(" + ")}
-                  </p>
-                  <blockquote className="bg-terracotta-soft col-span-2 mt-auto rounded-2xl p-3 text-[18px] leading-snug font-bold">
-                    {`«\u00a0${m.phrase}\u00a0»`}
-                  </blockquote>
-                </div>
-              </Bloc>
-            </li>
-          ))}
-        </ul>
-      </div>
+                </Bloc>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-6">
         <Titre icone="imprimer" texte={T.combien.titre} />

@@ -19,6 +19,10 @@ describe(`réglage Coolify ${CLE}`, () => {
     expect(lisibles.filter((c) => c === CLE)).toHaveLength(1);
   });
 
+  it("est éteint dans l'exemple d'environnement", () => {
+    expect(readFileSync(".env.example", "utf8")).toMatch(new RegExp(`^${CLE}=false$`, "m"));
+  });
+
   it("cible « site » seulement", () => {
     expect(siteSeul).toContain(CLE);
   });

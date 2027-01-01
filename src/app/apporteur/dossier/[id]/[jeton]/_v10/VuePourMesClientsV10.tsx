@@ -172,7 +172,7 @@ export async function VuePourMesClientsV10({
         guides={guides !== undefined}
         kit={
           kitImprimer && carte && flyers
-            ? KitImprimer({ ctx, carte, flyers, erreur: kitErreur })
+            ? KitImprimer({ ctx, carte, flyers, erreur: kitErreur, sansQuoi: true })
             : null
         }
         kitReseaux={kitReseaux ? { raison: kit ? null : KIT_RESEAUX.pasDeKit[kitRaison] } : null}

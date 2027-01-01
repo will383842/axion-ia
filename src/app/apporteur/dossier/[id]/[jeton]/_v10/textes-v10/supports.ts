@@ -113,6 +113,7 @@ export const TEXTES_SUPPORTS = {
       "premiere-rencontre": {
         titre: "Première rencontre",
         phrase: "Le catalogue, ma carte",
+        sansCatalogue: "Ma carte, un flyer",
         question: "Que lui laisser\u00a0?",
       },
       probleme: {

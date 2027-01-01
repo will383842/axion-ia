@@ -230,6 +230,27 @@ describe("la liste", () => {
     expect(texte(h)).toContain("Mon kit à imprimer");
     expect(h).toContain("data-kit-imprimer");
     expect(h.match(/id="bien-imprimer"/g)).toHaveLength(1);
+    expect(texte(h)).not.toContain("À qui je donne quoi");
+    // Le reste du kit est là.
+    expect(texte(h)).toContain("Combien en commander");
+    expect(texte(h)).toContain("Je commande");
+    // Réglage des tiroirs éteint : le kit garde sa section.
+    delete process.env.APPORTEUR_SUPPORTS_TIROIRS_ENABLED;
+    expect(
+      renderToStaticMarkup(
+        await Page({
+          params: Promise.resolve({ id: ID, jeton: `jeton-${ID}` }),
+          searchParams: Promise.resolve({}),
+        }),
+      ),
+    ).toContain("À qui je donne quoi");
+  });
+
+  it("sans catalogue, « Première rencontre » ne l'annonce pas", async () => {
+    delete process.env.APPORTEUR_CATALOGUE_2027_ENABLED;
+    const t = texte(await rendre());
+    expect(t).toContain("Première rencontre Ma carte, un flyer Que lui laisser");
+    expect(t).not.toContain("Le catalogue, ma carte");
   });
 });
 

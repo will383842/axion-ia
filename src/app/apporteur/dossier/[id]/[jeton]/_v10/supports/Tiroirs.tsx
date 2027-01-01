@@ -240,6 +240,11 @@ export function Tiroirs({
       >
         {tiroirs.map((t) => {
           const textes = T.tiroirs.liste[t.cle];
+          // Le tiroir n'annonce jamais un catalogue qui n'est pas là.
+          const phrase =
+            "sansCatalogue" in textes && !t.supports.some((s) => s.genre === "catalogue")
+              ? textes.sansCatalogue
+              : textes.phrase;
           const { fond, icone } = HABILLAGE[t.cle];
           const [premier] = t.supports;
           // « Après la Journée IA » ouvre tout de suite son support.
@@ -259,7 +264,7 @@ export function Tiroirs({
                   <span className="block text-[22px] leading-snug font-extrabold">
                     {textes.titre}
                   </span>
-                  <span className="block text-[18px] leading-snug">{textes.phrase}</span>
+                  <span className="block text-[18px] leading-snug">{phrase}</span>
                   {textes.question ? (
                     <span className="mt-1 block text-[18px] leading-snug font-extrabold">
                       {textes.question}
