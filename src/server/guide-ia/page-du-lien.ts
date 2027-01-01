@@ -122,12 +122,12 @@ export function pageErreurLien(erreur: ErreurLien, locale: LangueLien): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>${echapper(t.titre)} · Axion-IA</title>
+<title>${echapper(t.titre)} · Axion-IA.com</title>
 <style>
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#faf7f2;color:#2b2320}
+body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#faf8f3;color:#1a1815}
 main{max-width:34rem;margin:0 auto;padding:3rem 1.25rem}
-p{font-size:1.05rem;line-height:1.6;margin:0 0 1.5rem;color:#4a403b}
-a{color:#1f4e8c}
+p{font-size:1.05rem;line-height:1.6;margin:0 0 1.5rem;color:#524b41}
+a{color:#8c3010}
 </style>
 </head>
 <body>
@@ -166,15 +166,15 @@ export function pageDuLien(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>${echapper(t.titre)} · Axion-IA</title>
+<title>${echapper(t.titre)} · Axion-IA.com</title>
 <style>
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#faf7f2;color:#2b2320}
+body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#faf8f3;color:#1a1815}
 main{max-width:34rem;margin:0 auto;padding:3rem 1.25rem}
 h1{font-size:1.6rem;line-height:1.25;margin:0 0 1rem}
-p{font-size:1.05rem;line-height:1.6;margin:0 0 1.5rem;color:#4a403b}
-button{font:inherit;font-weight:700;font-size:1.05rem;min-height:44px;padding:.85rem 1.6rem;border:0;border-radius:999px;background:#c24a1b;color:#fff;cursor:pointer}
-button:focus-visible{outline:3px solid #1f4e8c;outline-offset:3px}
-a{color:#1f4e8c}
+p{font-size:1.05rem;line-height:1.6;margin:0 0 1.5rem;color:#524b41}
+button{font:inherit;font-weight:700;font-size:1.05rem;min-height:44px;padding:.85rem 1.6rem;border:0;border-radius:999px;background:#b23f16;color:#fff;cursor:pointer}
+button:focus-visible{outline:3px solid #2a2520;outline-offset:3px}
+a{color:#8c3010}
 .pied{margin-top:2.5rem;font-size:.95rem}
 </style>
 </head>

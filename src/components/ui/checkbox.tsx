@@ -22,8 +22,8 @@ export const Checkbox = React.forwardRef<
         "relative grid h-6 w-6 shrink-0 place-items-center",
         // Visuel 18×18 px via pseudo-content sur Root (border + état coché).
         "before:absolute before:inset-1 before:rounded-xs before:border before:border-border before:transition",
-        "data-[state=checked]:before:bg-primary data-[state=checked]:before:border-primary",
-        "focus-visible:ring-primary focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none rounded-xs",
+        "data-[state=checked]:before:bg-terracotta data-[state=checked]:before:border-terracotta",
+        "focus-visible:ring-terracotta focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none rounded-xs",
         "disabled:cursor-not-allowed disabled:opacity-50",
         "peer",
         className,
