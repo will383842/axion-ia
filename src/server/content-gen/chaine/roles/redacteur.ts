@@ -56,6 +56,7 @@ import {
   cleAdmise,
   refuseLAdmission,
 } from "./chiffres-admis";
+import { LIEU_DU_TITRE_ABSENT, lieuDuTitre, nommeLeLieu } from "./lieu-du-titre";
 import {
   compterMotsContenu,
   motsSignificatifs,
@@ -246,6 +247,8 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
     contexte: string = texte,
     admis?: ReadonlySet<string>,
     calcules?: ReadonlySet<string>,
+    /** Hors bloc seulement : adresses des liens du texte, dont le contexte est le texte AFFICHÉ. */
+    liens: ReadonlyArray<string> = [],
   ) => {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
@@ -275,7 +278,9 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
       const cite =
         html === null
           ? proprietaires.some(
-              (f) => f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase()),
+              (f) =>
+                liens.includes(f.url) ||
+                (f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase())),
             )
           : proprietaires.some((f) => html.includes(f.url));
       if (!cite) {
@@ -354,12 +359,22 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   sections.forEach((s, i) => signalerCoupe(raisonSectionCoupee(s), i));
 
   // Réponse directe.
-  const motsDirect = compterMotsContenu(a.directAnswer);
+  const motsDirect = compterMotsContenu(sansBalises(a.directAnswer));
   if (motsDirect < 40 || motsDirect > 60) {
     pb.push({
       section: "directAnswer",
       probleme: "reponse_directe_longueur",
       attendu: "40 à 60 mots, vise 50",
+    });
+  }
+
+  const ville = lieuDuTitre(e.structure.h1);
+  const affiche = sansBalises(texteDeLArticle(a).join(" "));
+  if (ville !== null && !nommeLeLieu(affiche, ville)) {
+    pb.push({
+      section: "directAnswer",
+      probleme: LIEU_DU_TITRE_ABSENT,
+      attendu: `Nommer « ${ville} » dans l'introduction et dire en une phrase concrète ce que cela change pour le lecteur, sans chiffre ni fait inventé`,
     });
   }
 
@@ -406,8 +421,14 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
     for (const d of controlerChiffres(texte, html, texte, admis, calcules))
       pb.push({ section, ...d });
   };
-  verifierSegment(a.directAnswer, null, "directAnswer");
-  for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
+  // Réponse directe et FAQ : le texte affiché est lu, les liens sont passés à part.
+  const verifierHorsBloc = (brut: string, section: "directAnswer" | "faq") => {
+    const texte = sansBalises(brut);
+    for (const d of controlerChiffres(texte, null, texte, undefined, undefined, hrefsDe(brut)))
+      pb.push({ section, ...d });
+  };
+  verifierHorsBloc(a.directAnswer, "directAnswer");
+  for (const f of a.faq) verifierHorsBloc(`${f.question} ${f.answer}`, "faq");
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
@@ -435,7 +456,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {
-    const n = compterMotsContenu(f.answer);
+    const n = compterMotsContenu(sansBalises(f.answer));
     if (n < 25 || n > 200)
       pb.push({
         section: "faq",
@@ -528,11 +549,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       });
     }
   });
-  controlerForme(a.directAnswer, a.directAnswer, "directAnswer");
+  controlerForme(a.directAnswer, sansBalises(a.directAnswer), "directAnswer");
   controlerForme(avant, sansBalises(avant), "global");
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
-  for (const f of a.faq)
-    controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  for (const f of a.faq) {
+    const brut = `${f.question} ${f.answer}`;
+    controlerForme(brut, sansBalises(brut), "faq");
+  }
   // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
   const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
   if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
@@ -547,7 +570,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   const total =
     motsDirect +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0);
+    compterMotsContenu(sansBalises(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")));
   const { min, max } = e.structure.fourchetteMots;
   if (total < min || total > max) {
     pb.push({

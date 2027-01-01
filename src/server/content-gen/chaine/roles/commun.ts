@@ -14,6 +14,7 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
+import { LIEU_DU_TITRE_ABSENT } from "./lieu-du-titre";
 import { z, type ZodType, type ZodTypeAny, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { CONSIGNE_DONNEES, encadrerDonnees } from "../../textes-lus/encadrement";
@@ -1268,5 +1269,8 @@ export function trierCorrections(
       aRelire.push(c);
     else aAppliquer.push(c);
   }
+  // Le lieu du titre ne paie jamais un appel à lui seul : il part avec une réécriture déjà prévue.
+  if (aAppliquer.every((c) => c.probleme === LIEU_DU_TITRE_ABSENT))
+    aRelire.push(...aAppliquer.splice(0));
   return { aAppliquer, aRelire };
 }

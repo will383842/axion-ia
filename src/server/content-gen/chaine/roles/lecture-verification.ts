@@ -108,13 +108,13 @@ export function lirePhrases(e: TexteLu): {
     ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s, admise);
     for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
   };
-  ajouter(e.directAnswer, "directAnswer");
+  ajouter(sansBalises(e.directAnswer), "directAnswer");
   const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
   ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
   positions.forEach((d, i) =>
     ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
-  for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
+  for (const f of e.faq) ajouter(sansBalises(`${f.question} ${f.answer}`), "faq");
   return { verifiables: sortie, hypotheses, reste, admises };
 }
 

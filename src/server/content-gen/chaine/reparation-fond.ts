@@ -111,6 +111,9 @@ const RENVOI =
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
   /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|les\s+deux(?=\s*(?:[^\s\p{L}\p{N}]|$)|\s+(?:\p{L}+ent|ont|sont|vont|font|se|ne|y|en|aussi)(?![\p{L}])|\s+[ns]['’])|tou(?:s|tes)\s+deux|l(?:['’]|&apos;)\s*une?\s+et\s+l(?:['’]|&apos;)\s*autre|ces\s+derni(?:ers|ères)|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+/** En tête, au besoin après « Vérifiez », « Pour », « Avant »… : désigne ce qui vient d'être dit. */
+const DESIGNE_EN_TETE =
+  /^[«"“(\s]*(?:(?:\p{L}+ez|pour|sur|avec|dans|avant|après|sous|à|en|de|selon)\s+){0,2}(?:ce|cet|cette|ces)\s+(?:points?|règles?|durées?|obligations?|délais?|chiffres?|textes?|seuils?|taux|montants?|échéances?|dates?|conditions?|exigences?|dispositions?|mesures?|exceptions?|périodes?|limites?|étapes?|critères?|principes?|calculs?|résultats?)(?![\p{L}])/iu;
 /** « Selon la même source », « D'après ce rapport » : reprise d'une attribution. */
 const REPRISE_D_ATTRIBUTION =
   /^[«"“(\s]*(?:toujours\s+)?(?:selon|d['’]après)\s+(?:ce|cet|cette|ces|la\s+même|le\s+même|les\s+mêmes)(?![\p{L}])/iu;
@@ -168,12 +171,15 @@ interface Suite {
   coupee: boolean;
   /** Cette phrase retirée est dans un paragraphe précédent : la reprise doit être explicite. */
   autreBloc: boolean;
+  /** Un texte non lu (tableau, hypothèses) sépare la phrase retirée de la suivante. */
+  separee: boolean;
   readonly retirees: string[];
   readonly restantes: string[];
 }
 const nouvelleSuite = (): Suite => ({
   coupee: false,
   autreBloc: false,
+  separee: false,
   retirees: [],
   restantes: [],
 });
@@ -239,6 +245,22 @@ const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
   memeSansAntecedent(suite, texte) ||
   renvoiPerdu(suite, texte);
 
+/** La phrase désigne, en tête, ce que disait la phrase retirée JUSTE avant. */
+const designeLaRetiree = (suite: Suite, texte: string): boolean =>
+  suite.coupee && !suite.separee && DESIGNE_EN_TETE.test(texte);
+
+/** Sans chiffre, source, ni étape de liste : elle peut partir avec ce qu'elle désigne. */
+const peutPartir = (e: EntreeRedaction, phrase: string, puce: boolean): boolean => {
+  const texte = sansBalises(phrase);
+  return (
+    !puce &&
+    !/\p{Nd}/u.test(texte) &&
+    nombresDe(texte).length === 0 &&
+    hrefsDe(phrase).length === 0 &&
+    !attribueAUnOrganisme(e, texte, [])
+  );
+};
+
 const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
 
 interface Contexte {
@@ -284,25 +306,30 @@ function nettoyer(
   /** Chiffres de l'exemple de la même section (`chiffres-admis.ts`). */
   admis?: ReadonlySet<string>,
   suite: Suite = nouvelleSuite(),
+  /** Le bloc est une puce (`<li>`). */
+  puce = false,
 ): string {
   const gardees: string[] = [];
   let change = false;
-  // Contexte du contrôle : le texte du bloc entier, comme dans `analyserArticle`.
-  const contexte = html === null ? citation : sansBalises(html);
+  // Contexte du contrôle : le texte affiché du bloc entier, comme dans `analyserArticle`.
+  const contexte = sansBalises(html ?? citation);
+  const liens = html === null ? hrefsDe(citation) : [];
   let precedenteRetiree = false;
   if (suite.coupee) suite.autreBloc = true;
   const toutes = phrasesDe(contenu);
   for (const [i, phrase] of toutes.entries()) {
     const texte = sansBalises(phrase);
-    const chiffres = x.chiffres(texte, html, contexte, admis);
+    const chiffres = x.chiffres(texte, html, contexte, admis, undefined, liens);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
     const reprise: boolean =
       (precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte))) ||
-      orpheline(x.e, suite, texte);
+      orpheline(x.e, suite, texte) ||
+      (designeLaRetiree(suite, texte) && peutPartir(x.e, phrase, puce));
     precedenteRetiree = false;
     const garder = () => {
       suite.coupee = false;
+      suite.separee = false;
       suite.restantes.push(texte);
     };
     if (vise === null && chiffres.length === 0 && mauvais.length === 0 && !reprise) {
@@ -387,6 +414,7 @@ function nettoyer(
     const seule = x.sansReprise?.has(cleDe(section, texte)) === true;
     suite.coupee = !seule;
     suite.autreBloc = false;
+    suite.separee = false;
     if (!seule) suite.retirees.push(texte);
   }
   return change ? gardees.join(" ").trim() : contenu;
@@ -409,7 +437,10 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
       profondeurTable +=
         (seg.match(/<table(?=[\s>])/gi)?.length ?? 0) - (seg.match(/<\/table>/gi)?.length ?? 0);
       const bloc = /^<(p|li)(\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
-      if (!bloc || hypotheses[k]) return seg;
+      if (!bloc || hypotheses[k]) {
+        if (!estVide(seg)) suite.separee = true;
+        return seg;
+      }
       const [entier, balise, attrs, contenu] = bloc as unknown as [
         string,
         string,
@@ -418,7 +449,8 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
       ];
       // La liste ouvre après le bloc, dans le même segment (`segmenter` coupe avant `<li>`).
       const avantListe = /^(?:\s|<!--[\s\S]*?-->)*<(?:ul|ol)[\s>]/i.test(seg.slice(entier.length));
-      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses, suite);
+      const puce = balise.toLowerCase() === "li";
+      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses, suite, puce);
       if (propre === (contenu ?? "")) return seg;
       if (dansTable) throw new Renoncer("le défaut est dans un tableau");
       if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");
@@ -429,9 +461,9 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
 
 function mots(a: ArticleRedige): number {
   return (
-    compterMotsContenu(a.directAnswer) +
+    compterMotsContenu(sansBalises(a.directAnswer)) +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0)
+    compterMotsContenu(sansBalises(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")))
   );
 }
 
@@ -441,7 +473,14 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
   for (const f of a.faq) {
     const tout = `${f.question} ${f.answer}`;
     const fautive =
-      x.chiffres(f.question, null, tout).length > 0 ||
+      x.chiffres(
+        sansBalises(f.question),
+        null,
+        sansBalises(tout),
+        undefined,
+        undefined,
+        hrefsDe(tout),
+      ).length > 0 ||
       (x.viser?.(f.question, "faq") ?? null) !== null ||
       hrefsDe(f.question).some((h) => !x.lienPermis(h));
     const cleQuestion = cleDe("faq", f.question);
@@ -485,14 +524,15 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
 
 /** Phrases de texte suivi de l'article, groupées par fragment ; `titre` : un intertitre les sépare. */
 function fragmentsDe(a: ArticleRedige) {
-  type Lue = { texte: string; titre: boolean; debut: boolean };
+  type Lue = { texte: string; titre: boolean; debut: boolean; horsLecture?: boolean };
   const lire = (html: string): Lue[] =>
     phrasesDe(html).map((p, i) => ({ texte: sansBalises(p), titre: false, debut: i === 0 }));
   const fragment = (html: string): Lue[] =>
     segmenter(html).flatMap((seg) => {
       if (/^<h[23](?=[\s>])/i.test(seg)) return [{ texte: "", titre: true, debut: true }];
       const bloc = /^<(p|li)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/i.exec(seg);
-      return bloc ? lire(bloc[2] ?? "") : [];
+      if (bloc) return lire(bloc[2] ?? "");
+      return estVide(seg) ? [] : [{ texte: "", titre: false, debut: true, horsLecture: true }];
     });
   const { avant, sections } = decouperSections(a.bodyHtml);
   return [
@@ -515,16 +555,20 @@ function lesOrphelines(
   const orphelines: Array<{ section: Correction["section"]; texte: string }> = [];
   for (const { section, phrases: lues } of fragmentsDe(avant)) {
     const suite = nouvelleSuite();
-    for (const { texte, titre, debut } of lues) {
-      if (titre) suite.coupee = false;
+    for (const { texte, titre, debut, horsLecture } of lues) {
+      if (horsLecture) suite.separee = true;
+      else if (titre) suite.coupee = false;
       else if (partis.has(cleDe(section, texte))) {
         suite.coupee = true;
         suite.autreBloc = false;
+        suite.separee = false;
         suite.retirees.push(texte);
       } else {
         if (debut && suite.coupee) suite.autreBloc = true;
-        if (orpheline(e, suite, texte)) orphelines.push({ section, texte });
+        if (orpheline(e, suite, texte) || designeLaRetiree(suite, texte))
+          orphelines.push({ section, texte });
         suite.coupee = false;
+        suite.separee = false;
         suite.restantes.push(texte);
       }
     }

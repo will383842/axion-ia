@@ -809,7 +809,11 @@ export function metaDescriptionDepuis(directAnswer: string): string {
   // Recopié de META_LENGTH : l'orchestrateur est pur (C10).
   const min = 110;
   const max = 160;
-  const texte = directAnswer.replace(/\s+/g, " ").trim();
+  // Les balises ne sont ni comptées ni recopiées dans la méta.
+  const texte = directAnswer
+    .replace(/<[^<>]*>/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const fin = /[.!?…»)"”]$/;
   if (texte.length <= max) return fin.test(texte) || texte.length === 0 ? texte : `${texte}.`;
   // Fin de phrase : ponctuation suivie d'une espace. Ne comptent pas « M. Durand » (abréviations),

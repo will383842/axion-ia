@@ -116,7 +116,7 @@ export function controlerSeo(e: EntreeSeo): ConstatSeo[] {
   const constats: ConstatSeo[] = [];
   const corpsTexte = sansBalises(article.bodyHtml);
   const faqTexte = article.faq.map((f) => `${f.question} ${f.answer}`).join(" ");
-  const toutTexte = `${article.directAnswer} ${corpsTexte} ${faqTexte}`;
+  const toutTexte = `${sansBalises(article.directAnswer)} ${corpsTexte} ${sansBalises(faqTexte)}`;
 
   if (!presenceMotCle(sansBalises(article.directAnswer), e.motCle)) {
     constats.push({
