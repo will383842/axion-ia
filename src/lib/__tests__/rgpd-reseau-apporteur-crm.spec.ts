@@ -2,9 +2,10 @@
  * @vitest-environment node
  * Fiche CRM7 : l'export art. 15 de l'apporteur dit que le CRM possède une fiche sur lui.
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+import { MENTION_PUBLIEE } from "@/server/crm-sync/config";
 const h = vi.hoisted(() => ({ fiche: vi.fn(), crm: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
@@ -238,6 +239,13 @@ describe("export apporteur : sa fiche dans le CRM", () => {
 });
 
 describe("copie de droit : prénom et nom dits tels qu'ils sont", () => {
+  // Les réglages de noms sont essayés comme après la mise à jour de la mention.
+  beforeEach(() => {
+    MENTION_PUBLIEE.noms = true;
+  });
+  afterEach(() => {
+    MENTION_PUBLIEE.noms = false;
+  });
   const etapes = () => {
     for (const v of ["", "_RESEAU", "_RESEAU_ETAPES", "_RESEAU_EMPREINTES"])
       vi.stubEnv(`CRM_SYNC${v}_ENABLED`, "true");

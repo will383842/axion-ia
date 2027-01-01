@@ -182,6 +182,23 @@ describe("Mon compte V10 : les cartes", () => {
     expect(html).not.toContain("/fr/politique-confidentialite");
   });
 
+  it("dit ce que notre logiciel de suivi (CRM) reçoit, sans case ni alerte, équipe comprise", async () => {
+    for (const ctx of [undefined, CTX_CONSOLE]) {
+      const html = await rendre(ctx);
+      const bloc = html.slice(html.indexOf('data-rgpd="crm"'));
+      expect(texte(bloc)).toContain("Votre contrat et notre logiciel de suivi");
+      expect(texte(bloc)).toContain("votre type d’activité (particulier ou société)");
+      expect(texte(bloc)).toContain("jamais l’adresse elle-même");
+    }
+  });
+
+  it("le lien vers la politique ne donne jamais l'adresse de l'espace (aucun Referer)", async () => {
+    const lien =
+      /<a[^>]*href="\/fr\/politique-confidentialite"[^>]*>/.exec(await rendre())?.[0] ?? "";
+    expect(lien).toContain('referrerPolicy="no-referrer"');
+    expect(lien).toContain('rel="noreferrer noopener"');
+  });
+
   it("V-18 : « Ma photo » mène à l'écran photo, « Ma page » reste à Ma page", async () => {
     const html = await rendre();
     expect(html).toContain(`href="${BASE}/photo"`);
