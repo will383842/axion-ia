@@ -208,16 +208,8 @@ const PAGES_ADMIN = [
     label: "/content-gen/geo/batches",
   },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches/new?ancien=1`,
-    label: "content-gen · geo · batches · new",
-  },
-  {
     path: `/fr/${ADMIN_PREFIX}/content-gen/geo/coverage-table`,
     label: "content-gen · geo · coverage-table",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/history?ancien=1`,
-    label: "/content-gen/geo/history",
   },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images?ancien=1`,
@@ -244,7 +236,6 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/news`, label: "/content-gen/news" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/observatoire`, label: "/content-gen/observatoire" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/onboarding`, label: "/content-gen/onboarding" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/orchestrator`, label: "/content-gen/orchestrator" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/orchestrator/adhoc`,
     label: "content-gen · orchestrator · adhoc",
@@ -484,6 +475,15 @@ const PAGES_CONTENUS = [
   "/reglages/phrases",
 ];
 
+// Anciennes adresses qui ne sont que des renvois : leur page ne se mesure pas, on vérifie où elles
+// mènent. Les arrivées sont mesurées plus haut (`?ancien=1`) et dans PAGES_CONTENUS.
+// Le fragment est facultatif : le renvoi suivi par le navigateur ne le garde pas toujours.
+const RENVOIS = [
+  { depuis: "orchestrator", vers: /\/contenus$/ },
+  { depuis: "geo/batches/new?ancien=1", vers: /\/contenus\/campagnes\?nouvelle=1(#nouvelle)?$/ },
+  { depuis: "geo/history?ancien=1", vers: /\/contenus\/campagnes$/ },
+];
+
 test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
   // 🔴 2026-08-22 — UN DÉLAI PLUS LONG QUE SON BUDGET NE PEUT JAMAIS EXPIRER.
   //
@@ -638,6 +638,16 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
           mineures.map((v) => ({ id: v.id, impact: v.impact })),
         );
       }
+    });
+  }
+
+  for (const { depuis, vers } of RENVOIS) {
+    test(`renvoi content-gen/${depuis} — arrive dans la console contenus @a11y-admin`, async () => {
+      const page = pagePartagee;
+      await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/${depuis}`);
+      // L'adresse finale exacte : `/login` ne peut pas y correspondre.
+      await expect(page).toHaveURL(vers, { timeout: 15_000 });
+      await expect(page.locator(".cc-app h1").first()).toBeVisible();
     });
   }
 
