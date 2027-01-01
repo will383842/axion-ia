@@ -45,6 +45,8 @@ export type EntreeEdition = EntreeRedaction & {
   readonly avis?: ReadonlyArray<Correction>;
   /** Avis « à nuancer » du vérificateur : phrases à ramener à la source, avec ce même appel. */
   readonly nuances?: ReadonlyArray<Correction>;
+  /** Phrases déjà corrigées sur la source avant cet appel : recopiées, jamais reformulées. */
+  readonly figees?: ReadonlyArray<string>;
 };
 
 export type { MotifRejetEdition, RejetPartiel };
@@ -94,6 +96,10 @@ export const SYSTEM_EDITEUR = [
 const CONSIGNE_NUANCES =
   "Exception à « ne change pas le fond » : ramène chaque phrase du bloc « phrases-a-ramener-a-la-source » à ce que dit l'extrait ou le dossier fourni avec elle, sans rien ajouter, en gardant ses nombres et ses liens. Tu peux en retirer une année que la source ne soutient pas (jamais celle d'un nom de norme), sans ajouter aucun nombre. Si rien ne la soutient et qu'elle n'a ni nombre ni lien, supprime-la.";
 
+/** Ajoutée seulement si des phrases viennent d'être corrigées : la fusion refuse de les changer. */
+const CONSIGNE_FIGEES =
+  "Recopie à l'identique, à leur place, les phrases du bloc « phrases-a-recopier » : elles viennent d'être corrigées sur leur source.";
+
 /** Ajoutée seulement si l'avis vise le calcul d'un exemple fictif : la fusion l'admet alors. */
 export const CONSIGNE_CALCUL =
   "Exception, dans l'exemple annoncé fictif seulement : quand l'avis-du-lecteur demande de corriger un calcul ou une hypothèse (coût de la solution oublié, arrondi, années suivantes), fais-le : complète le paragraphe « Hypothèses de calcul : », recalcule le tableau et le gain, et laisse le texte cohérent. Ne change aucun chiffre sourcé ou hors de l'exemple, et n'ajoute aucun fait.";
@@ -127,6 +133,7 @@ export async function editerForme(
       [
         SYSTEM_EDITEUR,
         ...(e.nuances?.length ? [CONSIGNE_NUANCES] : []),
+        ...(e.figees?.length ? [CONSIGNE_FIGEES] : []),
         ...(sectionsDeCalcul(e.avis, article).size > 0 ? [CONSIGNE_CALCUL] : []),
       ].join("\n\n"),
       e.consignes,
@@ -149,6 +156,7 @@ export async function editerForme(
       ...(e.nuances?.length
         ? [encadrerDonnees("phrases-a-ramener-a-la-source", blocNuances(e))]
         : []),
+      ...(e.figees?.length ? [encadrerDonnees("phrases-a-recopier", e.figees.join("\n"))] : []),
       `Plan à respecter : ${e.structure.planHn.map((p) => p.intitule).join(" / ")}`,
       `Liens internes permis : ${e.structure.liensInternes.join(", ") || "(aucun)"}`,
     ].join("\n\n"),
