@@ -56,6 +56,7 @@ import {
   desactiverSiGardeNonRemplie,
   messageRefusActivation,
 } from "@/server/qualiopi/formateurs-independants/activation";
+import { suivreAdresseFormateur } from "@/server/ressources/suivre-adresse-formateur";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -362,6 +363,21 @@ export async function createTrainerAction(
   }
 }
 
+function fermerLiensConnexionEnAttente(trainerId: string) {
+  return prisma.formateurMagicLink.updateMany({
+    where: { trainerId, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+}
+
+/** Journal sans adresse ni jeton ; n'interrompt pas l'enregistrement de la fiche. */
+function journaliserLiensNonFermes(trainerId: string, err: unknown): void {
+  console.error(
+    `[qualiopi:formateur] liens de connexion en attente non fermés pour ${trainerId}`,
+    err instanceof Error ? err.name : "erreur",
+  );
+}
+
 /**
  * Met à jour les champs éditoriaux d'un formateur.
  *
@@ -417,6 +433,28 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
     session,
   });
   if (!email.ok) return { error: email.error };
+
+  // Les autres formateurs (salarié, dirigeant) : même règle que pour un indépendant.
+  // Les liens de connexion en attente tombent AVANT l'écriture ; un échec refuse.
+  let adresseAutreChangee = false;
+  if (fields.email !== undefined && email.changement === null) {
+    let avant: { email: string } | null;
+    try {
+      avant = await prisma.trainer.findUnique({ where: { id }, select: { email: true } });
+    } catch {
+      return { error: "Erreur lors de la lecture du formateur." };
+    }
+    // Fiche introuvable : l'écriture échouera d'elle-même.
+    adresseAutreChangee =
+      avant !== null && avant.email.trim().toLowerCase() !== fields.email.trim().toLowerCase();
+    if (adresseAutreChangee) {
+      try {
+        await fermerLiensConnexionEnAttente(id);
+      } catch {
+        return { error: "Erreur lors de la fermeture des liens de connexion." };
+      }
+    }
+  }
 
   try {
     // V1-A-8 — avec un changement d'adresse, une seule transaction : adresse, liens du
@@ -481,6 +519,20 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
       session,
     });
     await apresChangementEmail(id, email.changement);
+    if (adresseAutreChangee) {
+      // Second passage : un lien demandé par l'ancienne adresse entre la fermeture et
+      // l'écriture. L'adresse est déjà changée : un échec est seulement journalisé.
+      try {
+        await fermerLiensConnexionEnAttente(id);
+      } catch (err) {
+        journaliserLiensNonFermes(id, err);
+      }
+    }
+    // L'annuaire de l'espace ressources suit l'adresse, quel que soit le statut. Appelé même
+    // sans changement : un report raté se rattrape au réenregistrement de la fiche.
+    if (fields.email !== undefined) {
+      await suivreAdresseFormateur(id, fields.email);
+    }
     const aRenvoyer = piecesARenvoyer > 0 ? { piecesARenvoyer } : {};
 
     if (devientSousTraitant) {

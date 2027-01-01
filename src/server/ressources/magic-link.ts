@@ -24,9 +24,10 @@ export async function createRessourcesMagicLink(
 ): Promise<string> {
   const token = await signMagicToken({ scope: "ressources_login", resourceId: recipientId });
   const tokenHash = await sha256Hex(token);
-  // Purge opportuniste des liens consommés/expirés de ce destinataire.
+  // Purge opportuniste des seules lignes EXPIRÉES de ce destinataire. Une ligne utilisée non
+  // expirée reste : la table porte aussi les sessions fermées, que la garde doit lire.
   await prisma.ressourcesMagicLink.deleteMany({
-    where: { recipientId, OR: [{ usedAt: { not: null } }, { expiresAt: { lt: new Date() } }] },
+    where: { recipientId, expiresAt: { lt: new Date() } },
   });
   await prisma.ressourcesMagicLink.create({
     data: {
@@ -37,6 +38,21 @@ export async function createRessourcesMagicLink(
     },
   });
   return token;
+}
+
+/**
+ * Le lien est-il encore utilisable ? Lecture SEULE : rien n'est écrit. Sert à la page
+ * affichée à l'ouverture du lien (GET) ; la consommation reste au clic.
+ */
+export async function ressourcesMagicLinkUtilisable(token: string): Promise<boolean> {
+  const verified = await verifyMagicToken(token, { scope: "ressources_login" });
+  if (!verified.ok) return false;
+  const tokenHash = await sha256Hex(token);
+  const lien = await prisma.ressourcesMagicLink.findFirst({
+    where: { tokenHash, usedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true },
+  });
+  return lien !== null;
 }
 
 /** Consomme un lien (signature + expiration + usage unique atomique). */

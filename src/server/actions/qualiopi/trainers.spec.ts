@@ -26,6 +26,14 @@ const mockHabilitationCreateMany = vi.fn();
 // Par défaut, toute formation demandée est réputée exister : les tests
 // historiques décrivent un catalogue sain, et c'est le cas nominal.
 const mockFormationFindMany = vi.fn();
+const mockLienUpdateMany = vi.fn();
+const mockSuivreAdresse = vi.fn();
+const mockAnnuaireFindMany = vi.fn();
+const mockAnnuaireUpdateMany = vi.fn();
+
+vi.mock("@/server/ressources/suivre-adresse-formateur", () => ({
+  suivreAdresseFormateur: (...a: unknown[]) => mockSuivreAdresse(...a),
+}));
 
 vi.mock("@/lib/prisma", () => {
   const sessionFormateur = {
@@ -62,9 +70,20 @@ vi.mock("@/lib/prisma", () => {
       formation: {
         findMany: (...args: unknown[]) => mockFormationFindMany(...args),
       },
+      formateurMagicLink: {
+        updateMany: (...args: unknown[]) => mockLienUpdateMany(...args),
+      },
       sessionFormateur,
       trainerHabilitation,
-      $transaction: async (cb: (t: typeof tx) => unknown) => cb(tx),
+      documentRecipient: {
+        findMany: (...args: unknown[]) => mockAnnuaireFindMany(...args),
+        findFirst: async () => null,
+        updateMany: (...args: unknown[]) => mockAnnuaireUpdateMany(...args),
+      },
+      ressourcesMagicLink: { updateMany: async () => ({ count: 0 }) },
+      // Forme « tableau » : le report d'annuaire ; forme « fonction » : la fiche.
+      $transaction: async (cb: ((t: typeof tx) => unknown) | Promise<unknown>[]) =>
+        Array.isArray(cb) ? Promise.all(cb) : cb(tx),
     },
   };
 });
@@ -94,6 +113,14 @@ vi.mock("@/server/qualiopi/trainers/documents", () => ({
   getTrainerConformite: (...a: unknown[]) => mockGetTrainerConformite(...a),
 }));
 
+// Base simulée sans la table des traces (même choix que `trainers-email-c4.spec.ts`).
+vi.mock("@/server/email-manuel/trace-effacement", () => ({
+  preparerTraceRemplacement: async () => [],
+  ecrireTrace: async () => {},
+  operationsTrace: () => [],
+  ErreurTraceAdresse: class extends Error {},
+}));
+
 import {
   createTrainerAction,
   setTrainerHabilitationsAction,
@@ -110,6 +137,8 @@ const SESSION_ID = "33333333-3333-3333-3333-333333333333";
 
 beforeEach(() => {
   mockCreate.mockReset();
+  mockLienUpdateMany.mockReset();
+  mockSuivreAdresse.mockReset();
   mockUpdate.mockReset();
   mockTrainerFindUnique.mockReset();
   mockSessionFindUnique.mockReset();
@@ -825,5 +854,105 @@ describe("updateTrainerAction — début de collaboration", () => {
     });
     expect(r).toHaveProperty("error");
     expect(mockUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe("updateTrainerAction — adresse changée (salarié)", () => {
+  beforeEach(() => {
+    mockTrainerFindUnique.mockResolvedValue({
+      statut: "salarie",
+      email: "camille@exemple.test",
+      prenom: "Camille",
+    });
+    mockUpdate.mockResolvedValue({ id: TRAINER_ID });
+    mockLienUpdateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it("annule les liens de connexion en attente", async () => {
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(mockLienUpdateMany).toHaveBeenCalledWith({
+      where: { trainerId: TRAINER_ID, usedAt: null },
+      data: { usedAt: expect.any(Date) },
+    });
+  });
+
+  it("l'annuaire de l'espace ressources suit la nouvelle adresse", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(mockSuivreAdresse).toHaveBeenCalledWith(TRAINER_ID, "nouvelle@exemple.test");
+  });
+
+  it("adresse identique (à la casse près) : aucun lien touché, l'annuaire est revérifié", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "Camille@Exemple.test" });
+    expect(mockLienUpdateMany).not.toHaveBeenCalled();
+    expect(mockSuivreAdresse).toHaveBeenCalledWith(TRAINER_ID, "Camille@Exemple.test");
+  });
+
+  it("panne puis réenregistrement : l'annuaire est à jour", async () => {
+    const reel = await vi.importActual<
+      typeof import("@/server/ressources/suivre-adresse-formateur")
+    >("@/server/ressources/suivre-adresse-formateur");
+    mockSuivreAdresse.mockImplementation((id: string, adresse: string) =>
+      reel.suivreAdresseFormateur(id, adresse),
+    );
+    const ligne = { id: "r1", email: "camille@exemple.test" };
+    mockAnnuaireFindMany.mockImplementation(async () => [{ ...ligne }]);
+    mockAnnuaireUpdateMany
+      .mockReset()
+      .mockRejectedValueOnce(new Error("base indisponible"))
+      .mockImplementation(async ({ data }: { data: { email: string } }) => {
+        ligne.email = data.email;
+      });
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(ligne.email).toBe("camille@exemple.test");
+
+    // La fiche porte désormais la nouvelle adresse : le second enregistrement ne la change pas.
+    mockTrainerFindUnique.mockResolvedValue({
+      statut: "salarie",
+      email: "nouvelle@exemple.test",
+      prenom: "Camille",
+    });
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(ligne.email).toBe("nouvelle@exemple.test");
+    journal.mockRestore();
+  });
+
+  it("ferme les liens AVANT d'écrire la fiche, puis une seconde fois après", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    const [avant, apres] = mockLienUpdateMany.mock.invocationCallOrder;
+    const ecriture = mockUpdate.mock.invocationCallOrder[0]!;
+    expect(avant).toBeLessThan(ecriture);
+    expect(apres).toBeGreaterThan(ecriture);
+  });
+
+  it("panne : la fiche n'est pas modifiée", async () => {
+    mockLienUpdateMany.mockRejectedValue(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ error: "Erreur lors de la fermeture des liens de connexion." });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("adresse actuelle illisible : refus, la fiche n'est pas modifiée", async () => {
+    // La première lecture (contrôle des indépendants) passe, la seconde échoue.
+    mockTrainerFindUnique
+      .mockResolvedValueOnce({ statut: "salarie", email: "camille@exemple.test" })
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ error: "Erreur lors de la lecture du formateur." });
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("second passage en panne : l'adresse déjà changée reste enregistrée", async () => {
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockLienUpdateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockRejectedValueOnce(new Error("base indisponible"));
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(journal).toHaveBeenCalled();
+    journal.mockRestore();
   });
 });

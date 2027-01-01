@@ -25,12 +25,13 @@
  *    « Mon dossier » et le téléchargement de ses pièces la lisent.
  *
  * Lot C4 — la session porte aussi l'EMPREINTE de l'adresse e-mail à la connexion : si
- * la console change l'adresse d'un indépendant, sa session tombe.
+ * la console change l'adresse d'un formateur, quel que soit son statut, sa session tombe.
  */
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { verifyFormateurSession } from "@/lib/formateur-session";
+import { cleSessionFermee } from "@/lib/session-fermee";
 import { getFormateurToken } from "./cookie";
 import {
   accesFormateur,
@@ -63,6 +64,7 @@ async function lireSession() {
 
   const result = await verifyFormateurSession(token, "formateur");
   if (!result.ok) return null;
+  const cle = await cleSessionFermee(token);
 
   const trainer = await prisma.trainer.findUnique({
     where: { id: result.trainerId },
@@ -74,17 +76,19 @@ async function lireSession() {
       actif: true,
       statut: true,
       finCollaborationAt: true,
+      magicLinks: { where: { tokenHash: cle }, select: { id: true }, take: 1 },
     },
   });
   if (!trainer) return null;
+  // Session fermée par « Se déconnecter ».
+  if ((trainer.magicLinks?.length ?? 0) > 0) return null;
   // Version signée et dépassée : la session a été révoquée (fin de collaboration…).
   if (result.version !== undefined && result.version !== versionSessionFormateur(trainer)) {
     return null;
   }
-  // Lot C4 — adresse d'un indépendant changée depuis la connexion : la session tombe.
+  // Lot C4 — adresse changée depuis la connexion : la session tombe.
   // Une session sans empreinte (signée avant ce lot) n'est pas jugée sur l'adresse.
   if (
-    trainer.statut === "sous_traitant" &&
     result.empreinte !== undefined &&
     result.empreinte !== empreinteSessionFormateur(trainer.email)
   ) {

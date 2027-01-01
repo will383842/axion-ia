@@ -14,6 +14,8 @@
  * confondre « aucun doublon » et « contrôle non fait ».
  */
 
+import { OU_RETIRE_JAMAIS_PUBLIE } from "../publication/retrait-marque";
+import type { Prisma } from "../../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 import { TERMES_GLOSSAIRE } from "@/content/glossaire-reference";
 import { NOM_GUIDE, textesPageGuide } from "@/content/guide-ia-page";
@@ -51,16 +53,20 @@ export async function lireContenusEnFile(args: {
    */
   readonly creesAvant?: Date;
 }): Promise<ReadonlyArray<{ titre: string; slug: string }>> {
-  const lignes = await prisma.contentGenJob.findMany({
-    where: {
-      status: { in: [...STATUTS_EN_FILE] },
-      ...(args.exclureJobId ? { id: { not: args.exclureJobId } } : {}),
-      ...(args.creesAvant ? { createdAt: { lt: args.creesAvant } } : {}),
-    },
-    orderBy: { createdAt: "desc" },
-    take: LIMITE_FILE,
-    select: { inputPayload: true },
-  });
+  const bornes = {
+    ...(args.exclureJobId ? { id: { not: args.exclureJobId } } : {}),
+    ...(args.creesAvant ? { createdAt: { lt: args.creesAvant } } : {}),
+  };
+  const lire = (statut: Prisma.ContentGenJobWhereInput) =>
+    prisma.contentGenJob.findMany({
+      where: { ...statut, ...bornes },
+      orderBy: { createdAt: "desc" },
+      take: LIMITE_FILE,
+      select: { inputPayload: true },
+    });
+  const vivants = await lire({ status: { in: [...STATUTS_EN_FILE] } });
+  // Retirés « pour de bon » : comptés comme l'était la fiche approuvée.
+  const lignes = [...vivants, ...((await lire(OU_RETIRE_JAMAIS_PUBLIE)) ?? [])];
   return lignes.flatMap((l) => {
     const titre = titleOfPayload(l.inputPayload);
     return titre ? [{ titre, slug: "" }] : [];

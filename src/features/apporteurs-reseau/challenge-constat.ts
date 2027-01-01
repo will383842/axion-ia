@@ -2295,7 +2295,13 @@ export async function constaterChallengesAvecEtat(
             }
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
             const du = paliers && !creationOuverte(p.apporteurId) ? palierDu(paliers, r) : null;
-            if (p.statut === "a_valider" && du && du.palier.marche !== p.palierRang)
+            // Le même niveau peut avoir été relevé par une amélioration. Un montant corrigé à la main ne bouge pas.
+            const releve =
+              !!du &&
+              p.montantCorrigeHtCents == null &&
+              p.montantHtCents != null &&
+              du.palier.montantHtCents > p.montantHtCents;
+            if (p.statut === "a_valider" && du && (du.palier.marche !== p.palierRang || releve))
               await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r, du));
             continue;
           }
