@@ -16,7 +16,7 @@ import { Titre } from "@/components/pages-2027/socle/Titre";
 import * as C from "./contenu-2027";
 import { grapheCatalogue2027 } from "./jsonld-2027";
 
-function Image({ d, classe }: { d: C.Dessin; classe?: string }) {
+function Scene({ d, classe }: { d: C.Dessin; classe?: string }) {
   return (
     <img
       className={classe ?? "cat-scene"}
@@ -112,7 +112,7 @@ function SectionOffre({ o, fond }: { o: C.Offre; fond: "ivoire" | "sable" }) {
           <Titre niveau={2} large id={titre} texte={o.titre} />
           <p className="cat-sous">{o.sous}</p>
         </div>
-        <Image d={o.image} />
+        <Scene d={o.image} />
       </div>
       <Tuiles liste={o.tuiles} />
       {o.faits ? (
@@ -144,7 +144,7 @@ function SectionOffre({ o, fond }: { o: C.Offre; fond: "ivoire" | "sable" }) {
 function Cas({ c }: { c: C.Cas }) {
   return (
     <li className="cat-cas">
-      <Image d={c.image} />
+      <Scene d={c.image} />
       <p className="cat-famille">{c.famille}</p>
       <h3>
         {c.phrase.avant}
@@ -256,19 +256,17 @@ export function CorpsCatalogue2027() {
             <Titre niveau={2} large id="t-qui" texte={C.PUBLICS.titre} />
             <p className="cat-sous">{C.PUBLICS.intro}</p>
           </div>
-          <Image d={C.PUBLICS.image} />
+          <Scene d={C.PUBLICS.image} />
         </div>
-        <div className="cat-qui">
-          <CarteFranceUnique usage="reference" sansListes />
-          <ul>
-            {C.PUBLICS.liste.map((p) => (
-              <li key={p.nom}>
-                <h3>{p.nom}</h3>
-                <p>{p.texte}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul className="cat-tuiles">
+          {C.PUBLICS.liste.map((p) => (
+            <li key={p.nom}>
+              <h3>{p.nom}</h3>
+              <p>{p.texte}</p>
+            </li>
+          ))}
+        </ul>
+        <CarteFranceUnique usage="reference" sansListes />
       </Section>
 
       <Section fond="sable" id="journee-ia" etiquette="t-jia">
@@ -280,7 +278,7 @@ export function CorpsCatalogue2027() {
             <p className="cat-sous">{J.sous}</p>
             <p className="cat-cachet">{J.prix}</p>
           </div>
-          <Image d={J.image} />
+          <Scene d={J.image} />
         </div>
         <Tuiles liste={J.moments} />
         <p>{J.lieu}</p>
@@ -297,7 +295,7 @@ export function CorpsCatalogue2027() {
               ))}
             </p>
           </div>
-          <Image d={J.plan} classe="cat-plan" />
+          <Scene d={J.plan} classe="cat-plan" />
         </div>
         <Tuiles liste={J.liste} />
         <p className="cat-note">{J.mentions}</p>
@@ -318,7 +316,7 @@ export function CorpsCatalogue2027() {
             <Titre niveau={2} large id="t-dir" texte={D.titre} />
             <p className="cat-sous">{D.sous}</p>
           </div>
-          <Image d={D.image} />
+          <Scene d={D.image} />
         </div>
         <ol className="cat-tuiles">
           {D.temps.map((m) => (
@@ -387,7 +385,7 @@ export function CorpsCatalogue2027() {
             <Titre niveau={2} large id="t-plus" texte={C.TRAVAILLER_PLUS.titre} />
             <p className="cat-sous">{C.TRAVAILLER_PLUS.sous}</p>
           </div>
-          <Image d={C.TRAVAILLER_PLUS.image} />
+          <Scene d={C.TRAVAILLER_PLUS.image} />
         </div>
         <p className="cat-k">{C.TRAVAILLER_PLUS.regarde}</p>
         <Tuiles liste={C.TRAVAILLER_PLUS.lignes} />
@@ -417,7 +415,7 @@ export function CorpsCatalogue2027() {
       <Section fond="sable" id="questions" etiquette="t-faq">
         <Repere partie="autre" />
         <Titre niveau={2} large id="t-faq" texte={C.QUESTIONS.titre} />
-        <Image d={C.QUESTIONS.image} classe="cat-scene cat-scene--large" />
+        <Scene d={C.QUESTIONS.image} classe="cat-scene cat-scene--large" />
         <Faq id="faq-catalogue" questions={C.QUESTIONS.liste} jsonLd />
       </Section>
 

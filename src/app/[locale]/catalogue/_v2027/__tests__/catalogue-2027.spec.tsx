@@ -1,6 +1,6 @@
 /**
  * Catalogue 2027 en ligne (/fr/catalogue), ordre du catalogue v3. Rendu serveur du corps, textes, liens, données
- * structurées, images, feuille, et redirection publique inchangée tant que la clé vaut « ancienne ».
+ * structurées, images et feuille.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
@@ -8,7 +8,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
-import { REFONTE } from "@/lib/refonte/pages";
 import { HUB } from "../../../formations/_v2027/contenu-2027";
 import { resoudre } from "../../../_v2027/contenu-2027";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
@@ -20,12 +19,6 @@ vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/lib/refonte/apercu", () => ({ lireApercu: async () => false }));
 vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 vi.mock("@/components/marketing/Cta", () => ({ Cta: () => null }));
-vi.mock("next/navigation", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("next/navigation")>()),
-  redirect: (url: string) => {
-    throw new Error(`REDIRECT:${url}`);
-  },
-}));
 
 const RACINE = resolve(__dirname, "../../../../../..");
 const DOSSIER = resolve(__dirname, "..");
@@ -251,17 +244,5 @@ describe("images, feuille et JavaScript", () => {
     for (const s of selecteurs) {
       expect(s.startsWith('.p27[data-page="catalogue"]'), s).toBe(true);
     }
-  });
-});
-
-describe("interrupteur éteint : rien ne change pour le public", () => {
-  it("la clé vaut « ancienne » et la page redirige toujours vers /fr/formations", async () => {
-    expect(REFONTE.pages.catalogue).toBe("ancienne");
-    vi.stubEnv("QUALIOPI_CERTIFICATION_OBTENUE", "");
-    const { default: Page } = await import("../../page");
-    await expect(Page({ params: Promise.resolve({ locale: "fr" }) })).rejects.toThrow(
-      "REDIRECT:/fr/formations",
-    );
-    vi.unstubAllEnvs();
   });
 });

@@ -25,8 +25,7 @@
 }
 .p27[data-page="catalogue"] .cat-hero-in > *,
 .p27[data-page="catalogue"] .cat-tete > *,
-.p27[data-page="catalogue"] .cat-garantie > *,
-.p27[data-page="catalogue"] .cat-qui > * {
+.p27[data-page="catalogue"] .cat-garantie > * {
   min-width: 0;
 }
 .p27[data-page="catalogue"] .cat-couv,
@@ -36,7 +35,7 @@
 }
 .p27[data-page="catalogue"] .cat-scene--large {
   max-width: 48rem;
-  margin-block-end: var(--s-3);
+  margin: 0 auto var(--s-3);
 }
 .p27[data-page="catalogue"] .cat-grand {
   font-size: var(--fs-h3);
@@ -235,7 +234,6 @@
 }
 .p27[data-page="catalogue"] .cat-tuiles li,
 .p27[data-page="catalogue"] .cat-cas,
-.p27[data-page="catalogue"] .cat-qui li,
 .p27[data-page="catalogue"] .cat-etapes li,
 .p27[data-page="catalogue"] .cat-carte {
   min-width: 0;
@@ -320,19 +318,9 @@
   color: var(--color-ink);
   font-weight: 600;
 }
-.p27[data-page="catalogue"] .cat-qui {
-  display: grid;
-  gap: var(--s-3);
-  align-items: center;
-  margin-block-start: var(--s-3);
-}
-.p27[data-page="catalogue"] .cat-qui li {
-  margin-block-end: var(--s-2);
-}
 @media (min-width: 1024px) {
   .p27[data-page="catalogue"] .cat-hero-in,
-  .p27[data-page="catalogue"] .cat-tete,
-  .p27[data-page="catalogue"] .cat-qui {
+  .p27[data-page="catalogue"] .cat-tete {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--s-6);
   }
@@ -353,4 +341,36 @@
 }
 .p27[data-page="catalogue"] .cat-hero p {
   margin-block: 0 var(--s-1);
+}
+/* Téléphone : tuiles sur deux colonnes (page plus courte), repère sur une ligne. */
+@media (max-width: 639px) {
+  .p27[data-page="catalogue"] .cat-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-1);
+  }
+  .p27[data-page="catalogue"] .cat-tuiles li {
+    padding: var(--s-2) 0.75rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .p27[data-page="catalogue"] .cat-tuiles h3:not(.p27-h) {
+    font-size: 1.0625rem;
+  }
+  /* Trois tuiles : la dernière prend toute la ligne. Trois temps du dirigeant et trois publics : une colonne. */
+  .p27[data-page="catalogue"] .cat-tuiles li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .p27[data-page="catalogue"] ol.cat-tuiles,
+  .p27[data-page="catalogue"] #pour-qui .cat-tuiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27[data-page="catalogue"] .cat-rep {
+    flex-wrap: nowrap;
+    gap: 0 var(--s-1);
+    padding: var(--s-1);
+    font-size: 1rem;
+  }
+  .p27[data-page="catalogue"] .cat-rep b {
+    flex: none;
+  }
 }
