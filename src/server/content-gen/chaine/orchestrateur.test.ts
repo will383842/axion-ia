@@ -185,6 +185,23 @@ describe("lancerContenu : pages réelles du site (lot 6)", () => {
   });
 });
 
+describe("lancerContenu : titre commandé", () => {
+  const question = "Usinage à Oyonnax : par où commencer ?";
+
+  it("sujet du plan : le titre commandé arrive au rédacteur", async () => {
+    const { p } = ports(async () => porteOk);
+    const plan = { ...besoin, strateg: { besoin: { question }, contextePlan: {} } };
+    await lancerContenu(plan as unknown as Besoin, p);
+    expect(vi.mocked(redigerArticle).mock.calls[0]![0].titreCommande).toBe(question);
+  });
+
+  it("besoin sans plan : aucun titre commandé", async () => {
+    const { p } = ports(async () => porteOk);
+    await lancerContenu({ ...besoin, strateg: { besoin: { question } } } as unknown as Besoin, p);
+    expect("titreCommande" in vi.mocked(redigerArticle).mock.calls[0]![0]).toBe(false);
+  });
+});
+
 describe("lancerContenu : avertissements SEO du brief", () => {
   it("écrit une ligne « brief » du journal avec les avertissements, sans rien refuser", async () => {
     cheminNominal();

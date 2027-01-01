@@ -69,6 +69,8 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   beforeAll(async () => {
     reglages();
+    // Les noms sont essayés comme après la mise à jour de la mention (`mention-publiee.spec.ts`).
+    (await import("@/server/crm-sync/config")).MENTION_PUBLIEE.noms = true;
     ({ prisma } = await import("@/lib/prisma"));
     ({ balayerReseauApporteurs: balayer } = await import("@/server/crm-sync/reseau-apporteur"));
     ({ hashEmailForLookup: hacher } = await import("@/lib/security/email-hash"));

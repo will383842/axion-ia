@@ -159,11 +159,18 @@ sous **contrat en cours**, la fiche d'une personne opposée part (le contrat con
 lire la mention publiée dans la politique de confidentialité. Même règle pour le nom et
 l'empreinte de tous. Les autres restent dans la console, comptées.
 
+**La mention commande les noms et les candidats.** Tant que la mention publiée ne cite pas le
+prénom et le nom, le réglage des noms ne fait rien partir de nominatif ; tant qu'elle ne parle que
+d'un contrat envoyé, le réglage des candidats (avant tout contrat) ne fait rien partir
+(`MENTION_PUBLIEE`, `config.ts`).
+
 **Qui est réputé informé** (à partir de `CRM_RESEAU_INFORMES_DEPUIS`) : la personne qui a signé son
 contrat, rempli un formulaire du réseau, ou **ouvert une page de son espace**. Une ligne
 d'information est posée sur toute page de l'espace dont l'ouverture est notée au journal des visites
 (`apporteur_connexions`), et « Mon compte » la reprend. Le journal ne dit pas quelle page a été
-vue : retirer la ligne d'une page retirerait la preuve. Ne comptent jamais : la vue « en tant que »
+vue : retirer la ligne d'une page retirerait la preuve. La ligne est un titre toujours visible, le
+détail dans un dépliant fermé. La lecture du journal sert seulement à savoir qui est informé : elle
+n'ajoute rien à ce qui est envoyé. Ne comptent jamais : la vue « en tant que »
 (rien n'est écrit), une ouverture qui semble automatique, un appareil non reconnu (dont le détail
 retiré après 12 mois), une tentative refusée, une demande de lien, une déconnexion. Journal
 illisible : rien ne part. Limites : le journal ne distingue pas qui tient le lien, et un robot qui se

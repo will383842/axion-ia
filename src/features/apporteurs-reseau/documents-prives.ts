@@ -45,6 +45,12 @@ export const CLE_R2_GUIDE = `${PREFIXE_DOCUMENTS_APPORTEURS}guide-demarrage-appo
 export const CLE_R2_FICHE_LOI_IA = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-loi-ia.pdf`;
 
 /**
+ * Le fond du CATALOGUE 2027 (48 pages), servi seulement par la route `…/supports/catalogue/pdf`. Ce n'est pas
+ * une annexe d'e-mail : il n'entre pas dans le registre des versions (sa contrainte le refuserait).
+ */
+export const CLE_R2_CATALOGUE_2027 = `${PREFIXE_DOCUMENTS_APPORTEURS}catalogue-2027-apporteur-fond.pdf`;
+
+/**
  * Lit un PDF d'apporteur sur le stockage privé : `null` s'il est absent, vide, pas un PDF, ou si
  * R2 est indisponible. Ne lève jamais ; l'absence est journalisée (alerte, sans donnée perso).
  */

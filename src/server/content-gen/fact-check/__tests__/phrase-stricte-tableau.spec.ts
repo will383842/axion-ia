@@ -294,9 +294,81 @@ describe("le cas d'origine", () => {
   });
 });
 
+const LIBELLES_CA: Cas = {
+  nom: "chiffre d'affaires en libellé de ligne",
+  colonnes: ["Sans l'IA", "Avec l'IA"],
+  lignes: [
+    ["Chiffre d'affaires", "90 000 €", "99 000 €"],
+    ["Chiffre d'affaires annuel (HT)", "91 000 €", "98 000 €"],
+    ["Chiffre D’Affaires mensuel", "7 500 €", "8 250 €"],
+    ["Chiffre d'affaires, première année", "92 000 €", "97 000 €"],
+    ["Chiffre d'affaires, années suivantes (ventes × prix)", "93 000 €", "96 000 €"],
+  ],
+};
+
+describe("« Chiffre d'affaires » nomme la ligne citée par la phrase stricte", () => {
+  const cas = LIBELLES_CA;
+  const t = table(
+    "chiffres posés pour l'exemple.",
+    cas.colonnes,
+    cas.lignes.map((l) => [...l]),
+  );
+  const vraies = justes(cas);
+
+  it("formes A et B justes, avec et sans « contre » : admises", () => {
+    expect(vraies.some((d) => d.contre) && vraies.some((d) => !d.contre)).toBe(true);
+    const refusees = vraies.flatMap((d) => [formeA(d), formeB(d)]).filter((p) => !admise(t, p));
+    expect(refusees).toEqual([]);
+  });
+
+  it("mauvaise case, colonnes inversées : refusées", () => {
+    expect(vraies.flatMap((d) => fausses(cas, d)).filter((p) => admise(t, p))).toEqual([]);
+  });
+
+  it("mot ajouté à chaque position, promesse : refusés", () => {
+    const ajouts = [
+      ...AJOUTS,
+      "garanti",
+      "de nos clients",
+      "et votre chiffre d'affaires va augmenter",
+    ];
+    const admises = vraies.flatMap((d) =>
+      [formeA(d), formeB(d)].flatMap((p) => allongees(p, ajouts).filter((f) => admise(t, f))),
+    );
+    expect(admises).toEqual([]);
+  });
+
+  it.each([
+    "Votre chiffre d'affaires va augmenter.",
+    "Le chiffre d'affaires atteint 99 000 € avec l'IA.",
+    "Dans cet exemple, le chiffre d'affaires atteint 99 000 € avec l'IA.",
+  ])("phrase libre, refusée comme avant : %s", (phrase) => {
+    expect(admise(t, phrase)).toBe(false);
+  });
+
+  it.each(["Chiffre d'affaires", "Chiffre d'affaires annuel"])(
+    "colonne « %s » à la place de la ligne : refusée",
+    (libelle) => {
+      const colonne = table("outil 100 €.", ["Avant", libelle], [["Marge", "100 €", "200 €"]]);
+      for (const phrase of [
+        `La ligne « Marge » donne 200 € dans la colonne « ${libelle} ».`,
+        `Dans la colonne « ${libelle} », la ligne « Marge » donne 200 €.`,
+      ]) {
+        expect(estPhraseStricte(phrase, colonne)).toBe(true);
+        expect(admise(colonne, phrase)).toBe(false);
+      }
+    },
+  );
+});
+
 describe("les gardes restent", () => {
   it.each([
-    "Chiffre d'affaires",
+    "Chiffre d'affaires garanti",
+    "Chiffre d'affaires de nos clients",
+    "Chiffre d'affaires annuel garanti",
+    "Chiffre d'affaires annuel, première année",
+    "Chiffre d'affaires (garanti)",
+    "Hausse du chiffre d'affaires",
     "Rentabilité",
     "Marge d'après l'étude",
     "Marge par client",

@@ -136,6 +136,22 @@ describe("layout de l'espace : jamais bloquant", () => {
 // dont l'ouverture est notée (ADR 0051 § m). Une ouverture notée = l'information a été montrée.
 describe("l'information sur le logiciel de suivi", () => {
   const LIGNE = "data-information-crm";
+  const TITRE = "Votre contrat est aussi suivi dans notre logiciel (CRM) : ce qu’il reçoit";
+
+  it("repliée par défaut : le titre seul est visible, texte et lien sont dans le dépliant", async () => {
+    h.lire.mockResolvedValue({ id: ID, statut: "signe", versionLien: 4 });
+    const html = await rendre();
+    const depliant = /<details([^>]*)><summary([^>]*)>([^<]*)<\/summary>([\s\S]*)<\/details>/.exec(
+      html,
+    );
+    expect(depliant).not.toBeNull();
+    const [, attributs, resume, titre, dedans] = depliant!;
+    expect(attributs).not.toMatch(/\sopen/);
+    expect(titre!.replace(/&#x27;/g, "'")).toBe(TITRE);
+    expect(resume).toContain("min-h-[48px]");
+    expect(dedans).toContain("jamais l’adresse elle-même");
+    expect(dedans).toContain('href="/fr/politique-confidentialite"');
+  });
 
   it.each([
     ["dossier à remplir", { statut: "dossier_en_cours" }],

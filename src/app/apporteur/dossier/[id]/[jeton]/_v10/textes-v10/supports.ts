@@ -69,6 +69,14 @@ export const TEXTES_SUPPORTS = {
       "Ce flyer porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l'ajouter.",
   },
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
+  catalogue: {
+    titre: "Le catalogue à votre nom",
+    phrase:
+      "48 pages à montrer à vos clients. La dernière page porte votre nom, vos coordonnées et votre QR code.",
+    lire: "Lire",
+    imprimer: "Imprimer (A4)",
+    faireImprimer: "Faire imprimer",
+  },
   carte: {
     titre: "Ma carte de visite",
     phrase: "Aperçu recto et verso, PDF prêts à imprimer.",

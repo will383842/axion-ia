@@ -121,6 +121,7 @@ export default async function EntreprisesPage({
           confirmation={TEXTES_ENTREPRISES_V10.confirmationDeclaration}
           {...(depuisCarnet ? { depuisCarnet } : {})}
           {...(prerempli ? { prerempli } : {})}
+          aideRepliee
         />
       ),
     }); // V10 : interrupteur éteint = ce fichier tel quel

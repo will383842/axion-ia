@@ -2962,6 +2962,7 @@ export async function appliquerAmelioration(
       primeHtCents: premier.montantHtCents,
       reglement: apres.reglement,
       affiche: afficheDepuisBase(c.affiche),
+      produitsEligibles: c.produitsEligibles,
     };
     const empreinte = empreinteChallenge(regle, apres.paliers);
     const fait = await prisma.$transaction(async (tx) => {

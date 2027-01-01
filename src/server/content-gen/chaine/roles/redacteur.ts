@@ -35,6 +35,9 @@ import {
   type AppelModele,
   type CompteurCout,
   type Correction,
+  texteAffiche,
+  liensVisibles,
+  otees,
 } from "./commun";
 import {
   BALISES_NON_EQUILIBREES,
@@ -76,6 +79,8 @@ export interface EntreeRedaction {
   readonly structure: StructureBrief;
   readonly faits: ReadonlyArray<FaitSource>;
   readonly maintenant: Date;
+  /** Titre commandé par le plan : le brief le réécrit, le rédacteur le voit tel quel. */
+  readonly titreCommande?: string;
   /** Voie dépôt : `planHn` vient des H2 de l'article, pas d'un stratège. */
   readonly planReconstruit?: boolean;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
@@ -189,8 +194,7 @@ const sortieReecritureSchema = z
 // ── Utilitaires HTML (lecture seule, sans interprétation du DOM) ───────────
 
 export const sansBalises = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, " ")
+  otees(html)
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -246,6 +250,8 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
     contexte: string = texte,
     admis?: ReadonlySet<string>,
     calcules?: ReadonlySet<string>,
+    /** Hors bloc seulement : adresses des liens du texte, dont le contexte est le texte AFFICHÉ. */
+    liens: ReadonlyArray<string> = [],
   ) => {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
@@ -275,7 +281,9 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
       const cite =
         html === null
           ? proprietaires.some(
-              (f) => f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase()),
+              (f) =>
+                liens.includes(f.url) ||
+                (f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase())),
             )
           : proprietaires.some((f) => html.includes(f.url));
       if (!cite) {
@@ -354,7 +362,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   sections.forEach((s, i) => signalerCoupe(raisonSectionCoupee(s), i));
 
   // Réponse directe.
-  const motsDirect = compterMotsContenu(a.directAnswer);
+  const motsDirect = compterMotsContenu(texteAffiche(a.directAnswer));
   if (motsDirect < 40 || motsDirect > 60) {
     pb.push({
       section: "directAnswer",
@@ -406,8 +414,21 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
     for (const d of controlerChiffres(texte, html, texte, admis, calcules))
       pb.push({ section, ...d });
   };
-  verifierSegment(a.directAnswer, null, "directAnswer");
-  for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
+  // Réponse directe et FAQ : le texte affiché est lu, les liens sont passés à part.
+  const verifierHorsBloc = (brut: string, section: "directAnswer" | "faq") => {
+    const texte = texteAffiche(brut);
+    for (const d of controlerChiffres(
+      texte,
+      null,
+      texte,
+      undefined,
+      undefined,
+      liensVisibles(brut),
+    ))
+      pb.push({ section, ...d });
+  };
+  verifierHorsBloc(a.directAnswer, "directAnswer");
+  for (const f of a.faq) verifierHorsBloc(`${f.question} ${f.answer}`, "faq");
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
@@ -435,7 +456,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {
-    const n = compterMotsContenu(f.answer);
+    const n = compterMotsContenu(texteAffiche(f.answer));
     if (n < 25 || n > 200)
       pb.push({
         section: "faq",
@@ -528,11 +549,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       });
     }
   });
-  controlerForme(a.directAnswer, a.directAnswer, "directAnswer");
+  controlerForme(a.directAnswer, texteAffiche(a.directAnswer), "directAnswer");
   controlerForme(avant, sansBalises(avant), "global");
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
-  for (const f of a.faq)
-    controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  for (const f of a.faq) {
+    const brut = `${f.question} ${f.answer}`;
+    controlerForme(brut, texteAffiche(brut), "faq");
+  }
   // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
   const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
   if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
@@ -547,7 +570,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   const total =
     motsDirect +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0);
+    compterMotsContenu(texteAffiche(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")));
   const { min, max } = e.structure.fourchetteMots;
   if (total < min || total > max) {
     pb.push({
@@ -598,6 +621,11 @@ function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): s
   const mince = consigneDossierMince(e.faits);
   return [
     `Titre (H1, rendu par la page) : ${e.structure.h1}`,
+    ...(e.titreCommande
+      ? [
+          `Titre commandé : ${e.titreCommande.replace(/\s+/g, " ")} (s'il porte un lieu, nomme ce lieu dans l'introduction).`,
+        ]
+      : []),
     `Angle unique : ${e.structure.angleUnique}`,
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),

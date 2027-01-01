@@ -99,14 +99,33 @@ export function isCrmSyncReseauEtapesEnabled(): boolean {
   );
 }
 
+/**
+ * Ce que la mention publiée (politique de confidentialité, « Réseau d'apporteurs d'affaires »)
+ * couvre. Tant qu'elle ne le cite pas, le réglage correspondant ne fait rien partir (ADR 0051 § m).
+ * À passer à `true` dans le même lot que la mention complétée (`mention-publiee.spec.ts`). Objet,
+ * pour que les essais du canal puissent se placer après cette mise à jour.
+ */
+export const MENTION_PUBLIEE: { noms: boolean; candidats: boolean } = {
+  noms: false,
+  candidats: false,
+};
+
 /** Prospects et rendez-vous (avant tout contrat). Exige les étapes (donc les empreintes). */
 export function isCrmSyncReseauCandidatsEnabled(): boolean {
-  return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_CANDIDATS_ENABLED === "true";
+  return (
+    MENTION_PUBLIEE.candidats &&
+    isCrmSyncReseauEtapesEnabled() &&
+    process.env.CRM_SYNC_RESEAU_CANDIDATS_ENABLED === "true"
+  );
 }
 
 /** Prénom et nom. Exige les étapes (donc les empreintes). */
 export function isCrmSyncReseauNomsEnabled(): boolean {
-  return isCrmSyncReseauEtapesEnabled() && process.env.CRM_SYNC_RESEAU_NOMS_ENABLED === "true";
+  return (
+    MENTION_PUBLIEE.noms &&
+    isCrmSyncReseauEtapesEnabled() &&
+    process.env.CRM_SYNC_RESEAU_NOMS_ENABLED === "true"
+  );
 }
 
 /** Retour arrière des noms : envoie `null` à la place. L'emporte sur les noms. */

@@ -408,6 +408,17 @@ const LECTURES_DES_ETAPES = [
     where: { remisLe: null, apporteurId: { in: ids } },
     select: { apporteurId: true, retireAt: true },
   })`,
+  `.apporteurConnexion.findMany({
+    where: {
+      apporteurId: { in: restants.map((f) => f.id) },
+      evenement: "ouverture",
+      automatique: false,
+      appareil: { in: ["telephone", "tablette", "ordinateur"] },
+      debutAt: { gte: depuis },
+    },
+    select: { apporteurId: true },
+    distinct: ["apporteurId"],
+  })`,
 ];
 
 /**
