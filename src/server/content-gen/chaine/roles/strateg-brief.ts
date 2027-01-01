@@ -75,6 +75,7 @@ import {
   formatDominant,
   normaliserTitre,
   verifierTitres,
+  motCleBrut,
   type Gabarit,
   type PageLue,
   type ProblemeTitre,
@@ -852,6 +853,7 @@ export const SYSTEM_STRATEG = [
   CONSIGNE_DONNEES,
   "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
+  "Le mot-clé est une requête, pas une phrase : dans le H1, les H2 et les questions, emploie ses mots avec les articles et prépositions du français.",
   CONSIGNE_VALEURS_ADMISES,
   CONSIGNE_FORMES_STRATEG,
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article, une phrase de 500 caractères au plus ; aucuneSourcePublique : booléen, true seulement pour pas_d_angle faute de toute source publique exploitable ; apportInsuffisant : booléen, true seulement pour pas_d_angle quand les pages lues disent déjà tout et qu’aucun apport n’est possible ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
@@ -1580,10 +1582,29 @@ function valider(
   // Refus (ou redemande unique) ; jamais de coupe automatique du plan.
   const nbH2HorsBornes = plan.length < H2_MIN || plan.length > H2_MAX;
   if (nbH2HorsBornes) problemes.push("h2_nombre");
-  const planRemappe = plan.map((p) => ({
-    ...p,
-    question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
-  }));
+  // Titre au mot-clé recopié brut : le code prend la question réelle à laquelle le H2 répond, sans
+  // appel de plus. Aucune ne convient : le titre reste, signalé par `verifierTitres`.
+  const titresPris = new Set([h1, ...plan.map((p) => p.intitule)].map(normaliserTitre));
+  const planRemappe = plan.map((p) => {
+    const question = p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null);
+    const remplace = question === null ? undefined : gardees[question]?.question;
+    const convient =
+      remplace !== undefined &&
+      p.type !== "etape" &&
+      gabarit !== "selection" &&
+      motCleBrut(p.intitule, motCle) &&
+      remplace.endsWith("?") &&
+      estAutonome(remplace) &&
+      !questionRefusee(remplace) &&
+      !titresPris.has(normaliserTitre(remplace)) &&
+      verifierTitres({ h1, motCle, plan: [{ ...p, intitule: remplace }], gabarit }).every(
+        (t) => !["h2_longueur", "h2_generique", "motcle_brut"].includes(t),
+      );
+    if (!convient) return { ...p, question };
+    titresPris.add(normaliserTitre(remplace));
+    notes.push(`H2 au mot-clé recopié brut remplacé par sa question : « ${p.intitule} »`);
+    return { ...p, question, intitule: remplace };
+  });
   for (const p of plan) {
     if (
       p.question !== null &&

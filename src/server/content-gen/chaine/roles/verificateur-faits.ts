@@ -17,6 +17,12 @@
  * L'appel au modèle et le test de lien sont injectés : aucune entrée-sortie ici.
  */
 
+import {
+  CONDITION_GARANTIE,
+  GARANTIE_PHRASE,
+  ZONE_LANGUES_JOURNEE_IA,
+} from "@/content/journee-ia-commun";
+import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { z } from "zod";
 import { IDENTITE_ENTREPRISE } from "../../brand/guide-conviction";
 import { motifsAutorite } from "../../fact-check/autorites-sans-source";
@@ -190,6 +196,13 @@ const sortieSchema = z
   })
   .strict();
 
+/** Faits de l'offre lus dans les constantes du code : langues, durée, remboursement. Aucun prix. */
+const FAITS_MAISON = [
+  `Journée IA : ${JOURNEE_IA_TIER.durationFr}, ${ZONE_LANGUES_JOURNEE_IA}.`,
+  GARANTIE_PHRASE,
+  CONDITION_GARANTIE,
+].join("\n");
+
 export const SYSTEM_VERIFICATEUR = [
   "Tu es le vérificateur de faits d'une équipe éditoriale. Tu reprends CHAQUE affirmation vérifiable de l'article (chiffre, date, nom propre, texte de loi) et tu la rapproches du dossier de preuves ; si elle n'y est pas, tu rouvres la source avec web_search et web_fetch.",
   "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
@@ -197,6 +210,7 @@ export const SYSTEM_VERIFICATEUR = [
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
   "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
+  "Le bloc faits-maison donne des faits établis sur l'offre de la maison : une affirmation qui les redit sans les changer n'est pas sans preuve, ne la relève pas. Toute autre affirmation sur l'offre reste à vérifier.",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
 ].join("\n\n");
@@ -358,6 +372,7 @@ export async function verifierFaits(
         `${e.directAnswer}\n\n${e.bodyHtml}\n\n${e.faq.map((f) => `${f.question} ${f.answer}`).join("\n")}`,
       ),
       encadrerDonnees("identite-maison", IDENTITE_ENTREPRISE),
+      encadrerDonnees("faits-maison", FAITS_MAISON),
       encadrerDonnees("dossier-de-preuves", dossierDePreuves(e.faits)),
     ].join("\n\n"),
     maxTokens: MAX_TOKENS_VERIFICATEUR,
@@ -404,11 +419,11 @@ export async function verifierFaits(
       ),
     );
 
-  /** Texte où une phrase citée doit figurer en entier : la page relue, à défaut les extraits du dossier. */
+  /** Texte où une phrase citée doit figurer en entier : la page relue et tous les extraits du dossier à cette adresse. */
   const textesDe = (url: string): string[] =>
-    pages.get(url)?.trim()
-      ? [pages.get(url)!]
-      : e.faits.filter((f) => f.url === url).map((f) => f.extrait);
+    [pages.get(url) ?? "", ...e.faits.filter((f) => f.url === url).map((f) => f.extrait)].filter(
+      (t) => t.trim() !== "",
+    );
 
   const { hypotheses, reste, admises } = lirePhrases(e);
   /** Chaque phrase de l'article visée est sans risque, ou ne porte que des chiffres admis. */
