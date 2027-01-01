@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 import { estEnPreavis, lirePreavisDesApporteurs } from "../preavis-affichage";
 // Importé en tête : chargé dans un essai, ce module lourd prenait à lui seul presque tout le délai.
-import { dernierJourDuContrat } from "../resiliation";
+import { dernierJourDuContrat, jourLong } from "../resiliation";
 import {
   LIBELLE_EN_PREAVIS,
   dernierJourCourtDepuisEffet,
@@ -88,4 +88,14 @@ describe("IMP-24 : état « en préavis »", () => {
     f.mockRejectedValueOnce({ code: "P2021" });
     expect(await lirePreavisDesApporteurs(["a"])).toEqual({});
   });
+});
+
+describe("le premier du mois s'écrit « 1er » (fiche et e-mails de résiliation)", () => {
+  it.each([
+    ["2027-01-31T23:30:00Z", "1er février 2027"],
+    ["2027-01-01T12:00:00Z", "1er janvier 2027"],
+    ["2027-01-11T12:00:00Z", "11 janvier 2027"],
+    ["2027-01-21T12:00:00Z", "21 janvier 2027"],
+    ["2027-01-31T12:00:00Z", "31 janvier 2027"],
+  ])("%s : %s", (iso, attendu) => expect(jourLong(new Date(iso))).toBe(attendu));
 });
