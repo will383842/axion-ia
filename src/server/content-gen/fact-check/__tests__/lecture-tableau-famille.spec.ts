@@ -81,7 +81,7 @@ const CAS: ReadonlyArray<Cas> = [
     colonnes: ["Année 1", "Années suivantes"],
     rangs: [
       {
-        libelle: "Dépense (outil et mise en place)",
+        libelle: "Dépense (outil + mise en place)",
         cite: "Dépense",
         valeurs: ["22 800 €", "4 800 €"],
       },
@@ -117,6 +117,18 @@ const CAS: ReadonlyArray<Cas> = [
       { libelle: "Total à financer", valeurs: ["20 900 €", "14 700 €", "9 500 €"] },
     ],
   },
+  {
+    nom: "une ligne d'un seul mot",
+    hypotheses: "60 commandes, 1 500 € de marge par commande ; outil 3 600 € par an.",
+    colonnes: ["Sans l'IA", "Avec l'IA"],
+    rangs: [{ libelle: "Marge", valeurs: ["90 000 €", "99 000 €"] }],
+  },
+  {
+    nom: "bon et mauvais cas, une seule ligne",
+    hypotheses: "pièce à 12 €, rebut de 4 % ou de 9 %.",
+    colonnes: ["Bon cas", "Mauvais cas"],
+    rangs: [{ libelle: "Marge", valeurs: ["5 760 €", "5 460 €"] }],
+  },
 ];
 
 const html = (c: Cas) =>
@@ -138,6 +150,38 @@ const TOURNURES: ReadonlyArray<Tournure> = [
     `Dans cet exemple, la ligne « ${l} » passe de ${b} dans la colonne « ${c2} » à ${a} dans la colonne « ${c1} ».`,
   (l, c1, a, c2, b) =>
     `Dans la colonne « ${c1} », la ligne « ${l} » atteint ${a} ; dans la colonne « ${c2} », ${b}.`,
+  // La colonne après une virgule ou un deux-points.
+  (l, c1, a, c2, b) =>
+    `Dans cet exemple, la ligne « ${l} » donne ${a}, dans la colonne « ${c1} », contre ${b} dans la colonne « ${c2} ».`,
+  (l, c1, a, c2, b) =>
+    `Dans cet exemple, la ligne « ${l} » donne ${a}, dans la colonne « ${c1} », et ${b}, dans la colonne « ${c2} ».`,
+  (l, c1, a, c2, b) =>
+    `Dans cet exemple, la ligne « ${l} » donne ${a} : « ${c1} », contre ${b} : « ${c2} ».`,
+  (l, c1, a, c2, b) =>
+    `Dans cet exemple, la ligne « ${l} » atteint ${a}, « ${c1} », contre ${b} « ${c2} ».`,
+  // La colonne ouvre la phrase.
+  (l, c1, a, c2, b) => `« ${c1} » : la ligne « ${l} » atteint ${a} ; « ${c2} » : ${b}.`,
+  (l, c1, a, c2, b) =>
+    `Dans la colonne « ${c1} », la ligne « ${l} » donne ${a}, et dans la colonne « ${c2} », ${b}.`,
+  (l, c1, a, c2, b) =>
+    `Dans la colonne « ${c1} », la ligne « ${l} » donne ${a}, contre ${b} dans la colonne « ${c2} ».`,
+  // Les ouvertures.
+  ...["Concrètement, ", "Bilan : ", "Autrement dit, ", "Finalement, ", "Ainsi, "].map(
+    (ouverture): Tournure =>
+      (l, c1, a, c2, b) =>
+        `${ouverture}la ligne « ${l} » donne ${a} dans la colonne « ${c1} », contre ${b} dans la colonne « ${c2} ».`,
+  ),
+];
+
+/** Des précisions que ni la ligne ni les colonnes ne portent : la phrase ne se vérifie plus. */
+const PRECISIONS: ReadonlyArray<readonly [string, RegExp]> = [
+  ["par mois", /mois|mensu/i],
+  ["HT", /\bht\b/i],
+  ["après impôt", /impôt/i],
+  ["chaque semaine", /semaine/i],
+  ["après charges", /charges/i],
+  ["dès la première année", /année/i],
+  ["les années suivantes", /année/i],
 ];
 
 const NOMS: ReadonlyArray<(p: string) => string> = [
@@ -211,6 +255,23 @@ function fabriquer(c: Cas): { justes: string[]; fausses: Essai[] } {
             habiller("nom d'entreprise", NOMS);
             habiller("source", SOURCES);
             habiller("promesse", PROMESSES);
+            for (const [precision, portee] of PRECISIONS) {
+              if (portee.test([r.libelle, ...c.colonnes].join(" "))) continue;
+              const phrase = juste.replace(/\.$/, `, ${precision}.`);
+              fausses.push({ genre: "précision contraire", phrase });
+            }
+            // Une autre ligne évoquée sans montant : un mot qui n'est qu'à elle.
+            const connus = [r.libelle, ...c.colonnes].join(" ").toLowerCase();
+            for (const autre of c.rangs) {
+              if (autre === r) continue;
+              const propre = autre.libelle
+                .toLowerCase()
+                .split(/[^\p{L}]+/u)
+                .find((m) => m.length >= 5 && !connus.includes(m.replace(/[sx]$/, "")));
+              if (propre === undefined) continue;
+              const phrase = juste.replace(/\.$/, `, ${propre} à part.`);
+              fausses.push({ genre: "autre ligne évoquée", phrase });
+            }
             // Une autre ligne glissée sans son libellé : un montant que la ligne citée n'a pas.
             for (const autre of c.rangs) {
               const v = autre.valeurs[i]!;
@@ -311,7 +372,7 @@ it("nombre de phrases essayées", () => {
   const tout = CAS.map(fabriquer);
   const n = (f: (x: ReturnType<typeof fabriquer>) => unknown[]) =>
     tout.reduce((s, x) => s + f(x).length, 0);
-  expect([n((x) => x.justes), n((x) => x.fausses)]).toEqual([246, 6519]);
+  expect([n((x) => x.justes), n((x) => x.fausses)]).toEqual([1290, 43935]);
 });
 
 it("une colonne d'un seul mot, raccourcie, ne couvre pas un résultat prêté à l'outil", () => {

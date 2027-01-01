@@ -845,6 +845,34 @@ describe("chiffres d'un exemple de calcul étiqueté « hypothèses »", () => {
   });
 });
 
+describe("renvoi d'un chiffre calculé de l'exemple", () => {
+  const exemple =
+    "<p>Hypothèses de calcul : 20 salariés à 37 € de l'heure.</p><table><thead><tr><th>Poste</th><th>Sans l'outil</th><th>Avec l'outil</th></tr></thead><tbody><tr><td>Coût</td><td>740 €</td><td>370 €</td></tr></tbody></table>";
+  const attendus = async (phrase: string) => {
+    const r = await redigerArticle(
+      entree(),
+      appelant({ bodyHtml: `${corpsValide()}${exemple}<p>Texte.</p><p>${phrase}</p>` }),
+      new CompteurCout(),
+    );
+    if (r.verdict !== "redige") throw new Error();
+    return r.problemes.filter((p) => p.probleme === "chiffre_hors_dossier").map((p) => p.attendu);
+  };
+
+  it("un montant d'une cellule : dit comment l'écrire", async () => {
+    const a = await attendus("Ce poste pèse 740 €.");
+    expect(a.join(" ")).toContain("la ligne « … » donne");
+  });
+
+  it.each(["Soit 1 110 € au total.", "Soit 777 € en plus."])(
+    "un montant absent des cellules : retirer ou sourcer (%s)",
+    async (phrase) => {
+      const a = await attendus(phrase);
+      expect(a.join(" ")).toContain("ou le sourcer");
+      expect(a.join(" ")).not.toContain("la ligne « … » donne");
+    },
+  );
+});
+
 describe("C44 : source du dossier dont le nom contient « avocat »", () => {
   const marque = async (bodyHtml: string) => {
     const r = await redigerArticle(entree(), appelant({ bodyHtml }), new CompteurCout());

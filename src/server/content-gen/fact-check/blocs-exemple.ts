@@ -89,19 +89,19 @@ export function nombresComptes(texte: string) {
 
 /** Client, lecteur, promesse, garantie : la phrase n'est plus un commentaire de calcul. */
 const HORS_CALCUL =
-  /(?<![\p{L}])(?:vous|votre|vos|nous|notre|nos|clients?|chez|garant\p{L}*|promet\p{L}*|promess\p{L}*|assur\p{L}*|certain\p{L}*|à coup sûr|toujours|forcément|(?:un|une|cet|cette) (?:atelier|entreprise|pme|tpe|artisan|dirigeante?|usineur)|\p{L}+(?:ra|ront|rez|rons))(?![\p{L}])/iu;
+  /(?<![\p{L}])(?:vous|votre|vos|nous|notre|nos|clients?|chez|garant\p{L}*|promet\p{L}*|promess\p{L}*|assur\p{L}*|certain\p{L}*|à coup sûr|toujours|forcément|acquise?s?|(?:un|une|cet|cette) (?:atelier|entreprise|pme|tpe|artisan|dirigeante?|usineur)|\p{L}+(?:ra|ront|rez|rons))(?![\p{L}])/iu;
 /** Mot à majuscule ailleurs qu'en tête de phrase (même après « l' » ou « ( ») : un nom possible. */
 const NOM_PROPRE = /[^.!?…\s](?:\s+|(?<=['’(«"“]))\p{Lu}\p{Ll}/u;
 /** Mots qui ouvrent couramment une phrase de lecture d'un tableau. */
 const OUVERTURE =
-  /^(?:à|ainsi|après|au|aux|avec|avant|car|ce|cela|celle|celles|celui|ces|cet|cette|ceux|chaque|colonne|côté|dans|de|dès|deux|donc|elle|elles|en|enfin|entre|et|ici|il|ils|la|le|les|leur|leurs|ligne|lorsque|mais|même|or|par|pour|puis|quand|quant|sa|sans|ses|si|soit|son|sous|sur|total|un|une)$/iu;
+  /^(?:à|ainsi|après|au|aux|avec|avant|car|ce|cela|celle|celles|celui|ces|cet|cette|ceux|chaque|colonne|côté|dans|de|dès|deux|donc|elle|elles|en|enfin|entre|et|ici|il|ils|la|le|les|leur|leurs|ligne|lorsque|mais|même|or|par|pour|puis|quand|quant|sa|sans|ses|si|soit|son|sous|sur|total|un|une|autrement|bilan|concrètement|finalement|l|on|seul|seule)$/iu;
 
 /**
- * La phrase ouvre sur un mot à majuscule qui n'est ni un mot d'ouverture ni un mot de l'exemple : un
- * nom d'entreprise en tête de phrase.
+ * La phrase ouvre sur un mot (avec ou sans majuscule) qui n'est ni un mot d'ouverture ni un mot de
+ * l'exemple : un nom d'entreprise en tête de phrase.
  */
 function ouvreSurUnNom(phrase: string, exemple: string): boolean {
-  const mot = /^[«"“(\s]*(\p{Lu}\p{Ll}*)/u.exec(phrase)?.[1];
+  const mot = /^[«"“(\s]*(\p{L}+)/u.exec(phrase)?.[1];
   if (mot === undefined || OUVERTURE.test(mot)) return false;
   return !exemple.split(/[^\p{L}]+/u).includes(mot.toLowerCase());
 }
@@ -247,17 +247,25 @@ function commenteLeTableau(
   );
 }
 
-/** Les montants de `texte` qui sont ceux de l'exemple à tableau de cette section, ou s'en calculent. */
+/**
+ * Les montants de `texte` écrits dans une cellule du tableau d'exemple de cette section : les seuls
+ * qu'une phrase lue dans le tableau peut redire.
+ */
 export function calculesDeLExemple(segments: ReadonlyArray<string>, texte: string): Set<string> {
   const bloc = marquerBlocsHypotheses(segments).flatMap((h, k) => (h ? [segments[k]!] : []));
-  if (!/<table[\s>]/i.test(bloc.join(""))) return new Set();
-  const lus = bloc.map((s) => texteDe(s).normalize("NFKC"));
-  const exemple = lus.flatMap((s) => nombresComptes(s));
+  const tableau = lireTableau(bloc.join(""));
+  if (tableau === null) return new Set();
+  const cellules = new Set(
+    tableau.lignes.flatMap((l) =>
+      l.cellules.flatMap((c) =>
+        c !== null && c.unite.includes("€") ? [`${Math.abs(c.valeur)}|${c.unite}`] : [],
+      ),
+    ),
+  );
   return new Set(
     nombresComptes(texte)
-      .filter((n) => n.notable && !n.valeur.startsWith("txt:"))
-      .filter((n) => vientDeLExemple(n, exemple, lus.join(" ")))
-      .map((n) => n.valeur),
+      .map((n) => n.valeur)
+      .filter((v) => cellules.has(v)),
   );
 }
 
