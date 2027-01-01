@@ -1038,6 +1038,11 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
         },
       })
     ).reduce((n, c) => n + (c.montantCents ?? 0), 0) / 100;
+  const commandes = async (p: Personne, n: number, facturee: string, payee: string) => {
+    const l = [];
+    for (let i = 0; i < n; i++) l.push(await commande(p, 1, facturee, payee));
+    return l;
+  };
   const validee = async (p: Personne, challengeId = demarrage) => {
     const prime = await laPrime(p, challengeId);
     expect(await actions.validerPrime(prime.id, true)).toEqual({ ok: true });
@@ -1220,6 +1225,220 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       expect(messageErreur("amelioration_prime_comprise_illisible")).toBe(MESSAGE);
     });
   });
+
+  describe("argent 2 : la prime du mois gardée, à reprendre ou suspendue", () => {
+    rangerLesVentes();
+    /** 5 ventes en mars, 470 validée, `rendues` remboursées, constat de mars passé. */
+    async function rembourse(rendues: number, surAutofacture = false) {
+      const p = await personne();
+      const mars = await commandes(p, 5, J("03", "10"), J("03", "20"));
+      const prime = await marsValide(p, 470);
+      if (surAutofacture)
+        await prisma.commissionApporteur.updateMany({
+          where: { apporteurId: p.id, palier: `challenge:${mensuel}` },
+          data: {
+            autofactureNumero: `ESSAI-AF-${randomUUID().slice(0, 12)}`,
+            autofactureEmiseAt: D(J("04", "20")),
+          },
+        });
+      for (const c of mars.slice(0, rendues)) await rembourser(p, c);
+      await passage(J("04", "21"), mensuel);
+      return { p, prime };
+    }
+    const avril = (p: Personne, n: number) => commande(p, n, J("04", "10"), J("04", "18"));
+
+    it("gardée, pas encore virée : 1 230, total 1 700 ; virée, rien ne bouge", async () => {
+      const { p, prime } = await rembourse(3);
+      expect((await laPrime(p, mensuel)).statut).toBe("a_reprendre");
+      expect(await actions.garderPrime(prime.id, "motif d'essai")).toEqual({ ok: true });
+      await avril(p, 10);
+      await passage(J("04", "22"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: p.id, palier: `challenge:${mensuel}` },
+        data: { statut: "versee" },
+      });
+      await deuxPassages(p, 1_700);
+    });
+
+    it.each([false, true])(
+      "démarrage validé avant la décision, puis mars gardée : total 1 700 (autofacture : %s)",
+      async (surAutofacture) => {
+        const { p, prime } = await rembourse(3, surAutofacture);
+        await avril(p, 10);
+        await passage(J("04", "22"));
+        await validee(p);
+        expect(await actions.garderPrime(prime.id, "motif d'essai")).toEqual({ ok: true });
+        expect(await totalDu(p)).toBe(1_700);
+        await deuxPassages(p, 1_700);
+      },
+    );
+
+    it("reprise confirmée : plus rien en mars, démarrage 1 700, total 1 700", async () => {
+      const { p, prime } = await rembourse(3);
+      await avril(p, 10);
+      await passage(J("04", "22"));
+      expect((await laPrime(p)).montantHtCents).toBe(123_000);
+      expect(await actions.confirmerReprisePrime(prime.id, "motif d'essai")).toMatchObject({
+        ok: true,
+      });
+      await passage(J("04", "23"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+
+    it("gardée puis le compte remonte au-dessus : le complément compte aussi, total 1 700", async () => {
+      const { p, prime } = await rembourse(3);
+      expect(await actions.garderPrime(prime.id, "motif d'essai")).toEqual({ ok: true });
+      await commande(p, 10, J("03", "28"), J("04", "18"));
+      await passage(J("04", "22"), mensuel);
+      const c = (await versements(p, mensuel)).at(-1)!;
+      expect(c).toMatchObject({ palierRang: 3, montantHtCents: 123_000, statut: "a_valider" });
+      await passage(J("04", "22"));
+      // 12 ventes en mars : la prime du mois vaut 1 700, il reste le niveau à 4 (témoin du tableau).
+      expect((await laPrime(p)).montantHtCents).toBe(44_000);
+    });
+
+    it("sur autofacture, suspendue, niveau baissé à 130 : ce qui reste dû (130) compte, total 1 700", async () => {
+      const { p, prime } = await rembourse(2, true);
+      const [ligne] = await prisma.commissionApporteur.findMany({
+        where: { apporteurId: p.id, palier: `challenge:${mensuel}` },
+      });
+      expect(ligne!.litigeDepuis).not.toBeNull();
+      await avril(p, 9);
+      await passage(J("04", "22"));
+      await validee(p);
+      expect((await laPrime(p)).montantHtCents).toBe(157_000);
+      expect(await actions.ramenerAuNiveau(prime.id, "motif d'essai")).toMatchObject({ ok: true });
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+  });
+
+  describe("argent 3 : complément du mois refusé par une personne", () => {
+    rangerLesVentes();
+    async function complementRefuse() {
+      const p = await personne();
+      await commande(p, 3, J("03", "10"), J("03", "20"));
+      const prime = await marsValide(p, 130);
+      await commande(p, 2, J("03", "25"), J("04", "10"));
+      await passage(J("04", "21"), mensuel);
+      const c = (await versements(p, mensuel)).at(-1)!;
+      expect(c).toMatchObject({ palierRang: 2, montantHtCents: 34_000, statut: "a_valider" });
+      return { p, prime, complement: c };
+    }
+
+    it("8 ventes ensuite : démarrage 1 570, total 1 700", async () => {
+      const { p, prime, complement } = await complementRefuse();
+      await commande(p, 8, J("04", "10"), J("04", "18"));
+      await passage(J("04", "22"));
+      expect((await laPrime(p)).montantHtCents).toBe(123_000);
+      expect(await actions.refuserPrime(prime.id, "motif d'essai", complement.id)).toMatchObject({
+        ok: true,
+      });
+      await passage(J("04", "22"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+
+    it("un niveau plus haut du mois reste payable : lui compte en entier", async () => {
+      const { p, prime, complement } = await complementRefuse();
+      await actions.refuserPrime(prime.id, "motif d'essai", complement.id);
+      await commande(p, 7, J("03", "28"), J("04", "18"));
+      await passage(J("04", "22"), mensuel);
+      expect((await versements(p, mensuel)).at(-1)).toMatchObject({
+        palierRang: 3,
+        montantHtCents: 157_000,
+      });
+      await passage(J("04", "22"));
+      expect((await laPrime(p)).montantHtCents).toBe(44_000);
+    });
+  });
+
+  describe("argent 4 : autres sommes du mois que la personne ne touchera pas", () => {
+    rangerLesVentes();
+    it("corrigée à 300 puis refusée par le constat (tout remboursé) : démarrage 1 700", async () => {
+      const p = await personne();
+      const mars = await commandes(p, 5, J("03", "10"), J("03", "20"));
+      await passage(J("04", "20"), mensuel);
+      const prime = await laPrime(p, mensuel);
+      expect(
+        await actions.corrigerMontantPrime(prime.id, 30_000, "erreur_calcul", "motif d'essai"),
+      ).toMatchObject({ ok: true });
+      for (const c of mars) await rembourser(p, c);
+      await passage(J("04", "21"), mensuel);
+      expect(await laPrime(p, mensuel)).toMatchObject({ statut: "refusee", decideePar: null });
+      await commande(p, 12, J("04", "10"), J("04", "18"));
+      await passage(J("04", "22"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+
+    it("créée à la main et validée à 130, 2 ventes de plus : aucun complément, total 1 700", async () => {
+      const p = await personne();
+      const pieces = [(await commande(p, 3, J("03", "10"), J("03", "20"))).facture.numero];
+      expect(await actions.creerPrimeManuelle(mensuel, p.id, pieces, "motif d'essai")).toEqual({
+        ok: true,
+      });
+      await validee(p, mensuel);
+      await commande(p, 2, J("03", "25"), J("04", "10"));
+      await commande(p, 8, J("04", "10"), J("04", "18"));
+      await passage(J("04", "22"), mensuel);
+      expect(await lignesDe(p, mensuel)).toEqual([[1, 130, "validee"]]);
+      await passage(J("04", "22"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+
+    it("commission de mars annulée à la main : rien à déduire, total 1 700", async () => {
+      const p = await personne();
+      await commande(p, 5, J("03", "10"), J("03", "20"));
+      await marsValide(p, 470);
+      await prisma.commissionApporteur.updateMany({
+        where: { apporteurId: p.id, palier: `challenge:${mensuel}` },
+        data: { statut: "annulee" },
+      });
+      await commande(p, 7, J("04", "10"), J("04", "18"));
+      await passage(J("04", "22"));
+      await validee(p);
+      expect(await totalDu(p)).toBe(1_700);
+      await deuxPassages(p, 1_700);
+    });
+
+    it("niveau du mois atteint après la fin du contrat : il ne se déduit pas", async () => {
+      const p = await personne();
+      await commande(p, 8, J("03", "10"), J("03", "20"));
+      await commande(p, 4, J("03", "25"), J("03", "28"));
+      await prisma.apporteurReseau.update({
+        where: { id: p.id },
+        data: { resilieAt: D(J("03", "20")) },
+      });
+      await passage(J("04", "20"), mensuel);
+      const mars = await laPrime(p, mensuel);
+      expect(await actions.validerPrime(mars.id, true)).toMatchObject({ ok: true });
+      expect((await laPrime(p, mensuel)).montantHtCents).toBe(47_000);
+      await passage(J("04", "20"));
+      // Niveau à 8 (900) moins 470 : 430, moins que le niveau à 4 (440), qui reste.
+      expect(await lireJ(p)).toBe(470);
+    });
+  });
+  const lireJ = async (p: Personne) => {
+    const r = await (
+      await import("@/features/apporteurs-reseau/challenge-prime-comprise")
+    ).lirePrimeCompriseDe({
+      challenge: await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: demarrage } }),
+      apporteurId: p.id,
+      aujourdhui: J("04", "20"),
+      recompter: constat.recompterPrime,
+    });
+    return r.etat === "lue" ? r.primeHtCents / 100 : r.etat;
+  };
 
   it("deux validations de la même prime, vraiment en même temps : une seule passe", async () => {
     const p = await personne();
