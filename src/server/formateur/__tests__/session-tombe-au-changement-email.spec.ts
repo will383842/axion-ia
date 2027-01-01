@@ -1,6 +1,6 @@
 /**
- * Lot C4 — une session de l'espace formateur ouverte sous l'ANCIENNE adresse d'un
- * indépendant tombe quand la console change son adresse.
+ * Lot C4 — une session de l'espace formateur ouverte sous l'ANCIENNE adresse tombe quand la
+ * console change l'adresse de la fiche, quel que soit le statut.
  *
  * La session porte l'empreinte de l'adresse au moment de la connexion ; la garde la
  * compare à l'adresse de la fiche. Sans migration : rien n'est stocké en base.
@@ -117,14 +117,28 @@ describe("garde — adresse changée depuis la connexion", () => {
     expect(await getFormateurSession()).not.toBeNull();
   });
 
-  it.each(["salarie", "dirigeant"])("un %s garde sa session (INCHANGÉ)", async (statut) => {
+  it.each(["salarie", "dirigeant"])(
+    "🔴 un %s dont l'adresse a changé perd sa session",
+    async (statut) => {
+      h.verifier.mockResolvedValue({
+        ok: true,
+        trainerId: "trainer-1",
+        version: 0,
+        empreinte: empreinteSessionFormateur(ADRESSE),
+      });
+      h.trainer.findUnique.mockResolvedValue(fiche(statut, "nouvelle@exemple.test"));
+      expect(await getFormateurSession()).toBeNull();
+    },
+  );
+
+  it.each(["salarie", "dirigeant"])("un %s à la même adresse garde sa session", async (statut) => {
     h.verifier.mockResolvedValue({
       ok: true,
       trainerId: "trainer-1",
       version: 0,
       empreinte: empreinteSessionFormateur(ADRESSE),
     });
-    h.trainer.findUnique.mockResolvedValue(fiche(statut, "nouvelle@exemple.test"));
+    h.trainer.findUnique.mockResolvedValue(fiche(statut));
     expect(await getFormateurSession()).not.toBeNull();
   });
 

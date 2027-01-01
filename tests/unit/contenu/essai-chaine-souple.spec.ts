@@ -176,7 +176,7 @@ describe("plafond et arrêt", () => {
 });
 
 describe("verdicts et résumé", () => {
-  it("un défaut de FOND retient ; la forme seule est publiable ; la forme bloquante fait échouer", async () => {
+  it("un défaut de FOND retient ; la forme seule ne retient pas ; la forme bloquante fait échouer", async () => {
     const lancer: Lanceur = async (besoin, sujet) => {
       const base = (await creerLanceurSec(0.5)(besoin, sujet, 3)).issue;
       if (sujet.id === catalogue[0]) {
@@ -209,9 +209,9 @@ describe("verdicts et résumé", () => {
     };
     const b = await executerEssai({ mode: "sec", ids: catalogue.slice(0, 3), lancer });
     expect(b.lignes.map((l) => l.verdict)).toEqual([
-      "retenu pour le FOND",
+      "erreur à corriger",
       "bloqué pour la FORME",
-      "publiable",
+      "rien à signaler",
     ]);
     expect(codeSortie(b)).toBe(1);
   });
@@ -225,7 +225,7 @@ describe("verdicts et résumé", () => {
     expect(md).toContain("# C44 : résultat de l'essai de la chaîne souple");
     expect(md).toContain("## Publiés avec avertissements");
     expect(md).toContain("| Identifiant | Titre | Coût | Avertissements de FORME | Verdict |");
-    expect(md).toContain("publiable");
+    expect(md).toContain("rien à signaler");
     expect(md).toContain("Total :");
     expect(md).not.toMatch(/https?:\/\//);
     expect(md).not.toMatch(/console/i);
@@ -345,14 +345,14 @@ describe("verdict aligné sur la production", () => {
       correctionsARelire: corrections,
     } as never,
   });
-  it("publiable + FOND : drapeau, code de sortie 1", async () => {
+  it("FOND sans relecture : erreur à corriger, drapeau, code de sortie 1", async () => {
     const corr = [{ probleme: "chiffre_hors_dossier", demandeePar: "editeur" }];
     const l = analyserIssue("X", "t", {
       issue: contenu(false, corr),
       jetonsEntree: 1,
       jetonsSortie: 1,
     });
-    expect(l.verdict).toBe("publiable");
+    expect(l.verdict).toBe("erreur à corriger");
     expect(l.fondPublieSansRelecture).toBe(true);
     const b = await executerEssai({
       mode: "sec",
@@ -363,13 +363,14 @@ describe("verdict aligné sur la production", () => {
     expect(resumeMarkdown(b, "2026-12-22")).toContain(DRAPEAU_FOND_PUBLIE);
     expect(codeSortie(b)).toBe(1);
   });
-  it("relectureObligatoire : retenu pour le FOND", () => {
+  it("relectureObligatoire sans détail : à relire", () => {
     const l = analyserIssue("X", "t", {
       issue: contenu(true, []),
       jetonsEntree: 1,
       jetonsSortie: 1,
     });
-    expect(l.verdict).toBe("retenu pour le FOND");
+    expect(l.verdict).toBe("à relire");
+    expect(l.problemesFond).toEqual([]);
     expect(l.fondPublieSansRelecture).toBe(false);
   });
   it("incident technique distinct de la FORME ; non jugé en vrai : sortie 1", async () => {
@@ -465,9 +466,9 @@ describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", ()
     expect(codeSortie(b)).toBe(0);
   });
 
-  it("un autre problème de fond : reste retenu, B06 à part", () => {
+  it("un autre problème de fond : erreur à corriger, B06 à part", () => {
     const l = analyser([B06, porte("B01 : interdit de publication"), arret("B06")]);
-    expect(l.verdict).toBe("retenu pour le FOND");
+    expect(l.verdict).toBe("erreur à corriger");
     expect(l.problemesFond).toEqual(["porte : B01 : interdit de publication"]);
     expect(l.nonJuges).toHaveLength(1);
   });
@@ -475,7 +476,7 @@ describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", ()
   it("B06 indisponible ou illisible : reste du fond", () => {
     for (const r of ["indisponible : panne", "illisible"]) {
       const l = analyser([porte(`B06 : Comparaison sémantique ${r}`)]);
-      expect(l.verdict).toBe("retenu pour le FOND");
+      expect(l.verdict).toBe("erreur à corriger");
       expect(l.problemesFond).toHaveLength(1);
       expect(l.nonJuges).toBeUndefined();
     }
@@ -498,8 +499,8 @@ describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", ()
       analyser([B05, arret("B05")]),
     ];
     for (const l of retenus) {
-      expect(l.verdict).toBe("retenu pour le FOND");
-      expect(l.problemesFond.length).toBeGreaterThan(0);
+      expect(l.verdict).toBe("à relire");
+      expect(l.aRelire?.length).toBeGreaterThan(0);
     }
   });
 
@@ -516,9 +517,9 @@ describe("B06 non branché dans l'essai : non jugé, pas un défaut de fond", ()
     };
     expect(analyser([B06], { refus: [renvoi] }).verdict).toBe(VERDICT);
     const echec = { role: "verificateur", code: "autre", motif: "Faits non vérifiés" };
-    expect(analyser([B06], { refus: [renvoi, echec] }).verdict).toBe("retenu pour le FOND");
+    expect(analyser([B06], { refus: [renvoi, echec] }).verdict).toBe("à relire");
     const doute = porte("fait_non_source : x");
-    expect(analyser([B06, doute], { refus: [renvoi] }).verdict).toBe("retenu pour le FOND");
+    expect(analyser([B06, doute], { refus: [renvoi] }).verdict).toBe("erreur à corriger");
   });
 
   it("de bout en bout : vraie chaîne, vraie porte sans base, rôles simulés", async () => {
@@ -902,7 +903,7 @@ describe("abandon : cause réelle, trace et texte conservé", () => {
 
   it("verdict FOND affiché avec critère et preuve, refus listés dans l'ordre, sans secret", async () => {
     const b = await essai(lanceur("chiffre_hors_dossier"));
-    expect(b.lignes[0]!.verdict).toBe("retenu pour le FOND");
+    expect(b.lignes[0]!.verdict).toBe("erreur à corriger");
     for (const sortie of [afficherBilan(b), resumeMarkdown(b, "2026-12-26")]) {
       expect(sortie).toContain(
         "critère chiffre_hors_dossier · preuve : preuve chiffre_hors_dossier",
@@ -1256,5 +1257,85 @@ describe("C44 : trace et rejeu", () => {
       expect(vide.code).toBe(2);
       expect(vide.texte).toContain("rien à rejouer");
     });
+  });
+});
+
+describe("train 14 : erreur à corriger, à relire, rien à signaler", () => {
+  const analyser = (corrections: unknown[], relectureObligatoire = true) =>
+    analyserIssue("X", "t", {
+      issue: {
+        issue: "a_relire",
+        contenu: {
+          coutUsd: 0.5,
+          reecrituresFaites: 1,
+          relectureObligatoire,
+          correctionsARelire: corrections,
+        },
+      } as never,
+      jetonsEntree: 1,
+      jetonsSortie: 1,
+    });
+  const c = (probleme: string, demandeePar = "verificateur") => ({
+    section: 1,
+    probleme,
+    attendu: "x",
+    demandeePar,
+  });
+  // Formes des essais 29 (phrase retirée seulement) et 30 (défauts restés dans le texte).
+  const ESSAI_29 = [c("phrase_retiree"), c("longueur_hors_fourchette", "redacteur")];
+  const ESSAI_30 = [
+    c("lien_mort"),
+    c("chiffre_sans_source", "redacteur"),
+    c("B01 : Faute de doctrine", "porte"),
+    c("phrase_retiree"),
+  ];
+
+  it("essai 29 : à relire ; essai 30 : erreur à corriger", () => {
+    expect(analyser(ESSAI_29).verdict).toBe("à relire");
+    expect(analyser(ESSAI_29).problemesFond).toEqual([]);
+    expect(analyser(ESSAI_30).verdict).toBe("erreur à corriger");
+    expect(analyser([]).verdict).toBe("à relire");
+    expect(analyser([], false).verdict).toBe("rien à signaler");
+  });
+
+  it.each([
+    "affirmation non confirmée : « x »",
+    "lien mort ou détourné : https://a.fr/x",
+    "fait_non_source",
+    "chiffre_hors_dossier",
+    "B02 : chiffre sans source",
+  ])("un défaut de fond n'est jamais affiché « à relire » : %s", (probleme) => {
+    for (const autres of [[], ESSAI_29])
+      expect(analyser([...autres, c(probleme)]).verdict).toBe("erreur à corriger");
+  });
+
+  it("le bilan sépare les deux listes", async () => {
+    const b = await executerEssai({
+      mode: "sec",
+      ids: catalogue.slice(0, 2),
+      lancer: (() => {
+        const files = [ESSAI_29, ESSAI_30];
+        return async () => ({
+          issue: {
+            issue: "a_relire",
+            contenu: {
+              coutUsd: 0.5,
+              reecrituresFaites: 0,
+              relectureObligatoire: true,
+              correctionsARelire: files.shift(),
+            },
+          } as never,
+          jetonsEntree: 1,
+          jetonsSortie: 1,
+        });
+      })(),
+    });
+    const md = resumeMarkdown(b, "2027-01-01");
+    const section = (titre: string) => md.split(`## ${titre}`)[1]!.split("\n## ")[0]!;
+    expect(section("Erreurs à corriger")).toContain(b.lignes[1]!.id);
+    expect(section("Erreurs à corriger")).not.toContain(b.lignes[0]!.id);
+    expect(section("À relire")).toContain(b.lignes[0]!.id);
+    expect(section("À relire")).not.toContain(b.lignes[1]!.id);
+    expect(afficherBilan(b)).toContain("À RELIRE  phrases retirées");
   });
 });

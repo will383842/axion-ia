@@ -14,6 +14,7 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
+import { financementPublicAutorise } from "./interrupteur";
 import { z, type ZodType, type ZodTypeAny, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { CONSIGNE_DONNEES, encadrerDonnees } from "../../textes-lus/encadrement";
@@ -848,6 +849,12 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA.com, aucun client ni partenaire nommé.",
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas. Même dans un exemple chiffré sur l'entreprise du lecteur, n'écris jamais « déplacement compris », « trajet inclus » ni une formule voisine : écris par exemple, dans un bloc qui commence par « Hypothèses de calcul : », la ligne « temps total de reprise : 1 heure ».",
   "Aucun avocat cité ni « relecture avocat ».",
+  // Même condition que la porte (`detecterInterdits`, financement-public).
+  ...(financementPublicAutorise()
+    ? []
+    : [
+        "Ne cite aucun financeur public de la formation (OPCO, France Travail, Pôle emploi, AIF, FNE) et ne pose aucune question à son sujet.",
+      ]),
   "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Un seul appel à l'action par contenu (le bloc du gabarit est celui-là) : aucun lien de contact, de devis, de rendez-vous, d'inscription ou de journée IA dans le texte ; les liens d'information restent permis.",
   `Premier pas unique : un échange avec une personne de l'équipe (${PREMIER_CONTACT}), par la page contact ; jamais l'étiquette « Diagnostic IA », jamais de durée. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.`,

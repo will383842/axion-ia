@@ -11,12 +11,12 @@ import {
  * insère) a changé : monter VERSION_GUIDE dans brand/version-guide.ts, puis recopier ici la
  * nouvelle valeur de versionGuideComplete().
  */
-const VERSION_FIGEE = "v2.1-3019b3ca";
+const VERSION_FIGEE = "v2.2-318f82a7";
 
 describe("version du guide de conviction", () => {
   it("a le format vX.Y-xxxxxxxx", () => {
-    expect(VERSION_GUIDE).toBe("v2.1");
-    expect(versionGuideComplete()).toMatch(/^v2\.1-[0-9a-f]{8}$/);
+    expect(VERSION_GUIDE).toBe("v2.2");
+    expect(versionGuideComplete()).toMatch(/^v2\.2-[0-9a-f]{8}$/);
     expect(versionGuideComplete()).toMatch(FORMAT_VERSION_GUIDE);
   });
 

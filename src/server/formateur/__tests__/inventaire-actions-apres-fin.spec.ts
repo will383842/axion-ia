@@ -452,7 +452,7 @@ const INVENTAIRE: Record<string, Ligne> = {
   },
   [`${A.auth}#logoutFormateurAction`]: {
     classe: "ouverte-apres-fin",
-    pourquoi: "déconnexion : efface le cookie, n'écrit rien",
+    pourquoi: "déconnexion : ferme SA session et efface le cookie",
   },
   "src/app/[locale]/espace-formateur/connexion/[token]/route.ts": {
     classe: "ouverte-apres-fin",

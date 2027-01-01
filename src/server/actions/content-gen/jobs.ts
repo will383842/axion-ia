@@ -8,6 +8,10 @@
 
 "use server";
 
+import {
+  estRetireJamaisPublie,
+  MESSAGE_RETIRE,
+} from "@/server/content-gen/publication/retrait-marque";
 import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
@@ -327,6 +331,9 @@ export async function retryJob(id: string): Promise<ResultatAction> {
     });
     if (!dbJob) {
       return { ok: false, message: "Cette génération n'existe plus." };
+    }
+    if (estRetireJamaisPublie(dbJob.outputJsonRaw)) {
+      return { ok: false, message: MESSAGE_RETIRE };
     }
     if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
       return {
