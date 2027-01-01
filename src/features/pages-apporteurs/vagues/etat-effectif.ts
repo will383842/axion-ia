@@ -115,7 +115,7 @@ export const etatEffectifPages = cache(async (): Promise<EtatPublication> => {
 
 /**
  * L'état à servir pour UN sujet. Base illisible : une page que seule la base peut ouvrir lève (réponse passagère,
- * jamais 404) ; les autres (les quatorze du code, la page interdite) sont servies sans la base.
+ * jamais 404) ; les autres (les quatorze du code, une page interdite) sont servies sans la base.
  */
 export async function etatPourSujet(slug: string): Promise<EtatPublication> {
   try {

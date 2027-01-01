@@ -7,7 +7,7 @@
  */
 
 import { ajouterJoursOuvres, estJourFerieFrance } from "@/lib/jours-ouvres";
-import { PALIERS_FORMATION, PALIERS_FORMATION_LONGUE, libellePalierFormation } from "./regles";
+import { PALIERS_FORMATION, libellePalierFormation, palierFormationLongue } from "./regles";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { designationPrime, estPrimeChallenge } from "./prime-challenge";
 import { LIBELLE_PRODUIT } from "./challenge-regles";
@@ -162,7 +162,8 @@ export function designationCommission(c: CommissionPourAutofacture): string {
       ? Math.round(c.prixPublicHtCents / paliers.prixCents)
       : 1;
   // 3 jours ou plus : le prix public porté est celui de toutes les journées.
-  const longue = PALIERS_FORMATION_LONGUE.find((p) => p.id === c.palier);
+  const lue = palierFormationLongue(c.palier);
+  const longue = lue?.p;
   const journees =
     longue && c.prixPublicHtCents != null
       ? Math.round(c.prixPublicHtCents / longue.prixJourCents)
@@ -173,7 +174,13 @@ export function designationCommission(c: CommissionPourAutofacture): string {
       ? ` — ${LIBELLE_PRODUIT["journee-ia"]}`
       : c.palier
         ? ` — palier ${libellePalierFormation(c.palier) ?? c.palier}${
-            journees > 0 ? ` × ${journees} journées` : sessions > 1 ? ` × ${sessions} sessions` : ""
+            journees > 0
+              ? (lue?.sessions ?? 1) > 1
+                ? `, ${journees} journées en tout`
+                : ` × ${journees} journées`
+              : sessions > 1
+                ? ` × ${sessions} sessions`
+                : ""
           }`
         : "";
   const prix =

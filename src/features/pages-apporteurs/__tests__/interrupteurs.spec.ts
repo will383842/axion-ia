@@ -66,7 +66,6 @@ describe("première ouverture", () => {
       expect(relues).toContain(s);
     for (const r of DROIT_VERIFIE) {
       expect(entreeParSlug(r.slug)?.droit, r.slug).toBe(true);
-      expect(entreeParSlug(r.slug)?.numero, r.slug).not.toBe("102");
       expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(new Set(r.relecteurs).size).toBe(2);
     }

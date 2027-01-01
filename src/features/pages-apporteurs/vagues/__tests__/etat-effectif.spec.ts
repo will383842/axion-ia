@@ -24,6 +24,19 @@ vi.mock("../../interrupteurs", async (original) => {
     DROIT_VERIFIE: m.DROIT_VERIFIE.filter((r) => r.slug !== "vdi-ou-apporteur-d-affaires"),
   };
 });
+// Aucune page n'est interdite aujourd'hui : on en interdit une ici pour que la règle reste éprouvée.
+vi.mock("../config", async (original) => {
+  const m = await original<typeof import("../config")>();
+  const interdite = "primes-et-challenges-apporteur-d-affaires";
+  return {
+    ...m,
+    JAMAIS_OUVERTES: [interdite],
+    VAGUES_PAGES: m.VAGUES_PAGES.map((v) => ({
+      ...v,
+      slugs: v.slugs.filter((s) => s !== interdite),
+    })),
+  };
+});
 
 // Le plan du site est un des deux consommateurs de l'état : on l'éprouve ici.
 // eslint-disable-next-line no-restricted-imports
@@ -65,7 +78,7 @@ describe("état effectif", () => {
     expect(await (await planDuSite()).text()).toContain(`/guide/${GUIDE}</loc>`);
   });
 
-  it("la page des primes ne s'ouvre JAMAIS, même écrite en base et relue", async () => {
+  it("une page interdite ne s'ouvre JAMAIS, même écrite en base et relue", async () => {
     h.lignes = [ligne(PRIMES)];
     expect(await sujets()).not.toContain(PRIMES);
     expect(await pageOuverteParSlug(PRIMES, await etatEffectifPages())).toBeNull();

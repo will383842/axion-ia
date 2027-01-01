@@ -88,7 +88,7 @@ async function decider(fd: FormData, decision: DecisionAvenant): Promise<Resulta
     return {
       ok: false,
       message:
-        "Votre réponse n'a pas pu être enregistrée. Réessayez dans quelques minutes ; si elle bloque encore, répondez à notre e-mail.",
+        "Votre réponse n'a pas pu être enregistrée. Réessayez dans quelques minutes ; si elle bloque encore, écrivez-nous.",
     };
   }
 }

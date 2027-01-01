@@ -8,7 +8,7 @@
 <section aria-labelledby="etat-titre" class="bg-paper bg-halo-warm shadow-card rounded-3xl p-6 sm:p-8">
 <span class="bg-terracotta-soft text-terracotta-deep inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[16px] font-semibold">Version conservée</span>
 <h1 id="etat-titre" class="mt-4 font-serif text-[30px] leading-tight font-medium tracking-tight sm:text-[36px]">Vous gardez votre version actuelle</h1>
-<p class="text-fg-soft mt-3 text-[18px] leading-relaxed">C&#x27;est noté : votre contrat continue de s&#x27;appliquer sans changement, et cela n&#x27;a aucune conséquence pour vous. Si vous changez d&#x27;avis, répondez simplement à notre e-mail : nous vous proposerons à nouveau la mise à jour.</p>
+<p class="text-fg-soft mt-3 text-[18px] leading-relaxed">C&#x27;est noté : votre contrat continue de s&#x27;appliquer sans changement, et cela n&#x27;a aucune conséquence pour vous. Si vous changez d&#x27;avis, écrivez-nous : nous vous proposerons à nouveau la mise à jour.</p>
 </section>
 <div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-8 border-t pt-4">
 <span class="sr-only">Informations légales</span>
