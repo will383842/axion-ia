@@ -743,7 +743,7 @@ export async function transmettreAutofacture(
         ...(doc !== null
           ? { attachments: [{ filename: `${releve.numero}.pdf`, r2Key: documentPdfKey(doc) }] }
           : {}),
-        sujet: `Votre facture d'honoraires ${releve.numero} — Axion-IA`,
+        sujet: `Votre facture d'honoraires ${releve.numero} — Axion-IA.com`,
       },
     );
     // 🔑 `enqueued: false` peut vouloir dire « garé » : les deux drapeaux se

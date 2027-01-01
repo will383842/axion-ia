@@ -335,14 +335,14 @@ export function ReglementInterieurPdf({
       <DocSection titre="Article 8 — Réclamations">
         <Corps>
           Toute réclamation relative au déroulement de la formation est formulée par écrit (courrier
-          ou email) auprès du référent pédagogique de l'organisme.
+          ou e-mail) auprès du référent pédagogique de l'organisme.
         </Corps>
         <Corps>
           L'organisme s'engage à accuser réception de la réclamation dans les 5 jours ouvrés et à y
           répondre de manière circonstanciée dans un délai maximum de 15 jours ouvrés à compter de
           sa réception.
         </Corps>
-        <V3.Champ libelle="Email réclamations" valeur={identite.email || "—"} />
+        <V3.Champ libelle="E-mail pour les réclamations" valeur={identite.email || "—"} />
         <Note>
           {siteBase
             ? `Les modalités détaillées de dépôt, de traitement et de recours figurent dans la procédure de réclamation publiée sur ${siteBase}/reclamations.`

@@ -1,7 +1,7 @@
 /**
  * Écran 1 du parcours de rendez-vous v2027 (`/fr/appel` et `/fr/appel/demande-diagnostic`) : composant SERVEUR.
  * Les créneaux sont lus par la page (même source que l'ancienne : `fetchAvailableSlots`), jamais ici.
- * Structure et textes : maquette 18-parcours-rdv (héros illustré, FAQ), puis la question « Vous êtes… » qui ouvre le calendrier ou la bonne page (CSS `:target`, sans script).
+ * Structure et textes : maquette 18-parcours-rdv (héros illustré, FAQ), calendrier ouvert d'office, puis une ligne discrète pour les autres profils (CSS `:target`, sans script).
  */
 import type { ReactNode } from "react";
 
@@ -13,8 +13,8 @@ import { buildFaqJsonLd } from "@/lib/seo";
 import type { CalendlyAvailabilityDay } from "@/server/calendly/availability";
 
 import {
+  AutresProfils,
   CarteCreneaux,
-  ChoixProfil,
   FilEtapes,
   Ico,
   PanneauProfil,
@@ -65,10 +65,9 @@ export function CorpsAppel2027({
   return (
     <CadrePage2027 cle="appel">
       <FeuillePage2027 cle={FEUILLE_APPEL} />
-      <FeuillePage2027 cle="appel-premier-ecran" />
       <div className="rdm">
         <Sprite />
-        <section className="hero" aria-labelledby="hero-heading">
+        <section className="hero compact" aria-labelledby="hero-heading">
           <div className="in">
             <div className="hero-t">
               <FilAriane items={fil} />
@@ -81,17 +80,23 @@ export function CorpsAppel2027({
             <div className="hero-i">
               <Ico nom="scene-rdv" vue="0 0 480 340" />
             </div>
-            <ChoixProfil />
           </div>
         </section>
 
         <div className="in corps corps-pub">
+          {/* AVANT la carte : `.panneau:target ~ .panneau-creneaux` masque le calendrier, sans `:has()`. */}
+          {PROFILS.map((x) =>
+            x.profil === "client" || x.profil === "presse" ? null : (
+              <PanneauProfil key={x.profil} profil={x} />
+            ),
+          )}
           <CarteCreneaux
             surtitre={p.surtitreCoordonnees}
             jours={jours}
             parametres={parametresCreneau}
             locale={locale}
             panneau={{
+              pourQui: AIGUILLE.pourQui,
               heure: AIGUILLE.heure,
               indisponible: creneauIndisponible ? AIGUILLE.indisponible : undefined,
             }}
@@ -103,11 +108,7 @@ export function CorpsAppel2027({
               <RappelReplie action={actionRappel} locale={locale} />
             ) : null}
           </CarteCreneaux>
-          {PROFILS.map((x) =>
-            x.profil === "client" || x.profil === "presse" ? null : (
-              <PanneauProfil key={x.profil} profil={x} />
-            ),
-          )}
+          <AutresProfils />
         </div>
 
         <section className="faq" aria-labelledby="t-faq" id="questions">

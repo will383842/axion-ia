@@ -60,6 +60,7 @@ import {
 import { refusDestinataireFacture } from "@/server/qualiopi/financements/circuit-paiement-opco";
 import { resolveRibFacture } from "@/lib/legal-identity";
 import { periodePrestationSession } from "@/server/qualiopi/financements/periode-prestation";
+import { periodeFigeePieceOrigine } from "@/server/qualiopi/financements/periode-piece-origine";
 import {
   PERIODE_ACOMPTE_SANS_SESSION,
   periodePrestationDevis,
@@ -990,22 +991,31 @@ export async function genererPdfFactureFormation(
   // omet alors le bloc, ce qui est correct. On n'invente aucun IBAN.
   const rib = await resolveRibFacture();
 
+  // La période figée à l'émission prime : une session annulée ou déplacée ensuite ne change pas
+  // une pièce déjà émise (`periode-piece-origine.ts`).
+  const periodeFigee = await periodeFigeePieceOrigine(facture);
+
   // Date de RÉALISATION de la prestation (art. 242 nonies A ann. II CGI) —
   // `sessionId` était DÉJÀ sélectionné ici sans jamais être lu, cf.
   // `periode-prestation.ts` pour ce que ce silence produisait sur la pièce.
-  const sessionFacture =
-    facture.sessionId !== null && facture.sessionId !== undefined
-      ? await prisma.trainingSession.findUnique({
-          where: { id: facture.sessionId },
-          select: { dateDebut: true, dateFin: true },
-        })
-      : null;
-  let periodePrestation = periodePrestationSession(sessionFacture);
-  // Devis : même règle qu'à l'émission (`emettreFactureDevis`).
-  if (facture.sessionId == null && facture.devisId != null) {
-    periodePrestation =
-      (await periodePrestationDevis(prisma, facture.devisId)) ??
-      (estAcompteDeDevis(lignes, facture.devis?.numero) ? PERIODE_ACOMPTE_SANS_SESSION : undefined);
+  let periodePrestation = periodeFigee;
+  if (periodePrestation === undefined) {
+    const sessionFacture =
+      facture.sessionId !== null && facture.sessionId !== undefined
+        ? await prisma.trainingSession.findUnique({
+            where: { id: facture.sessionId },
+            select: { dateDebut: true, dateFin: true },
+          })
+        : null;
+    periodePrestation = periodePrestationSession(sessionFacture);
+    // Devis : même règle qu'à l'émission (`emettreFactureDevis`).
+    if (facture.sessionId == null && facture.devisId != null) {
+      periodePrestation =
+        (await periodePrestationDevis(prisma, facture.devisId)) ??
+        (estAcompteDeDevis(lignes, facture.devis?.numero)
+          ? PERIODE_ACOMPTE_SANS_SESSION
+          : undefined);
+    }
   }
 
   const factureData: FactureData = {

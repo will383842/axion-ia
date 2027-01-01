@@ -28,6 +28,7 @@ PII scrub global via `src/lib/observability/sentry-pii-scrub.ts` (audit E2E
 | `SENTRY_DSN`             | DSN privé serveur       | Coolify env runtime       |
 | `NEXT_PUBLIC_SENTRY_DSN` | DSN client (= server)   | Coolify env build+runtime |
 | `SENTRY_AUTH_TOKEN`      | Token upload sourcemaps | Coolify env build-only    |
+| `SENTRY_READ_TOKEN`      | Lecture des erreurs     | Coolify env runtime       |
 | `SENTRY_ORG`             | slug org Sentry         | Coolify env build-only    |
 | `SENTRY_PROJECT`         | slug projet Sentry      | Coolify env build-only    |
 

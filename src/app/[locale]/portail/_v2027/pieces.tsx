@@ -264,6 +264,11 @@ export function ChassisStagiaire({
                       <Ico n={e.icone} />
                     </span>
                     <span>{e.court}</span>
+                    {e.cle === "accueil" && enAttente > 0 ? (
+                      <span className="pastille" style={{ "--n": enAttente } as CSSProperties}>
+                        <span className="total"> ({enAttente})</span>
+                      </span>
+                    ) : null}
                   </a>
                 ))}
             </nav>

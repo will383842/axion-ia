@@ -56,17 +56,14 @@
 .esp .t-mandarine{--tf:var(--color-pep-mandarine-soft);--tt:var(--color-pep-mandarine-deep);--tp:var(--color-pep-mandarine)}
 .esp .sh-stag{--fg-muted:var(--color-fg-soft)}
 .esp .sh-stag .mn{color:var(--fg)}
-/* Barre : libellé, pictos en couleur (le libellé dit la rubrique, la couleur ne fait qu'accompagner), sortie lisible. */
-.esp .sh-stag .lab{display:block;margin:0;font-size:.875rem;font-weight:700;line-height:1.2;color:var(--color-terracotta-on-mocha);min-width:0}
-.esp .sh-stag .hd .logo{display:flex;align-items:center;flex:none}
-.esp .sh-stag .ni .i{width:22px;height:22px;color:var(--tp)}
-.esp .sh-stag .ni[aria-current] .i{color:var(--color-paper)}
-.esp .sh-stag .ni .lib{min-width:0}
+/* Barre : sortie lisible (libellé et pictos en couleur : variantes de `chassis-barre.css`). */
 .esp .sh-stag .ni .pastille{display:inline-flex;gap:0;align-items:center;justify-content:center;min-width:28px;min-height:26px;margin-left:auto;padding:0 8px;border-radius:99px;background:var(--color-pep-safran);color:var(--ink);font-size:.875rem}
+/* Même nombre sur l'onglet « À faire » du bas, posé sur le picto comme dans l'espace client. */
+.esp .sh-stag .tb{position:relative}
+.esp .sh-stag .tb .pastille{position:absolute;top:1px;left:calc(50% + 4px);gap:0;flex-wrap:nowrap;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--color-pep-safran);color:var(--ink);font-weight:800;font-size:.75rem;white-space:nowrap}
 .esp .sh-stag .quit-w button{background:var(--mocha-soft);color:var(--color-paper);border-radius:12px;text-decoration:none;font-weight:700}
 .esp .sh-stag .quit-w button:hover{background:var(--color-mocha-soft);text-decoration:underline}
 .esp .sh-stag .quit-w button:focus-visible{outline-color:var(--color-pep-safran)}
-.esp .sh-stag .ft-in{max-width:none;margin:0;padding:4px 0;grid-template-columns:minmax(0,1fr);width:100%}
 .esp .sh-stag.sans-menu .ft{padding-bottom:24px}
 
 /* Haut illustré : un aplat clair à la couleur de la rubrique, qui ne double pas le mocha de la barre. */

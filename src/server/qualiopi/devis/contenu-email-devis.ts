@@ -136,7 +136,8 @@ export function contenuEmailDevis(e: EntreeContenuEmailDevis): ContenuEmailDevis
     numero: e.devis.numero,
     montantTotalHtCents: e.devis.montantTotalHtCents,
     montantLabel: `${eurHt(e.devis.montantTotalHtCents)} HT`,
-    dateValiditeLabel: e.devis.dateValidite.toLocaleDateString("fr-FR"),
+    // Jour UTC, comme le PDF et la page de signature (`date-validite.ts`) : les trois disent la même date.
+    dateValiditeLabel: e.devis.dateValidite.toLocaleDateString("fr-FR", { timeZone: "UTC" }),
     formules: e.formules,
     ...(e.signatureUrl !== undefined ? { signatureUrl: e.signatureUrl } : {}),
     ...(message !== undefined && message !== "" ? { messagePersonnalise: message } : {}),

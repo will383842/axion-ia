@@ -234,11 +234,16 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "La Société remet à l'Apporteur des documents de présentation"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "points": [
           "Un droit gratuit d'utiliser notre nom et notre logo, dans les formes de la charte remise.",
-          "Vous vous présentez comme apporteur indépendant, sans parler de prix ni promettre de résultat.",
+          "Vous vous présentez comme apporteur indépendant ; vous pouvez citer le prix public hors taxes, jamais promettre de résultat.",
           "Vous n'ouvrez aucun compte ni aucune page au nom de la société.",
           "Les documents de présentation se transmettent tels quels."
         ]

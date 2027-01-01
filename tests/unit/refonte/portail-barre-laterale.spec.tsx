@@ -61,6 +61,35 @@ const actifs = (b: string) =>
   [...b.matchAll(/<a[^>]*aria-current="page"[^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])![1]);
 
 describe("cadre à barre latérale de l'espace stagiaire", () => {
+  it("l'onglet « À faire » du bas porte le même nombre que la barre, et rien à zéro", () => {
+    const avec = (n: number) =>
+      renderToStaticMarkup(
+        <ChassisStagiaire
+          navigation={NAVIGATION}
+          actif="accueil"
+          nom="Prénom Nom"
+          sortie={null}
+          enAttente={n}
+        >
+          <p>contenu</p>
+        </ChassisStagiaire>,
+      ).replace(/<style\b[\s\S]*?<\/style>/g, "");
+    const onglets = bloc(avec(3), "tabs-m");
+    expect(onglets.match(/class="pastille"/g)).toHaveLength(1);
+    expect(onglets.replace(/<[^>]+>/g, "")).toContain("À faire (3)");
+    expect(bloc(avec(3), "nav-d").match(/class="pastille"/g)).toHaveLength(1);
+    expect(avec(0)).not.toContain('class="pastille"');
+
+    // Chaque règle qui recompte ou masque le nombre de la barre vaut aussi pour l'onglet.
+    const regles = lire("public/refonte/pages/espaces-connectes.css")
+      .split("\n")
+      .filter((l) => l.startsWith(".esp .sh-stag:has(") && l.includes(".ni .pastille"));
+    expect(regles).toHaveLength(3);
+    for (const r of regles) {
+      expect(r.split(".tb .pastille")).toHaveLength(r.split(".ni .pastille").length);
+    }
+  });
+
   const html = rendre("formations");
 
   it("un seul en-tête, qui contient le menu latéral, la personne et la sortie", () => {

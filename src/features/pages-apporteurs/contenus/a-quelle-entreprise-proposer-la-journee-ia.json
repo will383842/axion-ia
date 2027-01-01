@@ -115,8 +115,8 @@
           },
           {
             "type": "site",
-            "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-            "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
           }
         ],
         "points": [
@@ -270,8 +270,8 @@
         },
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         }
       ]
     },
@@ -303,17 +303,22 @@
     },
     {
       "question": "Que dire si le dirigeant demande ce que la journée donnera chez lui ?",
-      "reponse": "Renvoyez la question à Axion-IA.com, seule habilitée à parler du contenu, du prix et des résultats. Vous pouvez simplement indiquer qu'elle se tient dans ses locaux.",
+      "reponse": "Renvoyez la question à Axion-IA.com, seule habilitée à parler du contenu et des résultats. Vous pouvez simplement indiquer qu'elle se tient dans ses locaux.",
       "sources": [
         {
           "type": "site",
-          "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
-          "citation": "**8.3** L'Apporteur ne discute, ne présente, ne chiffre et ne commente aucune condition de l'offre de la"
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Sous la seule réserve de l'article 8.3 bis, l'Apporteur ne discute, ne présente, ne chiffre et ne commente"
         },
         {
           "type": "site",
           "fichier": "src/app/[locale]/journee-ia/_v2027/contenu-2027.ts",
           "citation": "Dans vos locaux, partout en France."
+        },
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+          "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
         }
       ]
     }

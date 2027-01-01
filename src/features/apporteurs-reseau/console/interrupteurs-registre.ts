@@ -172,7 +172,13 @@ export const LIBELLE_CONTENEUR: Readonly<Record<Conteneur, string>> = {
  * Réglages utiles qui ne sont pas des interrupteurs de l'espace : l'écran dit seulement « posé » ou
  * « absent », jamais la valeur (identifiants et montants). `booleen` : posé = exactement « true ».
  */
-export const AUTRES_REGLAGES: readonly { nom: string; libelle: string; booleen?: boolean }[] = [
+export const AUTRES_REGLAGES: readonly {
+  nom: string;
+  libelle: string;
+  booleen?: boolean;
+  risque?: NatureRisque;
+  conteneur?: Conteneur;
+}[] = [
   {
     nom: "APPORTEUR_CHALLENGES_PRIX_MINIMUM_CENTS",
     libelle: "Challenges : prix minimum d'une Journée",
@@ -186,6 +192,13 @@ export const AUTRES_REGLAGES: readonly { nom: string; libelle: string; booleen?:
     nom: "CRM_SYNC_RESEAU_ENABLED",
     libelle: "Synchronisation du réseau d'apporteurs vers le CRM",
     booleen: true,
+  },
+  {
+    nom: "CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED",
+    libelle: "Apporteurs à ne pas démarcher : envoi au CRM",
+    booleen: true,
+    risque: "envois",
+    conteneur: "worker",
   },
 ];
 

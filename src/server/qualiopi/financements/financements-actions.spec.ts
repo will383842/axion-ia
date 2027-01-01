@@ -62,6 +62,8 @@ vi.mock("@/lib/prisma", () => ({
       findUnique: vi.fn(),
       update: vi.fn(),
     },
+    // Aucune pièce d'origine : la période se calcule depuis la session.
+    documentGenere: { findFirst: vi.fn(async () => null) },
     // Aucun dossier à aligner sur la subrogation : la lecture aboutit, rien à signaler.
     dossierFinancement: { findMany: vi.fn(async () => []) },
     formation: {

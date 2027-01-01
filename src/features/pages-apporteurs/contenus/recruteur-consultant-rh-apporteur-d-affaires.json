@@ -157,6 +157,11 @@
             "type": "site",
             "fichier": "src/features/apporteurs-reseau/contrat-v2.ts",
             "citation": "L'Apporteur ne perçoit de l'entreprise qu'il déclare aucune rémunération"
+          },
+          {
+            "type": "site",
+            "fichier": "src/features/apporteurs-reseau/contrat-v2-13.ts",
+            "citation": "Il peut dire le prix hors taxes que la Société affiche sur son site le jour où il en parle"
           }
         ],
         "etapes": [
@@ -174,7 +179,7 @@
           },
           {
             "titre": "Laisser répondre",
-            "texte": "Prix, contenu et calendrier relèvent de la société. Vous renvoyez vers elle."
+            "texte": "Vous pouvez citer le montant affiché sur le site, en précisant qu'il est hors taxes. Remise, contenu et calendrier relèvent de la société : vous renvoyez vers elle."
           }
         ]
       }

@@ -33,7 +33,11 @@ import {
   estImageUnsplash,
   nomPhotographeUnsplash,
 } from "@/lib/images/photos-unsplash-locales";
-import { URL_LICENCE_UNSPLASH_SITE } from "@/lib/licence-images";
+import {
+  URL_LICENCE_UNSPLASH_SITE,
+  urlContactLicenceImages,
+  urlLicenceDesImages,
+} from "@/lib/licence-images";
 import { estFichierFaitParIa } from "@/content/galerie/images-ia";
 import { estFichierPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import { buildLocalBusinessSameAsFR } from "@/lib/seo/local-citations";
@@ -2695,6 +2699,13 @@ export function buildImageGraphJsonLd({
         // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
         // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
         // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
+        // Portrait du fondateur (« tous droits réservés ») : mentions légales + contact, jamais CC.
+        ...(reservee
+          ? {
+              license: urlLicenceDesImages(),
+              acquireLicensePage: urlContactLicenceImages(),
+            }
+          : {}),
         ...(unsplash || reservee || faiteParIa
           ? {}
           : {

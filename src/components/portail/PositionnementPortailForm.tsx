@@ -375,11 +375,12 @@ export function PositionnementPortailForm({
       </div>
 
       <fieldset className="border-border rounded-md border p-3" {...lier("besoin")}>
-        <legend className="text-fg px-1 text-sm font-medium">
+        {/* Légende flottante : sur plusieurs lignes, le trait du cadre passerait au milieu du texte. */}
+        <legend className="text-fg float-left w-full text-sm font-medium">
           Avez-vous besoin d&apos;un aménagement pour suivre cette formation, en raison d&apos;un
           handicap, d&apos;un problème de santé ou d&apos;une difficulté d&apos;accès&nbsp;?
         </legend>
-        <p id="pos-besoin-aide" className="text-fg-soft mt-1 text-xs">
+        <p id="pos-besoin-aide" className="text-fg-soft clear-both pt-1 text-xs">
           Par exemple : accès à la salle, supports agrandis, sous-titrage, pauses supplémentaires.
           Vos attentes sur le contenu ou le niveau se précisent plus haut, dans «
           Qu&apos;attendez-vous concrètement de cette formation&nbsp;? ».

@@ -53,14 +53,6 @@ const CAS = [
     racine: "main",
     pleineLargeur: false,
   },
-  {
-    nom: "/appel",
-    url: "/fr/appel",
-    // Page v2027 (clé `appel` à « nouvelle ») : les boutons du haut sont les réponses à « Vous êtes… ».
-    boutons: ["Une entreprise, une association", "Journaliste"],
-    racine: ".profils",
-    pleineLargeur: false,
-  },
 ] as const;
 
 for (const largeur of LARGEURS_REPLI) {
@@ -93,6 +85,30 @@ for (const largeur of LARGEURS_REPLI) {
       }
     });
   }
+}
+
+// /appel v2027 : le calendrier est le premier bloc sous le titre. C'est sa position (et celle de son titre) qui ne doit
+// pas bouger quand la police web remplace le repli ; le contenu de la carte, lui, dépend des créneaux.
+for (const largeur of LARGEURS_REPLI) {
+  test(`/appel @${largeur} px : le calendrier ne bouge pas sans la police`, async ({ browser }) => {
+    const resultats: number[][] = [];
+    for (const bloquee of [true, false]) {
+      const ctx = await browser.newContext({ viewport: { width: largeur, height: 800 } });
+      const page = await ctx.newPage();
+      await charger(page, "/fr/appel", bloquee);
+      resultats.push(
+        await page.evaluate(() =>
+          ["#creneaux", "#t-creneaux"].map(
+            (s) => document.querySelector(s)!.getBoundingClientRect().top + window.scrollY,
+          ),
+        ),
+      );
+      await ctx.close();
+    }
+    for (const i of [0, 1]) {
+      expect(Math.abs(resultats[0]![i]! - resultats[1]![i]!)).toBeLessThanOrEqual(TOLERANCE);
+    }
+  });
 }
 
 test.describe("pages ServiceHero : bouton d'en-tête stable et tactile sous 640 px", () => {

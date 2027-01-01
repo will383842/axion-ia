@@ -1,6 +1,6 @@
 name: Dépôt d'une pièce jointe apporteurs (R2 + registre)
 
-# Dépose une pièce jointe des contrats apporteurs (fiche Loi IA, fiche des commissions, livret)
+# Dépose une pièce jointe des contrats apporteurs (fiche Loi IA, fiche des commissions, livret, guide)
 # dans R2 et dans le registre `documents_annexes_versions`, en exécutant
 # `scripts/apporteurs/deposer-document-joint.ts` dans le conteneur WORKER (qui porte la base de
 # production et les variables R2). Le PDF vient du dépôt PRIVÉ axion-plans-prive
@@ -23,7 +23,7 @@ on:
         required: false
         default: "fiche-loi-ia"
         type: choice
-        options: ["fiche-loi-ia", "fiche-commissions", "livret"]
+        options: ["fiche-loi-ia", "fiche-commissions", "livret", "guide-demarrage"]
       sha256:
         description: "appliquer seulement : 16 premiers caractères du sha256 lus à l'essai"
         required: false
@@ -54,7 +54,7 @@ jobs:
           EMPREINTE: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
-          printf '%s' "$DOC" | grep -Eq '^(fiche-loi-ia|fiche-commissions|livret)$' || { echo "::error::document inconnu"; exit 1; }
+          printf '%s' "$DOC" | grep -Eq '^(fiche-loi-ia|fiche-commissions|livret|guide-demarrage)$' || { echo "::error::document inconnu"; exit 1; }
           if [ "$MODE" = "appliquer" ] && ! printf '%s' "$EMPREINTE" | grep -Eq '^[0-9a-f]{16}$'; then
             echo "::error::appliquer exige sha256 (16 caractères hexadécimaux), lu dans la sortie de l'essai."
             exit 1

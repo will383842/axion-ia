@@ -48,7 +48,7 @@ describe("zones tactiles de 44 px au téléphone", () => {
     // 320 - 2 (bordures) - 2 × 4 (`px-1`) = 310 px pour 7 × 44 = 308 px, sans écart horizontal.
     // Seuil : 308 + 2 × 16 (`px-4`) + 2 (bordures) + 2 × 16 (page) + 2 × 6 (cadre autour du calendrier) = 386 px.
     expect(src).toContain('minWidth: "320px"');
-    expect(src).toContain('className="border-border shrink-0 px-1 py-4 min-[386px]:px-4');
+    expect(src).toContain('className="border-sand-deep shrink-0 px-1 py-4 min-[386px]:px-4');
     expect(src).toContain('className="grid grid-cols-7 gap-y-1.5"');
   });
 
