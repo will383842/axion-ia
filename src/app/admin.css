@@ -1615,6 +1615,9 @@
 }
 .admin-infra-card {
   display: block;
+  /* Un titre ou une adresse sans espace passe à la ligne au lieu de sortir de la carte. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-decoration: none;
   color: inherit;
   transition: border-color 0.15s ease;

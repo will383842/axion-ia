@@ -208,8 +208,9 @@ describe("pages éteintes par un interrupteur", () => {
     expect((await lire("/fr/reclamations/deposer")).reason).toBe(RAISONS_HORS_INDEX.eteinte);
   });
 
-  it("page de travail /design : 404 en ligne, dite éteinte", async () => {
-    expect((await lire("/fr/design")).reason).toBe(RAISONS_HORS_INDEX.eteinte);
+  it("pages de travail /design et /components : 404 en ligne, dites éteintes", async () => {
+    for (const p of ["/fr/design", "/fr/components"])
+      expect((await lire(p)).reason, p).toBe(RAISONS_HORS_INDEX.eteinte);
   });
 
   it("les autres pages privées ne dépendent d'aucun de ces réglages", async () => {
