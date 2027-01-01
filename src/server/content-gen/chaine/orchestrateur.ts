@@ -355,6 +355,10 @@ export interface PortsChaine {
     autreMotif?: true,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
+  /** L'appel de correction ciblée a eu lieu : un seul par article, reprises comprises. */
+  readonly memoriserCorrectionAppelee?: (contenuId: string) => Promise<void>;
+  /** Faux si la mémoire du job ne le dit pas (mémoire ancienne comprise). */
+  readonly relireCorrectionAppelee?: (contenuId: string) => Promise<boolean>;
   /** Contenu déposé en secours (arrêt, verdict, doutes) : écrit AVANT le refus et le dépôt. */
   readonly memoriserDepotSecours?: (contenuId: string, contenu: ContenuARelire) => Promise<void>;
   /** Dépôt de secours déjà mémorisé pour ce contenu, sinon `null`. */
@@ -1038,9 +1042,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let phrasesRetirees = false;
   /** Dernière vérification ciblée : un seul appel par contenu. */
   let verificationCibleeFaite = false;
-  /** Correction ciblée : un seul appel par contenu ; `faite` : sa réponse a été lue. */
+  /** Correction ciblée : un seul appel par contenu. */
   let correctionTentee = false;
-  let correctionFaite = false;
+  /** Une phrase corrigée est entrée dans le texte : une personne relit, même confirmée. */
+  let phraseCorrigee = false;
   /** Phrases corrigées que la dernière vérification n'a pas encore jugées. */
   let corrigees: ReadonlyArray<PhraseCorrigee> = [];
   /** Phrases fautives remplacées : aucun jet qui en porte une ne peut revenir. */
@@ -1278,15 +1283,30 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     // Un chiffre encore refusé est déjà un doute : la réparation du rédacteur n'a pas pu le retirer.
     const chiffreRefuse = avertissements.some((a) => a.probleme.startsWith("chiffre_"));
     if (corrections.length + nuances.length === 0 && !chiffreRefuse) return inchange;
+    // Appel déjà fait à un passage précédent (mémoire du job) : jamais un second.
+    if (
+      ports.relireCorrectionAppelee !== undefined &&
+      (await ecrire(() => ports.relireCorrectionAppelee!(besoin.contenuId)))
+    ) {
+      correctionTentee = true;
+      return inchange;
+    }
+    // Noté juste avant l'envoi : une coupure pendant l'appel ne le fait pas repayer.
+    const appel: PortsChaine["appel"] = async (requete) => {
+      if (ports.memoriserCorrectionAppelee !== undefined) {
+        await ecrire(() => ports.memoriserCorrectionAppelee!(besoin.contenuId));
+      }
+      return ports.appel(requete);
+    };
     const avantAppel = total();
     let r: Awaited<ReturnType<typeof corrigerPhrases>>;
     try {
       const cibles = ciblesACorriger(entree, article, [...corrections, ...nuances]);
       if (cibles.length === 0) return inchange;
-      r = await corrigerPhrases(entree, article, cibles, ports.appel, compteur);
+      r = await corrigerPhrases(entree, article, cibles, appel, compteur);
       correctionTentee = r.fait || total() > avantAppel;
     } catch (e) {
-      if (estAnnulationJob(e)) throw e;
+      if (estAnnulationJob(e) || e instanceof PanneEcriture) throw e;
       correctionTentee = true;
       r = { fait: false, motif: e instanceof Error ? e.message.slice(0, 160) : "erreur" };
     }
@@ -1294,11 +1314,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       await journal("verifie", `avertissement : correction ciblée sautée (${r.motif})`);
       return inchange;
     }
-    correctionFaite = true;
     corrigees = r.corrigees;
     for (const c of r.corrigees) {
+      phraseCorrigee = true;
       fautives.push(c.origine);
-      await journal("verifie", `phrase corrigée, à confirmer : « ${c.phrase.slice(0, 280)} »`);
+      await journal(
+        "verifie",
+        `phrase corrigée, à relire : avant « ${c.origine.slice(0, 280)} », après « ${c.phrase.slice(0, 280)} »`,
+      );
     }
     for (const x of r.refus) {
       await journal(
@@ -1307,12 +1330,20 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       );
     }
     if (r.corrigees.length === 0) return inchange;
-    // L'avis sur la phrase fautive part avec elle : la phrase corrigée sera jugée à sa place.
-    const parties = r.corrigees.map((c) => ` ${normaliserTitre(c.origine)} `);
-    retirerNuances((phrase) => {
-      const cle = normaliserTitre(phrase);
-      return cle !== "" && parties.some((t) => t.includes(` ${cle} `));
-    });
+    // L'avis de la phrase corrigée (même phrase, même place) part avec elle, et seulement si la
+    // fautive n'est plus nulle part : la phrase corrigée sera jugée à sa place.
+    const parties = r.corrigees.filter((c) => !porteLaPhrase(r.article, c.origine));
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const a = avertissements[i]!;
+      if (!estAvisANuancer(a)) continue;
+      const cle = normaliserTitre(a.verification?.affirmation ?? "");
+      const visee = parties.some(
+        (c) =>
+          cle === normaliserTitre(c.origine) &&
+          (c.corrections.includes(a) || a.section === c.section),
+      );
+      if (visee) avertissements.splice(i, 1);
+    }
     nuancesDe.set(r.article, avertissements.filter(estAvisANuancer));
     noterJet(r.article, [], "verificateur");
     const reglees = new Set(r.corrigees.flatMap((c) => c.corrections));
@@ -2533,12 +2564,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             ...entreeRedaction,
             article,
             avis: avisExpert,
-            // Correction ciblée faite : l'éditeur ne s'occupe plus que de la forme.
-            nuances: correctionFaite
-              ? []
-              : avertissements.filter(
-                  (a) => a.probleme.startsWith(`${CODE_A_NUANCER} :`) && a.verification?.nuance,
-                ),
+            // Les nuances que la correction ciblée n'a pas traitées reviennent à l'éditeur.
+            nuances: avertissements.filter(
+              (a) =>
+                a.probleme.startsWith(`${CODE_A_NUANCER} :`) &&
+                a.verification?.nuance &&
+                !corrigees.some((c) => c.corrections.includes(a)),
+            ),
             ...(corrigees.length > 0 ? { figees: corrigees.map((c) => c.phrase) } : {}),
           },
           ports.appel,
@@ -2690,7 +2722,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         // Un dépassement de l'éditeur doit survivre à une coupure : noté avant la mémorisation.
         await signalerDepassements();
         const avis = avertissements.filter(aMemoriser);
-        const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond;
+        const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond || phraseCorrigee;
         await ecrire(() =>
           autreMotif
             ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis, true)
@@ -2862,7 +2894,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           throw new DepotEnLEtat("autre", "Note de la porte illisible", "porte", true);
         }
         const reserveDeLaChaine =
-          brief.relectureHumaineObligatoire || fondNonCorrige || phrasesRetirees || formeAuPlafond;
+          brief.relectureHumaineObligatoire ||
+          fondNonCorrige ||
+          phrasesRetirees ||
+          formeAuPlafond ||
+          phraseCorrigee;
         const autreMotif = reserveDeLaChaine || (!formeSeule && !publicationAutorisee(appelPorte));
         // Ce que la porte n'a pas évalué n'est jamais compté comme réussi.
         if (!formeSeule && !publicationAutorisee(appelPorte)) noterCriteres(avertissements, sortie);

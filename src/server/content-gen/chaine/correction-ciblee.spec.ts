@@ -223,6 +223,88 @@ describe("la phrase rendue n'est admise que si le code l'accepte", () => {
     expect((await un(lien("tenu dans 12 % des ateliers"), origine, chiffre)).corrigees).toEqual([]);
   });
 
+  const FIXE = "La loi ne fixe aucune durée de conservation pour ce registre des réclamations.";
+  const LIBRE = "Les ateliers peuvent tenir un registre des réclamations à leur rythme.";
+  const BAN = "La loi interdit aux ateliers de jeter leur registre des réclamations.";
+  const LIE = `La loi oblige à garder le <a href="${URL_SOURCE}">registre</a> des réclamations sans limite.`;
+  it.each<[string, string, string]>([
+    ["une négation ajoutée", FAUSSE, "La loi ne demande pas aux ateliers de tenir un registre."],
+    ["une négation ôtée", FIXE, "La loi fixe une durée de conservation pour ce registre."],
+    [
+      "une permission sans appui",
+      FAUSSE,
+      "La loi demande un registre que les ateliers peuvent tenir.",
+    ],
+    [
+      "une interdiction devenue permission",
+      BAN,
+      "La loi autorise les ateliers à tenir un registre.",
+    ],
+    [
+      "une permission devenue obligation",
+      LIBRE,
+      "Les ateliers doivent tenir un registre des réclamations.",
+    ],
+    [
+      "un caractère facultatif",
+      FAUSSE,
+      "La loi demande un registre, facultatif pour les ateliers.",
+    ],
+    ["une adresse hors liste", FAUSSE, "La loi demande un registre, voir le site exemple.be."],
+    ["un courriel", FAUSSE, "La loi demande un registre, à écrire à registre@exemple.be."],
+    [
+      "une condition commerciale",
+      FAUSSE,
+      "La loi demande aux ateliers de tenir un registre gratuitement.",
+    ],
+    ["un devis", FAUSSE, "La loi demande aux ateliers de tenir un registre sur devis."],
+    [
+      "du markdown gras",
+      FAUSSE,
+      "La loi demande aux ateliers de tenir un **registre** des réclamations.",
+    ],
+    [
+      "du markdown de code",
+      FAUSSE,
+      "La loi demande aux ateliers de tenir un `registre` des réclamations.",
+    ],
+    [
+      "un guillemet non fermé",
+      FAUSSE,
+      "La loi demande aux ateliers de tenir un « registre des réclamations.",
+    ],
+    [
+      "un lien posé sur de la ponctuation",
+      LIE,
+      `La loi demande aux ateliers de tenir un registre des réclamations<a href="${URL_SOURCE}">.</a>`,
+    ],
+  ])("sens ou forme : refusée si elle porte %s", async (_nom, origine, rendue) => {
+    const r = await un(rendue, origine);
+    expect(r.refus).toHaveLength(1);
+    expect(r.corrigees).toEqual([]);
+  });
+
+  it.each([
+    ["ans", "tenu 8 ans dans les ateliers"],
+    ["mois", "tenu 12 mois dans les ateliers"],
+    ["euros", "tenu pour 8 euros dans les ateliers"],
+    ["un autre nombre", "tenu dans 9 % des ateliers"],
+  ])("nombre accolé à une autre unité ou remplacé (%s) : refusée", async (_n, texte) => {
+    const chiffre = {
+      ...e,
+      faits: [{ ...fait, extrait: `${EXTRAIT} Un atelier sur 12 le tient, soit 8 %.` }],
+    } as EntreeRedaction;
+    const lien = (t: string) => `La loi demande un registre (<a href="${URL_SOURCE}">${t}</a>).`;
+    expect((await un(lien(texte), lien("sans limite"), chiffre)).corrigees).toEqual([]);
+  });
+
+  it("une phrase présente ailleurs dans l'article n'est pas visée", () => {
+    const article = art(p(`${FAUSSE} Relisez la fiche.`), {
+      directAnswer: `${FAUSSE} Notez la date.`,
+    });
+    expect(ciblesACorriger(e, article, [nonConfirmee(FAUSSE)])).toEqual([]);
+  });
+
   it("injection dans l'extrait : donnée encadrée, et le lien glissé est refusé", async () => {
     const piege = {
       ...e,
@@ -470,15 +552,15 @@ describe("dans la chaîne", () => {
       () => auPlafond(BASE),
       ["verification", "verification", "correction", "ciblee"],
     ],
-  ])("phrase %s, corrigée puis confirmée : gardée, sans relecture", async (_n, preparer, suite) => {
+  ])("phrase %s, corrigée puis confirmée : gardée, à relire", async (_n, preparer, suite) => {
     preparer();
     const { port } = ports();
     const c = await lancer(port);
     expect(appels).toEqual(suite);
     expect(corps(c)).toContain(`Notez la date. ${JUSTE} Relisez la fiche.`);
     expect(corps(c)).not.toContain(FAUSSE);
-    expect(c.relectureObligatoire).toBe(false);
-    expect(c.sansReserve).toBe(true);
+    expect(c.relectureObligatoire).toBe(true);
+    expect(c.sansReserve).toBeUndefined();
     // Coût compté une fois : vérifications, correction, dernière vérification.
     const attendu = suite.reduce(
       (n, a) => n + (a === "verification" ? 0.1 : a === "correction" ? 0.02 : 0.01),
@@ -607,7 +689,7 @@ describe("dans la chaîne", () => {
       depart(art(p(`Notez la date. ${FAUSSE} ${SUITE}`)));
       const c = await lancer(ports().port);
       expect(corps(c)).toContain(`${JUSTE} ${SUITE}`);
-      expect(c.relectureObligatoire).toBe(false);
+      expect(c.relectureObligatoire).toBe(true);
     }
   });
 
@@ -630,7 +712,7 @@ describe("dans la chaîne", () => {
       });
     const c = await lancer(ports().port);
     expect(corps(c)).toContain(`Notez la date. ${BONNE} Relisez la fiche.`);
-    expect(c.relectureObligatoire).toBe(false);
+    expect(c.relectureObligatoire).toBe(true);
   });
 
   it("phrase seule dans son paragraphe, douteuse : gardée en doute, jamais l'origine", async () => {
@@ -691,6 +773,102 @@ describe("dans la chaîne", () => {
     }
   });
 
+  /** Deux phrases « à nuancer » dans le même article. */
+  const nuancees = (...phrases: Array<[string, number | string]>) =>
+    phrases.map(([affirmation, section]) => ({ ...A_NUANCER, affirmation, section }));
+  const avisDe = (c: { correctionsARelire?: ReadonlyArray<Correction> }) =>
+    (c.correctionsARelire ?? []).map((x) => x.verification?.affirmation);
+
+  it("phrase fautive en double (réponse directe et section) : l'avis reste, jamais sans réserve", async () => {
+    ecrire(art(p(`Notez la date. ${FAUSSE} Relisez.`), { directAnswer: `${FAUSSE} Lisez.` }));
+    ciblee = douter;
+    const c = await lancer(ports().port);
+    if (corps(c).includes(FAUSSE)) expect(avisDe(c)).toContain(FAUSSE);
+    expect(c.sansReserve).toBeUndefined();
+    expect(c.relectureObligatoire).toBe(true);
+  });
+
+  it("une phrase longue corrigée n'efface pas l'avis de la courte qu'elle contient", async () => {
+    const COURTE = "La loi oblige les ateliers à conserver ce registre.";
+    const LONGUE =
+      "En pratique, la loi oblige les ateliers à conserver ce registre des réclamations sans limite, " +
+      "car la loi oblige les ateliers à conserver ce registre.";
+    ecrire(art(p(`Notez la date. ${LONGUE} Relisez la fiche.`), { directAnswer: COURTE }));
+    affirmations = nuancees([LONGUE, 0], [COURTE, "directAnswer"]);
+    const c = await lancer(ports().port);
+    expect(c.article.directAnswer).toBe(COURTE);
+    expect(avisDe(c)).toContain(COURTE);
+    expect(c.sansReserve).toBeUndefined();
+  });
+
+  it("presque en double : l'avis de la phrase non corrigée reste", async () => {
+    const VOISINE =
+      "La loi oblige les ateliers à conserver leur registre des plaintes sans limite.";
+    ecrire(art(p(`Notez la date. ${FAUSSE} Relisez la fiche.`), { directAnswer: VOISINE }));
+    affirmations = nuancees([FAUSSE, 0], [VOISINE, "directAnswer"]);
+    const c = await lancer(ports().port);
+    expect(c.article.directAnswer).toBe(VOISINE);
+    expect(avisDe(c)).toContain(VOISINE);
+    expect(c.relectureObligatoire).toBe(true);
+  });
+
+  it("corrigée et confirmée : relecture quand même, phrase avant et après au journal", async () => {
+    const { port, texte } = ports();
+    const c = await lancer(port);
+    expect(c.relectureObligatoire).toBe(true);
+    expect(c.sansReserve).toBeUndefined();
+    expect(c.motifRelecture).toBeUndefined();
+    expect(texte()).toContain(`avant « ${FAUSSE} », après « ${JUSTE} »`);
+  });
+
+  it("nuance que l'appel n'a pas corrigée : rendue à l'éditeur", async () => {
+    const SECONDE = "La loi oblige aussi les ateliers à publier ce registre.";
+    ecrire(art(p(`Notez la date. ${FAUSSE} Relisez la fiche. ${SECONDE}`)));
+    affirmations = nuancees([FAUSSE, 0], [SECONDE, 0]);
+    correction = () => rendre(JUSTE, "retirer");
+    await lancer(ports().port);
+    const recu = vi.mocked(editerForme).mock.calls[0]![0];
+    expect(recu.nuances?.map((n) => n.verification?.affirmation)).toEqual([SECONDE]);
+  });
+
+  it.each([
+    ["avec la mémoire de l'appel", true, 0],
+    ["ancienne mémoire sans ce champ", false, 1],
+  ])("reprise puis renvoi de la porte, %s", async (_n, memoire, attendus) => {
+    const { port, memorises } = ports();
+    let appelee = false;
+    const avecMemoire: PortsChaine = {
+      ...port,
+      memoriserCorrectionAppelee: async () => void (appelee = true),
+      relireCorrectionAppelee: async () => memoire && appelee,
+    };
+    await lancer(avecMemoire);
+    expect(appelee).toBe(true);
+    appels = [];
+    let n = 0;
+    vi.mocked(reecrireSections).mockResolvedValue({
+      verdict: "redige",
+      article: BASE,
+      problemes: [],
+    } as never);
+    await lancer({
+      ...avecMemoire,
+      relireBrief: async () =>
+        ({ verdict: "brief_pret", brief, structure, relectureHumaineObligatoire: false }) as never,
+      relireFaits: async () => [fait],
+      relireReprise: async () => memorises[0] as never,
+      appelerPorte: async (x) => {
+        const r = await port.appelerPorte(x);
+        if (n++ > 0 || r.etat !== "ok") return r;
+        const echec = { id: "B02", etat: "echec", preuve: "p", raison: "r", section: "0" } as never;
+        const criteres = [echec, ...r.sortie.criteres.filter((y) => y.id !== "B02")];
+        return { ...r, sortie: { ...r.sortie, verdict: "a_corriger", criteres } };
+      },
+    });
+    expect(appels).toContain("verification");
+    expect(appels.filter((a) => a === "correction")).toHaveLength(attendus);
+  });
+
   it("annulation pendant la correction : relancée, jamais avalée", async () => {
     correction = () => {
       throw Object.assign(new Error("annulé"), { name: "JobAnnuleError" });
@@ -742,7 +920,7 @@ describe("dans la chaîne", () => {
     });
     expect(appels).toEqual([]);
     expect(corps(c)).toContain(JUSTE);
-    expect(c.relectureObligatoire).toBe(false);
+    expect(c.relectureObligatoire).toBe(true);
   });
 
   it("coupure avant la dernière vérification : le texte gardé ne porte pas la phrase non jugée", async () => {

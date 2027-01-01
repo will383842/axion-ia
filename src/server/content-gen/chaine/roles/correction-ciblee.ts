@@ -116,6 +116,17 @@ export type ResultatCorrection =
 const contient = (texte: string, cherche: string) =>
   ` ${normaliserTitre(texte)} `.includes(` ${normaliserTitre(cherche)} `);
 
+/** Nombre de fois où la phrase figure dans les textes de l'article. */
+function occurrences(a: ArticleRedige, phrase: string): number {
+  const cherche = ` ${normaliserTitre(phrase)} `;
+  let n = 0;
+  for (const t of texteDeLArticle(a)) {
+    const texte = ` ${normaliserTitre(sansBalises(t))} `;
+    for (let i = texte.indexOf(cherche); i >= 0; i = texte.indexOf(cherche, i + 1)) n++;
+  }
+  return n;
+}
+
 /** La phrase figure mot pour mot quelque part dans l'article (balises à part). */
 export const porteLaPhrase = (a: ArticleRedige, phrase: string): boolean =>
   texteDeLArticle(a).some((t) => contient(sansBalises(t), phrase));
@@ -287,8 +298,10 @@ export function ciblesACorriger(
     if (lieu === null) return [];
     const origine = sansBalises(lieu.html);
     const extraits = extraitsPour(faits, lieu.html, v.corrections);
-    // Une phrase qui annonce la suite (« : ») tient le bloc qui la suit.
-    if (extraits.length === 0 || /:\s*$/u.test(origine)) return [];
+    // Une phrase qui annonce la suite (« : ») tient le bloc qui la suit. Une phrase présente aussi
+    // ailleurs resterait fausse là-bas : non visée, elle suit le chemin d'avant.
+    if (extraits.length === 0 || /:\s*$/u.test(origine) || occurrences(article, origine) > 1)
+      return [];
     const reproches = [...v.corrections.map(reprocheDe), v.chiffre].filter(Boolean);
     return [
       {
@@ -318,8 +331,9 @@ const TEXTE_DE_LOI = /(?<!\p{L})[LRDAC]\.?\s?\d[\d-]*/gu;
 const NUMERO = /[\p{L}\p{N}]+(?:[./:_-][\p{L}\p{N}]+)*/gu;
 const NOMBRE_ECRIT =
   /(?<!\p{L})(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|\p{L}*(?:aine|illion|illiard)s?|milliers?|moitié|tiers|quarts?|demie?s?|doubl\p{L}*|tripl\p{L}*)(?!\p{L})/giu;
+/** Adresse, courriel ou domaine écrit en clair, quelle que soit l'extension. */
 const ADRESSE =
-  /(?:https?:|www\.)\S*|[\p{L}\p{N}.-]+\.(?:com|fr|org|net|eu|io|gouv|ai|info)(?!\p{L})\S*/giu;
+  /(?:https?:|www\.)\S*|[\p{L}\p{N}._+-]+@[\p{L}\p{N}.-]+|[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{Ll}{2,}(?![\p{L}])\S*/giu;
 /** Extrait en anglais recopié tel quel : l'article est en français. */
 const ANGLAIS = /(?<![\p{L}-])(?:the|of|and|for|with|is|are|to|by|from|that)(?![\p{L}-])/iu;
 /** Mots qui ouvrent une phrase avec une majuscule sans être un nom. */
@@ -367,6 +381,131 @@ function nomNouveau(texte: string, references: ReadonlyArray<string>): boolean {
 const interditsDe = (t: string) =>
   detecterInterdits(t, { actualite: false, financementPublicAutorise: false }).map((d) => d.code);
 
+// ── Le sens : négation, permission et obligation, unités, commerce ─────────────────────────────
+
+/** Mots et signes de ponctuation, sans accents ni majuscules. */
+const jetons = (t: string): string[] =>
+  t
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .match(/[a-z0-9]+|[,;:.!?()]/g) ?? [];
+const PONCTUATION = /^[,;:.!?()]$/;
+const NE: ReadonlySet<string> = new Set(["ne", "n"]);
+const NEGATIFS: ReadonlySet<string> = new Set(["pas", "jamais", "aucun", "aucune", "ni", "rien"]);
+const SEULS: ReadonlySet<string> = new Set(["sans", "non"]);
+const estNegation = (j: string) => NE.has(j) || NEGATIFS.has(j) || SEULS.has(j);
+
+/** Chaque négation et ce qu'elle nie : les mots porteurs qui la suivent, jusqu'à la ponctuation. */
+function negationsDe(texte: string): string[][] {
+  const mots = jetons(texte);
+  const portees: string[][] = [];
+  let ouverte = false; // après « ne » : « pas », « aucun »… sont la même négation.
+  for (const [i, mot] of mots.entries()) {
+    if (PONCTUATION.test(mot)) ouverte = false;
+    if (!estNegation(mot) || (ouverte && NEGATIFS.has(mot))) continue;
+    if (NE.has(mot)) ouverte = true;
+    const fin = mots.findIndex((m, j) => j > i && PONCTUATION.test(m));
+    const suite = mots.slice(i + 1, fin < 0 ? mots.length : fin).filter((m) => !estNegation(m));
+    portees.push([...porteurs(suite.join(" "))]);
+  }
+  return portees;
+}
+
+/** La phrase est dans l'extrait, mots dans l'ordre, sans sauter de négation. */
+function litterale(texte: string, extraits: ReadonlyArray<string>): boolean {
+  const mots = jetons(texte).filter((m) => !PONCTUATION.test(m));
+  return extraits.some((extrait) => {
+    const source = jetons(extrait).filter((m) => !PONCTUATION.test(m));
+    return source.some((_, depart) => {
+      let i = 0;
+      for (let k = depart; k < source.length && i < mots.length; k++) {
+        if (source[k] === mots[i]) i++;
+        else if (i === 0 || estNegation(source[k]!)) return false;
+      }
+      return i === mots.length;
+    });
+  });
+}
+
+/**
+ * Négation ajoutée ou ôtée sans appui littéral. Deux cas sûrs : nier ce que la phrase d'origine
+ * affirmait et que l'extrait ne dit nulle part ; ôter la négation d'un propos absent de l'extrait.
+ */
+function negationSansAppui(texte: string, c: CibleCorrection): boolean {
+  const avant = negationsDe(c.origine);
+  const apres = negationsDe(texte);
+  const absentes = (de: string[][], dans: string[][]) =>
+    de.filter((p) => !dans.some((q) => q[0] === p[0]));
+  const ajoutees = absentes(apres, avant);
+  const otees = absentes(avant, apres);
+  if (ajoutees.length + otees.length === 0 || litterale(texte, c.extraits)) return false;
+  const source = porteurs(c.extraits.join(" "));
+  const origine = porteurs(c.origine);
+  return (
+    ajoutees.some((p) => !p.some((m) => origine.has(m) && !source.has(m))) ||
+    otees.some((p) => p.length === 0 || p.some((m) => source.has(m)))
+  );
+}
+
+/** Permission, obligation, interdiction, faculté, condition commerciale. */
+const FAMILLES: ReadonlyArray<RegExp> = [
+  /^(?:peut|peuvent|pouvez|pouvons|pourra|pourront|pourrez|autoris[a-z]*|permet[a-z]*|permis[a-z]*|libres?|librement|possibles?)$/,
+  /^(?:doit|doivent|devez|devons|devra|devront|devrez|oblig[a-z]*|impos[a-z]*|exig[a-z]*|necessaires?|requise?s?)$/,
+  /^(?:interdi[a-z]*|defendue?s?|prohib[a-z]*|proscri[a-z]*)$/,
+  /^(?:facultati[a-z]*|optionnel[a-z]*)$/,
+];
+const COMMERCE =
+  /^(?:gratui[a-z]*|offerte?s?|offre|remises?|reductions?|promo[a-z]*|tarif[a-z]*|prix|devis|forfaits?|acomptes?|paiements?|payant[a-z]*|abonnements?|engagement|frais|rembours[a-z]*|garanti[a-z]*)$/;
+
+/** Une famille entre dans la phrase sans que l'extrait la porte. */
+function familleSansAppui(texte: string, c: CibleCorrection): boolean {
+  const [rendus, origine, extraits] = [texte, c.origine, c.extraits.join(" ")].map(jetons);
+  if (
+    FAMILLES.some((f) => {
+      const porte = (mots: string[]) => mots.some((m) => f.test(m));
+      return porte(rendus!) && !porte(origine!) && !porte(extraits!);
+    })
+  )
+    return true;
+  // Commerce : le mot même, à cinq lettres près, doit être dans l'extrait.
+  const connus = new Set([...origine!, ...extraits!].map((m) => m.slice(0, 5)));
+  return rendus!.some((m) => COMMERCE.test(m) && !connus.has(m.slice(0, 5)));
+}
+
+const NOMBRE_ET_UNITE =
+  /(\d(?:[\d\s.,]*\d)?|(?<![\p{L}])(?:une?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|soixante|cent|mille)(?![\p{L}]))\s*(%|€|pour ?cent|euros?|ans?|années?|mois|semaines?|jours?|heures?|minutes?)(?![\p{L}])/giu;
+const UNITES: Readonly<Record<string, string>> = {
+  "%": "%",
+  pourcent: "%",
+  "€": "€",
+  euro: "€",
+  an: "an",
+  année: "an",
+  moi: "mois",
+};
+const nombresAvecUnite = (t: string): string[] =>
+  [...t.normalize("NFKC").matchAll(NOMBRE_ET_UNITE)].map((m) => {
+    const brute = m[2]!.toLowerCase().replace(/\s/g, "").replace(/s$/, "");
+    return `${m[1]!.toLowerCase().replace(/\s/g, "")} ${UNITES[brute] ?? brute}`;
+  });
+
+const MARKDOWN = /\*|`|__|~~|\]\(|(?:^|\s)#{1,6}\s|^\s*[-+>]\s|(?<![\p{L}\p{N}])_\p{L}/u;
+
+/** Markdown, guillemet non fermé, lien sans un mot. */
+function malFormee(rendue: string, texte: string): boolean {
+  const n = (signe: string) => texte.split(signe).length - 1;
+  return (
+    MARKDOWN.test(texte) ||
+    n("«") !== n("»") ||
+    n("“") !== n("”") ||
+    n('"') % 2 !== 0 ||
+    [...rendue.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].some(
+      (m) => !/[\p{L}\p{N}]/u.test(sansBalises(m[1] ?? "")),
+    )
+  );
+}
+
 /** Pourquoi la phrase rendue est refusée, lue seule ; `null` : admise à ce stade. */
 function refusDeLaPhrase(c: CibleCorrection, rendue: string): string | null {
   if (rendue === "" || normaliserTitre(rendue) === "retirer") return "retirer";
@@ -383,6 +522,7 @@ function refusDeLaPhrase(c: CibleCorrection, rendue: string): string | null {
   if (ANGLAIS.test(texte) && !ANGLAIS.test(c.origine)) return "langue";
   if (/[<>{}]/.test(rendue.replace(/<[^>]*>/g, ""))) return "mise en forme";
   if (/<([a-z]+)[^>]*>\s*<\/\1>/i.test(rendue)) return "balise vide";
+  if (malFormee(rendue, texte)) return "mise en forme";
   if (phrases(texte).length !== 1 || phrasesDe(rendue).length !== 1) return "plus d'une phrase";
   if (/:\s*$/u.test(texte) || (/[.!?…]$/u.test(c.origine) && !/[.!?…]$/u.test(texte)))
     return "ponctuation finale";
@@ -402,6 +542,9 @@ function refusDeLaPhrase(c: CibleCorrection, rendue: string): string | null {
   // L'extrait est lu sur le web : une adresse qu'il porte n'entre jamais dans l'article.
   if (!inclus(trouves(texte, ADRESSE), trouves(c.origine, ADRESSE))) return "adresse nouvelle";
   if (nomNouveau(texte, references)) return "nom nouveau";
+  if (!partout(nombresAvecUnite)) return "nombre accolé à une autre unité";
+  if (negationSansAppui(texte, c)) return "négation sans appui";
+  if (familleSansAppui(texte, c)) return "permission, obligation ou commerce sans appui";
   if (!partout((t) => naturesSensibles(t).filter((n) => n !== "chiffre")))
     return "sujet sensible nouveau";
   const [n, o] = [compterMotsContenu(texte), compterMotsContenu(c.origine)];
