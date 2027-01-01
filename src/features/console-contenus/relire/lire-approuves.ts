@@ -45,11 +45,19 @@ export function raisonAttente(e: {
   return "En attente de son tour : limite du jour ou horaires de publication.";
 }
 
-export async function lireApprouves(maintenant: Date): Promise<Approuves> {
+export async function lireApprouves(
+  maintenant: Date,
+  /** Anciens articles jamais publiés : montrés dans leur propre partie, pas ici. */
+  exclure: ReadonlyArray<string> = [],
+): Promise<Approuves> {
+  const where =
+    exclure.length > 0
+      ? { ...WHERE_APPROUVE_A_PUBLIER, jobId: { notIn: [...exclure] } }
+      : WHERE_APPROUVE_A_PUBLIER;
   try {
     const [fiches, total, pause] = await Promise.all([
       prisma.reviewQueue.findMany({
-        where: WHERE_APPROUVE_A_PUBLIER,
+        where,
         orderBy: { reviewedAt: "desc" },
         take: MAX_APPROUVES,
         select: {
@@ -57,7 +65,7 @@ export async function lireApprouves(maintenant: Date): Promise<Approuves> {
           job: { select: { id: true, contentType: true, createdAt: true, outputJsonRaw: true } },
         },
       }),
-      prisma.reviewQueue.count({ where: WHERE_APPROUVE_A_PUBLIER }),
+      prisma.reviewQueue.count({ where }),
       // Pause illisible : on ne l'annonce pas, la liste reste.
       getKillSwitch()
         .then((p) => p.active)
