@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   consommer: vi.fn(),
   destinataire: { findUnique: vi.fn(), update: vi.fn() },
   cookie: vi.fn(),
+  signer: vi.fn(async () => "jeton"),
 }));
 
 vi.mock("@/lib/prisma", () => ({ prisma: { documentRecipient: h.destinataire } }));
@@ -17,10 +18,11 @@ vi.mock("@/server/ressources/magic-link", () => ({
   ressourcesMagicLinkUtilisable: h.utilisable,
   consumeRessourcesMagicLink: h.consommer,
 }));
-vi.mock("@/lib/formateur-session", () => ({ signFormateurSession: vi.fn(async () => "jeton") }));
+vi.mock("@/lib/formateur-session", () => ({ signFormateurSession: h.signer }));
 vi.mock("@/server/ressources/cookie", () => ({ setRessourcesCookie: h.cookie }));
 
 import { GET, POST } from "@/app/[locale]/espace-ressources/connexion/[token]/route";
+import { empreinteSessionFormateur } from "@/server/qualiopi/formateurs-independants/version-session";
 import { TEXTES_PAGE_CONNEXION_RESSOURCES } from "@/server/formateur/page-confirmer-connexion";
 import { RESSOURCES_BASE_PATH } from "@/server/ressources/routes";
 
@@ -79,6 +81,22 @@ describe("lien ressources — l'ouvrir ne le consomme pas", () => {
     h.destinataire.findUnique.mockResolvedValue({ id: "r1", actif: false });
     expect(erreur(await envoi())).toBe("lien_invalide");
     expect(h.cookie).not.toHaveBeenCalled();
+  });
+
+  it("la session porte l'empreinte de l'adresse", async () => {
+    h.destinataire.findUnique.mockResolvedValue({
+      id: "r1",
+      actif: true,
+      email: "camille@exemple.test",
+    });
+    await envoi();
+    expect(h.signer).toHaveBeenCalledWith(
+      "r1",
+      "ressources",
+      undefined,
+      undefined,
+      empreinteSessionFormateur("camille@exemple.test"),
+    );
   });
 
   it("la page parle de l'espace ressources, sans lien sortant ni script", async () => {

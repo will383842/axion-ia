@@ -32,6 +32,7 @@ const m = vi.hoisted(() => ({
   transaction: vi.fn(),
   envoyer: vi.fn(),
   log: vi.fn(),
+  suivre: vi.fn(),
   session: { userId: "admin-uuid", role: "super_admin" } as { userId: string; role: string },
 }));
 
@@ -62,6 +63,10 @@ vi.mock("@/server/actions/qualiopi/_guards", () => ({
   requireHabilitation: vi.fn(async () => m.session),
   requireAdminDelete: vi.fn(async () => m.session),
   logQualiopiActivity: (...a: unknown[]) => m.log(...a),
+}));
+
+vi.mock("@/server/ressources/suivre-adresse-formateur", () => ({
+  suivreAdresseFormateur: (...a: unknown[]) => m.suivre(...a),
 }));
 
 vi.mock("@/server/qualiopi/formateurs-independants/envois", () => ({
@@ -168,6 +173,13 @@ describe("updateTrainerAction — e-mail d'un indépendant", () => {
     } finally {
       m.piecesAvecLien = [];
     }
+  });
+
+  it("l'annuaire de l'espace ressources suit la nouvelle adresse d'un indépendant", async () => {
+    m.suivre.mockClear();
+    m.trainerFindUnique.mockResolvedValue(fiche("sous_traitant"));
+    await updateTrainerAction({ id: ID, email: NOUVELLE });
+    expect(m.suivre).toHaveBeenCalledWith(ID, NOUVELLE);
   });
 
   it("🔴 les liens de connexion encore en attente sont consommés", async () => {

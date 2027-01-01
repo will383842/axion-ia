@@ -20,6 +20,7 @@ import {
   TEXTES_PAGE_CONNEXION_RESSOURCES,
 } from "@/server/formateur/page-confirmer-connexion";
 import { signFormateurSession } from "@/lib/formateur-session";
+import { empreinteSessionFormateur } from "@/server/qualiopi/formateurs-independants/version-session";
 import { setRessourcesCookie } from "@/server/ressources/cookie";
 import { RESSOURCES_BASE_PATH, RESSOURCES_CONNEXION_PATH } from "@/server/ressources/routes";
 import { publicUrl } from "@/lib/public-url";
@@ -67,11 +68,19 @@ export async function POST(
 
   const recipient = await prisma.documentRecipient.findUnique({
     where: { id: recipientId },
-    select: { id: true, actif: true },
+    select: { id: true, actif: true, email: true },
   });
   if (!recipient || !recipient.actif) return NextResponse.redirect(failureUrl, VOIR_AILLEURS);
 
-  const sessionToken = await signFormateurSession(recipient.id, "ressources");
+  // La session porte l'empreinte de l'adresse : un changement d'adresse la fait tomber.
+  const sessionToken = await signFormateurSession(
+    recipient.id,
+    "ressources",
+    undefined,
+    undefined,
+    (typeof recipient.email === "string" ? empreinteSessionFormateur(recipient.email) : null) ??
+      undefined,
+  );
   await setRessourcesCookie(sessionToken);
   await prisma.documentRecipient.update({
     where: { id: recipient.id },

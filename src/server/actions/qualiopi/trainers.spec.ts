@@ -27,6 +27,11 @@ const mockHabilitationCreateMany = vi.fn();
 // historiques décrivent un catalogue sain, et c'est le cas nominal.
 const mockFormationFindMany = vi.fn();
 const mockLienUpdateMany = vi.fn();
+const mockSuivreAdresse = vi.fn();
+
+vi.mock("@/server/ressources/suivre-adresse-formateur", () => ({
+  suivreAdresseFormateur: (...a: unknown[]) => mockSuivreAdresse(...a),
+}));
 
 vi.mock("@/lib/prisma", () => {
   const sessionFormateur = {
@@ -123,6 +128,7 @@ const SESSION_ID = "33333333-3333-3333-3333-333333333333";
 beforeEach(() => {
   mockCreate.mockReset();
   mockLienUpdateMany.mockReset();
+  mockSuivreAdresse.mockReset();
   mockUpdate.mockReset();
   mockTrainerFindUnique.mockReset();
   mockSessionFindUnique.mockReset();
@@ -861,9 +867,15 @@ describe("updateTrainerAction — adresse changée (salarié)", () => {
     });
   });
 
+  it("l'annuaire de l'espace ressources suit la nouvelle adresse", async () => {
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(mockSuivreAdresse).toHaveBeenCalledWith(TRAINER_ID, "nouvelle@exemple.test");
+  });
+
   it("adresse identique (à la casse près) : aucun lien touché", async () => {
     await updateTrainerAction({ id: TRAINER_ID, email: "Camille@Exemple.test" });
     expect(mockLienUpdateMany).not.toHaveBeenCalled();
+    expect(mockSuivreAdresse).not.toHaveBeenCalled();
   });
 
   it("ferme les liens AVANT d'écrire la fiche, puis une seconde fois après", async () => {

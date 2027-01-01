@@ -56,6 +56,7 @@ import {
   desactiverSiGardeNonRemplie,
   messageRefusActivation,
 } from "@/server/qualiopi/formateurs-independants/activation";
+import { suivreAdresseFormateur } from "@/server/ressources/suivre-adresse-formateur";
 
 type ActionResult<T> = { data: T } | { error: string };
 
@@ -526,6 +527,10 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
       } catch (err) {
         journaliserLiensNonFermes(id, err);
       }
+    }
+    // L'annuaire de l'espace ressources suit l'adresse, quel que soit le statut.
+    if (fields.email !== undefined && (adresseAutreChangee || email.changement !== null)) {
+      await suivreAdresseFormateur(id, fields.email);
     }
     const aRenvoyer = piecesARenvoyer > 0 ? { piecesARenvoyer } : {};
 
