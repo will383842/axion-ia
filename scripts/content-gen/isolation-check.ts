@@ -796,6 +796,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/relire/__tests__/actions.spec.ts",
   "src/features/console-contenus/relire/__tests__/relire.spec.tsx",
   "src/features/console-contenus/relire/__tests__/page-relire-publier-quand-meme.spec.tsx",
+  "src/features/console-contenus/relire/__tests__/page-relire-anciens.spec.tsx",
   "src/features/console-contenus/relire/actions.ts",
   "src/features/console-contenus/relire/actions-panne.ts",
   "src/features/console-contenus/relire/donnees.ts",
