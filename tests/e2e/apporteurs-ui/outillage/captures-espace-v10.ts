@@ -1,6 +1,6 @@
 // Captures du NOUVEL espace apporteur (`_v10/`) montrées sur les pages publiques (`_v2027/captures-2027.ts`).
 // Vrai rendu de l'application LOCALE, base jetable et données 100 % inventées, aucune retouche. Aucun challenge ni
-// prime n'est semé. Mêmes refus que `tests/e2e/apporteurs-ui/outillage/semer.ts` (base locale de test).
+// prime n'est semé. Mêmes refus que `semer.ts` (base locale de test).
 //
 // Serveur lancé à part (voir le LISEZ-MOI de `apporteurs-ui/outillage`), avec les MÊMES variables que ce script :
 //   APPORTEUR_ESPACE_V10_ENABLED, APPORTEUR_SUPPORTS_FICHES_ENABLED, APPORTEUR_CARTE_VISITE_ENABLED,
@@ -11,7 +11,7 @@
 // client, `src/features/apporteurs-reseau/echeance-contrat-regles.ts` et `versement-affiche.ts`). Les dates affichées
 // sont CALCULÉES par l'espace : serveur et script tournent avec la même horloge fictive (`horloge-fictive.cjs`).
 // Usage, depuis la racine :
-//   npx tsx scripts/apporteurs/captures-espace-v10.ts public/refonte/pages/landing-apporteurs
+//   npx tsx tests/e2e/apporteurs-ui/outillage/captures-espace-v10.ts public/refonte/pages/landing-apporteurs
 // « Mes supports » n'est pas capturé tant que les flyers changent : `CAPTURE_SUPPORTS=1` pour le refaire.
 // Sortie : WebP, téléphone 390×844 et ordinateur 1440×900, échelle 2, zone visible seulement.
 import { existsSync, mkdirSync } from "node:fs";
@@ -25,8 +25,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { PROTECTION_MOIS, ajouterMois } from "@/features/apporteurs-reseau/regles";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { armerBacASable } from "../../tests/e2e/apporteurs-ui/outillage/bac-a-sable";
-import { creerFicheClientFictive } from "../../tests/e2e/apporteurs-ui/outillage/fiche-client-fictive";
+import { armerBacASable } from "./bac-a-sable";
+import { creerFicheClientFictive } from "./fiche-client-fictive";
 
 if (process.env["APPORTEUR_BAC_A_SABLE"] !== "1" || !armerBacASable())
   throw new Error("APPORTEUR_BAC_A_SABLE=1 requis");

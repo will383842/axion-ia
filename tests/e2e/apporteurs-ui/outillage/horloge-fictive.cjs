@@ -1,6 +1,6 @@
 // Horloge fictive des captures : décale `Date` pour que « maintenant » vaille CAPTURE_HORLOGE (le temps continue
 // d'avancer). À précharger sur le serveur LOCAL et sur `captures-espace-v10.ts`, jamais ailleurs :
-//   NODE_OPTIONS="--require $PWD/scripts/apporteurs/horloge-fictive.cjs" CAPTURE_HORLOGE=2027-03-03T10:00:00+01:00
+//   NODE_OPTIONS="--require $PWD/tests/e2e/apporteurs-ui/outillage/horloge-fictive.cjs" CAPTURE_HORLOGE=2027-03-03T10:00:00+01:00
 const cible = process.env.CAPTURE_HORLOGE;
 if (cible && !globalThis.__horlogeFictive) {
   const Reelle = Date;

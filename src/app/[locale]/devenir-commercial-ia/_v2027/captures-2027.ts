@@ -19,7 +19,7 @@ export interface CaptureEcran {
  * sans challenge.
  *
  * Espace apporteur : vrai rendu du nouvel espace (`_v10/`), données inventées, produit par
- * `scripts/apporteurs/captures-espace-v10.ts`.
+ * `tests/e2e/apporteurs-ui/outillage/captures-espace-v10.ts`.
  */
 export const CAPTURES: {
   pageTel: CaptureEcran | null;
