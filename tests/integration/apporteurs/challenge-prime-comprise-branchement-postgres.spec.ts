@@ -11,7 +11,20 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 const h = vi.hoisted(() => ({
   alertes: [] as Array<{ code: string; jobId: string; message: string; cibleId: string }>,
   admin: "7a1c2e90-4a4a-4b7e-9c31-0f6a1b2c3d4e",
+  /** Le compte de Journées de chaque lecture des niveaux d'une personne. */
+  lectures: [] as Array<{ apporteurId: string; nbJournees: number }>,
 }));
+vi.mock("@/features/apporteurs-reseau/challenge-prime-comprise", async (original) => {
+  const m =
+    await original<typeof import("@/features/apporteurs-reseau/challenge-prime-comprise")>();
+  return {
+    ...m,
+    lireNiveauxDeLaPersonne: (o: Parameters<typeof m.lireNiveauxDeLaPersonne>[0]) => {
+      h.lectures.push({ apporteurId: o.apporteurId, nbJournees: o.nbJournees });
+      return m.lireNiveauxDeLaPersonne(o);
+    },
+  };
+});
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: h.admin, role: "super_admin" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({
@@ -323,13 +336,13 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
     if (!x) throw new Error("prime absente");
     return x;
   };
-  const versements = async (p: Personne) =>
+  const versements = async (p: Personne, challengeId = demarrage) =>
     prisma.challengePrimeVersement.findMany({
-      where: { primeId: (await laPrime(p)).id },
+      where: { primeId: (await laPrime(p, challengeId)).id },
       orderBy: { palierRang: "asc" },
     });
-  const lignesDe = async (p: Personne) =>
-    (await versements(p)).map((v) => [v.palierRang, v.montantHtCents / 100, v.statut]);
+  const lignesDe = async (p: Personne, challengeId = demarrage) =>
+    (await versements(p, challengeId)).map((v) => [v.palierRang, v.montantHtCents / 100, v.statut]);
   const alertesDe = (code: string, cibleId: string) =>
     new Set(h.alertes.filter((a) => a.code === code && a.cibleId === cibleId).map((a) => a.jobId));
 
@@ -1076,6 +1089,49 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       expect(alertesDe("challenge_prime_comprise_illisible", id).size).toBe(2);
       const prime = await laPrime(p, id);
       expect(await actions.validerPrime(prime.id, true)).toEqual({ ok: true });
+    } finally {
+      await prisma.challengeApporteur.update({ where: { id }, data: { statut: "brouillon" } });
+      await prisma.challengeApporteur.update({
+        where: { id: demarrage },
+        data: { statut: "publie" },
+      });
+    }
+  });
+
+  // En dernier : son passage crée aussi des primes aux personnes des autres essais.
+  it("deux comptes différents dans un même passage : deux lectures des niveaux", async () => {
+    const id = await creerChallenge({
+      niveau: "demarrage",
+      debut: J("03", "01"),
+      fin: J("06", "30"),
+      paiement: J("07", "31"),
+      niveaux: DEMARRAGE,
+      reglement: `${REGLEMENT} Le contrat doit être en cours le jour où le client signe la commande.`,
+    });
+    await prisma.challengeApporteur.update({
+      where: { id: demarrage },
+      data: { statut: "brouillon" },
+    });
+    try {
+      const p = await personne();
+      await commande(p, 2, J("04", "05"), J("04", "12"));
+      await passage(J("04", "20"), id);
+      const prime = await laPrime(p, id);
+      expect(await actions.validerPrime(prime.id, true)).toEqual({ ok: true });
+      // Le contrat prend fin, puis de nouvelles ventes sont commandées.
+      await prisma.apporteurReseau.update({
+        where: { id: p.id },
+        data: { resilieAt: D(J("04", "30")) },
+      });
+      await commande(p, 3, J("05", "10"), J("05", "20"));
+      ilEst(J("07", "05"));
+      h.lectures.length = 0;
+      await constat.constaterChallenges(D(J("07", "05"), "09:00"), { challengeId: id });
+      // Toutes les ventes pour le constat, celles sous contrat pour la prime déjà validée.
+      expect(h.lectures.filter((l) => l.apporteurId === p.id).map((l) => l.nbJournees)).toEqual([
+        5, 2,
+      ]);
+      expect(await lignesDe(p, id)).toEqual([[2, 220, "validee"]]);
     } finally {
       await prisma.challengeApporteur.update({ where: { id }, data: { statut: "brouillon" } });
       await prisma.challengeApporteur.update({
