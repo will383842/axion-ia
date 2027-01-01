@@ -16,9 +16,9 @@
  * Module sans entrée-sortie : appel au modèle, carte des requêtes et pages propriétaires sont injectés.
  */
 
+import { financementPublicAutorise } from "./interrupteur";
 import { sujetIndustriel } from "./sujet-industriel";
 import { detecterInterdits } from "@/lib/contenu/interdits-publication";
-import { isQualiopiPublicDisclosureEnabled } from "@/server/qualiopi/config/flag";
 import { nombresDe } from "./nombres";
 import { masquerNormes } from "./noms-de-normes";
 import { z } from "zod";
@@ -159,7 +159,7 @@ function completerFaqPrevue(
 const porteInterdit = (t: string): boolean =>
   detecterInterdits(t, {
     actualite: false,
-    financementPublicAutorise: isQualiopiPublicDisclosureEnabled(),
+    financementPublicAutorise: financementPublicAutorise(),
   }).length > 0;
 
 /** Chiffres notables d'un texte, hors années et noms de normes. */

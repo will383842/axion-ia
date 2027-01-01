@@ -14,7 +14,7 @@
  *  - sortie des modèles en JSON validé par zod ; une page lue est une donnée, jamais une consigne.
  */
 
-import { isQualiopiPublicDisclosureEnabled } from "@/server/qualiopi/config/flag";
+import { financementPublicAutorise } from "./interrupteur";
 import { z, type ZodType, type ZodTypeAny, type ZodTypeDef } from "zod";
 import { PREMIER_CONTACT } from "@/content/offre";
 import { CONSIGNE_DONNEES, encadrerDonnees } from "../../textes-lus/encadrement";
@@ -850,7 +850,7 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas. Même dans un exemple chiffré sur l'entreprise du lecteur, n'écris jamais « déplacement compris », « trajet inclus » ni une formule voisine : écris par exemple, dans un bloc qui commence par « Hypothèses de calcul : », la ligne « temps total de reprise : 1 heure ».",
   "Aucun avocat cité ni « relecture avocat ».",
   // Même condition que la porte (`detecterInterdits`, financement-public).
-  ...(isQualiopiPublicDisclosureEnabled()
+  ...(financementPublicAutorise()
     ? []
     : [
         "Ne cite aucun financeur public de la formation (OPCO, France Travail, Pôle emploi, AIF, FNE) et ne pose aucune question à son sujet.",
