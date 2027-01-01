@@ -631,7 +631,7 @@ export async function apercuAvenant(
         versionCible: e.avenant.versionCible,
         lignes: [
           `Avenant n° ${e.avenant.numero} : contrat ${e.versionDepart} → ${e.avenant.versionCible}.`,
-          "La proposition est enregistrée, puis cet e-mail part à l'apporteur.",
+          "La proposition est enregistrée, puis cet e-mail part à l'apporteur, sauf si vous choisissez le dépôt sans e-mail.",
         ],
       };
     }
@@ -643,7 +643,9 @@ export async function apercuAvenant(
       geste,
       email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-propose")),
       versionCible: VERSION_AVENANT_CIBLE,
-      lignes: ["La proposition est enregistrée, puis cet e-mail part à l'apporteur."],
+      lignes: [
+        "La proposition est enregistrée, puis cet e-mail part à l'apporteur, sauf si vous choisissez le dépôt sans e-mail.",
+      ],
     };
   }
   const ligne = await avenantActif(apporteurId);

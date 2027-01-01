@@ -36,7 +36,7 @@ const valeurs = {
 
 describe("texte de l'avenant n° 4", () => {
   it("empreinte de l'avenant n° 4 FIGÉE en dur", () => {
-    const attendue = "f2fc7ecae6063a4d88b9ace6df94bb00d0f62debe05f424862a48257dbd650c4";
+    const attendue = "75c78444840ec4050b37a8ae77ba32b275e4cf428381e35b7fc1255e8c2a3a40";
     expect(TEXTE_AVENANT_2_13_SHA256).toBe(attendue);
     expect(createHash("sha256").update(TEXTE_AVENANT_2_13, "utf8").digest("hex")).toBe(attendue);
     expect(TEXTE_AVENANT_2_13).not.toContain("⟦");

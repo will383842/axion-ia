@@ -66,7 +66,7 @@ describe("gabarits de l'avenant 2.8", () => {
   it("relance : même contenu, signalée comme un rappel", async () => {
     const r = await rendre("apporteur-avenant-relance");
     expect(r.subject).toContain("Rappel");
-    expect(r.t).toContain("simple rappel");
+    expect(r.t).toContain("Simple rappel");
     expect(r.t).toContain("vous avez signé la version 2.6");
     expect(r.t).toContain("aucune conséquence");
     expect(r.html).toContain(LIEN);

@@ -180,13 +180,39 @@ describe("formulaires client de la page des commissions", () => {
   it("Qualifier envoie l'id, le palier et la quantité", async () => {
     render(<QualifierForm id={ID} paliers={PALIERS} />);
     fireEvent.change(screen.getByLabelText("Palier de formation"), { target: { value: "p1" } });
-    fireEvent.change(screen.getByLabelText("Nombre de sessions du palier"), {
+    fireEvent.change(screen.getByLabelText("Quantité (sessions ou journées)"), {
       target: { value: "2" },
     });
     envoyer(screen.getByRole("button", { name: "Qualifier" }));
     await waitFor(() => expect(m.qualifier).toHaveBeenCalledTimes(1));
     expect(champs(m.qualifier.mock.calls[0]![1])).toEqual({ id: ID, palier: "p1", quantite: "2" });
     expect(await screen.findByRole("status")).toHaveProperty("textContent", "Qualifiée.");
+  });
+
+  it("3 jours ou plus : case « Sessions » en plus, vide au départ, envoyée avec la quantité", async () => {
+    render(<QualifierForm id={ID} paliers={[{ id: "f-3j-plus", libelle: "3 jours ou plus" }]} />);
+    const sessions = screen.getByLabelText("Sessions (3 jours ou plus)") as HTMLInputElement;
+    expect(sessions.value).toBe("");
+    fireEvent.change(screen.getByLabelText("Palier de formation"), {
+      target: { value: "f-3j-plus" },
+    });
+    fireEvent.change(screen.getByLabelText("Quantité (sessions ou journées)"), {
+      target: { value: "6" },
+    });
+    fireEvent.change(sessions, { target: { value: "2" } });
+    envoyer(screen.getByRole("button", { name: "Qualifier" }));
+    await waitFor(() => expect(m.qualifier).toHaveBeenCalledTimes(1));
+    expect(champs(m.qualifier.mock.calls[0]![1])).toEqual({
+      id: ID,
+      palier: "f-3j-plus",
+      quantite: "6",
+      sessions: "2",
+    });
+  });
+
+  it("aucun palier « 3 jours ou plus » : pas de case « Sessions »", () => {
+    render(<QualifierForm id={ID} paliers={PALIERS} />);
+    expect(screen.queryByLabelText("Sessions (3 jours ou plus)")).toBeNull();
   });
 
   const propsVerser = {

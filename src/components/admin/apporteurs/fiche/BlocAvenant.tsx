@@ -230,11 +230,12 @@ export function BlocAvenant({
           </button>
           {allume && aProposer ? (
             <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
-              {`Version en vigueur → ${aProposer.versionCible}. L'e-mail « avenant proposé » partira.`}
+              {`Version en vigueur → ${aProposer.versionCible}. L'e-mail « avenant proposé » partira, sauf si vous choisissez le dépôt sans e-mail.`}
             </p>
           ) : versionSignee ? (
             <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
-              Version signée {versionSignee} → 2.8. L&apos;e-mail « avenant proposé » partira.
+              Version signée {versionSignee} → 2.8. L&apos;e-mail « avenant proposé » partira, sauf
+              si vous choisissez le dépôt sans e-mail.
             </p>
           ) : null}
         </div>

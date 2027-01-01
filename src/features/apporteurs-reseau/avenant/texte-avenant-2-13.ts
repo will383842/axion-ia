@@ -105,7 +105,7 @@ Si le résumé de l'article 2 et le texte joint disent deux choses différentes,
 
 **Deux précisions**
 
-- Une formation de trois jours ou plus donne 1 000 € HT par session. Les versions 2.8, 2.9 et 2.11 n'en disaient rien dans leur annexe 1. Pour la version 2.6, lisez l'article 4 bis.
+- Une formation de trois jours ou plus donne 1 000 € HT par session, réduits au prorata en cas de remise. Les versions 2.8, 2.9 et 2.11 n'en disaient rien dans leur annexe 1. Pour la version 2.6, c'est moins favorable : lisez l'article 4 bis.
 - Quand vous prospectez, vous respectez les règles sur la prospection par téléphone et par voie électronique, et vous ne sollicitez plus une personne qui s'y est opposée.
 
 **Si votre contrat est en version 2.8 ou 2.9**, d'autres règles changent aussi, dont certaines vous sont moins favorables. Lisez l'article 4.
@@ -116,7 +116,7 @@ Si le résumé de l'article 2 et le texte joint disent deux choses différentes,
 
 ### Article 3 — Les textes modifiés
 
-Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
+Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe, sauf au point 3.38, qui présente en phrases une ligne de tableau.
 
 **3.1** À la fin de l'article 1.2, il est ajouté :
 

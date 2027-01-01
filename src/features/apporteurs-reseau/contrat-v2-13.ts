@@ -316,7 +316,8 @@ export function construireContrat2_13(base: string): string {
 
 /**
  * Audit d'argent n° 5 : la ligne « 3 jours ou plus » de l'annexe 1, au CONTRAT 2.13 seulement (point 3.38 de
- * l'avenant n° 4). Même calcul que `commissionFormationLongue` (`regles.ts`), grille v3.
+ * l'avenant n° 4). Même calcul que `commissionFormationLongue` (`regles.ts`), grille v3 :
+ * 1 000 € par session, nombre de sessions saisi à la qualification.
  */
 export const LIGNE_FORMATION_LONGUE_2_13 =
   "| Formation de 3 jours ou plus | 3 jours ou plus | nombre de journées × 1 900 € (générale ou par métier) ou × 2 200 € (par secteur) | 1 000 € par session, quel que soit son nombre de journées |";

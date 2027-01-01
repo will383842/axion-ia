@@ -64,6 +64,8 @@ import {
   type RegleAppliquee,
   DEVELOPPEMENT_WEB_COMMISSIONNE_DEPUIS,
   estPalierFormation,
+  JOURNEES_MIN_FORMATION_LONGUE,
+  palierFormationLongue,
   grilleDeLaCommande,
   MESSAGE_GRILLE_INCONNUE,
   type GrilleCommission,
@@ -455,7 +457,12 @@ export async function qualifierCommission(
   palier: string,
   quantite: number = 1,
   maintenant: Date = new Date(),
+  /** Formation de 3 jours ou plus seulement : nombre de sessions (`null` : non indiqué). */
+  sessions: number | null = null,
 ): Promise<{ ok: true; montantCents: number } | { ok: false; message: string }> {
+  // Le suffixe « -2s » est posé par le calcul, jamais reçu.
+  const longue = palierFormationLongue(palier);
+  if (longue && longue.p.id !== palier) return { ok: false, message: "Palier inconnu." };
   if (palier !== PALIER_CONFERENCE && palier !== PALIER_JOURNEE_IA && !estPalierFormation(palier))
     return { ok: false, message: "Palier inconnu." };
   const c = await prisma.commissionApporteur.findUnique({
@@ -487,6 +494,36 @@ export async function qualifierCommission(
   if (grille === null) return { ok: false, message: MESSAGE_GRILLE_INCONNUE };
   // Point 17 : la Journée IA n'est pas dans la grille v2 (A1.5, A1.7) ; ni 500 € ni 0 € ici.
   if (journeeIa && grille === "v2") return { ok: false, message: MESSAGE_JOURNEE_IA_GRILLE_V2 };
+  if (!longue && sessions !== null)
+    return {
+      ok: false,
+      message: "Pour ce palier, laissez la case Sessions vide : la quantité suffit.",
+    };
+  // Grille v3 : 1 000 € par session. À partir de 6 journées il peut y en avoir plusieurs : à dire.
+  if (
+    longue &&
+    grille === "v3" &&
+    sessions === null &&
+    quantite >= 2 * JOURNEES_MIN_FORMATION_LONGUE
+  )
+    return {
+      ok: false,
+      message:
+        "6 journées ou plus : indiquez le nombre de sessions (1 s'il n'y en a qu'une). La commission est de 1 000 € par session.",
+    };
+  if (
+    longue &&
+    sessions !== null &&
+    quantite >= JOURNEES_MIN_FORMATION_LONGUE &&
+    quantite < JOURNEES_MIN_FORMATION_LONGUE * sessions
+  )
+    return {
+      ok: false,
+      message:
+        "Chaque session doit durer au moins 3 journées : vérifiez les journées et les sessions.",
+    };
+  const palierCalcul =
+    longue && grille === "v3" && (sessions ?? 1) > 1 ? `${palier}-${sessions}s` : palier;
   let regle: RegleAppliquee | null = null;
   let calc: CalculCommission;
   if (journeeIa) {
@@ -501,7 +538,7 @@ export async function qualifierCommission(
     const r = calculerCommissionSelonGrilleAvecRegle({
       activite: palier === PALIER_CONFERENCE ? "conference" : "formation",
       factureHtCents: c.factureHtCents,
-      palier,
+      palier: palierCalcul,
       quantite,
       signeeAt,
       grille,
