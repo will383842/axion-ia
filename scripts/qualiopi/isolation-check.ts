@@ -627,6 +627,14 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    prouver que la fiche visée est celle de la SESSION (IDOR), jamais celle du formulaire.
   "src/app/[locale]/espace-formateur/dossier/__tests__/changement-iban-action.spec.ts",
   "src/server/formateur/acces-apres-fin.ts",
+  // Espace ressources (REFONTE-523) : il est ouvert par le lien du formateur ; sa session
+  //    doit tomber quand l'adresse du formateur change ou qu'il se déconnecte, donc il lit la
+  //    même empreinte de session que l'espace formateur (`empreinteSessionFormateur`).
+  //    Lecture seule d'une fonction pure, et ses deux tests.
+  "src/app/[locale]/espace-ressources/connexion/[token]/route.ts",
+  "src/server/ressources/guard.ts",
+  "src/server/ressources/__tests__/annuaire-suit-l-adresse.spec.ts",
+  "tests/unit/ressources/lien-ouvert-par-la-messagerie.spec.ts",
   // La route qui sert le PDF de cette page. Elle n'importe du domaine que
   // `nomFichierDocument` — la façon de NOMMER le fichier remis, qui doit être la
   // même partout : un même document téléchargé depuis la console et depuis

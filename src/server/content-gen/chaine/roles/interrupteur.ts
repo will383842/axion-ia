@@ -47,3 +47,10 @@ export function themesAgregesActives(
 ): boolean {
   return env[INTERRUPTEUR_THEMES_AGREGES] === "true";
 }
+
+/** Même lecture que la porte (`observation.ts`) : seul « true » autorise à citer un financeur public. */
+export function financementPublicAutorise(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
+  return env["OF_PUBLIC_DISCLOSURE_ENABLED"] === "true";
+}
