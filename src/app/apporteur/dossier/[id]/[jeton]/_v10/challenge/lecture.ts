@@ -48,6 +48,8 @@ export interface ChallengeVu {
   arreteLe: string | null;
   /** Jour de la suspension ; absent : pas suspendu. */
   suspenduLe?: string;
+  /** « Premiers pas » : la durée de chacun, écrite au challenge. */
+  dureeJours?: number;
   /** Jour de Paris de la page : une date de versement passée n'est plus promise. */
   aujourdhui: string;
   /** Les paliers publiés ; nul : ils ne se lisent pas, la phrase de la règle les remplace. */
@@ -96,6 +98,7 @@ export async function lireVosChallenges(
         statut: true,
         archiveAt: true,
         suspenduLe: true,
+        dureeIndividuelleJours: true,
       },
       take: 60,
     });
@@ -188,6 +191,9 @@ export async function lireVosChallenges(
                 ? { genre: "carte_annee" as const }
                 : {}),
             vue,
+            ...(premiersPas && ligne.dureeIndividuelleJours
+              ? { dureeJours: ligne.dureeIndividuelleJours }
+              : {}),
             arreteLe,
             ...(ligne.suspenduLe ? { suspenduLe: jourParisDe(ligne.suspenduLe) } : {}),
             aujourdhui,
