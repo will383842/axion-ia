@@ -200,8 +200,10 @@ export async function lirePublies(
       const total = (periode: ReadonlyMap<string, number>) =>
         enLigneTous.reduce((n, a) => n + visitesDe(periode, a.translations[0]?.slug ?? null), 0);
       visites = total(mesure.mois);
-      const avant = total(mesure.precedent);
-      if (avant > 0) evolution = Math.round(((total(mesure.compare) - avant) / avant) * 100);
+      const avant = mesure.precedent ? total(mesure.precedent) : 0;
+      if (avant > 0 && mesure.compare) {
+        evolution = Math.round(((total(mesure.compare) - avant) / avant) * 100);
+      }
     }
     const chiffres = { enLigne, cetteSemaine, visites, evolution };
 

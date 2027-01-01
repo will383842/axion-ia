@@ -20,7 +20,7 @@ describe("groupe « sans date »", () => {
     const [bloc, suite] = Array.from(container.querySelectorAll("details"));
     expect(bloc!.open).toBe(false);
     expect(bloc!.querySelector("summary")!.textContent).toBe(
-      "Sans date : 23 titres. Ils partent dans l’ordre de la liste.",
+      "Sans date : 23 titres. Ils partiront dans l’ordre de la liste.",
     );
     expect(bloc!.querySelector(":scope > ul")!.children).toHaveLength(20);
     expect(suite!.querySelectorAll("li")).toHaveLength(3);
@@ -33,5 +33,16 @@ describe("groupe « sans date »", () => {
     cleanup();
     const { container } = render(<SansDate adminPrefix="p" elements={[]} />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("rythme éteint : rappelé ; allumé : rien ; état illisible : dit", () => {
+    const { container, rerender } = render(
+      <SansDate adminPrefix="p" elements={titres(1)} rythme="eteint" />,
+    );
+    expect(container.textContent).toContain("Le rythme est éteint : rien ne partira");
+    rerender(<SansDate adminPrefix="p" elements={titres(1)} rythme="allume" />);
+    expect(container.textContent).not.toContain("rythme");
+    rerender(<SansDate adminPrefix="p" elements={titres(1)} rythme="inconnu" />);
+    expect(container.textContent).toContain("État du rythme indisponible");
   });
 });

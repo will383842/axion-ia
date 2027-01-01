@@ -37,9 +37,12 @@ function Liste({
 export function SansDate({
   adminPrefix,
   elements,
+  rythme,
 }: {
   adminPrefix: string;
   elements: ReadonlyArray<ElementCalendrier>;
+  /** État du rythme (plan), lu par la page. */
+  rythme?: "allume" | "eteint" | "inconnu" | undefined;
 }) {
   const n = elements.length;
   if (n === 0) return null;
@@ -47,8 +50,14 @@ export function SansDate({
   return (
     <details className="cc-sansdate">
       <summary>
-        Sans date : {n} titre{n > 1 ? "s. Ils partent" : ". Il part"} dans l’ordre de la liste.
+        Sans date : {n} titre{n > 1 ? "s. Ils partiront" : ". Il partira"} dans l’ordre de la liste.
       </summary>
+      {rythme === "eteint" ? (
+        <p className="cc-meta">
+          Le rythme est éteint : rien ne partira tant qu’il n’est pas rallumé.
+        </p>
+      ) : null}
+      {rythme === "inconnu" ? <p className="cc-meta">État du rythme indisponible.</p> : null}
       <Liste adminPrefix={adminPrefix} elements={elements.slice(0, VISIBLES)} />
       {reste.length > 0 ? (
         <details>

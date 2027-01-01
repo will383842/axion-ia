@@ -24,6 +24,11 @@ import { chapoDeRepli } from "@/server/content-gen/shared/sources-et-chapo";
 import type { TocItem } from "@/components/seo/ArticleTOC";
 import { estARelire } from "../compteurs-donnees";
 import { estEnQuarantaine } from "@/server/content-gen/publication/motifs-retenue";
+import { campagneArretee, campagneFermee } from "@/server/content-gen/campaigns/campagne-arretee";
+import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
+import { estJobPorteur } from "@/server/content-gen/providers/job-porteur";
+import { estArticleChaineTermine } from "@/server/content-gen/recovery/article-a-relire";
+import { debutFenetreEchecsRecents } from "@/server/content-gen/shared/fenetre-echecs-recents";
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
 import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
@@ -66,6 +71,8 @@ export interface FicheARelire extends ApercuCommun {
   readonly statutRelecture: string | null;
   /** Même règle que la liste et la pastille (`estARelire`) : faux si la relecture est déjà tranchée. */
   readonly aRelire: boolean;
+  /** Job en échec ou mis de côté : où le relancer, si c'est possible. */
+  readonly relance?: Relance | undefined;
   /** Job en quarantaine avec une fiche en attente : elle est dans « Bloqués ». */
   readonly quarantaine?: boolean;
   /** Empreinte du texte affiché, renvoyée telle quelle à `approveReview`. */
@@ -81,6 +88,44 @@ export interface FicheARelire extends ApercuCommun {
   /** Adresse sous laquelle l'article sera publié. */
   readonly adresse?: string | null;
   readonly historique?: Historique;
+}
+
+/** Mêmes refus que `retryJob`, et même liste que « En panne » (`filtreEchecsRecents`). */
+export type Relance =
+  | { readonly sorte: "en-panne" | "rythme" | "non" }
+  | { readonly sorte: "campagne" | "campagne-en-pause"; readonly campagneId: string };
+
+function ouRelancer(job: {
+  readonly status: string;
+  readonly idempotencyKey?: string | null;
+  readonly contentType: string;
+  readonly inputPayload: unknown;
+  readonly outputJsonRaw: unknown;
+  readonly createdAt: Date;
+  readonly startedAt?: Date | null;
+  readonly completedAt?: Date | null;
+  readonly campaignId?: string | null;
+  readonly campaign?: Parameters<typeof campagneArretee>[0] | null;
+}): Relance | undefined {
+  if (job.status !== "failed" && !estEnQuarantaine(job.status)) return undefined;
+  const cle = job.idempotencyKey ?? "";
+  if (cle.startsWith(PREFIXE_CLE_PLAN_365)) return { sorte: "rythme" };
+  const ligne = { ...job, idempotencyKey: cle } as Parameters<typeof estJobPorteur>[0] &
+    Parameters<typeof estJobEssaiClaude>[0];
+  if (estJobPorteur(ligne) || estJobEssaiClaude(ligne) || job.contentType === "landing_ville") {
+    return { sorte: "non" };
+  }
+  // Un article déjà rédigé par la chaîne revient en relecture, quelle que soit sa campagne.
+  if (!estArticleChaineTermine(job.outputJsonRaw)) {
+    if (campagneFermee(job.campaign)) return { sorte: "non" };
+    if (job.campaign && job.campaignId && campagneArretee(job.campaign)) {
+      return { sorte: "campagne-en-pause", campagneId: job.campaignId };
+    }
+  }
+  const depuis = debutFenetreEchecsRecents(new Date());
+  const recent = [job.completedAt, job.startedAt, job.createdAt].some((d) => !!d && d >= depuis);
+  if (recent) return { sorte: "en-panne" };
+  return job.campaignId ? { sorte: "campagne", campagneId: job.campaignId } : { sorte: "non" };
 }
 
 export interface VersionAffichee {
@@ -257,6 +302,11 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
       inputPayload: true,
       templateId: true,
       createdAt: true,
+      startedAt: true,
+      completedAt: true,
+      idempotencyKey: true,
+      campaignId: true,
+      campaign: { select: { status: true, archivedAt: true } },
       outputJsonRaw: true,
       errorMessage: true,
       outputBlogPostId: true,
@@ -292,6 +342,7 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     statutRelecture: job.reviewQueue?.status ?? null,
     aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
     quarantaine: estEnQuarantaine(job.status) && job.reviewQueue?.status === "pending",
+    relance: ouRelancer(job),
     empreinte: empreinteSortie(job.outputJsonRaw),
     points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
     notes: notesLisibles(job.reviewQueue?.reviewNotes),

@@ -24,9 +24,12 @@ export type Periode = readonly [string, string];
 export interface Periodes {
   /** Le mois en cours, du 1er à aujourd'hui. */
   readonly mois: Periode;
-  /** La part du mois en cours comparée, et la même durée le mois précédent. */
-  readonly compare: Periode;
-  readonly precedent: Periode;
+  /**
+   * La part du mois en cours comparée (jusqu'à la VEILLE) et la même durée le mois précédent ;
+   * `null` le 1er du mois : aucun jour entier à comparer.
+   */
+  readonly compare: Periode | null;
+  readonly precedent: Periode | null;
 }
 
 export function periodesDeComparaison(aujourdhui: string): Periodes {
@@ -34,8 +37,11 @@ export function periodesDeComparaison(aujourdhui: string): Periodes {
   const veille = new Date(Date.UTC(a, m - 1, 0));
   const moisAvant = veille.toISOString().slice(0, 7);
   // Mois précédent plus court (31 mars / février) : les deux côtés s'arrêtent au même quantième.
-  const duree = String(Math.min(j, veille.getUTCDate())).padStart(2, "0");
   const moisCourant = aujourdhui.slice(0, 7);
+  if (j === 1) {
+    return { mois: [`${moisCourant}-01`, aujourdhui], compare: null, precedent: null };
+  }
+  const duree = String(Math.min(j - 1, veille.getUTCDate())).padStart(2, "0");
   return {
     mois: [`${moisCourant}-01`, aujourdhui],
     compare: [`${moisCourant}-01`, `${moisCourant}-${duree}`],
@@ -46,8 +52,9 @@ export function periodesDeComparaison(aujourdhui: string): Periodes {
 export interface VisitesArticles {
   /** Visites par adresse (chemin sans barre finale), pour chacune des trois périodes. */
   readonly mois: ReadonlyMap<string, number>;
-  readonly compare: ReadonlyMap<string, number>;
-  readonly precedent: ReadonlyMap<string, number>;
+  /** `null` : pas de comparaison possible. */
+  readonly compare: ReadonlyMap<string, number> | null;
+  readonly precedent: ReadonlyMap<string, number> | null;
 }
 
 /** Les visites d'un article : les trois rubriques d'un même identifiant d'adresse. */
@@ -116,13 +123,12 @@ export async function lireVisitesArticles(aujourdhui: string): Promise<VisitesAr
   const p = periodesDeComparaison(aujourdhui);
   const echeance = Date.now() + DELAI_TOTAL_MS;
   try {
-    const moisEntier = p.compare[1] === p.mois[1];
-    const [mois, precedent, part] = await Promise.all([
+    const [mois, precedent, compare] = await Promise.all([
       lirePeriode(config, p.mois, echeance),
-      lirePeriode(config, p.precedent, echeance),
-      moisEntier ? null : lirePeriode(config, p.compare, echeance),
+      p.precedent ? lirePeriode(config, p.precedent, echeance) : null,
+      p.compare ? lirePeriode(config, p.compare, echeance) : null,
     ]);
-    const valeur = { mois, precedent, compare: part ?? mois };
+    const valeur = { mois, precedent, compare };
     cache = { cle, expire: Date.now() + DUREE_CACHE_MS, valeur };
     return valeur;
   } catch (erreur) {

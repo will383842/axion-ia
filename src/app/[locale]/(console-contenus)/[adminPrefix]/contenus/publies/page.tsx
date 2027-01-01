@@ -94,7 +94,7 @@ export default async function PagePublies({
           <div className="cc-encart cc-lime">
             <span className="cc-gros">{d.visites !== null ? NOMBRE.format(d.visites) : "—"}</span>
             <span>
-              <b>visites ce mois-ci</b>
+              <b>visites d&apos;articles ce mois-ci</b>
               <br />
               {d.visites === null
                 ? "indisponibles pour le moment"

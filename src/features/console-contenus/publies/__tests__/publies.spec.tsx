@@ -92,6 +92,9 @@ describe("lecture des paramètres", () => {
 describe("page Publiés", () => {
   it("encarts, tableau, lien de chaque ligne", async () => {
     brancher([ART("a1"), ART("a2", { isNews: true })], 2);
+    // Date fixée : le 1er du mois, il n'y a pas de comparaison.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-20T12:00:00Z"));
     mesurer(
       { "/fr/blog/slug-a1": 1200, "/fr/actualites/slug-a2/": 34, "/fr/blog/autre": 999 },
       { "/fr/blog/slug-a1": 1000 },
@@ -99,7 +102,7 @@ describe("page Publiés", () => {
     await rendre();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText("articles en ligne")).toBeTruthy();
-    expect(screen.getByText("visites ce mois-ci")).toBeTruthy();
+    expect(screen.getByText("visites d'articles ce mois-ci")).toBeTruthy();
     expect(screen.getByText("bientôt")).toBeTruthy();
     // Seules les adresses des articles en ligne comptent.
     expect(screen.getByText(/^1\s234$/, { selector: ".cc-gros" })).toBeTruthy();
@@ -113,6 +116,7 @@ describe("page Publiés", () => {
       `/fr/${P}/contenus/article/a-a2`,
     ]);
     expect(within(table).getByText("Actualité")).toBeTruthy();
+    vi.useRealTimers();
   });
 
   it("mesure en panne : un tiret, jamais un faux zéro", async () => {
@@ -153,18 +157,32 @@ describe("page Publiés", () => {
     expect(mocks.visites.mock.calls.length).toBe(appels);
   });
 
-  it("même durée que le mois précédent", () => {
+  it("jusqu'à la VEILLE des deux côtés, même durée", () => {
     expect(periodesDeComparaison("2026-12-20")).toEqual({
       mois: ["2026-12-01", "2026-12-20"],
-      compare: ["2026-12-01", "2026-12-20"],
-      precedent: ["2026-11-01", "2026-11-20"],
+      compare: ["2026-12-01", "2026-12-19"],
+      precedent: ["2026-11-01", "2026-11-19"],
     });
     expect(periodesDeComparaison("2027-03-31")).toEqual({
       mois: ["2027-03-01", "2027-03-31"],
       compare: ["2027-03-01", "2027-03-28"],
       precedent: ["2027-02-01", "2027-02-28"],
     });
-    expect(periodesDeComparaison("2027-01-05").precedent).toEqual(["2026-12-01", "2026-12-05"]);
+    expect(periodesDeComparaison("2027-01-05").precedent).toEqual(["2026-12-01", "2026-12-04"]);
+  });
+
+  it("le 1er du mois : pas de comparaison", async () => {
+    expect(periodesDeComparaison("2027-01-01")).toEqual({
+      mois: ["2027-01-01", "2027-01-01"],
+      compare: null,
+      precedent: null,
+    });
+    brancher([ART("a1")]);
+    mocks.visites.mockResolvedValue([{ dimensions: ["/fr/blog/slug-a1"], metrics: [7] }]);
+    const d = await lirePublies("tout", 1, new Date("2027-01-01T12:00:00Z"));
+    expect(d.visites).toBe(7);
+    expect(d.evolution).toBeNull();
+    expect(mocks.visites).toHaveBeenCalledTimes(1);
   });
 
   it("« Retirés » : les articles archivés, les chiffres restent ceux du site", async () => {

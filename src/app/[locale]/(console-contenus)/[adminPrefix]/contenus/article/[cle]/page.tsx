@@ -6,6 +6,7 @@
 // Une seule page <h1> : celle du gabarit (cas a- et j-) ; la fiche la pose elle-même sinon.
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
+import { estSansDate } from "@/features/console-contenus/calendrier-donnees";
 import { auth } from "@/auth";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import {
@@ -16,6 +17,7 @@ import {
   lienFiche,
   lireCleFicheUrl,
 } from "@/features/console-contenus/contrat";
+import { lienCampagne, lienReglage } from "@/features/console-contenus/liens";
 import {
   ApercuSite,
   MENTION_VOISINS,
@@ -25,7 +27,7 @@ import {
   BarreDecision,
   VersionsEtHistorique,
 } from "@/features/console-contenus/fiche/BarreDecision";
-import { lireFiche, type Fiche } from "@/features/console-contenus/fiche/lire-fiche";
+import { lireFiche, type Fiche, type Relance } from "@/features/console-contenus/fiche/lire-fiche";
 import { GestesArticle } from "@/features/console-contenus/fiche/GestesArticle";
 import { lireGestes } from "@/features/console-contenus/fiche/lire-gestes";
 import { DeplacerDate } from "@/features/console-contenus/fiche/DeplacerDate";
@@ -48,14 +50,64 @@ const MESSAGES_FAIT: Readonly<Record<string, string>> = {
   remis: "Article remis en ligne.",
 };
 
+/** La fin de phrase d'un échec : seulement ce qui est vraiment possible. */
+function SuiteEchec({
+  adminPrefix,
+  relance,
+  peutEcarter,
+}: {
+  adminPrefix: string;
+  relance: Relance | undefined;
+  peutEcarter: boolean;
+}) {
+  const ecarter = peutEcarter ? " Vous pouvez aussi l'écarter." : "";
+  switch (relance?.sorte) {
+    case "en-panne":
+      return <> Relancez-le depuis « À relire », rubrique « En panne », ou écartez-le.</>;
+    case "rythme":
+      return (
+        <>
+          {" "}
+          C&apos;est un sujet du plan : il se reprend depuis{" "}
+          <a href={lienReglage(adminPrefix, "rythme")}>Réglages, Rythme</a>.{ecarter}
+        </>
+      );
+    case "campagne":
+      return (
+        <>
+          {" "}
+          L&apos;échec est ancien : relancez-le{" "}
+          <a href={lienCampagne(adminPrefix, relance.campagneId)}>depuis la fiche de sa campagne</a>
+          .{ecarter}
+        </>
+      );
+    case "campagne-en-pause":
+      return (
+        <>
+          {" "}
+          Sa campagne est en pause :{" "}
+          <a href={lienCampagne(adminPrefix, relance.campagneId)}>reprenez-la</a> avant de le
+          relancer.{ecarter}
+        </>
+      );
+    default:
+      return peutEcarter ? <> Vous pouvez l&apos;écarter.</> : null;
+  }
+}
+
 /** Pourquoi le contenu n'est pas à relire, et ce qu'on peut encore faire. */
-function libelleHorsListe(
-  statut: string | null,
-  statutJob: string | undefined,
-  quarantaine: boolean,
-): string {
-  if (quarantaine || statutJob?.startsWith("quarantined_")) {
-    return "Ce contenu est en quarantaine (mis de côté par le contrôle qualité) : il n'est pas publié. Relancez-le depuis « À relire », rubrique « En panne », ou écartez-le.";
+function libelleHorsListe(adminPrefix: string, fiche: Extract<Fiche, { genre: "j" }>): ReactNode {
+  const { statutRelecture: statut, statutJob, relance } = fiche;
+  const suite = (
+    <SuiteEchec adminPrefix={adminPrefix} relance={relance} peutEcarter={statut === "pending"} />
+  );
+  if (fiche.quarantaine === true || statutJob?.startsWith("quarantined_")) {
+    return (
+      <>
+        Ce contenu est en quarantaine (mis de côté par le contrôle qualité) : il n&apos;est pas
+        publié.{suite}
+      </>
+    );
   }
   if (statut === null) return "Pas encore soumis à relecture";
   if (statut === "needs_edits") return "Réécriture demandée : il revient à relire ensuite";
@@ -66,7 +118,7 @@ function libelleHorsListe(
     return "Cet article a été annulé (campagne arrêtée ou annulation) : son texte reste lisible, mais il ne peut pas être publié depuis la console. Vous pouvez l'écarter.";
   }
   if (statutJob === "failed") {
-    return "Cet article est en panne : il ne peut pas être publié tel quel. Relancez-le depuis « À relire », rubrique « En panne », ou écartez-le.";
+    return <>Cet article est en panne : il ne peut pas être publié tel quel.{suite}</>;
   }
   if (statutJob && statutJob !== "needs_review") {
     return "Ce texte est en cours de traitement : attendez qu'il soit terminé, puis revenez.";
@@ -117,13 +169,18 @@ function FicheSujet({
       <dl className="cc-carte">
         <dt>Mot-clé</dt>
         <dd>{sujet.motCle}</dd>
-        <dt>Date prévue</dt>
-        <dd>
-          {dateEnFrancais(sujet.jourCible)}
-          {fiche.jourOrigine ? (
-            <> (date d&apos;origine : {dateEnFrancais(fiche.jourOrigine)})</>
-          ) : null}
-        </dd>
+        {/* Titre « sans date » : son jour technique n'est pas une date prévue. */}
+        {estSansDate(sujet) ? null : (
+          <>
+            <dt>Date prévue</dt>
+            <dd>
+              {dateEnFrancais(sujet.jourCible)}
+              {fiche.jourOrigine ? (
+                <> (date d&apos;origine : {dateEnFrancais(fiche.jourOrigine)})</>
+              ) : null}
+            </dd>
+          </>
+        )}
         <dt>Famille</dt>
         <dd>{LIBELLE_FAMILLE[famille]}</dd>
         {sujet.angle ? (
@@ -193,7 +250,7 @@ export default async function PageFiche({
             fiche.dejaEnfile === false ? (
               <DeplacerDate
                 idSujet={fiche.sujet.id}
-                jourActuel={fiche.sujet.jourCible}
+                jourActuel={estSansDate(fiche.sujet) ? "" : fiche.sujet.jourCible}
                 retour={lienFiche(adminPrefix, cleLue)}
                 aujourdhui={jourParis(new Date())}
                 estAdmin={role === "super_admin" || role === "admin"}
@@ -319,9 +376,7 @@ export default async function PageFiche({
           />
         ) : null}
         {fiche.genre === "j" && !fiche.aRelire ? (
-          <p className="cc-meta">
-            {libelleHorsListe(fiche.statutRelecture, fiche.statutJob, fiche.quarantaine === true)}
-          </p>
+          <p className="cc-meta">{libelleHorsListe(adminPrefix, fiche)}</p>
         ) : null}
         {session?.user?.role === "super_admin" &&
         fiche.genre === "j" &&

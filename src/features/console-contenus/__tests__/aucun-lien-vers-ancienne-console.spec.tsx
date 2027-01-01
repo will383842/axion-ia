@@ -292,6 +292,25 @@ describe("garde : le bandeau du générateur et la cloche", () => {
     expect(horsConsole(html)).toEqual([]);
   });
 
+  it("anomalies : « En panne » pour la chaîne arrêtée seulement, la qualité sinon", async () => {
+    const enPanne = `/fr/${P}/contenus/relire#en-panne`;
+    const qualite = `/fr/${P}/content-gen/quality`;
+    m.bannieres = [];
+    for (const [cles, attendus] of [
+      [["alert_quality_drop"], [qualite]],
+      [["alert_reject_spike"], [qualite]],
+      [["alert_pipeline_stall"], [enPanne]],
+      [
+        ["alert_pipeline_stall", "alert_quality_drop"],
+        [enPanne, qualite],
+      ],
+    ] as const) {
+      m.alertes = cles.map((key) => ({ key, value: { active: true, message: key } }));
+      const vus = liens(await bandeau()).filter((h) => h === enPanne || h === qualite);
+      expect(vus, cles.join(",")).toEqual(attendus);
+    }
+  });
+
   it("les deux budgets sans page dans la console contenus gardent leur écran", async () => {
     m.alertes = [];
     m.bannieres = [

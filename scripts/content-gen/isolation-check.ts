@@ -729,6 +729,7 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "scripts/seed-articles-manuels.ts",
   // Console contenus (`/contenus`) : seconde interface du même pipeline, elle appelle ses actions, ses lectures et ses composants.
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/article/[cle]/page.tsx",
+  "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/calendrier/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/[id]/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/campagnes/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page.tsx",
@@ -744,6 +745,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/campagne/FicheCampagne.tsx",
   "src/features/console-contenus/campagne/actions.ts",
   "src/features/console-contenus/campagne/libelles.ts",
+  // Approuvés en attente de publication : lecture seule des fiches de relecture et de la pause.
+  "src/features/console-contenus/relire/lire-approuves.ts",
   "src/features/console-contenus/campagne/lire-articles.ts",
   "src/features/console-contenus/campagnes/Cartes.tsx",
   "src/features/console-contenus/campagnes/Lancer.tsx",

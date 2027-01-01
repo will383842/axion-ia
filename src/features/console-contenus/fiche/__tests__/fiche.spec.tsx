@@ -183,6 +183,15 @@ describe("fiche d'un contenu", () => {
     expect(h.match(/<h1/g)).toHaveLength(1);
   });
 
+  it("s- sans date (liste prioritaire) : aucune « Date prévue »", async () => {
+    const h = await rendre("s-E01", {
+      ...FICHE_S,
+      sujet: { ...FICHE_S.sujet, prioritaire: true },
+    });
+    expect(h).not.toContain("Date prévue");
+    expect(h).not.toContain("5 janvier 2027");
+  });
+
   it("actualité et guide : le composant de la page publique, un seul h1, gabarits v2 éteints compris", async () => {
     process.env.BLOG_GABARITS_V2 = "false";
     const news = { ...FICHE_A, view: { ...VUE, isNews: true } };
@@ -325,5 +334,37 @@ describe("fiche : corrections après relecture", () => {
     expect(await rendre("j-j1", { ...FICHE_J, relectureId: "rq1" })).toContain(
       "Corriger un passage",
     );
+  });
+});
+
+describe("fiche : « Relancez-le depuis En panne » seulement quand c'est possible", () => {
+  const base = { ...FICHE_J, aRelire: false, relectureId: "rq1", statutJob: "failed" };
+  const PHRASE = "Relancez-le depuis « À relire », rubrique « En panne »";
+
+  it("dans « En panne » et relançable : la phrase", async () => {
+    expect(await rendre("j-j1", { ...base, relance: { sorte: "en-panne" } })).toContain(PHRASE);
+  });
+
+  it("sujet du plan : Réglages, Rythme", async () => {
+    const h = await rendre("j-j1", { ...base, relance: { sorte: "rythme" } });
+    expect(h).not.toContain(PHRASE);
+    expect(h).toContain('href="/fr/pfx/contenus/reglages/rythme"');
+  });
+
+  it("échec ancien : fiche de sa campagne ; campagne en pause : la reprendre", async () => {
+    for (const [sorte, mot] of [
+      ["campagne", "depuis la fiche de sa campagne"],
+      ["campagne-en-pause", "reprenez-la"],
+    ]) {
+      const h = await rendre("j-j1", { ...base, relance: { sorte, campagneId: "c9" } });
+      expect(h).not.toContain(PHRASE);
+      expect(h).toContain(mot);
+      expect(h).toContain('href="/fr/pfx/contenus/campagnes/c9"');
+    }
+  });
+
+  it("rien ne permet de relancer : aucune promesse", async () => {
+    const h = await rendre("j-j1", { ...base, relance: { sorte: "non" } });
+    expect(h).not.toMatch(/Relancez|relancez-le/);
   });
 });
