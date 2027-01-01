@@ -31,9 +31,15 @@ export const signesPoses = (
     x: mesurer(tous.slice(0, i).join(""), corps, lettrageEm, CHAMPS.telephone.graisse),
   }));
 
+/** La largeur d'un texte dans une police donnée, ou dans celle du dépôt à cette graisse. */
+const largeurDe = (texte: string, champ: ChampTexte, police?: Buffer): number =>
+  police
+    ? mesureurTtf(police)(texte, champ.corpsPt, champ.lettrageEm)
+    : mesurer(texte, champ.corpsPt, champ.lettrageEm, champ.graisse);
+
 /** Le corps (pt) d'une ligne : celui de la maquette, réduit seulement si le texte dépassait sa largeur. */
-function ajuster(texte: string, champ: ChampTexte): number {
-  const largeur = mesurer(texte, champ.corpsPt, champ.lettrageEm, champ.graisse);
+function ajuster(texte: string, champ: ChampTexte, police?: Buffer): number {
+  const largeur = largeurDe(texte, champ, police);
   const permise = champ.largeur * MM_EN_PT;
   return largeur <= permise
     ? champ.corpsPt
@@ -45,9 +51,14 @@ export interface CorpsFlyer {
   readonly telephone: number;
 }
 
-export function corpsDe(m: ModeleFlyer, champs: Gabarit["champs"] = CHAMPS): CorpsFlyer {
+/** `policeNom` : la police qui écrit le nom, si ce n'est pas celle du dépôt. */
+export function corpsDe(
+  m: ModeleFlyer,
+  champs: Gabarit["champs"] = CHAMPS,
+  policeNom?: Buffer,
+): CorpsFlyer {
   return {
-    nom: ajuster(m.nom, champs.nom),
+    nom: ajuster(m.nom, champs.nom, policeNom),
     telephone: ajuster(m.telephone, champs.telephone),
   };
 }
