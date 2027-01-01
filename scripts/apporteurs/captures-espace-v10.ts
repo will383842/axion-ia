@@ -25,8 +25,8 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { PROTECTION_MOIS, ajouterMois } from "@/features/apporteurs-reseau/regles";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
-import { creerOuRetrouverClient } from "@/server/qualiopi/crm/porte-client";
 import { armerBacASable } from "../../tests/e2e/apporteurs-ui/outillage/bac-a-sable";
+import { creerFicheClientFictive } from "../../tests/e2e/apporteurs-ui/outillage/fiche-client-fictive";
 
 if (process.env["APPORTEUR_BAC_A_SABLE"] !== "1" || !armerBacASable())
   throw new Error("APPORTEUR_BAC_A_SABLE=1 requis");
@@ -194,14 +194,12 @@ async function semer(): Promise<string> {
     });
     if (!piece) continue;
     const versee = piece.versee !== null;
-    // Par la porte unique des fiches client, comme le produit (jamais `client.create` ici).
-    const client = await creerOuRetrouverClient(
-      prisma,
-      { raisonSociale: nom, siren, siret },
-      null,
-      { parAdminId: null },
-    );
-    if (client.statut !== "cree") throw new Error(`fiche ${nom} : ${client.statut}`);
+    const client = await creerFicheClientFictive({
+      numero: `CLI-C-${u}-${i}`,
+      raisonSociale: nom,
+      siren,
+      siret,
+    });
     ids.clients.push(client.id);
     const lignes = [
       {
