@@ -32,8 +32,12 @@ describe("migration challenges_paliers_origine_reglages : additive", () => {
     expect(existsSync(join(RACINE, NOM, "migration.sql"))).toBe(true);
     expect(existsSync(join(RACINE, NOM, "rollback.sql"))).toBe(true);
     const avant = readdirSync(RACINE).filter(
-      // M-CH2 vient après, par construction.
-      (d) => /challenges/.test(d) && d !== NOM && !d.endsWith("_acceptations_presentation_lots"),
+      // M-CH2 et la colonne « réservé après » viennent après, par construction.
+      (d) =>
+        /challenges/.test(d) &&
+        d !== NOM &&
+        !d.endsWith("_acceptations_presentation_lots") &&
+        !d.endsWith("_challenges_reserve_apres"),
     );
     for (const d of avant) expect(d < NOM).toBe(true);
   });
