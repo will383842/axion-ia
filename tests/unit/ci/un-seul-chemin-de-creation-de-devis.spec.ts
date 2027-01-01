@@ -124,10 +124,13 @@ export function importe(
   noms: ReadonlySet<string>,
   modules: ReadonlySet<string> = new Set(),
 ): string[] {
-  // Préfiltre de texte : chaque nom gardé et chaque module gardé contient « devis ». Sans ce mot dans la
-  // source ni dans le chemin du fichier (spécifieur relatif), et sans échappement `\u` / `\x` qui pourrait
-  // l'écrire autrement, le parcours de l'arbre ne peut rien trouver.
-  if (!/devis/i.test(source) && !/devis/i.test(fichier) && !/\\[ux]/.test(source)) return [];
+  // Préfiltre de texte : chaque nom gardé et chaque module gardé contient « devis ». TypeScript lit « devis »
+  // dans `d\evis` ou dans une chaîne coupée par antislash et retour à la ligne : on cherche donc le mot une
+  // fois ces antislashs (et la fin de ligne qui les suit) retirés, et dans le chemin du fichier (spécifieur
+  // relatif). Les échappements `\u`, `\x` et `\0` à `\7` écrivent un caractère par son code : leur présence
+  // suffit à parcourir l'arbre. Sinon, le parcours ne peut rien trouver.
+  const lu = source.replace(/\\(?:\r\n|[\n\r\u2028\u2029])?/g, "");
+  if (!/devis/i.test(lu) && !/devis/i.test(fichier) && !/\\[ux0-7]/.test(source)) return [];
   const trouves: string[] = [];
   const sf = arbre(fichier, source);
   const duModule = (spec: ts.Expression | undefined): boolean => {
@@ -377,6 +380,17 @@ describe("S15 — face ROUGE : des sources fictives sont détectées", () => {
         avec("src/server/actions/qualiopi/K.ts", 'import * as A from "./devis-formules";'),
       ),
     ).toContain("src/server/actions/qualiopi/K.ts");
+  });
+
+  it("le préfiltre lit comme TypeScript : antislash inutile, chaîne coupée, nom entre guillemets", () => {
+    // Aucune de ces sources ne porte le mot « devis » en clair ; le chemin du fichier non plus.
+    const dossier = ACTIONS_MOD.slice(0, ACTIONS_MOD.lastIndexOf("/"));
+    const lire = (src: string) => importe("src/x/Z.ts", src, ACTIONS, MODULES_ACTIONS);
+    expect(lire(`import * as A from "${dossier}/d\\evis";`)).toEqual(["*"]);
+    expect(lire(`import * as A from "${dossier}/de\\\nvis";`)).toEqual(["*"]);
+    expect(lire('import { "createD\\evisAction" as c } from "@/a";')).toEqual([
+      "createDevisAction",
+    ]);
   });
 
   it("`export * from` le module est détecté", () => {
