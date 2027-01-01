@@ -1,4 +1,4 @@
-// Le CATALOGUE 2027 (48 pages), avec le nom, le téléphone et le QR de la personne en page 48.
+// Le CATALOGUE 2027 avec le nom, le téléphone et le QR de la personne en dernière page.
 //
 // `/apporteur/dossier/<id>/<jeton>/supports/catalogue/pdf[?sortie=imprimeur][&dl=1]`.
 // Même garde que les flyers : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple exclu,
