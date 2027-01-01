@@ -38,23 +38,45 @@ const RELECTURE = new RegExp(`^review-queue/(${ID})$`);
 const EDITION = new RegExp(`^publications/(${ID})/edit$`);
 
 /**
- * `content-gen/jobs` ne bouge que pour la demande « les échecs » (cloche, Telegram), sans autre
- * filtre : la liste technique, filtrée ou paginée, reste celle qu'elle était.
+ * `content-gen/jobs` ne bouge que pour la demande « les échecs récents » (cloche, Telegram), sans
+ * autre filtre : la liste technique, filtrée (`status=failed` compris) ou paginée, reste.
  */
 function demandeLesEchecs(recherche: URLSearchParams): boolean {
   const filtres = [...recherche].filter(([cle, valeur]) => cle !== "_rsc" && valeur !== "");
   const [seul] = filtres;
   if (filtres.length !== 1 || !seul) return false;
+  return seul[0] === "echecs" && seul[1] === "recents";
+}
+
+/**
+ * Gestes que la console contenus n'a pas repris : ils restent sur les anciens écrans, que `?ancien=1`
+ * garde. Écrits ici : la console contenus ne contient aucune adresse de l'ancien générateur.
+ */
+export function ecransTechniques(
+  adminPrefix: string,
+): ReadonlyArray<{ readonly libelle: string; readonly href: string }> {
   return (
-    (seul[0] === "echecs" && seul[1] === "recents") ||
-    (seul[0] === "status" && seul[1] === "failed")
-  );
+    [
+      ["publications", "Supprimer ou modifier un article"],
+      ["publications-status", "Approuver en masse"],
+      ["hero-images", "Photos en double"],
+      ["rss/import", "Importer une liste de flux"],
+      ["coverage/presets", "Modèles de campagne"],
+    ] as const
+  ).map(([ecran, libelle]) => ({
+    libelle,
+    href: `/fr/${adminPrefix}/content-gen/${ecran}?ancien=1`,
+  }));
 }
 
 function destination(p: string, reste: string, recherche: URLSearchParams): string | null {
   if (reste === "") return lienConsole(p, "accueil");
   if (LISTES_CAMPAGNES.has(reste)) return lienConsole(p, "campagnes");
-  if (CREATIONS.has(reste)) return lienConsole(p, "campagnes", { nouvelle: 1 }, "nouvelle");
+  if (CREATIONS.has(reste)) {
+    // Une ville ou un modèle déjà choisi : le nouveau formulaire ne le reprend pas.
+    if (recherche.has("ville") || recherche.has("preset")) return null;
+    return lienConsole(p, "campagnes", { nouvelle: 1 }, "nouvelle");
+  }
   const campagne = FICHE_CAMPAGNE.exec(reste)?.[1];
   if (campagne) {
     return lienCampagne(p, campagne, {

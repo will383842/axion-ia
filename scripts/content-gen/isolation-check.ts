@@ -770,7 +770,6 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/fiche/lire-fiche.ts",
   "src/features/console-contenus/fiche/lire-gestes.ts",
   "src/features/console-contenus/fiche/vue-depuis-job.ts",
-  "src/features/console-contenus/reglages/Pause.tsx",
   "src/features/console-contenus/reglages/actions.ts",
   "src/features/console-contenus/reglages/rythme/Bloques.tsx",
   "src/features/console-contenus/reglages/rythme/Limites.tsx",

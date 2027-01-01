@@ -23,7 +23,13 @@ vi.mock("@/features/console-contenus/contrat-serveur", () => ({
 }));
 
 import PageSources from "../../../../../app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/sources/page";
-import { ajouterSource, basculerSource, modifierSource, retirerSource } from "../actions";
+import {
+  ajouterSource,
+  basculerSource,
+  eteindrePublicationAuto,
+  modifierSource,
+  retirerSource,
+} from "../actions";
 
 const P = "pfx-essai";
 const SOURCE = {
@@ -59,17 +65,39 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("page Sources", () => {
-  it("une ligne par source, un seul h1, publication automatique écrite en clair", async () => {
+  it("une ligne par source, un seul h1, aucune case « publication automatique »", async () => {
     const { container } = await rendre("admin");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByText("Journal officiel")).toBeTruthy();
     expect(screen.getByRole("link", { name: "exemple.fr" })).toBeTruthy();
-    expect(screen.getByText("Publication automatique : non cochée")).toBeTruthy();
+    expect(container.textContent).not.toMatch(/publication automatique/i);
     expect(container.querySelector('input[name="autoPublish"]')).toBeNull();
     expect(screen.getByRole("button", { name: "Retirer Journal officiel" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "← Réglages" }).getAttribute("href")).toBe(
       `/fr/${P}/contenus/reglages`,
     );
+  });
+
+  it("publication automatique cochée : on peut l'éteindre, jamais l'allumer", async () => {
+    rss.listRssSourcesFromDb.mockResolvedValue([{ ...SOURCE, autoPublish: true }]);
+    rss.getRssSourceByIdFromDb.mockResolvedValue({ ...SOURCE, autoPublish: true });
+    await rendre("editor");
+    expect(screen.getByText("Publication automatique : cochée")).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "Éteindre la publication automatique : Journal officiel",
+      }),
+    ).toBeTruthy();
+    // Même si le formulaire demande le contraire : seule la valeur « éteinte » part.
+    await eteindrePublicationAuto(null, formulaire({ id: "s1", autoPublish: "true" }));
+    expect(rss.updateRssSourceInDb).toHaveBeenCalledWith(
+      "s1",
+      expect.objectContaining({ autoPublish: false, enabled: true, name: SOURCE.name }),
+    );
+    rss.updateRssSourceInDb.mockClear();
+    auth.mockResolvedValue({ user: { role: "reader" } });
+    expect((await eteindrePublicationAuto(null, formulaire({ id: "s1" }))).ok).toBe(false);
+    expect(rss.updateRssSourceInDb).not.toHaveBeenCalled();
   });
 
   it("vide et panne sont distincts", async () => {

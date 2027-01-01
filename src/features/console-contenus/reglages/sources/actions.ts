@@ -77,6 +77,34 @@ export async function modifierSource(
   return { ok: true, message: "Source enregistrée." };
 }
 
+/** ÉTEINT la publication automatique d'une source. Aucune action ne sait l'allumer. */
+export async function eteindrePublicationAuto(
+  _etat: ResultatAction | null,
+  form: FormData,
+): Promise<ResultatAction> {
+  const interdit = await refusAcces();
+  if (interdit) return interdit;
+  const id = texte(form, "id");
+  try {
+    const s = await getRssSourceByIdFromDb(id);
+    if (!s) return refus(new Error("source_not_found"));
+    await updateRssSourceInDb(id, {
+      name: s.name,
+      url: s.url,
+      enabled: s.enabled,
+      verticale: s.verticale as RssSourceInput["verticale"],
+      tags: [...s.tags],
+      pollIntervalMin: s.pollIntervalMin,
+      autoPublish: false,
+      language: s.language,
+    });
+  } catch (e) {
+    return refus(e);
+  }
+  rafraichirReglage("sources");
+  return { ok: true, message: "Publication automatique éteinte." };
+}
+
 export async function basculerSource(
   _etat: ResultatAction | null,
   form: FormData,

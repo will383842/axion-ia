@@ -19,6 +19,8 @@ import {
 } from "@/features/console-contenus/compteurs-donnees";
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
+import { Approuves } from "@/features/console-contenus/relire/Approuves";
+import { lireApprouves } from "@/features/console-contenus/relire/lire-approuves";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
 import { CampagnesArretees } from "@/features/console-contenus/relire/CampagnesArretees";
@@ -139,6 +141,8 @@ export default async function PageARelire({
     filtre,
   );
 
+  const approuves = await lireApprouves(maintenant);
+
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
   return (
@@ -193,6 +197,8 @@ export default async function PageARelire({
         superAdmin={superAdmin}
         message={message}
       />
+
+      <Approuves adminPrefix={adminPrefix} donnees={approuves} />
 
       <CampagnesArretees adminPrefix={adminPrefix} fiches={arretes} maintenant={maintenant} />
 

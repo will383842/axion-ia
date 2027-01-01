@@ -1,6 +1,7 @@
 // Réglages (lot L7) : publication (pause / reprise) et six cartes qui ouvrent leur page. Chaque lecture tolère l'échec (`null` → « — »),
 // notamment les bases factices du build.
 import { auth } from "@/auth";
+import { ecransTechniques } from "@/lib/contenus-redirections";
 import { prisma } from "@/lib/prisma";
 import { Cadre } from "@/features/console-contenus/contrat-serveur";
 import { Pause, type EtatPause } from "@/features/console-contenus/reglages/Pause";
@@ -104,6 +105,18 @@ export default async function PageReglages({
         chiffres={{ rythme, motsCles, sources, photos, connaissances, phrases }}
         budget={budget}
       />
+      {peutAgir ? (
+        <details className="cc-reg-techniques">
+          <summary>Écrans techniques</summary>
+          <ul>
+            {ecransTechniques(adminPrefix).map((e) => (
+              <li key={e.href}>
+                <a href={e.href}>{e.libelle}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </Cadre>
   );
 }

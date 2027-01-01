@@ -105,7 +105,7 @@ describe("réglages de la console contenus", () => {
   it("affiche les six chiffres et un seul h1", async () => {
     await rendre("admin");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    const liens = screen.getAllByRole("link");
+    const liens = screen.getAllByRole("link").filter((a) => !a.closest(".cc-reg-techniques"));
     expect(liens).toHaveLength(6);
     const texte = liens.map((l) => l.textContent ?? "").join("|");
     for (const attendu of ["12", "40", "3", /1.500/, "7", "2"]) {
@@ -119,7 +119,7 @@ describe("réglages de la console contenus", () => {
     await rendre("admin");
     const tuile = screen.getByRole("link", { name: /Mots-clés/ });
     expect(within(tuile).getByText("—")).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Photos/ }).textContent).toMatch(/1.500/);
+    expect(screen.getByRole("link", { name: /banque de photos/ }).textContent).toMatch(/1.500/);
     expect(screen.getByText("État inconnu")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
   });
@@ -150,6 +150,19 @@ describe("réglages de la console contenus", () => {
     expect(screen.queryByRole("button", { name: "Tout mettre en pause" })).toBeNull();
   });
 
+  it("« Reprendre » : confirmation de dépense, et la carte dit que la génération est arrêtée", async () => {
+    getKillSwitch.mockResolvedValue({ active: true });
+    const { container } = await rendre("admin");
+    expect(container.textContent).toContain("Rien ne s’écrit ni ne part tant que la pause dure");
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    screen.getByRole("button", { name: "Reprendre" }).click();
+    expect(confirmer).toHaveBeenCalledWith(
+      "Relancer la génération ? Les tâches en attente reprendront et peuvent coûter de l'argent.",
+    );
+    expect(deactivate).not.toHaveBeenCalled();
+    confirmer.mockRestore();
+  });
+
   it("boutons masqués pour un lecteur et pour un éditeur", async () => {
     for (const role of ["reader", "editor"]) {
       await rendre(role);
@@ -159,8 +172,24 @@ describe("réglages de la console contenus", () => {
     }
   });
 
+  it("« Écrans techniques » : replié, administrateurs seulement", async () => {
+    for (const role of ["admin", "super_admin"]) {
+      const { container } = await rendre(role);
+      const bloc = container.querySelector("details.cc-reg-techniques") as HTMLDetailsElement;
+      expect(bloc.open).toBe(false);
+      expect(bloc.querySelector("summary")!.textContent).toBe("Écrans techniques");
+      expect(bloc.querySelectorAll("a")).toHaveLength(5);
+      cleanup();
+    }
+    for (const role of ["editor", "reader"]) {
+      const { container } = await rendre(role);
+      expect(container.querySelector("details.cc-reg-techniques")).toBeNull();
+      cleanup();
+    }
+  });
+
   it("les six cartes ouvrent leur page de la console contenus", async () => {
-    await rendre("admin");
+    await rendre("editor");
     const hrefs = screen.getAllByRole("link").map((a) => a.getAttribute("href"));
     expect(hrefs).toEqual(
       ["rythme", "mots-cles", "sources", "photos", "connaissances", "phrases"].map(

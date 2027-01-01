@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cheminContenus } from "../contenus-redirections";
+import { cheminContenus, ecransTechniques } from "../contenus-redirections";
 
 const P = "admin-x";
 const G = `/fr/${P}/content-gen`;
@@ -47,8 +48,7 @@ describe("anciens écrans du générateur → console contenus", () => {
     ["/kb-readonly/k1", `${C}/reglages/connaissances`],
     ["/settings/banned-phrases", `${C}/reglages/phrases`],
     ["/jobs?echecs=recents", `${C}/relire#en-panne`],
-    ["/jobs?status=failed", `${C}/relire#en-panne`],
-    ["/jobs?status=failed&_rsc=abc", `${C}/relire#en-panne`],
+    ["/jobs?echecs=recents&_rsc=abc", `${C}/relire#en-panne`],
   ])("content-gen%s → %s", (depuis, vers) => {
     expect(renvoi(`${G}${depuis}`)).toBe(vers);
   });
@@ -68,6 +68,9 @@ describe("anciens écrans du générateur → console contenus", () => {
     "/jobs",
     "/jobs/j1",
     "/jobs?status=waiting",
+    // La liste technique des échecs, toutes dates : elle reste (seul « échecs récents » bouge).
+    "/jobs?status=failed",
+    "/jobs?status=failed&_rsc=abc",
     "/jobs?status=failed&queue=content-indexnow",
     "/jobs?slug=x",
     "/monitoring",
@@ -111,6 +114,32 @@ describe("anciens écrans du générateur → console contenus", () => {
   it("aucune boucle : aucune destination n'est elle-même renvoyée", () => {
     for (const chemin of ["", "/coverage", "/coverage/new", "/review-queue/r1", "/costs"]) {
       expect(renvoi(renvoi(`${G}${chemin}`)!), chemin).toBeNull();
+    }
+  });
+});
+
+describe("gestes gardés sur les anciens écrans", () => {
+  it.each([
+    "/campaigns/new?ville=nantes",
+    "/coverage/new?preset=villes",
+    "/coverage/new?ville=nantes&x=1",
+    "/coverage/presets?preset=villes",
+  ])("content-gen%s ne bouge pas (la demande porte une ville ou un modèle)", (chemin) => {
+    expect(renvoi(`${G}${chemin}`)).toBeNull();
+  });
+
+  it("chaque écran technique s'ouvre : jamais renvoyé, et la page existe", () => {
+    const liens = ecransTechniques(P);
+    expect(liens.map((l) => l.href)).toEqual(
+      ["publications", "publications-status", "hero-images", "rss/import", "coverage/presets"].map(
+        (e) => `${G}/${e}?ancien=1`,
+      ),
+    );
+    for (const l of liens) {
+      expect(renvoi(l.href), l.href).toBeNull();
+      const dossier = l.href.slice(G.length + 1).split("?")[0]!;
+      const page = `src/app/[locale]/(admin)/[adminPrefix]/content-gen/${dossier}/page.tsx`;
+      expect(existsSync(page), page).toBe(true);
     }
   });
 });

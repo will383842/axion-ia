@@ -392,3 +392,32 @@ export function Cartes({
     </>
   );
 }
+
+/** Campagnes archivées : repliées, consultables par « Ouvrir ». `null` : lecture impossible. */
+export function Archivees({
+  campagnes,
+  adminPrefix,
+}: {
+  campagnes: ReadonlyArray<Campagne> | null;
+  adminPrefix: string;
+}) {
+  if (campagnes === null) {
+    return <p className="cc-info">Campagnes archivées : indisponible.</p>;
+  }
+  if (campagnes.length === 0) return null;
+  return (
+    <details className="cc-camp-archives">
+      <summary>Archivées ({campagnes.length})</summary>
+      <ul className="cc-liste">
+        {campagnes.map((c) => (
+          <li key={c.id} className="cc-ligne">
+            <span>{c.name}</span>
+            <a className="cc-btn cc-btn-s cc-sm" href={lienCampagne(adminPrefix, c.id)}>
+              Ouvrir<span className="cc-sr"> la campagne {c.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

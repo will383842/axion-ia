@@ -5,7 +5,13 @@ import { FormulaireAvecRefus } from "@/components/admin/content-gen/FormulaireAv
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
 import type { RssSourceRow } from "@/server/actions/content-gen/rss-sources";
-import { ajouterSource, basculerSource, modifierSource, retirerSource } from "./actions";
+import {
+  ajouterSource,
+  basculerSource,
+  eteindrePublicationAuto,
+  modifierSource,
+  retirerSource,
+} from "./actions";
 
 function site(url: string): string {
   try {
@@ -59,10 +65,11 @@ export function Sources({
         <p className="cc-vide-carte">Aucune source pour le moment.</p>
       ) : (
         <>
-          <p className="cc-date">
-            La case « publication automatique » d’une source n’a plus d’effet : la publication des
-            actualités se règle à un seul endroit.
-          </p>
+          {sources.some((s) => s.autoPublish) ? (
+            <p className="cc-date">
+              La « publication automatique » d’une source n’a plus d’effet. Vous pouvez l’éteindre.
+            </p>
+          ) : null}
           <ul className="cc-liste" aria-label="Sources des actualités">
             {sources.map((s) => (
               <li key={s.id} className="cc-ligne cc-rg-ligne">
@@ -75,9 +82,9 @@ export function Sources({
                     <span className={s.enabled ? "cc-tag cc-vert" : "cc-tag cc-sable"}>
                       {s.enabled ? "Active" : "Coupée"}
                     </span>
-                    <span className="cc-tag cc-sable">
-                      Publication automatique : {s.autoPublish ? "cochée" : "non cochée"}
-                    </span>
+                    {s.autoPublish ? (
+                      <span className="cc-tag cc-sable">Publication automatique : cochée</span>
+                    ) : null}
                   </div>
                 </div>
                 <div className="cc-act">
@@ -91,6 +98,17 @@ export function Sources({
                       {s.enabled ? "Couper" : "Activer"}
                     </SubmitButton>
                   </FormulaireAvecRefus>
+                  {s.autoPublish ? (
+                    <FormulaireAvecRefus action={eteindrePublicationAuto}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <SubmitButton
+                        className="cc-btn cc-btn-s cc-sm"
+                        ariaLabel={`Éteindre la publication automatique : ${s.name}`}
+                      >
+                        Éteindre la publication automatique
+                      </SubmitButton>
+                    </FormulaireAvecRefus>
+                  ) : null}
                   {peutRetirer ? (
                     <FormulaireAvecRefus action={retirerSource}>
                       <input type="hidden" name="id" value={s.id} />

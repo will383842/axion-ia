@@ -240,7 +240,15 @@ describe("garde : les liens rendus restent dans la console contenus", () => {
   it("réglages", async () => {
     const html = renderToStaticMarkup(await PageReglages({ params }));
     expect(liens(html).length).toBeGreaterThanOrEqual(6);
-    expect(horsConsole(html)).toEqual([]);
+    // Seule sortie admise : le bloc « Écrans techniques » (gestes non repris), liste fermée.
+    const techniques = [
+      "publications",
+      "publications-status",
+      "hero-images",
+      "rss/import",
+      "coverage/presets",
+    ].map((e) => `/fr/${P}/content-gen/${e}?ancien=1`);
+    expect(horsConsole(html)).toEqual(techniques);
   });
 
   it("fiche d'une campagne", async () => {
