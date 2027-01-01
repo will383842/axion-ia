@@ -258,6 +258,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "Le nouvel espace propose « Mon kit » (quoi remettre, quoi commander, tout télécharger) à la place d'« Imprimer ». Sans effet si les flyers avec un prix sont éteints.",
   },
   {
+    nom: "APPORTEUR_SUPPORTS_TIROIRS_ENABLED",
+    libelle: "Supports en quatre tiroirs",
+    effet:
+      "Le nouvel espace range les supports selon la personne à qui l'on parle, avec une page par support. Éteint : la page des supports d'avant.",
+  },
+  {
     nom: "APPORTEUR_GUIDES_ENABLED",
     libelle: "Guides et dossier pour les médias",
     effet:

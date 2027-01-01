@@ -106,6 +106,55 @@ export const TEXTES_SUPPORTS = {
       "Vérifiez l'aperçu : nom, téléphone, e-mail et QR code ne doivent pas être coupés, puis validez.",
     ],
   },
+  tiroirs: {
+    question: "À qui parlez-vous ?",
+    publics: { entreprise: "Entreprise", association: "Association, mairie" },
+    liste: {
+      "premiere-rencontre": {
+        titre: "Première rencontre",
+        phrase: "Le catalogue, ma carte",
+        question: "Que lui laisser ?",
+      },
+      probleme: {
+        titre: "Un problème",
+        phrase: "Argent, ventes, temps",
+        question: "Que vous dit cette personne ?",
+      },
+      offre: {
+        titre: "Une offre",
+        phrase: "Journée IA, formations",
+        question: "Qu'est-ce qui l'intéresse ?",
+      },
+      apres: {
+        titre: "Après la Journée IA",
+        phrase: "La suite à lui laisser",
+        question: null,
+      },
+    },
+    toujours: "Toujours avec vous",
+    pourVous: "Pour vous seul",
+    retour: "Les supports",
+    retourSupport: "Revenir au support",
+    devant: "Devant",
+    dos: "Dos",
+    dire: "Vous pouvez dire",
+    suivant: "Support suivant",
+    voir: "Voir",
+    imprimer: "Imprimer",
+    faireImprimer: "Faire imprimer",
+    commentCommander: "Comment commander ?",
+    dosDansPdf: "Le dos se trouve dans le PDF, avec « Imprimer ».",
+  },
+  // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
+  impression: {
+    etapes: [
+      "Commandez chaque support seul, en A4 (210 × 297 mm), recto-verso.",
+      "Importez le «\u00a0PDF pour l'imprimeur\u00a0» tel quel, sans le redimensionner ni le recadrer : il porte déjà son fond perdu, et aucun trait de coupe.",
+      "Un seul support par fichier : ne réunissez pas plusieurs supports sur une même feuille.",
+      MES_SUPPORTS.commanderFichesEtapes[3],
+      MES_SUPPORTS.commanderFichesEtapes[4],
+    ],
+  },
   imprimer: {
     titre: "Bien imprimer",
     conseils: [
