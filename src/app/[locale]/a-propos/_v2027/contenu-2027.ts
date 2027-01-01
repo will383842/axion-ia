@@ -55,7 +55,7 @@ export const APPUI = "Nous intervenons partout en France.";
 
 /** « En bref » citable, 40 mots au plus : le fondateur n'y figure pas. */
 export const EN_BREF =
-  "Axion-IA.com transforme les entreprises. Nous partons de vos comptes et de votre fonctionnement réel, puis nous formons, nous mettons en place et nous accompagnons le dirigeant. L’objectif : de meilleures marges et plus d’argent sur le compte.";
+  "Axion-IA.com transforme les entreprises. Nous partons de vos comptes et de votre fonctionnement réel, puis nous formons, mettons en place et accompagnons le dirigeant. L’objectif : plus de productivité, des coûts mieux maîtrisés et, pour les entreprises, de meilleures marges.";
 
 // ── Des équipes qui se complètent : libellés lus de `CATEGORIES` ───────────────────────────────────────────────────
 

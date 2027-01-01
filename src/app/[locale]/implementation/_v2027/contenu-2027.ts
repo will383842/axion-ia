@@ -169,7 +169,7 @@ export function faqHub(): QuestionFaq[] {
     },
     {
       q: "Combien de temps prend une mise en place d’IA ?",
-      r: "Le calendrier se fixe avec vous, au devis. Il dépend des outils à relier et des tâches choisies.",
+      r: "Le calendrier se fixe avec vous, au devis. Il dépend des outils à relier et des tâches choisies. Vous le connaissez avant toute installation, une fois les outils à relier et les tâches à confier à l’IA arrêtés avec vous.",
     },
     {
       q: "Faut-il commencer par la Journée IA ?",

@@ -23,7 +23,7 @@ export function resoudre(texte: string): string {
 }
 
 /** Partie propre du title (le gabarit n'ajoute rien : `title.absolute`). */
-export const TITRE = "Plus de rentabilit\u00e9, moins de charges \u00b7 Axion-IA.com";
+export const TITRE = "IA en entreprise\u202f: plus de rentabilit\u00e9 \u00b7 Axion-IA.com";
 /** Nom de la page (WebPage.name, og:title) : le title sans la marque. */
 export const NOM_PAGE = "Plus de rentabilit\u00e9, moins de charges";
 export const DESCRIPTION_META =
