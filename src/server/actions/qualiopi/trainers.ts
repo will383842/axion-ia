@@ -528,8 +528,9 @@ export async function updateTrainerAction(input: z.input<typeof updateTrainerSch
         journaliserLiensNonFermes(id, err);
       }
     }
-    // L'annuaire de l'espace ressources suit l'adresse, quel que soit le statut.
-    if (fields.email !== undefined && (adresseAutreChangee || email.changement !== null)) {
+    // L'annuaire de l'espace ressources suit l'adresse, quel que soit le statut. Appelé même
+    // sans changement : un report raté se rattrape au réenregistrement de la fiche.
+    if (fields.email !== undefined) {
       await suivreAdresseFormateur(id, fields.email);
     }
     const aRenvoyer = piecesARenvoyer > 0 ? { piecesARenvoyer } : {};

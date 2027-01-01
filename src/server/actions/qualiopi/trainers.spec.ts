@@ -28,6 +28,8 @@ const mockHabilitationCreateMany = vi.fn();
 const mockFormationFindMany = vi.fn();
 const mockLienUpdateMany = vi.fn();
 const mockSuivreAdresse = vi.fn();
+const mockAnnuaireFindMany = vi.fn();
+const mockAnnuaireUpdateMany = vi.fn();
 
 vi.mock("@/server/ressources/suivre-adresse-formateur", () => ({
   suivreAdresseFormateur: (...a: unknown[]) => mockSuivreAdresse(...a),
@@ -73,7 +75,15 @@ vi.mock("@/lib/prisma", () => {
       },
       sessionFormateur,
       trainerHabilitation,
-      $transaction: async (cb: (t: typeof tx) => unknown) => cb(tx),
+      documentRecipient: {
+        findMany: (...args: unknown[]) => mockAnnuaireFindMany(...args),
+        findFirst: async () => null,
+        updateMany: (...args: unknown[]) => mockAnnuaireUpdateMany(...args),
+      },
+      ressourcesMagicLink: { updateMany: async () => ({ count: 0 }) },
+      // Forme « tableau » : le report d'annuaire ; forme « fonction » : la fiche.
+      $transaction: async (cb: ((t: typeof tx) => unknown) | Promise<unknown>[]) =>
+        Array.isArray(cb) ? Promise.all(cb) : cb(tx),
     },
   };
 });
@@ -872,10 +882,42 @@ describe("updateTrainerAction — adresse changée (salarié)", () => {
     expect(mockSuivreAdresse).toHaveBeenCalledWith(TRAINER_ID, "nouvelle@exemple.test");
   });
 
-  it("adresse identique (à la casse près) : aucun lien touché", async () => {
+  it("adresse identique (à la casse près) : aucun lien touché, l'annuaire est revérifié", async () => {
     await updateTrainerAction({ id: TRAINER_ID, email: "Camille@Exemple.test" });
     expect(mockLienUpdateMany).not.toHaveBeenCalled();
-    expect(mockSuivreAdresse).not.toHaveBeenCalled();
+    expect(mockSuivreAdresse).toHaveBeenCalledWith(TRAINER_ID, "Camille@Exemple.test");
+  });
+
+  it("panne puis réenregistrement : l'annuaire est à jour", async () => {
+    const reel = await vi.importActual<
+      typeof import("@/server/ressources/suivre-adresse-formateur")
+    >("@/server/ressources/suivre-adresse-formateur");
+    mockSuivreAdresse.mockImplementation((id: string, adresse: string) =>
+      reel.suivreAdresseFormateur(id, adresse),
+    );
+    const ligne = { id: "r1", email: "camille@exemple.test" };
+    mockAnnuaireFindMany.mockImplementation(async () => [{ ...ligne }]);
+    mockAnnuaireUpdateMany
+      .mockReset()
+      .mockRejectedValueOnce(new Error("base indisponible"))
+      .mockImplementation(async ({ data }: { data: { email: string } }) => {
+        ligne.email = data.email;
+      });
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(ligne.email).toBe("camille@exemple.test");
+
+    // La fiche porte désormais la nouvelle adresse : le second enregistrement ne la change pas.
+    mockTrainerFindUnique.mockResolvedValue({
+      statut: "salarie",
+      email: "nouvelle@exemple.test",
+      prenom: "Camille",
+    });
+    const r = await updateTrainerAction({ id: TRAINER_ID, email: "nouvelle@exemple.test" });
+    expect(r).toEqual({ data: { id: TRAINER_ID } });
+    expect(ligne.email).toBe("nouvelle@exemple.test");
+    journal.mockRestore();
   });
 
   it("ferme les liens AVANT d'écrire la fiche, puis une seconde fois après", async () => {

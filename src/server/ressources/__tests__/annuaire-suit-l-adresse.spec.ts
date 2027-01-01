@@ -142,11 +142,15 @@ describe("l'annuaire ressources suit l'adresse du formateur", () => {
     expect(liens()[0]!.usedAt).toBeNull();
   });
 
-  it("adresse déjà portée par une autre ligne : rien n'est fusionné, journal sans adresse", async () => {
+  it("adresse déjà portée par une autre ligne : la ligne liée suit, l'autre ne bouge pas", async () => {
     const journal = vi.spyOn(console, "warn").mockImplementation(() => {});
     await suivreAdresseFormateur("t1", "SAM@exemple.test");
-    expect(fiches().map((f) => f.email)).toEqual([ANCIENNE, "sam@exemple.test"]);
-    expect(liens()[0]!.usedAt).toBeNull();
+    expect(fiches()).toEqual([
+      { id: "r1", email: "SAM@exemple.test", trainerId: "t1" },
+      { id: "r2", email: "sam@exemple.test", trainerId: "t2" },
+    ]);
+    expect(liens()[0]!.usedAt).toBeInstanceOf(Date);
+    expect(liens()[1]!.usedAt).toBeNull();
     expect(journal).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(journal.mock.calls)).not.toContain("@");
     journal.mockRestore();

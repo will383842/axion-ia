@@ -1,6 +1,7 @@
 /**
- * L'adresse d'un formateur vient de changer : sa ligne d'annuaire de l'espace ressources
- * (liée par `trainerId`) reçoit la nouvelle, et ses liens de connexion en attente sont fermés.
+ * La fiche d'un formateur est enregistrée : sa ligne d'annuaire de l'espace ressources
+ * (liée par `trainerId`) porte la même adresse. Si elle en portait une autre, elle reçoit la
+ * bonne et ses liens de connexion en attente sont fermés ; sinon, rien n'est écrit.
  * Ses sessions ouvertes tombent d'elles-mêmes : la garde compare l'empreinte d'adresse.
  *
  * Aucune ligne n'est fusionnée ni retirée.
@@ -25,13 +26,6 @@ export async function suivreAdresseFormateur(trainerId: string, adresse: string)
       where: { email: adresse, id: { notIn: liees.map((l) => l.id) } },
       select: { id: true },
     });
-    if (prise) {
-      console.warn(
-        `[ressources:annuaire] adresse déjà portée par une autre ligne, annuaire inchangé pour ${trainerId}`,
-      );
-      return;
-    }
-
     const trace = await preparerTraceRemplacement(
       {
         adresses: aSuivre.map((l) => l.email),
@@ -52,6 +46,13 @@ export async function suivreAdresseFormateur(trainerId: string, adresse: string)
         data: { usedAt: new Date() },
       }),
     ]);
+
+    // L'annuaire admet plusieurs lignes par adresse : le doublon est signalé, rien n'est fusionné.
+    if (prise) {
+      console.warn(
+        `[ressources:annuaire] adresse aussi portée par une autre ligne, à vérifier pour ${trainerId}`,
+      );
+    }
   } catch (err) {
     console.error(
       `[ressources:annuaire] adresse non reportée pour ${trainerId}`,
