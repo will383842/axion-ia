@@ -31,11 +31,19 @@ const para = (n: number) =>
     .trim();
 
 describe("guide : mêmes mots qu'avant le dessin", () => {
-  it("seuls ajouts : le slogan (couverture et en-tête)", () => {
+  it("seuls changements : le slogan ajouté et le nom de marque", () => {
     const apres = sacDeMots(<GuidePdf contenu={GUIDE_525} />);
     const slogan = sacDeMots(<>{SLOGAN_AXION_COURT}</>);
     const mots = new Set([...Object.keys(AVANT), ...Object.keys(apres)]);
-    const avant = AVANT as Record<string, number>;
+    // REFONTE-530 : « Axion IA » devient « Axion-IA.com » (couverture, trois pieds, bouton) ;
+    // seule la raison sociale « AXION IA SAS » garde les deux mots.
+    const releve = AVANT as Record<string, number>;
+    const avant: Record<string, number> = {
+      ...releve,
+      axion: releve.axion! - 5,
+      ia: releve.ia! - 5,
+      "axion-ia.com": (releve["axion-ia.com"] ?? 0) + 5,
+    };
     const perdus = [...mots].filter((m) => (apres[m] ?? 0) < (avant[m] ?? 0));
     const ajoutes = [...mots].filter((m) => (apres[m] ?? 0) > (avant[m] ?? 0) && !(m in slogan));
     expect(perdus).toEqual([]);
@@ -62,8 +70,8 @@ describe("guide : mise en page", () => {
           .split("\n")
           .map((l) => l.trim())
           .filter(Boolean)
-          // Pied : « Axion IA » et la pagination.
-          .filter((l) => l !== "Axion IA" && !/^\d+ \/ \d+$/.test(l));
+          // Pied : « Axion-IA.com » et la pagination.
+          .filter((l) => l !== "Axion-IA.com" && !/^\d+ \/ \d+$/.test(l));
         expect(lignes.at(-1) ?? "").not.toMatch(/^((\d\d )?(Chapitre numéro.*|\d\d)|À retenir)$/);
       }
     },
@@ -93,7 +101,7 @@ describe("guide : mise en page", () => {
           expect(plat.slice(m.index)).toContain("Un paragraphe de contenu");
         }
         // Un « À retenir » n'est jamais le dernier texte de la page.
-        expect(plat).not.toMatch(/À retenir (Axion IA|\d+ \/ \d+|\s)*$/);
+        expect(plat).not.toMatch(/À retenir (Axion-IA\.com|\d+ \/ \d+|\s)*$/);
       }
       expect(titres).toBe(6);
     },

@@ -329,7 +329,7 @@ function Cadre({ titre }: { titre: string }) {
         </View>
       </View>
       <View style={s.pied} fixed>
-        <T>Axion IA</T>
+        <T>Axion-IA.com</T>
         <Text
           style={s.piedNumero}
           render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
@@ -431,7 +431,7 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
           {sousTitre !== "" && <T style={s.sousTitre}>{sousTitre}</T>}
         </View>
         <View style={s.basCouv}>
-          <T>Axion IA</T>
+          <T>Axion-IA.com</T>
           <T>Partout en France</T>
         </View>
       </Page>
@@ -466,7 +466,7 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
             {"\u00a0"}: nous vous répondons avec plaisir, partout en France.
           </T>
           <Link src={LIEN_CONTACT} style={s.boutonLien}>
-            Contacter Axion IA
+            Contacter Axion-IA.com
           </Link>
           <T style={s.urlFin}>{LIEN_CONTACT}</T>
           <T style={s.coord}>{entite}</T>
