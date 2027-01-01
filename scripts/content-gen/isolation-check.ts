@@ -734,6 +734,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/reglages/rythme/page.tsx",
   "src/app/[locale]/(console-contenus)/[adminPrefix]/contenus/relire/page.tsx",
+  // Essai de garde « aucune porte vers l'ancienne console » : simule les actions et les lectures
+  // du pipeline et cite les anciennes adresses pour vérifier qu'aucun lien n'y mène.
+  "src/features/console-contenus/__tests__/aucun-lien-vers-ancienne-console.spec.tsx",
   "src/features/console-contenus/__tests__/calendrier-donnees.spec.ts",
   "src/features/console-contenus/accueil/lire-accueil.ts",
   "src/features/console-contenus/calendrier-donnees.ts",
