@@ -136,11 +136,19 @@ export function isCrmSyncReseauNomsRetraitEnabled(): boolean {
 }
 
 /**
+ * Plancher de « informé » : aucune date réglée avant lui n'est retenue. Il doit être POSTÉRIEUR à la
+ * mise en ligne de l'information (mention publiée et ligne dans l'espace) : une visite plus ancienne
+ * ne l'a pas montrée. Si cette mise en ligne est retardée, RECULER ce plancher avant de fusionner.
+ */
+export const PLANCHER_INFORMES = new Date("2027-01-03T00:00:00+01:00");
+
+/**
  * `CRM_RESEAU_INFORMES_DEPUIS` : date de publication de la mention. `null` si elle est absente,
- * illisible ou sans fuseau : alors personne n'est « informé ».
+ * illisible, sans fuseau ou antérieure au plancher : alors personne n'est « informé ».
  */
 export function dateInformesDepuis(): Date | null {
-  return lireDateAvecFuseau(process.env.CRM_RESEAU_INFORMES_DEPUIS);
+  const date = lireDateAvecFuseau(process.env.CRM_RESEAU_INFORMES_DEPUIS);
+  return date && date >= PLANCHER_INFORMES ? date : null;
 }
 
 /**

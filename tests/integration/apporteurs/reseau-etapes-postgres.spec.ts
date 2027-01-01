@@ -10,7 +10,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // Les alertes passent par Redis, absent ici.
-vi.mock("@/server/crm-sync/alerts", () => ({ alertCrmSync: vi.fn(async () => undefined) }));
+const alerte = vi.hoisted(() => vi.fn(async (_: unknown) => undefined));
+vi.mock("@/server/crm-sync/alerts", () => ({ alertCrmSync: alerte }));
 
 const url = process.env["DATABASE_URL"];
 const jetable = (() => {
@@ -39,6 +40,10 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
   const semes: string[] = [];
   let envoyes: Corps[] = [];
   let avantReponse: ((c: Corps) => Promise<void>) | null = null;
+  /** Réponse du CRM à la place du « cree » habituel. */
+  let reponse: (() => Response) | null = null;
+  let plancher: Date;
+  let plancherReel = 0;
   let horloge = Date.parse("2026-12-28T10:00:00.000Z");
   const passage = async () => {
     envoyes = [];
@@ -70,7 +75,12 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
   beforeAll(async () => {
     reglages();
     // Les noms sont essayés comme après la mise à jour de la mention (`mention-publiee.spec.ts`).
-    (await import("@/server/crm-sync/config")).MENTION_PUBLIEE.noms = true;
+    const config = await import("@/server/crm-sync/config");
+    config.MENTION_PUBLIEE.noms = true;
+    // Les essais sont datés de 2026 : plancher de « informé » abaissé, éprouvé à part.
+    plancher = config.PLANCHER_INFORMES;
+    plancherReel = plancher.getTime();
+    plancher.setTime(0);
     ({ prisma } = await import("@/lib/prisma"));
     ({ balayerReseauApporteurs: balayer } = await import("@/server/crm-sync/reseau-apporteur"));
     ({ hashEmailForLookup: hacher } = await import("@/lib/security/email-hash"));
@@ -82,6 +92,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
         const c = JSON.parse(init.body as string) as Corps;
         envoyes.push(c);
         if (avantReponse) await avantReponse(c);
+        if (reponse) return reponse();
         return new Response(JSON.stringify({ ok: true, resultat: "cree" }), { status: 200 });
       }),
     );
@@ -89,6 +100,8 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
 
   beforeEach(async () => {
     avantReponse = null;
+    reponse = null;
+    alerte.mockClear();
     reglages();
     // Chaque essai repart d'une base vide de dossiers semés (le journal des changements reste).
     await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: { in: semes } } });
@@ -166,18 +179,16 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     return { id, email };
   }
 
-  /** Un envoi déjà tenté avant la garde « sans empreinte » : la photo continue pour lui. */
-  const dejaTente = (id: string) =>
-    prisma.crmReseauSynchro.upsert({
+  /** Une fiche que le CRM a accusée avant la garde « sans empreinte » : la photo continue. */
+  const dejaAccuse = (id: string) => {
+    const le = new Date("2026-12-03T10:00:00Z");
+    const suivi = { dernierEssaiLe: le, acquitteLe: le };
+    return prisma.crmReseauSynchro.upsert({
       where: { apporteurId: id },
-      create: { apporteurId: id, dernierEssaiLe: new Date("2026-12-03T10:00:00Z") },
-      update: {
-        empreinte: null,
-        acquitteLe: null,
-        emisLe: null,
-        dernierEssaiLe: new Date("2026-12-03T10:00:00Z"),
-      },
+      create: { apporteurId: id, ...suivi },
+      update: { empreinte: null, emisLe: null, ...suivi },
     });
+  };
 
   const de = (id: string) =>
     envoyes.filter((c) => c["reference_externe"] === `site:apporteur:${id}`);
@@ -209,7 +220,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
       },
     ]) {
       reglages(x);
-      await dejaTente(c.id);
+      await dejaAccuse(c.id);
       await passage();
       expect(JSON.stringify(de(c.id)[0])).toBe(attendu(de(c.id)[0]!["emis_le"]));
       expect(de(p.id)).toEqual([]);
@@ -399,7 +410,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     const c = await semer({ contrat: "contresigne" });
     const jamais = await semer({ contrat: "contresigne" });
     reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
-    await dejaTente(c.id);
+    await dejaAccuse(c.id);
     await passage();
     expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
     await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: jamais.id } });
@@ -545,6 +556,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
           finAt: APRES,
           appareil: "telephone",
           automatique: false,
+          nombre: 2,
           ...x,
         },
       });
@@ -566,6 +578,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     });
 
     it.each([
+      ["une seule page vue", { nombre: 1 }],
       ["visite avant la date", { debutAt: new Date("2026-12-10T09:00:00Z") }],
       ["robot ou aperçu de lien", { automatique: true }],
       ["appareil non reconnu", { appareil: "inconnu" }],
@@ -639,13 +652,161 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
       expect(de(c.id)[0]).toMatchObject({ etape: "actif", empreintes: [sha(c.email)] });
     });
 
-    it("déjà tenté : la photo continue, inchangée", async () => {
+    it("déjà accusée : la photo continue, inchangée", async () => {
       const c = await semer({ contrat: "contresigne" });
-      await dejaTente(c.id);
+      await dejaAccuse(c.id);
       reglages(SEULE);
       await passage();
       expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
       expect(de(c.id)[0]).not.toHaveProperty("empreintes");
+    });
+  });
+
+  describe("plancher de « informé »", () => {
+    let avant = 0;
+    beforeAll(() => {
+      avant = horloge;
+      plancher.setTime(plancherReel);
+    });
+    afterAll(() => {
+      plancher.setTime(0);
+      horloge = avant;
+    });
+
+    it.each([
+      ["2027-01-02T23:59:59+01:00", 0],
+      ["2027-01-03T00:00:00+01:00", 1],
+    ])("date réglée à %s : %i envoi", async (depuis, attendu) => {
+      reglages({ CRM_RESEAU_INFORMES_DEPUIS: depuis });
+      horloge = Date.parse("2027-01-10T10:00:00Z");
+      const c = await semer({ contrat: "contresigne", informe: false });
+      const le = new Date("2027-01-05T09:00:00Z");
+      await prisma.apporteurConnexion.create({
+        data: {
+          apporteurId: c.id,
+          evenement: "ouverture",
+          debutAt: le,
+          appareil: "ordinateur",
+          nombre: 2,
+        },
+      });
+      await passage();
+      expect(de(c.id)).toHaveLength(attendu);
+    });
+  });
+
+  describe("envoi tenté, jamais accusé : aucune fiche sans empreinte", () => {
+    const ETEINTES = { CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" };
+    const ECHECS: ReadonlyArray<readonly [string, () => Response]> = [
+      ["503", () => new Response("", { status: 503 })],
+      ["404", () => new Response("", { status: 404 })],
+      [
+        "délai dépassé",
+        () => {
+          throw new DOMException("trop long", "TimeoutError");
+        },
+      ],
+      ["422", () => new Response("", { status: 422 })],
+      ["200 ignoré", () => new Response(JSON.stringify({ ok: true, resultat: "ignore" }))],
+    ];
+    const aLaMain = () =>
+      alerte.mock.calls
+        .map(([a]) => a as { nature?: string; count?: number; detail?: string })
+        .filter((a) => a.nature?.startsWith("cloture_a_la_main"));
+    const resilier = (id: string) =>
+      prisma.apporteurReseau.update({
+        where: { id },
+        data: { statut: "resilie", resilieAt: new Date("2026-12-20T10:00:00Z") },
+      });
+    /** Premier envoi (étapes, avec empreinte) raté : le CRM ne l'a pas accusé. */
+    const rate = async (echec: () => Response, x: Semis = { contrat: "contresigne" }) => {
+      const a = await semer(x);
+      reponse = echec;
+      await passage();
+      expect(de(a.id)[0]).toHaveProperty("empreintes");
+      reponse = null;
+      alerte.mockClear();
+      return a;
+    };
+    /** Deux passages, au-delà du délai de nouvel essai : tout ce que le CRM reçoit. */
+    const ensuite = async (id: string) => {
+      const recus: Corps[] = [];
+      for (let i = 0; i < 2; i += 1) {
+        horloge += 25 * 3_600_000;
+        await passage();
+        recus.push(...de(id));
+      }
+      return recus;
+    };
+
+    describe.each(ECHECS)("premier envoi : %s", (_nom, echec) => {
+      it("date retirée : rien, sans alerte (aucune clôture)", async () => {
+        const a = await rate(echec);
+        reglages({ CRM_RESEAU_INFORMES_DEPUIS: "" });
+        expect(await ensuite(a.id)).toEqual([]);
+        expect(aLaMain()).toEqual([]);
+      });
+
+      it("étapes éteintes : rien", async () => {
+        const a = await rate(echec);
+        reglages(ETEINTES);
+        expect(await ensuite(a.id)).toEqual([]);
+        expect(aLaMain()).toEqual([]);
+      });
+
+      it.each([
+        ["contrat en cours", false],
+        ["contrat résilié", true],
+      ])("effacement, %s : rien, une seule alerte", async (_cas, fini) => {
+        const a = await rate(echec);
+        if (fini) await resilier(a.id);
+        await marquerEffacement(a.email);
+        expect(await ensuite(a.id)).toEqual([]);
+        expect(aLaMain()).toHaveLength(1);
+        expect(aLaMain()[0]!.count).toBe(1);
+        const dit = JSON.stringify(aLaMain());
+        expect(dit).not.toContain(a.id);
+        expect(dit).not.toContain(a.email);
+      });
+
+      it("résiliation, étapes éteintes : rien, une seule alerte", async () => {
+        const a = await rate(echec);
+        await resilier(a.id);
+        reglages(ETEINTES);
+        expect(await ensuite(a.id)).toEqual([]);
+        expect(aLaMain()).toHaveLength(1);
+      });
+
+      it("résiliation, étapes allumées : la fiche part avec son empreinte", async () => {
+        const a = await rate(echec);
+        await resilier(a.id);
+        const recus = await ensuite(a.id);
+        expect(recus.length).toBeGreaterThan(0);
+        for (const c of recus) expect(c["empreintes"]).toEqual([sha(a.email)]);
+        expect(aLaMain()).toEqual([]);
+      });
+
+      it.each([
+        ["étapes allumées", {}],
+        ["étapes éteintes", ETEINTES],
+      ])("avant contrat, effacement, %s : rien, une seule alerte", async (_cas, x) => {
+        const a = await rate(echec, {});
+        await marquerEffacement(a.email);
+        reglages(x);
+        expect(await ensuite(a.id)).toEqual([]);
+        expect(aLaMain()).toHaveLength(1);
+      });
+    });
+
+    it("dossier devenu essai : rien, une seule alerte", async () => {
+      const a = await rate(ECHECS[0]![1]);
+      const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+      await prisma.apporteurReseau.update({
+        where: { id: a.id },
+        data: { noteInterne: NOTE_ESSAI },
+      });
+      expect(await ensuite(a.id)).toEqual([]);
+      expect(aLaMain()).toHaveLength(1);
     });
   });
 

@@ -18,9 +18,12 @@
  * ÉTAPES (ADR 0051 § m, éteint par défaut, commandé par les empreintes) : contrat envoyé, contrat
  * signé, et l'étape des contresignés (`reseau-avant-contrat.ts`). Éteint : rien ne change.
  *
- * SANS EMPREINTE : un apporteur JAMAIS tenté ne part pas par la photo (le CRM suspend toute sa
- * prospection quand un apporteur arrive sans empreinte d'adresse) ; il attend les étapes, compté
- * dans `sans_empreinte`, sans alerte.
+ * SANS EMPREINTE : le CRM suspend toute sa prospection quand un apporteur arrive sans empreinte
+ * d'adresse. La photo à six clés ne vaut donc que pour une fiche que le CRM a ACCUSÉE
+ * (`acquitte_le`) ; un envoi seulement tenté ne prouve pas qu'il l'a reçue. Les autres attendent les
+ * étapes, comptées dans `sans_empreinte`. Envoi tenté, jamais accusé, et une clôture à dire : rien
+ * ne part, une alerte la confie à un traitement à la main, une seule fois par fiche
+ * (`empreinte_refusee = cloture_a_la_main`, sans effet sur les envois : `refuse_le` reste tel quel).
  *
  * PROSPECTS (réglage à part) : le premier message d'un apporteur qui avait une fiche candidat
  * porte `remplace_ref` (`reseau-remplacement.ts`). La fiche candidat part par `reseau-candidat.ts`.
@@ -78,6 +81,8 @@ const PAGE = 500;
 const RENVOI_APRES_MS = 7 * 24 * 60 * 60 * 1000;
 const NOUVEL_ESSAI_REFUS_MS = 24 * 60 * 60 * 1000;
 const TAILLE_REPONSE_MAX = 4096;
+/** Marque d'une fiche dont la clôture a déjà été signalée (jamais un condensat). */
+export const CLOTURE_A_LA_MAIN = "cloture_a_la_main";
 
 export interface BilanReseau {
   envoyes: number;
@@ -90,7 +95,7 @@ export interface BilanReseau {
 }
 
 export interface BilanReseauApporteurs extends BilanReseau {
-  /** Jamais tentés, retenus : la photo ne porte aucune empreinte d'adresse. Aucune alerte. */
+  /** Jamais accusés, retenus : la photo ne porte aucune empreinte d'adresse. */
   sans_empreinte: number;
 }
 
@@ -372,11 +377,18 @@ export async function preparer(
    * pas dû (le bilan le range). Ne lit que, n'écrit rien.
    */
   aBlanc = false,
-): Promise<{ file: AEnvoyer[]; anomalies: number; sansEmpreinte: number }> {
+): Promise<{
+  file: AEnvoyer[];
+  anomalies: number;
+  sansEmpreinte: number;
+  /** Jamais accusées, avec une clôture à dire : à traiter à la main. */
+  clotures: Set<string>;
+}> {
   const file: AEnvoyer[] = [];
   const candidats = new Set<string>();
   let anomalies = 0;
   let sansEmpreinte = 0;
+  const clotures = new Set<string>();
 
   const ajouter = (
     ligne: LigneApporteur,
@@ -395,9 +407,11 @@ export async function preparer(
     }
     // Identité illisible : ce peut être un essai, on n'annonce jamais « actif ».
     if (illisible && resultat.photo.statut === "actif") return;
-    // Jamais tenté : il attend les étapes, seules porteuses de l'empreinte (ADR 0051 § m).
-    if (!dejaTente(suivi)) {
+    // Jamais accusé : il attend les étapes, seules porteuses de l'empreinte (ADR 0051 § m).
+    if (!suivi?.acquitteLe) {
       sansEmpreinte += 1;
+      if (dejaTente(suivi) && (retrait || resultat.photo.statut !== "actif"))
+        clotures.add(ligne.id);
       return;
     }
     const { photo } = resultat;
@@ -418,6 +432,7 @@ export async function preparer(
   const parEtape = (id: string, v: Verdict | undefined, suivi: Suivi | undefined): boolean => {
     if (!v || v.genre === "photo") return true;
     if (v.genre === "rien") {
+      if (v.clotureDue && !suivi?.acquitteLe) clotures.add(id);
       if (v.motif === "anomalie" || v.motif === "illisible") anomalies += 1;
       return false;
     }
@@ -493,6 +508,11 @@ export async function preparer(
       sortis.filter((s) => !s.acquitteLe).map((s) => s.apporteurId),
     );
     const partis = sortis.filter((s) => s.acquitteLe || essais.has(s.apporteurId));
+    // Étapes éteintes : un pré-contrat tenté et jamais accusé n'est relu par aucune voie.
+    if (!aBlanc && !etapesActives()) {
+      const muets = sortis.filter((s) => !s.acquitteLe && !essais.has(s.apporteurId));
+      for (const id of await cloturesMuettes(muets, maintenant)) clotures.add(id);
+    }
     if (partis.length > 0) {
       const ids = partis.map((s) => s.apporteurId);
       const lignes: LigneApporteur[] = await prisma.apporteurReseau.findMany({
@@ -546,7 +566,51 @@ export async function preparer(
     }
   }
 
-  return { file: file.sort(ordre), anomalies, sansEmpreinte };
+  return { file: file.sort(ordre), anomalies, sansEmpreinte, clotures };
+}
+
+/**
+ * Parmi des envois jamais accusés, ceux dont une clôture est à dire. Jugement à blanc, en lecture
+ * seule ; en échec, aucun envoi n'en dépend : le passage continue et la suite réessaiera.
+ */
+async function cloturesMuettes(suivis: readonly Suivi[], maintenant: Date): Promise<string[]> {
+  if (suivis.length === 0) return [];
+  try {
+    const jugements = await evaluerEtapes(
+      new Map(suivis.map((s) => [s.apporteurId, connuDe(s)])),
+      maintenant,
+      true,
+    );
+    return [...jugements].flatMap(([id, v]) => (v.genre === "rien" && v.clotureDue ? [id] : []));
+  } catch {
+    console.error("[crm-reseau] clôtures non jugées");
+    return [];
+  }
+}
+
+/** Une seule alerte par fiche, sans identifiant : la marque n'est posée qu'une fois. */
+async function signalerClotures(ids: ReadonlySet<string>, maintenant: Date): Promise<void> {
+  if (ids.size === 0) return;
+  const nouvelles = {
+    apporteurId: { in: [...ids] },
+    OR: [{ empreinteRefusee: null }, { empreinteRefusee: { not: CLOTURE_A_LA_MAIN } }],
+  };
+  const lignes = await prisma.crmReseauSynchro.findMany({
+    where: nouvelles,
+    select: { apporteurId: true },
+  });
+  if (lignes.length === 0) return;
+  await alertCrmSync({
+    kind: "reseau_refus",
+    // Propre à ce passage : la déduplication du jour ne doit pas avaler un cas nouveau.
+    nature: `cloture_a_la_main_${maintenant.getTime()}`,
+    count: lignes.length,
+    detail: `clôtures à reporter à la main au CRM (envoi jamais accusé) : ${lignes.length}`,
+  });
+  await prisma.crmReseauSynchro.updateMany({
+    where: { apporteurId: { in: lignes.map((l) => l.apporteurId) } },
+    data: { empreinteRefusee: CLOTURE_A_LA_MAIN },
+  });
 }
 
 /** Une alerte par NATURE (et par jour) : une anomalie permanente ne masque pas les autres. */
@@ -588,7 +652,7 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     }
 
     // `emis_le` vient de `maintenant`, pris par l'appelant AVANT la lecture : il date l'état lu.
-    const { file, anomalies, sansEmpreinte } = await preparer(maintenant, config.secret);
+    const { file, anomalies, sansEmpreinte, clotures } = await preparer(maintenant, config.secret);
     bilan.anomalies = anomalies;
     bilan.sans_empreinte = sansEmpreinte;
 
@@ -627,6 +691,12 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         }
         if (v?.genre !== "etape") continue;
         item = itemEtape(item.id, v, item.suivi, config.secret);
+        // Une clôture ne porte pas d'empreinte : jamais accusée, elle ne part qu'en remplaçant la
+        // fiche candidat que le CRM tient déjà.
+        if (item.retrait && !item.suivi?.acquitteLe && !remplacements.has(item.id)) {
+          clotures.add(item.id);
+          continue;
+        }
       }
       // Relu juste avant l'envoi, même règle qu'à la préparation : marqué essai, rien ne part ;
       // illisible, « suspendu » et « termine » seulement, et s'il a déjà été tenté.
@@ -713,6 +783,8 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
         }
       }
     }
+
+    await signalerClotures(clotures, maintenant);
 
     if (bilan.arret !== null) {
       await alertCrmSync({ kind: "reseau_canal", detail: bilan.arret });

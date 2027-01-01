@@ -415,6 +415,7 @@ const LECTURES_DES_ETAPES = [
       automatique: false,
       appareil: { in: ["telephone", "tablette", "ordinateur"] },
       debutAt: { gte: depuis },
+      nombre: { gte: 2 },
     },
     select: { apporteurId: true },
     distinct: ["apporteurId"],

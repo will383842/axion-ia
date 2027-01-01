@@ -58,11 +58,11 @@ export type Verdict = { etape: EtapeCrm } &
     | { genre: "etape"; fiche: FicheEtape; cloture: boolean }
     /** Contresigné déjà connu du CRM sans empreinte : la photo à six clés continue, inchangée. */
     | { genre: "photo" }
-    | { genre: "rien"; motif: MotifContrat }
+    | { genre: "rien"; motif: MotifContrat; clotureDue?: boolean }
   );
 
 export interface Connu {
-  /** Un envoi a déjà été tenté, accusé ou non. */
+  /** Un envoi a déjà été tenté, accusé ou non. La photo, elle, exige un accusé (l'émetteur). */
   tente: boolean;
   /** Le CRM a accusé un message portant une empreinte d'adresse. */
   empreinte: boolean;
@@ -125,7 +125,8 @@ async function informes(
   // Son espace ouvert : chaque page dont l'ouverture est notée montre l'information (layout de
   // l'espace). Le journal n'écrit rien pour la vue console ; échecs, demandes de lien et
   // déconnexions sont d'autres événements. Strict : robot, aperçu de lien ou appareil non reconnu
-  // (dont le détail retiré après 12 mois) ne comptent pas.
+  // (dont le détail retiré après 12 mois) ne comptent pas. Ni une visite d'une SEULE page : un
+  // filtre de messagerie qui ouvre le lien reçu n'en ouvre qu'une (`nombre` : pages vues).
   const visites = await prisma.apporteurConnexion.findMany({
     where: {
       apporteurId: { in: restants.map((f) => f.id) },
@@ -133,6 +134,7 @@ async function informes(
       automatique: false,
       appareil: { in: ["telephone", "tablette", "ordinateur"] },
       debutAt: { gte: depuis },
+      nombre: { gte: 2 },
     },
     select: { apporteurId: true },
     distinct: ["apporteurId"],
@@ -254,15 +256,22 @@ export async function evaluerEtapes(
     let etape: EtapeCrm = etapePourCrm(etapeDuSuivi({ dossier: resume }, maintenant), false);
     const etapeConsole: EtapeCrm = effacement && enCours ? "suspendu" : etape;
     const motifHors: MotifContrat = essai ? "essai" : effacement || oppose ? "opposition" : "hors";
-    const rien = (motif: MotifContrat) =>
-      resultat.set(f.id, { genre: "rien", motif, etape: etapeConsole });
+    // `clotureDue` : un envoi a été tenté et ce passage n'en dira pas la fin (l'émetteur n'alerte
+    // que si le CRM ne l'a jamais accusé). Un contresigné passe, lui, par la photo.
+    const rien = (motif: MotifContrat, clotureDue = false) =>
+      resultat.set(f.id, {
+        genre: "rien",
+        motif,
+        etape: etapeConsole,
+        ...(clotureDue && connu.tente && !contresigne ? { clotureDue: true } : {}),
+      });
     const photo = () => resultat.set(f.id, { genre: "photo", etape: etapeConsole });
 
     // Clôture ou dossier d'essai jamais porté au CRM avec une empreinte : rien à dire.
     if (cloture && !connu.empreinte) {
       // Contresigné déjà connu sans empreinte : la photo à six clés (et ses retraits) continue.
       if (contresigne && connu.tente) photo();
-      else rien(motifHors);
+      else rien(motifHors, true);
       continue;
     }
 
@@ -291,7 +300,7 @@ export async function evaluerEtapes(
     if (!cloture && !connu.empreinte) {
       // Jamais envoyé : un non contresigné ne part que pour un contrat envoyé ou signé.
       if (!contresigne && etape !== "contrat_envoye" && etape !== "contrat_signe") {
-        rien("hors");
+        rien("hors", etape === "sans_suite" || etape === "termine");
         continue;
       }
       if (!informesIds.has(f.id)) {

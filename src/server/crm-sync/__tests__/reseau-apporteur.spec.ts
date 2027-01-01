@@ -158,11 +158,13 @@ const suivi = (n: number) => h.etat.suivis.find((s) => s["apporteurId"] === id(n
 const alertes = () => h.alerte.mock.calls.map(([a]) => a as { kind: string; detail?: string });
 
 /**
- * Depuis la garde « sans empreinte » (ADR 0051 § m), la photo à six clés ne vaut plus que pour un
- * apporteur DÉJÀ TENTÉ : au premier passage, chaque apporteur semé est tenu pour tel. Un essai sur
- * un « jamais tenté » appelle `jamaisTentes()`.
+ * Depuis la garde « sans empreinte » (ADR 0051 § m), la photo à six clés ne vaut plus que pour une
+ * fiche ACCUSÉE par le CRM : au premier passage, chaque apporteur semé est tenu pour tel. Un essai
+ * sur un « jamais tenté » appelle `jamaisTentes()`.
  */
 let semerTentatives = true;
+/** L'accusé posé au montage, antérieur à tout passage. */
+const ACCUSE = new Date(0);
 const jamaisTentes = () => {
   semerTentatives = false;
 };
@@ -173,7 +175,12 @@ function passage(decalage = 0) {
     semerTentatives = false;
     for (const a of h.etat.apporteurs)
       if (!h.etat.suivis.some((s) => s["apporteurId"] === a["id"]))
-        h.etat.suivis.push({ apporteurId: a["id"], version: 0, dernierEssaiLe: new Date(0) });
+        h.etat.suivis.push({
+          apporteurId: a["id"],
+          version: 0,
+          dernierEssaiLe: new Date(0),
+          acquitteLe: ACCUSE,
+        });
   }
   const maintenant = new Date(T0.getTime() + decalage);
   vi.setSystemTime(maintenant);
@@ -315,11 +322,11 @@ describe("envoi et acquittement", () => {
     fetchMock.mockRejectedValueOnce(new TypeError("fetch failed"));
     const bilan = await passage();
     expect(bilan.arret).toBe("reseau");
-    expect(suivi(1)["acquitteLe"]).toBeUndefined();
+    expect(suivi(1)["acquitteLe"]).toEqual(ACCUSE);
     await passage(HEURE);
     const [a, b] = corpsEnvoyes();
     expect(Date.parse(b!["emis_le"]!)).toBeGreaterThan(Date.parse(a!["emis_le"]!));
-    expect(suivi(1)["acquitteLe"]).toBeDefined();
+    expect(suivi(1)["acquitteLe"]).toEqual(new Date(T0.getTime() + HEURE));
   });
 
   it.each([
@@ -358,7 +365,7 @@ describe("chaque réponse", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(bilan.arret).toBe(String(status));
       expect(suivi(1)).toMatchObject({ version: 0, dernierCode: String(status) });
-      expect(suivi(1)["acquitteLe"]).toBeUndefined();
+      expect(suivi(1)["acquitteLe"]).toEqual(ACCUSE);
       expect(suivi(1)["dernierEssaiLe"]).toEqual(T0);
       expect(alertes()).toEqual([{ kind: "reseau_canal", detail: String(status) }]);
     },
@@ -398,7 +405,7 @@ describe("chaque réponse", () => {
   it("200 « ignore » : non acquitté, compté, alerté, retenté après 24 h seulement", async () => {
     fetchMock.mockImplementation(async () => json(200, { ok: true, resultat: "ignore" }));
     expect((await passage()).ignores).toBe(2);
-    expect(suivi(1)["acquitteLe"]).toBeUndefined();
+    expect(suivi(1)["acquitteLe"]).toEqual(ACCUSE);
     expect(suivi(1)).toMatchObject({ dernierCode: "200_ignore", refuseLe: T0 });
     expect(suivi(1)["empreinteRefusee"]).toMatch(/^[0-9a-f]{64}$/);
     expect(alertes()).toEqual([
@@ -499,12 +506,13 @@ describe("plafond, anomalies, pannes internes", () => {
   it("au-delà d'une page de lecture, personne n'est pris pour un partant", async () => {
     h.etat.apporteurs = Array.from({ length: 501 }, (_, i) => apporteur(i + 1));
     for (let n = 0; n < 11; n += 1) await passage(n * HEURE);
-    expect(h.etat.suivis.filter((s) => s["acquitteLe"])).toHaveLength(501);
+    expect(h.etat.suivis.filter((s) => (s["acquitteLe"] as Date) > ACCUSE)).toHaveLength(501);
     expect(corpsEnvoyes().every((c) => c["statut"] === "actif")).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(501);
   });
 
   it("seuls les contresignés signe ou resilie sont lus", async () => {
+    jamaisTentes();
     h.etat.apporteurs = [
       apporteur(1, { signeParSocieteAt: null }),
       apporteur(2, { contratSigneCle: null }),
@@ -620,6 +628,7 @@ describe("apporteur déjà transmis qui n'est plus candidat", () => {
   });
 
   it("jamais transmis : rien à retirer", async () => {
+    jamaisTentes();
     Object.assign(h.etat.apporteurs[0]!, efface);
     await passage();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -688,7 +697,9 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
       statut: "resilie",
       resilieAt: new Date("2026-09-30T12:00:00Z"),
     });
-  const dejaTente = () => [{ apporteurId: id(1), version: 0, dernierEssaiLe: T0 }];
+  const dejaAccusee = () => [
+    { apporteurId: id(1), version: 0, dernierEssaiLe: T0, acquitteLe: ACCUSE },
+  ];
 
   it("marqué et jamais tenté : zéro appel", async () => {
     jamaisTentes();
@@ -699,9 +710,9 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(h.alerte).not.toHaveBeenCalled();
   });
 
-  it("marqué, essai sans acquittement : un envoi « suspendu »", async () => {
+  it("marqué, fiche accusée : un envoi « suspendu »", async () => {
     h.etat.oppositions = [marque(empreinte(1))];
-    h.etat.suivis = dejaTente();
+    h.etat.suivis = dejaAccusee();
     await passage(HEURE);
     expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["suspendu"]);
   });
@@ -715,10 +726,10 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
     expect(h.alerte).not.toHaveBeenCalled();
   });
 
-  it("résilié, marqué et déjà tenté : « termine »", async () => {
+  it("résilié, marqué et déjà accusé : « termine »", async () => {
     resilier();
     h.etat.oppositions = [marque(empreinte(1))];
-    h.etat.suivis = dejaTente();
+    h.etat.suivis = dejaAccusee();
     await passage(HEURE);
     expect(corpsEnvoyes().map((c) => c["statut"])).toEqual(["termine"]);
   });
@@ -855,8 +866,10 @@ describe("dossiers d'essai : jamais envoyés au CRM", () => {
     ["nom ESSAI et adresse +essai@", { nom: "ESSAI", email: "a+essai@exemple.invalid" }],
   ])("%s : aucun envoi, aucun suivi créé", async (_cas, x) => {
     jamaisTentes();
-    // Le témoin (2) a déjà été tenté : il part toujours.
-    h.etat.suivis = [{ apporteurId: id(2), version: 0, dernierEssaiLe: new Date(0) }];
+    // Le témoin (2) est déjà accusé : il part toujours.
+    h.etat.suivis = [
+      { apporteurId: id(2), version: 0, dernierEssaiLe: ACCUSE, acquitteLe: ACCUSE },
+    ];
     h.etat.apporteurs = [apporteur(1, x), apporteur(2)];
     await passage();
     expect(corpsEnvoyes().map((c) => c["reference_externe"])).toEqual([`site:apporteur:${id(2)}`]);
@@ -971,7 +984,7 @@ describe("dossier illisible : le retrait de droit part, jamais « actif »", () 
   });
 });
 
-describe("dossier d'essai déjà tenté, sans accusé : retiré", () => {
+describe("dossier d'essai après un envoi sans réponse", () => {
   const ESSAI = { noteInterne: "ESSAI recette 28/12 : dossier d'essai" };
   const statuts = () => corpsEnvoyes().map((c) => c["statut"]);
 
@@ -988,12 +1001,28 @@ describe("dossier d'essai déjà tenté, sans accusé : retiré", () => {
     expect(statuts()).toEqual(["actif", "termine"]);
   });
 
-  it("vrai dossier tenté sans accusé puis sorti du réseau : rien de plus", async () => {
-    fetchMock.mockRejectedValueOnce(new Error("coupure"));
+  const tentee = () => [{ apporteurId: id(1), version: 0, dernierEssaiLe: ACCUSE }];
+
+  it("jamais accusé puis marqué essai : aucun envoi, une seule alerte", async () => {
+    h.etat.suivis = tentee();
+    jamaisTentes();
+    Object.assign(h.etat.apporteurs[0]!, ESSAI);
     await passage();
+    await passage(25 * HEURE);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(alertes()).toMatchObject([
+      { kind: "reseau_refus", count: 1, detail: expect.stringContaining("à la main") },
+    ]);
+    expect(JSON.stringify(h.alerte.mock.calls)).not.toMatch(/sentinelle|00000000-0000/i);
+  });
+
+  it("vrai dossier tenté sans accusé puis sorti du réseau : rien", async () => {
+    h.etat.suivis = tentee();
+    jamaisTentes();
     h.etat.apporteurs[0]!["statut"] = "refuse";
+    await passage();
     await passage(HEURE);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
@@ -1014,7 +1043,15 @@ describe("jamais tenté : pas de photo sans empreinte d'adresse (ADR 0051 § m)"
     expect(await passage()).toMatchObject({ anomalies: 1, sans_empreinte: 0, envoyes: 0 });
   });
 
-  it("déjà tenté sans accusé : la photo continue", async () => {
+  it("déjà accusée : la photo continue", async () => {
     expect(await passage()).toMatchObject({ envoyes: 1, sans_empreinte: 0 });
+  });
+
+  it("tenté sans accusé : rien, compté, sans alerte hors clôture", async () => {
+    jamaisTentes();
+    h.etat.suivis = [{ apporteurId: id(1), version: 0, dernierEssaiLe: ACCUSE }];
+    expect(await passage()).toMatchObject({ envoyes: 0, sans_empreinte: 1 });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.alerte).not.toHaveBeenCalled();
   });
 });
