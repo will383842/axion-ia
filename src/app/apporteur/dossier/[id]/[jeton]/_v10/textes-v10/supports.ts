@@ -107,23 +107,23 @@ export const TEXTES_SUPPORTS = {
     ],
   },
   tiroirs: {
-    question: "À qui parlez-vous ?",
+    question: "À qui parlez-vous\u00a0?",
     publics: { entreprise: "Entreprise", association: "Association, mairie" },
     liste: {
       "premiere-rencontre": {
         titre: "Première rencontre",
         phrase: "Le catalogue, ma carte",
-        question: "Que lui laisser ?",
+        question: "Que lui laisser\u00a0?",
       },
       probleme: {
         titre: "Un problème",
         phrase: "Argent, ventes, temps",
-        question: "Que vous dit cette personne ?",
+        question: "Que vous dit cette personne\u00a0?",
       },
       offre: {
         titre: "Une offre",
         phrase: "Journée IA, formations",
-        question: "Qu'est-ce qui l'intéresse ?",
+        question: "Qu'est-ce qui l'intéresse\u00a0?",
       },
       apres: {
         titre: "Après la Journée IA",
@@ -142,8 +142,8 @@ export const TEXTES_SUPPORTS = {
     voir: "Voir",
     imprimer: "Imprimer",
     faireImprimer: "Faire imprimer",
-    commentCommander: "Comment commander ?",
-    dosDansPdf: "Le dos se trouve dans le PDF, avec « Imprimer ».",
+    commentCommander: "Comment commander\u00a0?",
+    dosDansPdf: "Le dos se trouve dans le PDF, avec «\u00a0Imprimer\u00a0».",
   },
   // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
   impression: {
