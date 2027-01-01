@@ -312,6 +312,14 @@ describe("editerForme : phrases à ramener à la source", () => {
     expect(r.system).toContain("phrases-a-ramener-a-la-source");
   });
 
+  it("phrases déjà corrigées : à recopier, sans la consigne sur les nuances", async () => {
+    const r = await invite({ nuances: [], figees: ["Une phrase corrigée."] });
+    expect(r.user).toContain("phrases-a-recopier");
+    expect(r.user).toContain("Une phrase corrigée.");
+    expect(r.system).toContain("Recopie à l'identique, à leur place");
+    expect(r.system).not.toContain("phrases-a-ramener");
+  });
+
   it("sans nuance, invite identique à l'octet", async () => {
     const sans = await invite({});
     const vide = await invite({ nuances: [] });
