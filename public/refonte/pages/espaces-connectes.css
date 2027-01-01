@@ -32,6 +32,8 @@ body:has(.esp .skip)>a[href="#main"]{display:none}
 body:has(.p27[data-page="espace-ressources"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 body:has(.p27[data-page="verifier-attestation"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim){display:none !important}
 .p27:is([data-page="espace-ressources"],[data-page="verifier-attestation"]) .esp .sh{min-height:100vh;min-height:100dvh}
+/* Cadre à barre (« Mes documents », « Mes ressources ») : au clavier, un lien ne s'arrête pas sous les onglets du téléphone. */
+html:has(.p27[data-page="espace-ressources"] .sh-barre){scroll-padding-bottom:5rem}
 /* Espace client : comme le portail 2027 (`nav-2027.css`). En-tête, menu et pied du site, bandeau cookies, bulle et barres
    d'appel n'y sont pas affichés ; aucun outil soumis au consentement ne s'y charge (`routes-privees.ts`). */
 body:has(.p27[data-page="espace-client"]) :is([data-chrome="entete-public"],[data-chrome="pied-public"],.nv-drawer,.nv-scrim,[data-cookies-2027],[data-bulle-discussion],.barre-mobile){display:none !important}
@@ -256,7 +258,7 @@ html:has(.p27[data-page="espace-client"]){scroll-padding-bottom:5rem !important}
 .esp .ni .pastille{margin-left:.35em}
 /* Après un envoi réussi, le formulaire (`form`) laisse place à un seul paragraphe de remerciement. */
 .esp :is(.af-suite,.af-fini){display:none}
-.esp .sh-stag:has(.ouvert .formu>p:only-child) :is(.af-avant,.ni .pastille .total){display:none}
+.esp .sh-stag:has(.ouvert .formu>p:only-child) :is(.af-avant,.tb .pastille .total,.ni .pastille .total){display:none}
 /* « À faire (n) » : le total du serveur (`--n`) moins un par carte envoyée. Plus rien à faire : pas de compteur.
    Au-delà de la 12e carte, un envoi n'est plus décompté : le compteur se tait plutôt que d'être faux. */
 .esp .sh-stag:has(.ouvert:nth-child(1) .formu>p:only-child){--f1:1}
@@ -271,8 +273,8 @@ html:has(.p27[data-page="espace-client"]){scroll-padding-bottom:5rem !important}
 .esp .sh-stag:has(.ouvert:nth-child(10) .formu>p:only-child){--f10:1}
 .esp .sh-stag:has(.ouvert:nth-child(11) .formu>p:only-child){--f11:1}
 .esp .sh-stag:has(.ouvert:nth-child(12) .formu>p:only-child){--f12:1}
-.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:" (" counter(reste) ")"}
-.esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .ni .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .ni .pastille{display:none}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .tb .pastille::after,.esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .ni .pastille::after{counter-reset:reste calc(var(--n) - var(--f1,0) - var(--f2,0) - var(--f3,0) - var(--f4,0) - var(--f5,0) - var(--f6,0) - var(--f7,0) - var(--f8,0) - var(--f9,0) - var(--f10,0) - var(--f11,0) - var(--f12,0));content:" (" counter(reste) ")"}
+.esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .ni .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .ni .pastille,.esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .tb .pastille,.esp .sh-stag:has(.ouvert:nth-child(n+13) .formu>p:only-child) .tb .pastille{display:none}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):has(.ouvert .formu>form) .af-suite{display:inline}
 .esp .sh-stag:has(.ouvert .formu>p:only-child):not(:has(.ouvert .formu>form)) .af-fini{display:inline}
 /* Ce qui manque quand le bouton d'envoi est grisé. */

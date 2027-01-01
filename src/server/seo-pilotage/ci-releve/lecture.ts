@@ -9,8 +9,9 @@
  *   `GITHUB_READ_TOKEN`, s'il est posé, n'achète que du quota). Jamais d'artefact recopié, jamais le
  *   texte d'une annotation ni d'un journal : des nombres. Le nombre de liens cassés est lu dans une
  *   annotation de forme FIXE écrite par `liens-casses.yml` ; toute autre annotation est comptée, pas lue.
- * - Sentry : `SENTRY_READ_TOKEN` (jeton de lecture de P-obs-5, sans repli sur le jeton de build) et
- *   `SENTRY_ORG_SLUG` ; seulement le NOMBRE d'erreurs vues pour la première fois sur la release.
+ * - Sentry : `SENTRY_READ_TOKEN` (seul nom lu ici ; sa valeur est posée par `coolify-poser-variable.yml`,
+ *   au besoin depuis le secret `SENTRY_AUTH_TOKEN`) et `SENTRY_ORG_SLUG` ; seulement le NOMBRE d'erreurs
+ *   vues pour la première fois sur la release.
  * Ni jeton, ni URL, ni contenu ne sortent de ce module. Une lecture impossible donne « indisponible »,
  * jamais un vert ni un zéro.
  */

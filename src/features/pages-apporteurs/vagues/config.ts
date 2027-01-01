@@ -144,7 +144,7 @@ export const JAMAIS_OUVERTES: ReadonlyArray<string> = ["primes-et-challenges-app
 export const RETIREES: ReadonlyArray<string> = [];
 
 /** Versions de contrat pour lesquelles les pages ont été écrites. */
-export const CONTRATS_COMPATIBLES: ReadonlyArray<string> = ["2.11"];
+export const CONTRATS_COMPATIBLES: ReadonlyArray<string> = ["2.13"];
 
 export const SEUILS = {
   minJoursV2: 3,

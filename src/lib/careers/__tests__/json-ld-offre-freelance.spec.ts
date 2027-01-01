@@ -164,3 +164,15 @@ describe("JSON-LD — non-régression (interrupteur coupé, offre salariée, app
     expect(JSON.stringify(j.jobLocation)).toContain("Grenoble");
   });
 });
+
+describe("date de fin affichée d'une mission de formateur indépendant", () => {
+  it("la mission reçoit la même date automatique que toute offre, sans salaire de base", () => {
+    const j = buildJobPostingJsonLd(offre(), "fr", {
+      formateurFreelance: true,
+      maintenant: new Date("2026-12-31T10:00:00Z"),
+    });
+    expect(j?.validThrough).toBe("2027-12-31T23:59:59+01:00");
+    expect(j).not.toHaveProperty("baseSalary");
+    expect(j?.employmentType).toBe("CONTRACTOR");
+  });
+});

@@ -396,6 +396,7 @@
   --color-role-carte-formateur: #ff4d5e; /* losange « formateur » de la carte, décor ; texte --color-ink dessus */
   --color-role-carte-equipe: #e6b52e; /* étoile « équipe » de la carte, décor ; texte --color-ink dessus */
   /* Parcours de rendez-vous v2027 (maquette 18-parcours-rdv du 19/12/2026) : valeurs déjà rendues par `appel.css`, passées en jetons sans changer le rendu. */
+  --color-champ-contour: #7d7364; /* contour des champs et pastilles de choix, 2 px (charte § 9) */
   --color-rdv-mocha-muted: #c9bfb0; /* texte discret sur mocha */
   --color-rdv-trait: #8d8170; /* contour des champs et traits */
   --color-rdv-erreur: #9b1c1c; /* contour et picto d'erreur */

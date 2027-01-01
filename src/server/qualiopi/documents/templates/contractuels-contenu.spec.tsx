@@ -345,6 +345,13 @@ describe("ReglementInterieurPdf — contenu légal", () => {
     }),
   );
 
+  it("écrit « e-mail » avec son trait d'union (article 8)", () => {
+    expect(text).toContain("E-mail pour les réclamations");
+    expect(text).toContain("courrier ou e-mail");
+    expect(text).not.toContain("Email réclamations");
+    expect(text).not.toMatch(/ou email\b/);
+  });
+
   it("F31 : énonce l'échelle des sanctions (art. R6352-3)", () => {
     expect(text).toContain("Échelle des sanctions");
     expect(text).toContain("avertissement");

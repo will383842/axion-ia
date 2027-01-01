@@ -54,7 +54,7 @@ export function adresseDeLaPorte(
     porte === "demande-diagnostic"
       ? `/${locale}/appel/${RDV_PORTE_DIAGNOSTIC}`
       : `/${locale}/appel`;
-  // `#creneaux` rouvre le calendrier, fermé tant que « Vous êtes… » n'a pas de réponse.
+  // `#creneaux` amène droit au calendrier.
   return `${page}${suite ? `?${suite}` : ""}#creneaux`;
 }
 

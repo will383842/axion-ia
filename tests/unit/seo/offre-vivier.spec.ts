@@ -69,8 +69,11 @@ describe("offre vivier : le JobPosting reste émis", () => {
     ).toBeNull();
   });
 
-  it("ne fabrique jamais validThrough ; la reprend seulement si l'admin l'a saisie", () => {
-    expect(buildJobPostingJsonLd(offre())).not.toHaveProperty("validThrough");
+  it("validThrough : la date saisie par l'admin, sinon le 31/12 de l'année suivante (vivier compris)", () => {
+    expect(
+      buildJobPostingJsonLd(offre(), "fr", { maintenant: new Date("2026-12-31T10:00:00Z") })
+        ?.validThrough,
+    ).toBe("2027-12-31T23:59:59+01:00");
     const futur = new Date(Date.now() + 30 * 864e5);
     expect(buildJobPostingJsonLd(offre({ validThrough: futur }))?.validThrough).toBe(
       futur.toISOString(),

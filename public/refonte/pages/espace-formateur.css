@@ -1,138 +1,102 @@
 /*
- * Espace formateur v2027 : coquille (en-tête de l'espace, menu à gauche sur ordinateur, onglets en bas sur téléphone).
- * Fichier STATIQUE lié seulement quand la coquille v2027 est rendue. Toutes les règles sont sous `.p27 .ef`.
- * Aucun hex : jetons de globals.css. Cibles tactiles ≥ 44 px. Le logo et le pied sont ceux du site (header/footer v2027).
+ * Espace formateur v2027 : ajouts au cadre commun à barre latérale (`chassis-barre.css`, lié juste avant). Fichier
+ * STATIQUE lié seulement quand la coquille v2027 est rendue. Aucun hex : jetons de globals.css. Cibles tactiles ≥ 44 px.
+ * Cet espace ne lie PAS `espaces-connectes.css` (sa remise à zéro des marges et ses champs écraseraient les pages du
+ * formateur) : on redit ici les seuls alias de jetons et les quelques bases dont le cadre commun a besoin.
+ * Spécificité basse (`.p27 .sh-for`) : la grille du cadre commun reste maîtresse à l'ordinateur.
  */
-.p27 .ef {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  min-height: 70vh;
+.p27 .sh-for {
+  --bg: var(--color-bg);
+  --sand: var(--color-sand);
+  --sand-deep: var(--color-sand-deep);
+  --mocha: var(--color-mocha);
+  --mocha-soft: var(--color-mocha-soft);
+  --ink: var(--color-ink);
+  --ivoire: var(--color-mocha-fg);
+  --tc: var(--color-terracotta);
+  --tc-deep: var(--color-terracotta-deep);
+  --fg: var(--color-fg);
+  --fg-soft: var(--color-fg-soft);
+  --sans: var(--font-sans);
   display: flex;
   flex-direction: column;
+  color: var(--color-fg);
 }
-.p27 .ef-hd {
-  background: var(--color-paper);
-  border-bottom: 1px solid var(--color-sand-deep);
+/* L'en-tête, le menu et le pied du site ne sont pas affichés dans l'espace : un seul cadre, comme les autres espaces. */
+body:has(.p27 .sh-for)
+  :is([data-chrome="entete-public"], [data-chrome="pied-public"], .nv-drawer, .nv-scrim, .barre-mobile) {
+  display: none !important;
 }
-.p27 .ef-hd-in {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
+/* Un seul lien d'évitement : celui de l'espace. */
+body:has(.p27 .sh-for) > a[href="#main"] {
+  display: none;
 }
-.p27 .ef-lbl {
-  font-weight: 800;
-  font-size: 0.9375rem;
-  color: var(--color-mocha);
-  line-height: 1.15;
+/* Au clavier, un lien ne s'arrête pas sous la barre d'onglets du téléphone. */
+html:has(.p27 .sh-for) {
+  scroll-padding-bottom: 5rem;
 }
-.p27 .ef-lbl small {
+.p27 .sh-for .skip {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 50;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+}
+.p27 .sh-for .skip:focus {
+  top: 8px;
+}
+.p27 .sh-for .logo {
+  min-height: 44px;
+  line-height: 0;
+  border-radius: 12px;
+}
+.p27 .sh-for .lab small {
   display: none;
   font-weight: 600;
-  color: var(--color-fg-soft);
-  font-size: 0.8125rem;
-}
-.p27 .ef-user {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.p27 .ef-av {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--color-sand);
-  color: var(--color-terracotta-deep);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
   font-size: 0.875rem;
+  color: var(--color-sand-deep);
 }
-/* Bouton « Se déconnecter » : le formulaire serveur existant, habillé comme le lien de la maquette. */
-.p27 .ef-quit button {
+/* Bouton « Se déconnecter » : le formulaire serveur existant, sur le fond mocha. */
+.p27 .sh-for .ef-quit button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 8px;
-  background: none;
+  padding: 0 12px;
+  background: var(--color-mocha-soft);
   border: 0;
-  color: var(--color-mocha);
+  border-radius: 12px;
+  color: var(--color-paper);
   font: 700 0.9375rem var(--font-sans);
+  text-decoration: none;
   cursor: pointer;
 }
-.p27 .ef-quit button:hover {
+.p27 .sh-for .ef-quit button:hover {
   text-decoration: underline;
 }
-.p27 .ef-wrap {
-  flex: 1;
+.p27 .sh-for .ef-mn:focus {
+  outline: none;
+}
+.p27 .sh-for .ef-mn-in {
+  max-width: 880px;
+}
+.p27 .sh-for .ft-l {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: 0 18px;
   width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
 }
-.p27 .ef-nav-d {
-  display: none;
-}
-.p27 .ef-mn {
-  flex: 1;
-  min-width: 0;
-  padding: 22px 16px 40px;
-}
-.p27 .ef-mn-in {
-  max-width: 760px;
-}
-.p27 .ef-tabs {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  background: var(--color-paper);
-  border-top: 1px solid var(--color-sand-deep);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.p27 .ef-tb {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.p27 .sh-for .ft-l a {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-height: 64px;
-  text-decoration: none;
-  color: var(--color-fg-soft);
-  font-weight: 700;
-  font-size: var(--text-label-up);
-  padding: 0 2px;
-  border-top: 3px solid transparent;
+  min-height: 44px;
+  font-weight: 600;
 }
-.p27 .ef-tb svg {
+.p27 .sh-for .tb svg {
   width: 24px;
   height: 24px;
-}
-.p27 .ef-tb[aria-current="page"] {
-  color: var(--color-terracotta-deep);
-  border-top-color: var(--color-terracotta);
-}
-.p27 .ef-bdg {
-  position: absolute;
-  top: 6px;
-  left: calc(50% + 6px);
-  min-width: 20px;
-  height: 20px;
-  border-radius: 10px;
-  background: var(--color-terracotta-deep);
-  color: var(--color-paper);
-  font-size: 0.75rem;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  padding: 0 5px;
 }
 .p27 .ef-note {
   margin: 0 0 24px;
@@ -142,75 +106,50 @@
   background: var(--color-sand);
   font-weight: 700;
 }
-@media (min-width: 900px) {
-  .p27 .ef-hd-in {
-    padding: 10px 24px;
-  }
-  .p27 .ef-lbl small {
-    display: block;
-  }
-  .p27 .ef-wrap {
-    flex-direction: row;
-  }
-  .p27 .ef-tabs {
-    display: none;
-  }
-  .p27 .ef-nav-d {
-    display: block;
-    width: 256px;
-    flex: none;
-    padding: 28px 8px 28px 24px;
-  }
-  .p27 .ef-nav-d a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: var(--radius-md);
-    text-decoration: none;
-    font-weight: 700;
-    color: var(--color-fg-soft);
-  }
-  .p27 .ef-nav-d a + a {
-    margin-top: 4px;
-  }
-  .p27 .ef-nav-d a:hover {
-    background: var(--color-sand);
-  }
-  .p27 .ef-nav-d a[aria-current="page"] {
-    background: var(--color-sand);
-    color: var(--color-terracotta-deep);
-  }
-  .p27 .ef-nav-d svg {
-    width: 20px;
-    height: 20px;
-    flex: none;
-  }
-  .p27 .ef-nav-d .ef-bdg {
-    position: static;
-    margin-left: auto;
-  }
-  .p27 .ef-mn {
-    padding: 32px 24px 56px;
-  }
-  .p27 .ef-mn-in {
-    max-width: 880px;
-  }
-}
-/* Téléphone : 16 px pour le nom de l'espace et la déconnexion. */
-@media (max-width: 767px) {
-  .p27 .ef-lbl,
-  .p27 .ef-quit button {
-    font-size: 1rem;
-  }
-}
-/* Ordinateur : 14 px au moins. */
-.p27 .ef-lbl small {
-  font-size: 0.875rem;
-}
 .p27 .ef a:focus-visible,
 .p27 .ef button:focus-visible {
   outline: 3px solid var(--color-mocha);
   outline-offset: 2px;
+}
+.p27 .ef .hd :focus-visible,
+.p27 .ef .tabs-m :focus-visible {
+  outline-color: var(--color-pep-safran);
+}
+/* Au téléphone, « Se déconnecter » tient sur une ligne. */
+@media (max-width: 479px) {
+  .p27 .sh-for .ef-quit button {
+    white-space: nowrap;
+    padding: 0 8px;
+    font-size: 0.875rem;
+  }
+}
+/* Barre de 240 px (861 à 1180 px) : « Accompagnements » tient en entier. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .p27 .sh-for .hd .ni {
+    gap: 9px;
+    padding: 6px 9px;
+    font-size: 0.9375rem;
+  }
+}
+/* Au téléphone étroit, cinq onglets tiennent : libellés resserrés. */
+@media (max-width: 479px) {
+  .p27 .sh-for .tb {
+    font-size: 0.75rem;
+  }
+}
+/* Entre 480 et 860 px, la place est là : la personne est nommée à côté de la sortie (règle du cadre commun). */
+@media (min-width: 861px) {
+  .p27 .sh-for .lab small {
+    display: block;
+    margin-top: 2px;
+  }
+  .p27 .sh-for .hd-user {
+    flex-wrap: wrap;
+  }
+  .p27 .sh-for .ef-quit {
+    width: 100%;
+  }
+  .p27 .sh-for .ef-quit button {
+    width: 100%;
+  }
 }

@@ -33,6 +33,11 @@ describe("audit M4 : JSON-LD image de l'illustration", () => {
       expect(Number(i["width"]) * Number(i["height"])).toBeGreaterThan(50_000);
       expect(i["creditText"]).toBeTruthy();
       expect(i["copyrightNotice"]).toBeTruthy();
+      expect(i["creator"]).toEqual({
+        "@type": "Organization",
+        "@id": "https://axion-ia.com/#organization",
+        name: "Axion-IA.com",
+      });
       expect(String(i["license"])).toMatch(/^https:\/\//);
     }
   });

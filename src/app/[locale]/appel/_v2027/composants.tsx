@@ -148,29 +148,21 @@ export function Mention({ picto, texte }: { picto: string; texte: string }) {
 }
 
 /**
- * « Vous êtes… » : cinq liens, aucun script. Le CSS `:target` ouvre le panneau choisi ; « Journaliste »
- * va droit à la page presse.
+ * Les profils qui ne sont pas clients : une ligne discrète sous le calendrier, en liens texte, sans script.
+ * « Journaliste » va droit à la page presse ; les autres ciblent leur panneau (CSS `:target`), qui masque le calendrier.
  * Aucune classe de statistiques sur ces liens.
  */
-export function ChoixProfil() {
+export function AutresProfils() {
   return (
-    <nav className="profils" id="profils" aria-labelledby="t-profils">
-      <h2 id="t-profils">{AIGUILLE.question}</h2>
+    <nav className="autres" aria-labelledby="t-autres">
+      <p id="t-autres">{AIGUILLE.pasEntreprise}</p>
       {PROFILS.map((p) =>
-        p.profil === "client" ? (
-          <a key={p.profil} className="profil-client" href={`#${p.ancre}`}>
-            <b>{p.libelle}</b>
-            <span>{p.texte}</span>
-            <span className="appel">
-              {p.appel} <Ico nom="i-fl" />
-            </span>
-          </a>
-        ) : "href" in p ? (
-          <Link key={p.profil} className="profil" href={p.href} prefetch={false}>
+        p.profil === "client" ? null : "href" in p ? (
+          <Link key={p.profil} href={p.href} prefetch={false}>
             {p.libelle}
           </Link>
         ) : (
-          <a key={p.profil} className="profil" href={`#${p.ancre}`}>
+          <a key={p.profil} href={`#${p.ancre}`}>
             {p.libelle}
           </a>
         ),
@@ -201,7 +193,7 @@ export function PanneauProfil({
         ))}
       </p>
       <p>
-        <a className="retour" href="#profils">
+        <a className="retour" href="#creneaux">
           {AIGUILLE.retour}
         </a>
       </p>
@@ -325,20 +317,18 @@ export function CarteCreneaux({
   locale: string;
   /** Ce qui remplace « Nous écrire » quand aucun créneau ne s'affiche (« On vous rappelle »). */
   sansCreneau?: ReactNode;
-  /** Page PUBLIQUE seulement : la carte est fermée tant que « Vous êtes… » ne l'ouvre pas. */
-  panneau?: { readonly heure: string; readonly indisponible?: string | undefined };
+  /** Page PUBLIQUE seulement : carte ouverte d'office, masquée quand le panneau d'un autre profil est ciblé. */
+  panneau?: {
+    readonly pourQui: string;
+    readonly heure: string;
+    readonly indisponible?: string | undefined;
+  };
   children?: ReactNode;
 }) {
   const avecCreneaux = jours !== null && jours.length > 0;
   return (
     <section
-      className={
-        panneau
-          ? panneau.indisponible
-            ? "carte panneau-creneaux ouvert"
-            : "carte panneau-creneaux"
-          : "carte"
-      }
+      className={panneau ? "carte panneau-creneaux" : "carte"}
       aria-labelledby="t-creneaux"
       id="creneaux"
       {...(panneau ? { tabIndex: -1 } : {})}
@@ -347,6 +337,7 @@ export function CarteCreneaux({
         <Ico nom="i-agenda" />
         {surtitre}
       </div>
+      {panneau ? <p className="pour-qui">{panneau.pourQui}</p> : null}
       <h2 className="h2" id="t-creneaux">
         {avecCreneaux || !sansCreneau ? "Choisissez un créneau" : RAPPEL.titre}
       </h2>

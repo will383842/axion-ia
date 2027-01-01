@@ -196,7 +196,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   // Le calendrier DU BON TYPE (`lienDuCalendrier`) : l'adresse historique pour les
   // deux types publics, la leur pour l'échange apporteur et le salon.
   const retourNu = lienDuCalendrier(locale, choix, depuis, suivi);
-  // Page publique : `#creneaux` rouvre le calendrier, fermé derrière « Vous êtes… » (après les paramètres).
+  // Page publique : `#creneaux` amène droit au calendrier (après les paramètres).
   const ancre = estUnChoixPublic(choix) ? "#creneaux" : "";
   const calendrier = `${retourNu}${ancre}`;
 

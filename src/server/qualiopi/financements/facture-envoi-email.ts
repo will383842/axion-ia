@@ -182,7 +182,7 @@ export async function preparerEnvoiFactureEmail(
       // e-mail a bien été préparé pour elle (alerte `facture_auto_non_emise`).
       entityType: "FactureFormation",
       entityId: facture.id,
-      sujet: `${estAvoir ? "Avoir" : "Facture"} ${facture.numero} — Axion-IA`,
+      sujet: `${estAvoir ? "Avoir" : "Facture"} ${facture.numero} — Axion-IA.com`,
       // 🛑 Présent SEULEMENT quand l'appelant l'exige : pour un rôle qui peut
       // ouvrir le PDF, le bouton n'ajoute rien.
       ...(options?.exigerValidation === true ? { exigerValidation: true } : {}),

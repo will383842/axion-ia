@@ -72,6 +72,8 @@ export interface LigneAutreReglage {
   nom: string;
   libelle: string;
   pose: boolean;
+  risque?: NatureRisque;
+  conteneur?: Conteneur;
 }
 
 export function lireAutresReglages(
@@ -81,6 +83,8 @@ export function lireAutresReglages(
     nom: r.nom,
     libelle: r.libelle,
     pose: r.booleen ? env[r.nom] === "true" : !!env[r.nom]?.trim(),
+    ...(r.risque ? { risque: r.risque } : {}),
+    ...(r.conteneur ? { conteneur: r.conteneur } : {}),
   }));
 }
 

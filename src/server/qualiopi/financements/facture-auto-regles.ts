@@ -613,7 +613,7 @@ export async function casFactureAutoASignaler(now: Date): Promise<CasFactureAuto
           cibleId: s.id,
           message:
             `${designer(s)} remplit les conditions de la facturation automatique, mais le ` +
-            `passage du ${echec.createdAt.toLocaleDateString("fr-FR")} n'a pas pu émettre sa ` +
+            `passage du ${echec.createdAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })} n'a pas pu émettre sa ` +
             `facture${typeof motif === "string" && motif !== "" ? ` : ${motif}` : ""}. ` +
             "Corrigez la cause, puis générez la facture depuis la fiche de session (section " +
             "Financier), ou attendez le passage suivant.",

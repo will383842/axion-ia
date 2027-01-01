@@ -194,7 +194,7 @@ gh workflow run coolify-poser-variable.yml -f variable=CLARITY_EXPORT_TOKEN -f c
   `CLOUDFLARE_LECTURE_TOKEN` (dérive des réglages) : sans la zone sur le worker, ces deux jetons ne servent à rien.
 - `SENTRY_READ_TOKEN` et `SENTRY_ORG_SLUG` vont sur le site et sur le worker : ce workflow les crée sur les deux, un
   lancement par variable. L'un ne sert pas sans l'autre : poser les deux. Chacun est porté par le secret GitHub du
-  même nom.
+  même nom ; sans secret `SENTRY_READ_TOKEN`, le jeton vient de `SENTRY_AUTH_TOKEN`.
 - Rien n'est pris en compte avant le prochain déploiement de l'application visée.
 
 ## Ordre d'allumage conseillé

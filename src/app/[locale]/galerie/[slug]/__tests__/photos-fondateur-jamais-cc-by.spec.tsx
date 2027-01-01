@@ -81,6 +81,7 @@ import { GalleryGrid as Grille } from "@/components/galerie/GalleryGrid";
 import { PressImageCarousel } from "@/components/sections/PressImageCarousel";
 import { SLUGS_PHOTOS_FONDATEUR } from "@/content/galerie/photos-fondateur";
 import { estSousLicenceLibre, licenceAffichee } from "@/server/image-bank/droits-reserves";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 /** Les sept mises en situation annoncées à tort en CC BY. */
 const SEPT = SLUGS_PHOTOS_FONDATEUR.filter((s) => s.startsWith("axion-ia-williams-jullin-")).filter(
@@ -231,7 +232,8 @@ describe("filigrane et slug traduit", () => {
     );
     expect(html).toContain("Tous droits réservés");
     expect(html).not.toMatch(LIBRE);
-    expect(html).not.toMatch(/"license"|acquireLicensePage/);
+    expect(html).toContain(`"license":"${urlLicenceDesImages()}"`);
+    expect(html).toContain(`"acquireLicensePage":"${urlContactLicenceImages()}"`);
   });
 
   it("slug traduit : fichier téléchargé et badges sans CC BY", async () => {
@@ -286,7 +288,8 @@ describe.each(SEPT)("%s, en cc-by-4.0 en base", (slug) => {
     expect(html).toContain("Tous droits réservés");
     expect(html).toContain("Puis-je réutiliser cette image ?");
     expect(html).not.toMatch(LIBRE);
-    expect(html).not.toMatch(/"license"|acquireLicensePage/);
+    expect(html).toContain(`"license":"${urlLicenceDesImages()}"`);
+    expect(html).toContain(`"acquireLicensePage":"${urlContactLicenceImages()}"`);
   });
 
   // Les vrais fichiers de `public/images` portent encore un XMP « CC BY ».
@@ -317,7 +320,9 @@ describe("les autres images", () => {
   it("page d'un logo : aucune licence, mention du logo inchangée", async () => {
     const html = await page("logo-x", false, "logo");
     expect(html).toContain(MENTION_LOGO_DROITS_RESERVES);
-    expect(html).not.toMatch(/"license"|acquireLicensePage|creativecommons/);
+    expect(html).toContain(`"license":"${urlLicenceDesImages()}"`);
+    expect(html).toContain(`"acquireLicensePage":"${urlContactLicenceImages()}"`);
+    expect(html).not.toMatch(/creativecommons/);
   });
 });
 

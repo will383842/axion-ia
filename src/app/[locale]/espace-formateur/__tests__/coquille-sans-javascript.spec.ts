@@ -47,6 +47,8 @@ describe("coquille 2027 de l'espace formateur — un seul <main> par page", () =
   it("ne rend aucun <main> : le layout du site en porte déjà un", () => {
     const coquille = code("src/app/[locale]/espace-formateur/_coquille-2027.tsx");
     expect(coquille).not.toMatch(/<main[\s>]/);
-    expect(coquille).toMatch(/<div id="contenu-formateur" className="ef-mn">/);
+    // REFONTE-519 : le contenu porte aussi `mn` (cadre commun à barre) et reçoit le focus du lien d'évitement ;
+    // il reste un `<div>`, jamais un second `<main>`.
+    expect(coquille).toMatch(/<div id="contenu-formateur" className="mn ef-mn" tabIndex=\{-1\}>/);
   });
 });

@@ -36,6 +36,7 @@ vi.mock("@/lib/i18n/en-to-fr-redirect", () => ({ isEnLocaleDisabled: () => true 
 
 import ImageDetailPublicPage from "../page";
 import { MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import { urlContactLicenceImages, urlLicenceDesImages } from "@/lib/licence-images";
 
 const refonte = vi.hoisted(() => ({ nouvelle: false }));
 vi.mock("@/lib/refonte/choix", () => ({
@@ -140,12 +141,12 @@ describe("fiche d'un logo : tous droits réservés", () => {
     expect(visible).not.toContain("Source : ");
   });
 
-  it("le JSON-LD ImageObject ne porte ni licence, ni page d'acquisition, ni crédit", async () => {
+  it("le JSON-LD ImageObject ne porte licence = mentions légales, acquisition = contact, crédit", async () => {
     const html = await rendre("axion-ia-logo-horizontal-fond-blanc", "logo");
     const image = noeudImage(html);
     expect(image).toBeDefined();
-    expect(image).not.toHaveProperty("license");
-    expect(image).not.toHaveProperty("acquireLicensePage");
+    expect(image?.license).toBe(urlLicenceDesImages());
+    expect(image?.acquireLicensePage).toBe(urlContactLicenceImages());
     expect(image?.creditText).toBe("Axion-IA.com");
     expect(String(image?.copyrightNotice)).toContain("tous droits réservés");
     expect(JSON.stringify(image)).not.toMatch(/CC BY|creativecommons/i);
@@ -153,7 +154,7 @@ describe("fiche d'un logo : tous droits réservés", () => {
 
   it("un slug du classement est reconnu même si le module en base n'est pas « logo »", async () => {
     const html = await rendre("axion-ia-icone-app-transparent", "autre");
-    expect(noeudImage(html)).not.toHaveProperty("license");
+    expect(noeudImage(html)?.license).toBe(urlLicenceDesImages());
   });
 });
 
@@ -173,8 +174,8 @@ describe.each([
     expect(html).not.toMatch(/CC[ -]BY|creativecommons|librement/i);
     const image = noeudImage(html);
     expect(String(image?.copyrightNotice)).toContain(MENTION_LOGO_DROITS_RESERVES);
-    expect(image).not.toHaveProperty("license");
-    expect(image).not.toHaveProperty("acquireLicensePage");
+    expect(image?.license).toBe(urlLicenceDesImages());
+    expect(image?.acquireLicensePage).toBe(urlContactLicenceImages());
   });
 });
 
@@ -201,8 +202,8 @@ describe.each([
     expect(image?.copyrightNotice).toBe(`© 2026 Axion IA SAS — Logo Axion-IA.com : ${PRESSE}`);
     expect((image?.copyrightHolder as Record<string, unknown>).name).toBe("Axion IA SAS");
     expect(image?.creditText).toBe("Axion-IA.com");
-    expect(image).not.toHaveProperty("license");
-    expect(image).not.toHaveProperty("acquireLicensePage");
+    expect(image?.license).toBe(urlLicenceDesImages());
+    expect(image?.acquireLicensePage).toBe(urlContactLicenceImages());
     // Ni la FAQ visible ni la FAQ structurée ne mettent un refus devant l'autorisation de presse.
     expect(html).not.toMatch(/pas sans autorisation écrite/);
     // La réponse de la FAQ structurée est la phrase affichée.
@@ -227,8 +228,8 @@ describe.each([
       const image = noeudImage(html);
       expect(image?.copyrightNotice).toBe(phrase);
       expect(image?.creditText).toBe("Axion-IA.com");
-      expect(image).not.toHaveProperty("license");
-      expect(image).not.toHaveProperty("acquireLicensePage");
+      expect(image?.license).toBe(urlLicenceDesImages());
+      expect(image?.acquireLicensePage).toBe(urlContactLicenceImages());
     },
   );
 });

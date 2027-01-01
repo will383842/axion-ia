@@ -8,7 +8,10 @@
 
 import { logoutFormateurAction } from "@/server/actions/formateur/auth.actions";
 
-export function FormateurLogoutButton(): React.ReactElement {
+/** `libelle` : le cadre v2027 dit « Se déconnecter », comme les autres espaces à barre ; l'ancien cadre, inchangé. */
+export function FormateurLogoutButton({
+  libelle = "Déconnexion",
+}: { libelle?: string } = {}): React.ReactElement {
   return (
     // `contents` : le formulaire n'ajoute aucune boîte, le bouton garde sa place dans
     // le pied de barre latérale et l'en-tête mobile.
@@ -26,7 +29,7 @@ export function FormateurLogoutButton(): React.ReactElement {
         // employées ensemble à l'écran.
         className="text-terracotta-on-mocha focus-visible:ring-terracotta-on-mocha rounded-sm text-sm hover:underline focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
       >
-        Déconnexion
+        {libelle}
       </button>
     </form>
   );
