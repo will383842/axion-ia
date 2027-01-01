@@ -121,6 +121,8 @@ export function verifierAmelioration(
 
 export const MESSAGE_PRIME_COMPRISE_MANQUANTE =
   "Ajoutez les deux phrases sur la prime du mois : sans elles, les deux primes s'additionnent.";
+export const MESSAGE_PRIME_COMPRISE_ILLISIBLE =
+  "Les phrases sur la prime du mois ne se lisent pas, ou ne désignent pas un seul challenge de ce mois, avec la même date de paiement. Corrigez-les : rien n'a changé.";
 
 type RegleEtNiveaux = {
   reglement: string;

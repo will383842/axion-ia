@@ -108,6 +108,7 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
   let echeance: typeof import("@/features/apporteurs-reseau/echeance-prime");
   let recue: typeof import("@/features/apporteurs-reseau/facture-recue");
   const challenges: string[] = [];
+  const personnes: string[] = [];
   let mensuel = "";
   let demarrage = "";
 
@@ -173,6 +174,7 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
   async function personne() {
     const id = randomUUID();
     const clientId = randomUUID();
+    personnes.push(id);
     const siren = String(randomInt(100_000_000, 999_999_999));
     await prisma.apporteurReseau.create({
       data: {
@@ -1022,6 +1024,259 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       expect(messageErreur("amelioration_prime_comprise")).toBe(
         "Ajoutez les deux phrases sur la prime du mois : sans elles, les deux primes s'additionnent.",
       );
+    });
+  });
+
+  /** Ce que la personne reçoit ou recevra : toutes ses primes, sans les lignes éteintes. */
+  const totalDu = async (p: Personne) =>
+    (
+      await prisma.commissionApporteur.findMany({
+        where: {
+          apporteurId: p.id,
+          activite: "prime_challenge",
+          statut: { notIn: ["annulee", "retenue", "reprise"] },
+        },
+      })
+    ).reduce((n, c) => n + (c.montantCents ?? 0), 0) / 100;
+  const validee = async (p: Personne, challengeId = demarrage) => {
+    const prime = await laPrime(p, challengeId);
+    expect(await actions.validerPrime(prime.id, true)).toEqual({ ok: true });
+    return prime;
+  };
+  /** Mars constaté puis validé au 20/04. */
+  const marsValide = async (p: Personne, euros: number) => {
+    await passage(J("04", "20"), mensuel);
+    const prime = await validee(p, mensuel);
+    expect((await laPrime(p, mensuel)).montantHtCents).toBe(euros * 100);
+    return prime;
+  };
+  /** Deux passages de plus, sur les deux challenges : plus rien ne bouge. */
+  const deuxPassages = async (p: Personne, total: number) => {
+    for (const j of ["25", "26"]) {
+      await passage(J("04", j), mensuel);
+      await passage(J("04", j));
+      expect(await totalDu(p)).toBe(total);
+    }
+  };
+  /** Réécrit le règlement du démarrage, empreinte comprise. */
+  async function ecrireReglement(reglement: string) {
+    const id = demarrage;
+    const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } });
+    const jour = (d: Date) => d.toISOString().slice(0, 10);
+    await prisma.challengeApporteur.update({
+      where: { id },
+      data: {
+        reglement,
+        reglementSha256: empreinteChallenge(
+          {
+            titre: c.titre,
+            debutLe: jour(c.debutLe),
+            finLe: jour(c.finLe),
+            paiementJusquAu: jour(c.paiementJusquAu!),
+            produit: "journee-ia",
+            critere: "facturees_dans_la_periode",
+            seuil: c.seuil,
+            primeHtCents: c.primeHtCents,
+            reglement,
+          },
+          paliersDe(DEMARRAGE),
+        ),
+      },
+    });
+  }
+
+  /** Le même challenge avec un autre règlement, le temps de `essai`. */
+  async function avecReglement(reglement: string, essai: () => Promise<void>) {
+    await ecrireReglement(reglement);
+    try {
+      await essai();
+    } finally {
+      await ecrireReglement(REGLEMENT);
+    }
+  }
+
+  /** Ces personnes gardent des ventes libres : sans elles, les challenges des essais suivants restent seuls. */
+  function rangerLesVentes() {
+    let debut = 0;
+    beforeAll(() => void (debut = personnes.length));
+    afterAll(() =>
+      prisma.commissionApporteur.updateMany({
+        where: { apporteurId: { in: personnes.slice(debut) }, activite: "formation" },
+        data: { statut: "annulee" },
+      }),
+    );
+  }
+
+  describe("argent 1 : lecture illisible, aucun rang visé versé, même en version 1", () => {
+    rangerLesVentes();
+    /** 5 ventes en mars (470 validée), 7 ensuite. */
+    async function cinqPuisSept() {
+      const p = await personne();
+      await commande(p, 5, J("03", "10"), J("03", "20"));
+      await commande(p, 7, J("04", "05"), J("04", "12"));
+      await marsValide(p, 470);
+      return p;
+    }
+    const messages = () =>
+      h.alertes
+        .filter((a) => a.code === "challenge_prime_comprise_illisible" && a.cibleId === demarrage)
+        .map((a) => a.message);
+
+    it.each([
+      ["date de paiement différente", REGLEMENT.replace("15 mai", "16 mai")],
+      ["la phrase des niveaux seule", `Règlement inventé. ${PHRASE_1} ${PAIEMENT}`],
+    ])("%s : 440 versés, total 910 ; corrigé, total 1 700", async (_n, reglement) => {
+      await avecReglement(reglement, async () => {
+        const p = await cinqPuisSept();
+        await passage(J("04", "20"));
+        await validee(p);
+        expect(await totalDu(p)).toBe(910);
+        expect(messages()[0]).toContain("Les niveaux à 8 et à 12 Journées ne sont pas versés");
+        await deuxPassages(p, 910);
+        await ecrireReglement(REGLEMENT);
+        await passage(J("04", "27"));
+        const complement = (await versements(p)).at(-1)!;
+        expect(complement).toMatchObject({ palierRang: 6, montantHtCents: 79_000 });
+        expect(await actions.validerPrime((await laPrime(p)).id, true, "", complement.id)).toEqual({
+          ok: true,
+        });
+        expect(await totalDu(p)).toBe(1_700);
+      });
+    });
+
+    it("deux challenges couvrent le mois : total 910", async () => {
+      const p = await cinqPuisSept();
+      const second = await creerChallenge({
+        niveau: "mensuel",
+        debut: J("03", "01"),
+        fin: J("03", "31"),
+        paiement: J("05", "15"),
+        niveaux: MARS,
+        reglement: SANS_PHRASES,
+      });
+      try {
+        await passage(J("04", "20"));
+        await validee(p);
+        expect(await totalDu(p)).toBe(910);
+        await deuxPassages(p, 910);
+      } finally {
+        await prisma.challengeApporteur.update({
+          where: { id: second },
+          data: { statut: "brouillon" },
+        });
+      }
+    });
+
+    it.each([
+      ["la phrase de l'attente seule", `Règlement inventé. ${PHRASE_2} ${PAIEMENT}`],
+      ["un seuil visé qui n'est pas un niveau", REGLEMENT.replace("à 12", "à 13")],
+    ])("%s : aucun niveau de plus, total 470", async (_n, reglement) => {
+      await avecReglement(SANS_PHRASES, async () => {
+        const p = await cinqPuisSept();
+        const q = await personne();
+        await commande(q, 2, J("04", "05"), J("04", "12"));
+        await passage(J("04", "20"));
+        const r = await personne();
+        // Validée à 220 tant que tout se lisait, puis les phrases deviennent illisibles.
+        await validee(q);
+        await ecrireReglement(reglement);
+        await commande(q, 2, J("04", "06"), J("04", "13"));
+        await commande(r, 2, J("04", "05"), J("04", "12"));
+        expect(await actions.validerPrime((await laPrime(p)).id, true)).toMatchObject({
+          ok: false,
+          code: "prime_comprise_illisible",
+        });
+        await deuxPassages(p, 470);
+        expect(await lignesDe(q)).toEqual([[2, 220, "validee"]]);
+        expect(await primeDe(r)).toBeNull();
+        expect(messages()[0]).toContain("aucun niveau de plus que ceux déjà validés");
+      });
+    });
+
+    it("« Améliorer pour tous » : phrases qui ne se lisent pas ou sans challenge unique, refus clair", async () => {
+      const MESSAGE =
+        "Les phrases sur la prime du mois ne se lisent pas, ou ne désignent pas un seul challenge de ce mois, avec la même date de paiement. Corrigez-les : rien n'a changé.";
+      const ameliorer = async (complement: string) => {
+        const id = await creerChallenge({
+          niveau: "demarrage",
+          debut: J("03", "01"),
+          fin: J("06", "30"),
+          paiement: J("07", "31"),
+          niveaux: DEMARRAGE.slice(0, 4),
+          reglement: SANS_PHRASES,
+        });
+        const r = await actions.appliquerAmelioration(
+          id,
+          { paliers: paliersDe(DEMARRAGE), complement },
+          "motif d'essai",
+        );
+        await prisma.challengeApporteur.update({ where: { id }, data: { statut: "brouillon" } });
+        return r;
+      };
+      for (const texte of [PHRASE_1, `${PHRASE_1} ${PHRASE_2.replace("15 mai", "16 mai")}`])
+        expect(await ameliorer(texte)).toMatchObject({ ok: false, message: MESSAGE });
+      expect(await ameliorer(`${PHRASE_1} ${PHRASE_2}`)).toEqual({ ok: true });
+      const { messageErreur } = await import("@/features/apporteurs-reseau/challenge-messages");
+      expect(messageErreur("amelioration_prime_comprise_illisible")).toBe(MESSAGE);
+    });
+  });
+
+  it("deux validations de la même prime, vraiment en même temps : une seule passe", async () => {
+    const p = await personne();
+    await commande(p, 5, J("03", "10"), J("03", "20"));
+    await commande(p, 7, J("04", "05"), J("04", "12"));
+    await marsValide(p, 470);
+    await passage(J("04", "20"));
+    const prime = await laPrime(p);
+    let liberer = () => {};
+    let pris = () => {};
+    const tenu = new Promise<void>((r) => (pris = r));
+    const fin = new Promise<void>((r) => (liberer = r));
+    const verrou = prisma.$transaction(
+      async (tx) => {
+        await constat.verrouDesVentes(tx, p.id);
+        pris();
+        await fin;
+      },
+      { timeout: 60_000 },
+    );
+    await tenu;
+    const clics = [1, 2].map(() => actions.validerPrime(prime.id, true));
+    // Deux connexions de la base attendent un verrou au même instant.
+    await vi.waitFor(
+      async () => {
+        const [n] = await prisma.$queryRaw<Array<{ n: bigint }>>`
+          SELECT count(DISTINCT pid) AS n FROM pg_locks
+          WHERE NOT granted AND locktype = 'advisory'
+            AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`;
+        expect(Number(n!.n)).toBe(2);
+      },
+      { timeout: 4_000, interval: 50 },
+    );
+    liberer();
+    await verrou;
+    const r = await Promise.all(clics);
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect(r.find((x) => !x.ok)).toMatchObject({ code: "deja_decidee" });
+    expect(await lignesDe(p)).toEqual([[6, 1_230, "validee"]]);
+    expect(await totalDu(p)).toBe(1_700);
+  });
+
+  it.each([
+    [3, 5, 130, 900],
+    [5, 7, 470, 1_700],
+    [12, 0, 1_700, 1_700],
+  ])("sans les phrases, %i en mars et %i après : %i et %i, comme avant", async (m, a, j, dem) => {
+    await avecReglement(SANS_PHRASES, async () => {
+      const p = await personne();
+      await commande(p, m, J("03", "10"), J("03", "20"));
+      if (a) await commande(p, a, J("04", "05"), J("04", "12"));
+      await marsValide(p, j);
+      await passage(J("04", "20"));
+      await validee(p);
+      expect((await laPrime(p)).montantHtCents).toBe(dem * 100);
+      await deuxPassages(p, j + dem);
+      expect(h.alertes.filter((x) => x.code.includes("comprise"))).toEqual([]);
     });
   });
 

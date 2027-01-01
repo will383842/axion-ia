@@ -37,6 +37,7 @@ import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import {
   gardePrimeComprise,
+  MESSAGE_PRIME_COMPRISE_ILLISIBLE,
   MESSAGE_PRIME_COMPRISE_MANQUANTE,
   verifierAmelioration,
   type DemandeAmelioration,
@@ -45,6 +46,7 @@ import { alerteInterne } from "./alerte-interne";
 import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
 import {
   lireNiveauxDeLaPersonne,
+  phrasesPrimeCompriseValides,
   primeCompriseChangee,
   type NiveauxLus,
 } from "./challenge-prime-comprise";
@@ -215,6 +217,7 @@ export type CodeErreurPrime =
   | "paliers_eteints"
   | "encaissement"
   | "prime_comprise_en_attente"
+  | "prime_comprise_illisible"
   | "technique";
 
 /** `verseCents` et `attendCents` : la somme écrite est plus basse que celle affichée. */
@@ -313,6 +316,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
   prime_comprise_en_attente:
     "Une vente de ce mois attend encore son paiement : ce niveau se valide plus tard. Les autres niveaux restent possibles.",
+  prime_comprise_illisible:
+    "Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas : ce niveau ne se verse pas tant que ce n'est pas corrigé.",
   montant_plus_haut:
     "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
   paliers_eteints:
@@ -445,6 +450,12 @@ function niveauxAuClic(
     recompter: recompterPrime,
   });
 }
+
+/** Pourquoi un niveau visé ne se verse pas aujourd'hui : une vente attendue, ou une règle illisible. */
+const refusComprise = (n: NiveauxLus | null) =>
+  refus(
+    n?.comprise.etat === "illisible" ? "prime_comprise_illisible" : "prime_comprise_en_attente",
+  );
 
 /**
  * La prime du mois a-t-elle changé depuis le calcul ? SOUS le verrou de la prime puis celui des ventes : les
@@ -683,7 +694,7 @@ export async function validerPrime(
       personne &&
       (personne.interdit(complement?.palierRang ?? prime.palierRang) || !aVerser?.length)
     )
-      return refus("prime_comprise_en_attente");
+      return refusComprise(personne);
     // Avec des paliers : ceux franchis pendant que le contrat courait, et pas encore décidés.
     let candidats: Array<{ palier: Palier; atteintLe: string }> = [];
     if (aVerser) {
@@ -1219,6 +1230,9 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
     const { pourGarder } = personne;
     const couverts = paliersCouverts(pourGarder, vu.preuves, vu.contrat).map((x) => x.palier);
     const plusHaut = couverts.at(-1);
+    // Illisible : la ligne ramenée serait recréée au montant publié d'un niveau visé.
+    if (personne.comprise.etat === "illisible" && personne.interdit(plusHaut?.marche))
+      return refusComprise(personne);
 
     const vigilance = await statutApresVigilance(
       prime.apporteurId,
@@ -2492,7 +2506,7 @@ export async function retirerCorrection(id: string, motif: string): Promise<Resu
       atteint = paliersCouverts(personne.pourVerser, recompte.preuves, signataire).at(-1)?.palier;
     }
     const aVerser = personne?.pourVerser ?? paliers;
-    if (aVerser.length === 0) return refus("prime_comprise_en_attente");
+    if (aVerser.length === 0) return refusComprise(personne);
     // Rang absent de ses niveaux : le plus haut présent EN DESSOUS, jamais le montant du premier niveau.
     const niveauDuRang = (rang: number | null | undefined): Palier | undefined =>
       rang === null || rang === undefined
@@ -2939,7 +2953,7 @@ export async function creerPrimeManuelle(
     const lireSesNiveaux = () => niveauxAuClic(challenge, paliers, apporteurId, null, nbJournees);
     const personne = await lireSesNiveaux();
     // Attente ou illisible, et un niveau visé atteint : jamais créée au montant commun.
-    if (personne.interditPour(recompte.nbJournees)) return refus("prime_comprise_en_attente");
+    if (personne.interditPour(recompte.nbJournees)) return refusComprise(personne);
     const du = palierDu(personne.pourVerser, recompte);
     if (!du) return refus("sous_seuil");
     // Une prime à la main ferme le constat de ce challenge pour cette personne : jamais pour moins que son dû.
@@ -3054,6 +3068,11 @@ export async function appliquerAmelioration(
       engagee,
     );
     if (!apres.ok) return { ok: false, code: "amelioration", message: apres.erreur };
+    if (
+      niveauDe(c) === "demarrage" &&
+      !(await phrasesPrimeCompriseValides(apres.reglement, apres.paliers))
+    )
+      return { ok: false, code: "amelioration", message: MESSAGE_PRIME_COMPRISE_ILLISIBLE };
     const mensuels =
       c.niveau === "demarrage"
         ? await prisma.challengeApporteur.findMany({
@@ -3183,9 +3202,11 @@ export async function appliquerAmeliorationAction(fd: FormData): Promise<void> {
     const code =
       r.message === MESSAGE_PRIME_COMPRISE_MANQUANTE
         ? "amelioration_prime_comprise"
-        : r.code === "amelioration"
-          ? "amelioration_refusee"
-          : "amelioration_impossible";
+        : r.message === MESSAGE_PRIME_COMPRISE_ILLISIBLE
+          ? "amelioration_prime_comprise_illisible"
+          : r.code === "amelioration"
+            ? "amelioration_refusee"
+            : "amelioration_impossible";
     return redirect(`${fiche}?erreur=${code}`);
   }
   revalidatePath(fiche);

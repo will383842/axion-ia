@@ -22,7 +22,6 @@ import {
 } from "./challenge-constat";
 import {
   lirePaliers,
-  lirePaliersDeLaVersion,
   niveauDe,
   niveauxDeLaPersonne,
   palierAtteint,
@@ -38,6 +37,7 @@ import {
   jourParisDe,
   journeesDesPreuves,
   lirePrimeComprise,
+  seuilsVisesEcrits,
   type StatutChallenge,
 } from "./challenge-regles";
 import { compteDansLaCommande, netDeLaCommande } from "./commandes";
@@ -87,17 +87,23 @@ export function primeComprisePertinente(
   return nbJournees >= lue.seuilsVises[0] || rangsVerses.some((r) => vises.includes(r));
 }
 
-/** Alerte critique, une par jour et par challenge : la prime du mois ne se lit pas. */
+/**
+ * Alerte critique, une par jour et par challenge : la prime du mois ne se lit pas. `retenus` : les seuils
+ * qui ne sont pas versés ; `null` : ils ne se lisent pas non plus, tout nouveau niveau est retenu.
+ */
 export async function alerterPrimeCompriseIllisible(
   challengeId: string,
   maintenant: Date,
+  retenus: readonly number[] | null = null,
 ): Promise<void> {
+  const effet = retenus
+    ? `Les niveaux à ${retenus.join(" et à ")} Journées ne sont pas versés ; les autres niveaux le restent.`
+    : "Les niveaux concernés ne se lisent pas non plus : aucun niveau de plus que ceux déjà validés n'est versé.";
   await alerteInterne({
     jobId: `challenge-prime-comprise-illisible-${challengeId}-${jourParisDe(maintenant)}`,
     code: "challenge_prime_comprise_illisible",
     titre: "Challenge de démarrage : la prime du mois ne se lit pas",
-    message:
-      "Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas (phrases, autre challenge ou lecture). Seuls les niveaux de la première version sont versés. À corriger sur le challenge.",
+    message: `Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas (phrases, autre challenge ou lecture). ${effet} À corriger sur le challenge.`,
     cibleType: "challenge",
     cibleId: challengeId,
     niveau: "critique",
@@ -449,6 +455,24 @@ export async function finAttenteDeLaPersonne(
   return finDeLAttente(commandes, lue.jusquAu);
 }
 
+/**
+ * À « Améliorer pour tous » : les deux phrases se lisent ET désignent un seul challenge du mois, payé au plus
+ * tard le jour écrit. Sans aucune phrase : rien à vérifier.
+ */
+export async function phrasesPrimeCompriseValides(
+  reglement: string,
+  paliers: readonly Palier[],
+): Promise<boolean> {
+  const lue = lirePrimeComprise(reglement);
+  if (!estPrimeCompriseLue(lue)) return lue.etat === "aucune";
+  const mois = bornesDuMois(lue.mois);
+  return (
+    !!mois &&
+    !!rangsVisesPar(lue.seuilsVises, paliers) &&
+    (await challengeDuMois(mois, lue.jusquAu)) !== null
+  );
+}
+
 /** Les niveaux d'une personne aujourd'hui, et ce qui reste interdit. */
 export interface NiveauxLus {
   comprise: PrimeComprise;
@@ -456,7 +480,7 @@ export interface NiveauxLus {
   pourVerser: readonly Palier[];
   /** Ce à quoi un versement déjà fait se compare. */
   pourGarder: readonly Palier[];
-  /** Cette marche ne se verse pas aujourd'hui : attente, ou lecture illisible au-delà de la première version. */
+  /** Cette marche ne se verse pas aujourd'hui : attente, ou lecture illisible et rang visé (ou inconnu). */
   interdit: (marche: number | null | undefined) => boolean;
   /** Le niveau publié atteint par ce compte est-il interdit ? */
   interditPour: (nbJournees: number) => boolean;
@@ -465,16 +489,16 @@ export interface NiveauxLus {
 function niveaux(
   publies: readonly Palier[],
   comprise: PrimeComprise,
-  version1: readonly Palier[] | null,
+  surs: readonly Palier[] | null,
 ): NiveauxLus {
   const interdit = (marche: number | null | undefined): boolean => {
     if (marche === null || marche === undefined) return false;
     if (comprise.etat === "lue") return comprise.attente && comprise.rangsVises.includes(marche);
-    return comprise.etat === "illisible" && !version1?.some((p) => p.marche === marche);
+    return comprise.etat === "illisible" && !surs?.some((p) => p.marche === marche);
   };
   return {
     comprise,
-    ...niveauxDeLaPersonne(publies, comprise, version1),
+    ...niveauxDeLaPersonne(publies, comprise, surs),
     interdit,
     interditPour: (n) => interdit(palierAtteint(publies, n)?.marche),
   };
@@ -518,8 +542,15 @@ export async function lireNiveauxDeLaPersonne(o: {
     ...(o.ventes ? { ventes: o.ventes } : {}),
   });
   if (comprise.etat !== "illisible") return niveaux(o.publies, comprise, null);
-  await alerterPrimeCompriseIllisible(o.challenge.id, o.maintenant);
-  return niveaux(o.publies, comprise, await lirePaliersDeLaVersion(o.challenge.id, 1));
+  // Jamais un rang visé, quelle que soit la version qui l'a publié. Rangs visés inconnus : rien de plus.
+  const ecrits = seuilsVisesEcrits(o.challenge.reglement);
+  const vises = ecrits ? rangsVisesPar(ecrits, o.publies) : null;
+  await alerterPrimeCompriseIllisible(o.challenge.id, o.maintenant, vises ? ecrits : null);
+  return niveaux(
+    o.publies,
+    comprise,
+    vises ? o.publies.filter((p) => !vises.includes(p.marche)) : null,
+  );
 }
 
 /** La prime du mois ou l'attente ont-elles changé entre deux lectures ? */

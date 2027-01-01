@@ -98,16 +98,16 @@ export function rangsVisesPar(
  * Les niveaux d'UNE personne quand certains comprennent la prime d'un challenge du mois. `pourGarder` : ce
  * à quoi un versement déjà fait se compare ; `pourVerser` : ce qui peut se créer aujourd'hui. Les rangs
  * sont conservés, donc la liste peut avoir un trou : ne pas la repasser à `paliersLisibles`.
- * `publies` : les niveaux publiés, déjà lus et vérifiés.
+ * `publies` : les niveaux publiés, déjà lus et vérifiés. `niveauxSurs` : lecture illisible, les seuls niveaux
+ * encore versés (aucun rang visé) ; `null` ou vide : rien de plus que ce qui est déjà validé.
  */
 export function niveauxDeLaPersonne(
   publies: readonly Palier[],
   comprise: PrimeComprise,
-  niveauxVersion1: readonly Palier[] | null,
+  niveauxSurs: readonly Palier[] | null,
 ): { pourVerser: readonly Palier[]; pourGarder: readonly Palier[] } {
   if (comprise.etat === "sans_objet") return { pourVerser: publies, pourGarder: publies };
-  if (comprise.etat === "illisible")
-    return { pourVerser: niveauxVersion1 ?? [], pourGarder: publies };
+  if (comprise.etat === "illisible") return { pourVerser: niveauxSurs ?? [], pourGarder: publies };
   const vises = new Set(comprise.rangsVises);
   const gardes: Palier[] = [];
   for (const p of [...publies].sort((a, b) => a.marche - b.marche)) {

@@ -2328,7 +2328,7 @@ export async function constaterChallengesAvecEtat(
                   !!fiche?.effaceLe,
                   maintenant,
                 );
-                if (resteDu && personne && personne.comprise.etat !== "sans_objet")
+                if (resteDu && personne?.comprise.etat === "lue")
                   // Sans date : une seule fois par prime et par somme.
                   await alerteInterne({
                     jobId: `challenge-prime-comprise-reste-du-${p.id}-${resteDu}`,

@@ -801,6 +801,18 @@ const PHRASE_ATTENTE =
   /tant qu'une de vos journées facturées en ([a-zéû]+ \d{4}) attend son paiement, et jusqu'au (\d{1,2}(?:er)? [a-zéû]+ \d{4}) au plus tard/g;
 
 /**
+ * Les deux seuils visés, tels qu'écrits, même quand le reste ne se lit pas (mois, date, phrase de l'attente) :
+ * ils disent ce qu'il ne faut pas verser. `null` : aucun, ou des seuils qui se contredisent.
+ */
+export function seuilsVisesEcrits(reglement: string): number[] | null {
+  const lus = [...aPlat(reglement.normalize("NFC")).matchAll(PHRASE_NIVEAUX_COMPRIS)].map((m) =>
+    [Number(m[1]), Number(m[2])].sort((x, y) => x - y),
+  );
+  const [premier] = lus;
+  return premier && lus.every((s) => s.join() === premier.join()) ? premier : null;
+}
+
+/**
  * Les deux phrases qui disent que des niveaux comprennent la prime d'un challenge du mois. « aucune » : ni
  * l'une ni l'autre. « douteuse » : une seule, une répétée, deux mois différents ou une date illisible.
  * Que les seuils visés soient bien des niveaux se vérifie à part (`rangsVisesPar`).
