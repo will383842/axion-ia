@@ -438,7 +438,7 @@ Inventaire **un par un** des détails de la maquette du hub (et du contact). Cha
 ![Italique serif de couleur](apercus/d03.webp)
 
 - **Usage** : UN mot par titre. Couleurs : brique (ou framboise) sur clair ; corail, safran ou or clair sur sombre ; jaune clair `#ffd27a` sur aplat brique ; brique foncé sur safran ; blanc sur dégradé vedette.
-- **Maximum** : 1 mot par titre. Flyers et affiches : la dernière ligne du titre, entière (§ 13.11.2).
+- **Maximum** : 1 mot par titre. Flyers et affiches : la dernière ligne du titre, entière (§ 13.11.2). Au recto des flyers « problèmes » seulement, le rouge vif `#d0112b` sur une étiquette ivoire (§ 13.12).
 
 ```css
 .accent {
@@ -4348,7 +4348,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 **Images (v3.4)** — règles communes à toute image publiée (cartes, partage, articles, réseaux) :
 
 - **Format de travail 1200 × 675** (16:9) avec une **zone sûre 1200 × 630** au centre : tout ce qui compte (titre, logo) tient dans les 630 px de haut, pour que le recadrage en image de partage (OG) ne coupe rien.
-- **Aucun prix, aucun montant** dans une image : ils changent, l'image reste. Ils vivent dans le texte de la page. Un flyer qui porte un prix se publie en PDF ou en image seulement si ce prix est retiré.
+- **Aucun prix, aucun montant** dans une image : ils changent, l'image reste. Ils vivent dans le texte de la page.
 - **JPEG ou PNG, moins de 300 Ko** par fichier publié.
 - **Métadonnées de crédit** « Axion-IA.com » écrites dans le fichier (titulaire, crédit), à l'import par la banque d'images.
 - **`ImageObject` et texte alternatif soigné** : la page déclare l'image en données structurées (`ImageObject`), et le `alt` dit ce qu'on voit en une phrase (30 à 125 signes), sans « image de ».
@@ -4419,7 +4419,7 @@ Dix supports validés le 01/01/2027 : neuf flyers A5 recto verso et un dépliant
 | Affiche A4, A3        | 210 × 297, 297 × 420 mm   | + 3 mm de chaque côté | même dessin que le recto A5, agrandi 1,414 fois (A4) ou 2 fois (A3). Le fond perdu reste à 3 mm. **[À ESSAYER : aucune affiche de la famille n'est encore au format A4 ou A3]** |
 
 - Fond perdu : 3 mm sur les quatre côtés. Le bandeau, la scène et le pied vont jusqu'au bord du fond perdu.
-- **Zone sûre** : aucun texte à moins de 8 mm du bord coupé. Les très grandes lettres du sujet et du titre commencent à 7,5 mm, pour paraître alignées avec le reste. Dans le dépliant : 7 mm au moins.
+- **Zone sûre** : viser 8 mm du bord coupé pour les textes courants. Les très grandes lettres du sujet et du titre commencent à 7,5 mm, pour paraître alignées avec le reste. Minimums mesurés sur les fichiers validés : 6 mm pour les textes et les titres, 4,5 mm pour la ligne de pied (slogan court et ligne légale). Dans le dépliant : 7 mm et 6 mm. Hors de ces minimums : le petit onglet de rappel du sujet, en haut du verso des flyers « problèmes » (§ 13.12), est entre 1,7 et 2,1 mm du bord. Et quelques mots écrits dans un dessin descendent à 3 mm.
 - Fond de page : ivoire `#faf8f3`.
 
 #### 13.11.2 Le recto A5, de haut en bas
@@ -4462,7 +4462,7 @@ Une couleur ne sert qu'à un sujet, sur tous les supports de la famille. Elle re
 - **« Toutes nos offres »** : cinq segments égaux, toujours dans cet ordre : Journée IA, Audit, Mise en place, Automatisations, Formations. Au recto, une rangée en haut (4,5 mm visibles) et une en bas (7,5 mm) ; au verso, une seule en haut (4 mm visibles). Le sujet s'écrit sur le blanc, jamais sur les segments.
 - **« Loi sur l'IA »** : points `#ffd27a` à 30 % (16 % au verso), tous les 3 mm ; halo brique en haut à droite, halo vert en bas à gauche. Le contraste se mesure au pire point, motif compris.
 - **Orange brique** : la dernière ligne du titre est toujours brique, quel que soit le sujet. C'est elle qui garde la marque sur chaque recto.
-- **Nouveau sujet** : choisir une couleur de la charte encore libre. Elle doit s'écarter d'au moins 15 (ΔE 2000) de toutes celles du tableau : c'est l'écart du couple le plus proche aujourd'hui, Audit et Loi (15,9). Le bandeau, son texte et son mot d'accent atteignent 4,5:1. Ajouter la ligne ici **avant** de dessiner.
+- **Nouveau sujet** : choisir une couleur de la charte encore libre. Elle doit s'écarter d'au moins 15 (ΔE 2000) de toutes celles du tableau. Parmi les couleurs validées, un seul couple est sous ce seuil : les deux bandeaux clairs « Après votre Journée IA » (`#e6dcc4`) et « Toutes nos offres » (blanc), à 12,4. Ils se distinguent par autre chose que le fond : un filet or en bas pour le premier, cinq segments de couleur en haut et en bas pour le second. Le couple le plus proche ensuite est Audit et Loi (15,9). Le bandeau, son texte et son mot d'accent atteignent 4,5:1. Ajouter la ligne ici **avant** de dessiner.
 - **Aucun bleu. Aucun aplat noir uni** : l'encre porte toujours un motif ou des halos.
 
 #### 13.11.4 Le cachet
@@ -4562,7 +4562,7 @@ Même épreuve pour les versos.
 
 #### 13.11.12 Liste de contrôle
 
-- [ ] Page de 154 × 216 mm, fond perdu rempli sur les quatre côtés ; aucun texte à moins de 8 mm du bord coupé
+- [ ] Page de 154 × 216 mm, fond perdu rempli sur les quatre côtés ; aucun texte à moins de 6 mm du bord coupé, ligne de pied à 4,5 mm au moins (§ 13.11.1)
 - [ ] Bandeau de 30 mm au recto, 27 mm au verso, même couleur, sujet sur une ligne
 - [ ] Couleur propre à ce sujet, contrastes de 4,5:1 au moins au pire point
 - [ ] Titre compris en trois secondes ; dernière ligne en italique brique
@@ -4752,8 +4752,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.8     | 23/12/2026 | § 2 et exemple du bloc B2 : l’équipe d’Axion-IA.com suit le dossier ; plus de « un seul interlocuteur » (AU28).                                                                                                                                                                                                                                                                                                                |
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
-| 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table) ; exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10), 10, 13.5 et 13.10.                                                                                                                                                                                                                    |
-| 3.11    | 01/01/2027 | Grenat `#85111f` et rouge vif `#d0112b` réservés aux flyers « problèmes » (§ 5.2 bis, 5.4, 13.12) ; exceptions imprimées aux § 6, 8 (D14, D20) et 13.10 ; rien pour les challenges (§ 13.7).                                                                                                                                                                                                                                   |
+| 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10, 13.5 et 13.10 ; rien pour les challenges (§ 13.7).                                           |
 
 ---
 
