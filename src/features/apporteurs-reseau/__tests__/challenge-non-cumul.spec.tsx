@@ -28,7 +28,7 @@ import {
   AnnonceChallenge,
   EncartChallenge,
 } from "@/app/apporteur/dossier/[id]/[jeton]/challenge/EncartChallenge";
-import { PrimeDuMois } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/PrimeDuMois";
+import { ChallengeCourt } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/ChallengeCourt";
 import {
   AnnonceChallengeConsole,
   EncartChallengeConsole,
@@ -67,7 +67,7 @@ const contexte = { base: "/espace", console: false } as never;
 const rendus = (vue: VueEncartChallenge): Array<[string, React.ReactElement]> => [
   ["encart", <EncartChallenge key="e" vue={vue} id="a" jeton="b" />],
   ["annonce", <AnnonceChallenge key="a" vue={vue} id="a" jeton="b" />],
-  ["accueil V10", <PrimeDuMois key="p" vue={vue} contexte={contexte} />],
+  ["accueil V10", <ChallengeCourt key="p" vue={vue} contexte={contexte} />],
   ["encart console", <EncartChallengeConsole key="c" vue={vue} />],
   ["annonce console", <AnnonceChallengeConsole key="d" vue={vue} />],
   ["aperçu console", <EncartApercu key="x" vue={vue} />],
