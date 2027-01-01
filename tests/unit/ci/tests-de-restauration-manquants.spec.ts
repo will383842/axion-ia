@@ -596,7 +596,7 @@ esac
   });
   it.each([
     [
-      `\\nReceived exception from server (version 24.3.18):\\nCode: 516. DB::Exception: ${MARQUE}: (${ENTRE_PARENTHESES})\\n`,
+      `\\nReceived exception from server (version 24.12.1):\\nCode: 516. DB::Exception: ${MARQUE}: (${ENTRE_PARENTHESES})\\n`,
       "code ClickHouse 516 (AUTHENTICATION_FAILED)",
     ],
     // Un second « Code: » viendrait d'une donnée citée ; un nom non rendu par le serveur reste inconnu.
@@ -704,7 +704,10 @@ esac
     expect(r.resultat).toContain("motif=copie_incomplete");
   });
   it("même version de ClickHouse que Plausible en service", () => {
-    const compose = readFileSync(path.join(RACINE, "infra/plausible/docker-compose.yml"), "utf8");
+    const compose = readFileSync(
+      path.join(RACINE, "docker/monitoring/docker-compose.monitoring.yml"),
+      "utf8",
+    );
     const image = compose.match(/image: (clickhouse\/clickhouse-server:\S+)/)![1]!;
     expect(readFileSync(path.join(RACINE, "scripts", SCRIPT), "utf8")).toContain(image);
   });

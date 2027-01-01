@@ -28,8 +28,8 @@ source "${ICI}/restore-drill-lib.sh"
 for v in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET_NAME \
   BACKUP_ENCRYPTION_PASSPHRASE; do require_var "$v"; done
 
-# Même version que `infra/plausible/docker-compose.yml` (vérifié par un test).
-IMAGE="${DRILL_CH_IMAGE:-mirror.gcr.io/clickhouse/clickhouse-server:24.3-alpine}"
+# Même version que `docker/monitoring/docker-compose.monitoring.yml` (vérifié par un test).
+IMAGE="${DRILL_CH_IMAGE:-mirror.gcr.io/clickhouse/clickhouse-server:24.12-alpine}"
 BASE=plausible_events_db
 CONTENEUR="drill-clickhouse-$$"
 ECART_MAX_HEURES=72

@@ -87,6 +87,7 @@ import { ContratTravailPdf as ContratTravailPdfV2 } from "./contrat-travail.v2";
 import { ReleveConnexionPdf as ReleveConnexionPdfV2 } from "./releve-connexion.v2";
 import { AutorisationCaptationPdf as AutorisationCaptationPdfV1 } from "./autorisation-captation.v1";
 import { MandatOpcoPdf as MandatOpcoPdfV1 } from "./mandat-opco.v1";
+import { LettreMissionPdf as LettreMissionPdfV1 } from "./lettre-mission.v1";
 
 export type ComposantPiece = React.ComponentType<{ data: never; identite?: never }>;
 
@@ -203,6 +204,13 @@ export const GABARITS_ARCHIVES: Readonly<
     1: {
       fichier: "mandat-opco.v1.tsx",
       Composant: MandatOpcoPdfV1 as unknown as ComposantPiece,
+    },
+  },
+  // REFONTE-525 — 2 et 3 ne sont pas ici : versions arrêtées (`versions-arretees.ts`).
+  lettre_mission: {
+    1: {
+      fichier: "lettre-mission.v1.tsx",
+      Composant: LettreMissionPdfV1 as unknown as ComposantPiece,
     },
   },
   releve_connexion: {

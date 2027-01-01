@@ -14,7 +14,7 @@ import {
 } from "./lecture-tableau";
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
-import { estPhraseStricte } from "./phrase-stricte-tableau";
+import { estPhraseStricte, sansMarques } from "./phrase-stricte-tableau";
 
 /** Résultat attribué à quelqu'un : tout passé composé, ou « grâce à ». */
 export const ATTRIBUE =
@@ -188,14 +188,16 @@ function commenteLeTableau(
   k: number,
   editeurs: ReadonlyArray<string | null | undefined>,
 ): boolean {
-  const segment = segments[k] ?? "";
+  const segment = sansMarques(segments[k] ?? "");
   const paragraphe = /^\s*<p(?:\s[^>]*)?>[\s\S]*?<\/p>/i.exec(segment)?.[0];
   if (!hypotheses[k - 1] || paragraphe === undefined) return false;
   // Rien d'écrit entre la fin du tableau et ce paragraphe, ni après lui dans le même segment.
-  const avant = segments[k - 1] ?? "";
+  const avant = sansMarques(segments[k - 1] ?? "");
   const finDuTableau = avant.toLowerCase().lastIndexOf("</table>");
   if (finDuTableau < 0 || texteDe(avant.slice(finDuTableau)) !== "") return false;
   if (texteDe(segment.slice(paragraphe.length)) !== "") return false;
+  // Tout autre commentaire, autour du paragraphe ou dedans, reste du texte caché.
+  if (avant.slice(finDuTableau).includes("<!--") || segment.includes("<!--")) return false;
   let debut = k - 1;
   while (debut > 0 && hypotheses[debut - 1]) debut -= 1;
   const bloc = segments.slice(debut, k);
@@ -205,7 +207,14 @@ function commenteLeTableau(
   );
 }
 
-/** La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis. */
+/** « Chiffre d'affaires » qui nomme la LIGNE citée ; sa parenthèse finale reste contrôlée. */
+const LIGNE_CHIFFRE_D_AFFAIRES =
+  /(?<=(?<!\p{L})la ligne\s*[«"]\s*)chiffre d['’‘]affaires(?: annuel| mensuel|, première année|, années suivantes)?(?=\s*(?:\([^()«»"]*\)\s*)?[»"])/giu;
+
+/**
+ * La phrase stricte : mêmes gardes sur le paragraphe entier, sauf « indique », verbe permis, et
+ * « Chiffre d'affaires » en libellé de ligne cité, qui n'est pas un résultat annoncé.
+ */
 function phraseStricteAdmise(
   html: string,
   paragraphe: string,
@@ -221,7 +230,7 @@ function phraseStricteAdmise(
     !refuseLAdmission(garde, editeurs) &&
     !HORS_CALCUL.test(texte) &&
     !ATTRIBUE.test(texte) &&
-    !naturesSensibles(texte).some((n) => n !== "chiffre")
+    !naturesSensibles(texte.replace(LIGNE_CHIFFRE_D_AFFAIRES, "")).some((n) => n !== "chiffre")
   );
 }
 
