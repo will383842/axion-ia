@@ -21,9 +21,10 @@ import { primeTient } from "../challenge/avancement";
 import type { ChallengeVu } from "../challenge/lecture";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 import {
+  attenteDesNiveaux,
   conditionsPremiersPas,
-  ligneTotal,
-  ligneVente,
+  ligneNiveau,
+  totalDesNiveaux,
   periodeDeLaPersonne,
   TEXTES_CHALLENGE_V10 as C,
 } from "../textes-v10/challenge";
@@ -68,8 +69,15 @@ export function ChallengeCourt({
   const aPortee = !fini && ligne?.prime?.etat !== "non_retenue";
   const dernier = aPortee ? lignes.at(-1) : undefined;
   const ventes = lignes
-    .map((l, i) => ({ ...l, cochee: premiersPas && cochees.has(i + 1) }))
+    .map((l, i) => ({ ...l, marche: i + 1, cochee: premiersPas && cochees.has(i + 1) }))
     .filter((l) => aPortee || l.cochee);
+  // Prime du mois comprise : ce que chaque niveau vaut pour cette personne.
+  const comprise = ligne?.primeComprise;
+  const marcheDe = new Map((ligne?.marches ?? []).map((m) => [m.marche, m]));
+  const attente = attenteDesNiveaux(comprise);
+  const totalNiveaux = dernier
+    ? totalDesNiveaux(vue.produit, dernier, marcheDe.get(lignes.length), comprise)
+    : null;
   const etat = !c
     ? null
     : c.arreteLe
@@ -129,11 +137,12 @@ export function ChallengeCourt({
                     <span className="sr-only">{C.niveauAtteint} : </span>
                   </span>
                 ) : null}
-                {ligneVente(vue.produit, l)}
+                {ligneNiveau(vue.produit, l, marcheDe.get(l.marche), comprise)}
               </li>
             ))}
           </ul>
-          {dernier ? <p className="font-extrabold">{ligneTotal(vue.produit, dernier)}</p> : null}
+          {attente ? <p>{attente}</p> : null}
+          {totalNiveaux ? <p className="font-extrabold">{totalNiveaux}</p> : null}
         </>
       ) : !publiee ? null : niveaux ? (
         <ul className="grid gap-1 font-bold">

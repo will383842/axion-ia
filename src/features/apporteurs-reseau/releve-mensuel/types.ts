@@ -61,6 +61,9 @@ export interface PrimeExpliquee {
   readonly dejaCompteCents: number | null;
   /** La ligne est l'avoir qui rend cette somme. */
   readonly avoir?: boolean;
+  /** La prime d'un challenge du mois comprise dans ce palier, et son mois (« mars 2031 »). */
+  readonly compriseCents?: number;
+  readonly compriseMois?: string;
 }
 
 // ── Entrées (lignes DÉJÀ lues en base ; ce module n'accède à aucune base) ────────────────────
