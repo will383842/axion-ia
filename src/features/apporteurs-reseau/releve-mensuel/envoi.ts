@@ -21,7 +21,7 @@ import { envoyer } from "../envois";
 import { euros } from "../regles";
 import { signalerErreurReseau } from "../signaler";
 import { calculerReleve, totauxDenormalises } from "./calcul";
-import { empreinteControle } from "./empreinte";
+import { memesDonnees } from "./comparaison";
 import { lireEntreeReleve } from "./lecture";
 import { exigerPeriodeClose } from "./periode";
 import { anomaliesDeCompletude } from "./preparation";
@@ -158,7 +158,7 @@ async function envoyerUnSansGarde(
     const stocke = ligne.contenu as ContenuReleveV1;
     const entree = await lireEntreeReleve(ligne.apporteurId, ligne.periode, maintenant);
     const { contenu: frais } = calculerReleve(entree);
-    if (empreinteControle(frais) !== empreinteControle(stocke)) {
+    if (!memesDonnees(entree, frais, stocke)) {
       return bloquer(ligne, `${PREFIXE_ERREUR_DONNEES_MODIFIEES} depuis la vérification`);
     }
   } catch (err) {
