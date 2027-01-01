@@ -92,6 +92,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: { in: semes } } });
     await prisma.emailOpposition.deleteMany({});
     await prisma.emailLog.deleteMany({ where: { entityId: { in: semes } } });
+    await prisma.apporteurConnexion.deleteMany({ where: { apporteurId: { in: semes } } });
     await prisma.apporteurReseauRetrait.deleteMany({ where: { apporteurId: { in: semes } } });
     await prisma.submission.deleteMany({ where: { companyName: "essai-etapes" } });
     await prisma.apporteurReseau.deleteMany({
@@ -163,6 +164,19 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     return { id, email };
   }
 
+  /** Un envoi déjà tenté avant la garde « sans empreinte » : la photo continue pour lui. */
+  const dejaTente = (id: string) =>
+    prisma.crmReseauSynchro.upsert({
+      where: { apporteurId: id },
+      create: { apporteurId: id, dernierEssaiLe: new Date("2026-12-03T10:00:00Z") },
+      update: {
+        empreinte: null,
+        acquitteLe: null,
+        emisLe: null,
+        dernierEssaiLe: new Date("2026-12-03T10:00:00Z"),
+      },
+    });
+
   const de = (id: string) =>
     envoyes.filter((c) => c["reference_externe"] === `site:apporteur:${id}`);
 
@@ -193,7 +207,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
       },
     ]) {
       reglages(x);
-      await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: c.id } });
+      await dejaTente(c.id);
       await passage();
       expect(JSON.stringify(de(c.id)[0])).toBe(attendu(de(c.id)[0]!["emis_le"]));
       expect(de(p.id)).toEqual([]);
@@ -383,6 +397,7 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     const c = await semer({ contrat: "contresigne" });
     const jamais = await semer({ contrat: "contresigne" });
     reglages({ CRM_SYNC_RESEAU_ETAPES_ENABLED: "false" });
+    await dejaTente(c.id);
     await passage();
     expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
     await prisma.crmReseauSynchro.deleteMany({ where: { apporteurId: jamais.id } });
@@ -508,6 +523,128 @@ describe.skipIf(!jetable)("réseau apporteurs : étapes des contrats sur Postgre
     const ligne = { apporteurId: c.id, emisLe: new Date(signe.getTime() - 1) };
     expect(await connusActifs([ligne])).toEqual([]);
     expect(await connusActifs([{ ...ligne, emisLe: signe }])).toHaveLength(1);
+  });
+
+  describe("informée par une visite de son espace (journal des visites)", () => {
+    const DEPUIS = "2026-12-15T00:00:00+01:00";
+    const APRES = new Date("2026-12-20T09:00:00Z");
+
+    /** Contresigné, signé AVANT la date de publication, sans aucun formulaire. */
+    const ancien = async () => {
+      reglages({ CRM_RESEAU_INFORMES_DEPUIS: DEPUIS });
+      return semer({ contrat: "contresigne", informe: false });
+    };
+    const visite = (apporteurId: string, x: Record<string, unknown> = {}) =>
+      prisma.apporteurConnexion.create({
+        data: {
+          apporteurId,
+          evenement: "ouverture",
+          debutAt: APRES,
+          finAt: APRES,
+          appareil: "telephone",
+          automatique: false,
+          ...x,
+        },
+      });
+
+    it("jamais revenu : non informé, rien ne part", async () => {
+      const a = await ancien();
+      await passage();
+      expect(de(a.id)).toEqual([]);
+    });
+
+    it("a ouvert son espace après la date : informé, part AVEC son empreinte", async () => {
+      const a = await ancien();
+      const autre = await semer({ contrat: "contresigne", informe: false });
+      await visite(a.id);
+      await passage();
+      expect(de(a.id)[0]).toMatchObject({ etape: "actif", empreintes: [sha(a.email)] });
+      // La visite de l'un n'informe pas l'autre.
+      expect(de(autre.id)).toEqual([]);
+    });
+
+    it.each([
+      ["visite avant la date", { debutAt: new Date("2026-12-10T09:00:00Z") }],
+      ["robot ou aperçu de lien", { automatique: true }],
+      ["appareil non reconnu", { appareil: "inconnu" }],
+      ["détail retiré (allègement)", { appareil: null }],
+      ["espace fermé", { evenement: "echec_espace_ferme" }],
+      ["ancien lien", { evenement: "echec_ancien_lien" }],
+      ["lien incorrect", { evenement: "echec_lien_invalide" }],
+      ["lien expiré", { evenement: "echec_lien_expire" }],
+      ["simple demande de lien", { evenement: "lien_demande" }],
+      ["lien redemandé", { evenement: "lien_renouvele" }],
+      ["déconnexion", { evenement: "deconnexion" }],
+    ])("%s : non informé", async (_cas, x) => {
+      const a = await ancien();
+      await visite(a.id, x);
+      await passage();
+      expect(de(a.id)).toEqual([]);
+    });
+
+    it("dossier d'essai, opposé hors contrat, effacé : la visite n'y change rien", async () => {
+      const essai = await ancien();
+      const opposee = await semer({ contrat: "signe", informe: false });
+      const effacee = await semer({ contrat: "contresigne", informe: false });
+      await prisma.apporteurReseau.update({
+        where: { id: opposee.id },
+        data: { signeParApporteurAt: new Date("2026-12-01T10:00:00Z") },
+      });
+      const { NOTE_ESSAI } = await import("@/features/apporteurs-reseau/dossier-essai");
+      await prisma.apporteurReseau.update({
+        where: { id: essai.id },
+        data: { noteInterne: NOTE_ESSAI },
+      });
+      await opposer(opposee.email);
+      await marquerEffacement(effacee.email);
+      for (const x of [essai, opposee, effacee]) await visite(x.id);
+      await passage();
+      for (const x of [essai, opposee, effacee]) expect(de(x.id)).toEqual([]);
+    });
+
+    it("journal illisible : rien ne part", async () => {
+      const a = await ancien();
+      await visite(a.id);
+      const renommer = (de_: string, vers: string) =>
+        prisma.$executeRawUnsafe(`ALTER TABLE ${de_} RENAME TO ${vers}`);
+      await renommer("apporteur_connexions", "apporteur_connexions_illisible");
+      let bilan;
+      try {
+        bilan = await passage();
+      } finally {
+        await renommer("apporteur_connexions_illisible", "apporteur_connexions");
+      }
+      expect(envoyes).toEqual([]);
+      expect(bilan.arret).toBe("table_absente");
+    });
+  });
+
+  describe("jamais tenté : pas de photo sans empreinte", () => {
+    const SEULE = {
+      CRM_SYNC_RESEAU_ETAPES_ENABLED: "false",
+      CRM_SYNC_RESEAU_EMPREINTES_ENABLED: "false",
+    };
+
+    it("synchro seule : aucun envoi, compté sans alerte ; puis étapes : part avec empreinte", async () => {
+      const c = await semer({ contrat: "contresigne" });
+      reglages(SEULE);
+      const bilan = await passage();
+      expect(de(c.id)).toEqual([]);
+      expect(bilan.sans_empreinte).toBeGreaterThanOrEqual(1);
+      expect(await prisma.crmReseauSynchro.findUnique({ where: { apporteurId: c.id } })).toBeNull();
+      reglages();
+      expect((await passage()).sans_empreinte).toBe(0);
+      expect(de(c.id)[0]).toMatchObject({ etape: "actif", empreintes: [sha(c.email)] });
+    });
+
+    it("déjà tenté : la photo continue, inchangée", async () => {
+      const c = await semer({ contrat: "contresigne" });
+      await dejaTente(c.id);
+      reglages(SEULE);
+      await passage();
+      expect(de(c.id)[0]).toMatchObject({ statut: "actif" });
+      expect(de(c.id)[0]).not.toHaveProperty("empreintes");
+    });
   });
 
   it("le journal ne contient ni nom ni empreinte", async () => {

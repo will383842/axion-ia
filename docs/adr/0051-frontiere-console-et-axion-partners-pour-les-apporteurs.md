@@ -159,6 +159,22 @@ sous **contrat en cours**, la fiche d'une personne opposée part (le contrat con
 lire la mention publiée dans la politique de confidentialité. Même règle pour le nom et
 l'empreinte de tous. Les autres restent dans la console, comptées.
 
+**Qui est réputé informé** (à partir de `CRM_RESEAU_INFORMES_DEPUIS`) : la personne qui a signé son
+contrat, rempli un formulaire du réseau, ou **ouvert une page de son espace**. Une ligne
+d'information est posée sur toute page de l'espace dont l'ouverture est notée au journal des visites
+(`apporteur_connexions`), et « Mon compte » la reprend. Le journal ne dit pas quelle page a été
+vue : retirer la ligne d'une page retirerait la preuve. Ne comptent jamais : la vue « en tant que »
+(rien n'est écrit), une ouverture qui semble automatique, un appareil non reconnu (dont le détail
+retiré après 12 mois), une tentative refusée, une demande de lien, une déconnexion. Journal
+illisible : rien ne part. Limites : le journal ne distingue pas qui tient le lien, et un robot qui se
+présente comme un navigateur n'est pas reconnu. La date doit être **postérieure à la mise en ligne
+de la ligne d'information** : une visite plus ancienne ne l'a pas montrée.
+
+**Jamais de première photo sans empreinte.** Réseau allumé sans les étapes, un apporteur **jamais
+tenté** ne part pas par la photo à six clés (le CRM suspendrait toute sa prospection) : il attend les
+étapes, compté `sans_empreinte` au bilan du passage, sans alerte. Un apporteur déjà tenté continue
+comme avant. Les envois réservés aux apporteurs connus actifs l'attendent aussi.
+
 **Les candidatures à un emploi ne sont pas concernées** : l'ADR 0047 est inchangé. Une fiche
 apporteur créée par nous depuis une candidature à une offre d'emploi ne part pas tant que la
 personne n'a pas elle-même réservé un échange ou ouvert un dossier.

@@ -18,6 +18,10 @@
  * ÉTAPES (ADR 0051 § m, éteint par défaut, commandé par les empreintes) : contrat envoyé, contrat
  * signé, et l'étape des contresignés (`reseau-avant-contrat.ts`). Éteint : rien ne change.
  *
+ * SANS EMPREINTE : un apporteur JAMAIS tenté ne part pas par la photo (le CRM suspend toute sa
+ * prospection quand un apporteur arrive sans empreinte d'adresse) ; il attend les étapes, compté
+ * dans `sans_empreinte`, sans alerte.
+ *
  * PROSPECTS (réglage à part) : le premier message d'un apporteur qui avait une fiche candidat
  * porte `remplace_ref` (`reseau-remplacement.ts`). La fiche candidat part par `reseau-candidat.ts`.
  *
@@ -83,6 +87,11 @@ export interface BilanReseau {
   anomalies: number;
   /** Code de l'arrêt du passage (panne de canal), ou `null`. */
   arret: string | null;
+}
+
+export interface BilanReseauApporteurs extends BilanReseau {
+  /** Jamais tentés, retenus : la photo ne porte aucune empreinte d'adresse. Aucune alerte. */
+  sans_empreinte: number;
 }
 
 interface Suivi {
@@ -363,10 +372,11 @@ export async function preparer(
    * pas dû (le bilan le range). Ne lit que, n'écrit rien.
    */
   aBlanc = false,
-): Promise<{ file: AEnvoyer[]; anomalies: number }> {
+): Promise<{ file: AEnvoyer[]; anomalies: number; sansEmpreinte: number }> {
   const file: AEnvoyer[] = [];
   const candidats = new Set<string>();
   let anomalies = 0;
+  let sansEmpreinte = 0;
 
   const ajouter = (
     ligne: LigneApporteur,
@@ -385,6 +395,11 @@ export async function preparer(
     }
     // Identité illisible : ce peut être un essai, on n'annonce jamais « actif ».
     if (illisible && resultat.photo.statut === "actif") return;
+    // Jamais tenté : il attend les étapes, seules porteuses de l'empreinte (ADR 0051 § m).
+    if (!dejaTente(suivi)) {
+      sansEmpreinte += 1;
+      return;
+    }
     const { photo } = resultat;
     const item: AEnvoyer = {
       id: ligne.id,
@@ -531,7 +546,7 @@ export async function preparer(
     }
   }
 
-  return { file: file.sort(ordre), anomalies };
+  return { file: file.sort(ordre), anomalies, sansEmpreinte };
 }
 
 /** Une alerte par NATURE (et par jour) : une anomalie permanente ne masque pas les autres. */
@@ -549,14 +564,15 @@ async function alerterAVerifier(
   }
 }
 
-export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanReseau> {
-  const bilan: BilanReseau = {
+export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanReseauApporteurs> {
+  const bilan: BilanReseauApporteurs = {
     envoyes: 0,
     acquittes: 0,
     ignores: 0,
     refus: 0,
     anomalies: 0,
     arret: null,
+    sans_empreinte: 0,
   };
   if (!isCrmSyncReseauEnabled()) return bilan;
 
@@ -572,8 +588,9 @@ export async function balayerReseauApporteurs(maintenant: Date): Promise<BilanRe
     }
 
     // `emis_le` vient de `maintenant`, pris par l'appelant AVANT la lecture : il date l'état lu.
-    const { file, anomalies } = await preparer(maintenant, config.secret);
+    const { file, anomalies, sansEmpreinte } = await preparer(maintenant, config.secret);
     bilan.anomalies = anomalies;
+    bilan.sans_empreinte = sansEmpreinte;
 
     // Prospects allumés : le premier message d'un apporteur remplace sa fiche candidat. Lecture
     // en échec : aucun apporteur concerné (jamais accusé) ne part, sinon la personne serait double.

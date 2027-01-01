@@ -297,6 +297,24 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(FR()).toMatch(/ni vendues ni cédées/);
   });
 
+  it("🔴 annonce l'envoi du contrat d'apporteur au CRM, parmi les destinataires (phrase acceptée)", () => {
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    const phrase =
+      "Dès que nous vous envoyons un contrat d'apporteur, notre logiciel interne de gestion de la relation client (CRM) reçoit l'état et les dates de ce contrat, le type de votre activité (particulier ou société) et un code calculé à partir de votre adresse e-mail, jamais l'adresse elle-même. Cela sert à suivre votre contrat et à ne jamais vous démarcher.";
+    const anglais =
+      "As soon as we send you a business introducer contract, our internal customer relationship management software (CRM) receives the status and dates of that contract, your type of activity (private individual or company) and a code calculated from your email address, never the address itself. This is used to follow your contract and never to canvass you.";
+    expect(fr).toContain(phrase);
+    expect(en).toContain(anglais);
+    for (const [texte, debut, fin, ajout] of [
+      [fr, "Destinataires : ", "Vos données ne sont ni vendues", phrase],
+      [en, "Recipients: ", "Your data is neither sold", anglais],
+    ] as const) {
+      expect(texte.indexOf(ajout)).toBeGreaterThan(texte.indexOf(debut));
+      expect(texte.indexOf(ajout)).toBeLessThan(texte.indexOf(fin));
+    }
+  });
+
   it("vouvoie : aucun tutoiement dans une page légale", () => {
     const texte = ` ${FR() ?? ""} `;
     expect(texte).not.toMatch(/[\s(«'’](tu|ta|ton|tes|te|toi)[\s,.;:)»]/i);

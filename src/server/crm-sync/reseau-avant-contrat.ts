@@ -4,6 +4,8 @@
  * tunnel apporteur ; appelé par le seul émetteur (`reseau-apporteur.ts`), à la préparation puis
  * JUSTE AVANT chaque envoi. Une lecture en échec LÈVE : rien ne part.
  *
+ * - « Informé » : contrat signé par lui, formulaire rempli, ou page de son espace ouverte (journal
+ *   des visites), à partir de la date de publication de la mention.
  * - Jamais envoyé : part seulement « contrat envoyé » ou « contrat signé » (le contresigné, lui,
  *   toujours), informé, non opposé (hors contrat en cours), pas un essai, avec une adresse.
  * - Opposé sous contrat en cours : la fiche part, jamais avec son nom.
@@ -119,6 +121,23 @@ async function informes(
     if (f.signeParApporteurAt && f.signeParApporteurAt >= depuis) resultat.add(f.id);
     return !resultat.has(f.id);
   });
+  if (restants.length === 0) return resultat;
+  // Son espace ouvert : chaque page dont l'ouverture est notée montre l'information (layout de
+  // l'espace). Le journal n'écrit rien pour la vue console ; échecs, demandes de lien et
+  // déconnexions sont d'autres événements. Strict : robot, aperçu de lien ou appareil non reconnu
+  // (dont le détail retiré après 12 mois) ne comptent pas.
+  const visites = await prisma.apporteurConnexion.findMany({
+    where: {
+      apporteurId: { in: restants.map((f) => f.id) },
+      evenement: "ouverture",
+      automatique: false,
+      appareil: { in: ["telephone", "tablette", "ordinateur"] },
+      debutAt: { gte: depuis },
+    },
+    select: { apporteurId: true },
+    distinct: ["apporteurId"],
+  });
+  for (const v of visites) resultat.add(v.apporteurId);
   const hashs = restants.flatMap((f) => adresses.get(f.id) ?? []);
   if (hashs.length === 0) return resultat;
   const formulaires = await prisma.submission.findMany({

@@ -157,8 +157,24 @@ const corpsEnvoyes = () =>
 const suivi = (n: number) => h.etat.suivis.find((s) => s["apporteurId"] === id(n))!;
 const alertes = () => h.alerte.mock.calls.map(([a]) => a as { kind: string; detail?: string });
 
+/**
+ * Depuis la garde « sans empreinte » (ADR 0051 § m), la photo à six clés ne vaut plus que pour un
+ * apporteur DÉJÀ TENTÉ : au premier passage, chaque apporteur semé est tenu pour tel. Un essai sur
+ * un « jamais tenté » appelle `jamaisTentes()`.
+ */
+let semerTentatives = true;
+const jamaisTentes = () => {
+  semerTentatives = false;
+};
+
 /** Un passage à l'instant `decalage` après T0, horloge comprise. */
 function passage(decalage = 0) {
+  if (semerTentatives) {
+    semerTentatives = false;
+    for (const a of h.etat.apporteurs)
+      if (!h.etat.suivis.some((s) => s["apporteurId"] === a["id"]))
+        h.etat.suivis.push({ apporteurId: a["id"], version: 0, dernierEssaiLe: new Date(0) });
+  }
   const maintenant = new Date(T0.getTime() + decalage);
   vi.setSystemTime(maintenant);
   return balayerReseauApporteurs(maintenant);
@@ -167,6 +183,7 @@ function passage(decalage = 0) {
 let journaux: ReturnType<typeof vi.spyOn>[];
 
 beforeEach(() => {
+  semerTentatives = true;
   vi.useFakeTimers({ toFake: ["Date"] });
   h.etat.apporteurs = [apporteur(1)];
   h.etat.resiliations = [];
@@ -674,6 +691,7 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
   const dejaTente = () => [{ apporteurId: id(1), version: 0, dernierEssaiLe: T0 }];
 
   it("marqué et jamais tenté : zéro appel", async () => {
+    jamaisTentes();
     h.etat.oppositions = [marque(empreinte(1))];
     await passage();
     await passage(HEURE);
@@ -689,6 +707,7 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
   });
 
   it("résilié, marqué et jamais tenté : zéro appel", async () => {
+    jamaisTentes();
     resilier();
     h.etat.oppositions = [marque(empreinte(1))];
     await passage(HEURE);
@@ -722,6 +741,8 @@ describe("demande d'effacement : l'apporteur est suspendu au CRM", () => {
   it("un « suspendu » passe avant un jamais essayé", async () => {
     await passage();
     h.etat.apporteurs.push(apporteur(2));
+    // Connu du CRM (donc « déjà tenté »), sans date d'essai : il passe après un « suspendu ».
+    h.etat.suivis.push({ apporteurId: id(2), version: 0, acquitteLe: new Date(0) });
     h.etat.oppositions = [marque(empreinte(1))];
     await passage(HEURE);
     expect(
@@ -833,6 +854,9 @@ describe("dossiers d'essai : jamais envoyés au CRM", () => {
     ["SIREN de la Société", { siren: "108018631" }],
     ["nom ESSAI et adresse +essai@", { nom: "ESSAI", email: "a+essai@exemple.invalid" }],
   ])("%s : aucun envoi, aucun suivi créé", async (_cas, x) => {
+    jamaisTentes();
+    // Le témoin (2) a déjà été tenté : il part toujours.
+    h.etat.suivis = [{ apporteurId: id(2), version: 0, dernierEssaiLe: new Date(0) }];
     h.etat.apporteurs = [apporteur(1, x), apporteur(2)];
     await passage();
     expect(corpsEnvoyes().map((c) => c["reference_externe"])).toEqual([`site:apporteur:${id(2)}`]);
@@ -857,7 +881,8 @@ describe("dossiers d'essai : jamais envoyés au CRM", () => {
     const bilan = await passage();
     expect(bilan.envoyes).toBe(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(h.etat.suivis.map((s) => s["apporteurId"])).toEqual([id(1)]);
+    // (2) n'a pas été essayé à ce passage : sa tentative d'avant est intacte.
+    expect(suivi(2)["dernierEssaiLe"]).toEqual(new Date(0));
   });
 
   it("caractère d'essai illisible (lecture en échec) : rien ne part", async () => {
@@ -926,6 +951,7 @@ describe("dossier illisible : le retrait de droit part, jamais « actif »", () 
     h.etat.apporteurs = [apporteur(1), apporteur(2)];
     h.etat.suivis = [];
     h.etat.oppositions = [];
+    semerTentatives = true;
     await passage(2 * HEURE);
     h.etat.oppositions = [marque(empreinte(1)), marque(empreinte(2))];
     fetchMock.mockClear().mockImplementationOnce(async () => {
@@ -937,6 +963,7 @@ describe("dossier illisible : le retrait de droit part, jamais « actif »", () 
   });
 
   it("jamais tenté : rien ne part, même résilié", async () => {
+    jamaisTentes();
     abimer();
     resilier();
     await passage();
@@ -967,5 +994,27 @@ describe("dossier d'essai déjà tenté, sans accusé : retiré", () => {
     h.etat.apporteurs[0]!["statut"] = "refuse";
     await passage(HEURE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("jamais tenté : pas de photo sans empreinte d'adresse (ADR 0051 § m)", () => {
+  it("synchro seule : aucun envoi, aucun suivi, compté sans alerte", async () => {
+    jamaisTentes();
+    for (const decalage of [0, HEURE]) {
+      expect(await passage(decalage)).toMatchObject({ envoyes: 0, sans_empreinte: 1 });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(h.etat.suivis).toEqual([]);
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+
+  it("une anomalie reste signalée, même jamais tenté", async () => {
+    jamaisTentes();
+    h.etat.apporteurs = [apporteur(1, { statutJuridique: null })];
+    expect(await passage()).toMatchObject({ anomalies: 1, sans_empreinte: 0, envoyes: 0 });
+  });
+
+  it("déjà tenté sans accusé : la photo continue", async () => {
+    expect(await passage()).toMatchObject({ envoyes: 1, sans_empreinte: 0 });
   });
 });
