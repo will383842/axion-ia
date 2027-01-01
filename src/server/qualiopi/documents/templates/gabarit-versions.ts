@@ -240,21 +240,25 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
   /* v3 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v2 archivée. */
   releve_connexion: 3,
   /*
-    v1 — texte historique (six pages), toujours émis par défaut : lettre de
-    session interrupteur `formateurs.lettre_v2` coupé, organisme sous-traitant,
-    lettre-cadre des coachings et audits.
+    v1 — texte historique (six pages) : lettre de session interrupteur
+    `formateurs.lettre_v2` coupé, organisme sous-traitant, lettre-cadre des
+    coachings et audits. Ces émissions se font désormais en v4 (même texte).
     v2 — 10/10/2026, lot S5 : lettre d'une page, texte ARRÊTÉ par Will. Elle
     n'est PAS la version par défaut : elle vit dans `VERSIONS_ARRETEES`
     (`versions-arretees.ts`), à côté du contrat-cadre v3, et n'est émise que
-    sur demande explicite du générateur v2. Le jour où elle devient la version
-    par défaut, elle passe ici et la v1 part dans `archives/`.
+    sur demande explicite du générateur v2. Le jour où la lettre d'une page
+    devient la version par défaut, son numéro passe ici (le prochain : 5) et la
+    lettre longue part dans `archives/`.
     v3 — 14/10/2026, étape 3 du C4 : section 4 (paiement à 30 jours une fois les
     feuilles contresignées et, pour le dernier mois, le bilan remis ; attestation URSSAF
     au seuil). Arrêtée elle aussi ; la v2 est figée dans `archives/lettre-mission-v2.v2.tsx`.
     Même chemin pour le contrat-cadre : v4 arrêtée le 14/10/2026 (art. 18.2), v3 figée
     dans `archives/contrat-cadre.v3.tsx`.
+    v4 — 01/01/2027, REFONTE-525 : la lettre émise par défaut (ex-v1) passe au dessin accepté
+    (charte v3), mêmes mots ; v1 archivée (`archives/lettre-mission.v1.tsx`). Le numéro saute à 4
+    parce que 2 et 3 sont ceux de la lettre d'une page (versions arrêtées).
   */
-  lettre_mission: 1,
+  lettre_mission: 4,
   /* v2 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v1 archivée. */
   mandat_opco: 2,
   /*

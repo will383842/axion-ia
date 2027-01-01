@@ -35,6 +35,9 @@ import {
   type AppelModele,
   type CompteurCout,
   type Correction,
+  texteAffiche,
+  liensVisibles,
+  otees,
 } from "./commun";
 import {
   BALISES_NON_EQUILIBREES,
@@ -76,6 +79,8 @@ export interface EntreeRedaction {
   readonly structure: StructureBrief;
   readonly faits: ReadonlyArray<FaitSource>;
   readonly maintenant: Date;
+  /** Titre commandé par le plan : le brief le réécrit, le rédacteur le voit tel quel. */
+  readonly titreCommande?: string;
   /** Voie dépôt : `planHn` vient des H2 de l'article, pas d'un stratège. */
   readonly planReconstruit?: boolean;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
@@ -145,7 +150,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou norme : texte officiel (dossier ou reperes-droit), jamais un cabinet seul ; sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
   "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise ; un tableau « qui fait quoi » donne les mêmes acteurs et les mêmes tâches que le texte.",
-  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste sous le tableau, un paragraphe d'UNE seule phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Recopie mot pour mot ce modèle, rien après : « Dans cet exemple, la ligne « LIGNE » donne MONTANT dans la colonne « COLONNE », contre MONTANT dans la colonne « COLONNE ». » (la partie « , contre … » est facultative) ; LIGNE et COLONNE sont des libellés du tableau recopiés en entier, MONTANT la cellule à leur croisement. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
+  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus pour ce qu'il faut produire ou acheter, au-dessous pour ce qu'on gagne ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste sous le tableau, un paragraphe d'UNE seule phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Recopie mot pour mot ce modèle, rien après : « Dans cet exemple, la ligne « LIGNE » donne MONTANT dans la colonne « COLONNE », contre MONTANT dans la colonne « COLONNE ». » (la partie « , contre … » est facultative) ; LIGNE et COLONNE sont des libellés du tableau recopiés en entier, MONTANT la cellule à leur croisement. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
   "Si le titre porte un lieu, nomme-le dans l'introduction et dis en une phrase concrète ce que cela change pour le lecteur (type d'entreprises, métier dominant), sans chiffre ni fait inventé, jamais « comme ailleurs ».",
   "Ne coupe pas la fin d'une phrase de source qui en limite la portée, et ne tire d'une source ni obligation, ni « suffit », ni « donc » qu'elle ne dit pas.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
@@ -189,8 +194,7 @@ const sortieReecritureSchema = z
 // ── Utilitaires HTML (lecture seule, sans interprétation du DOM) ───────────
 
 export const sansBalises = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, " ")
+  otees(html)
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -246,6 +250,8 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
     contexte: string = texte,
     admis?: ReadonlySet<string>,
     calcules?: ReadonlySet<string>,
+    /** Hors bloc seulement : adresses des liens du texte, dont le contexte est le texte AFFICHÉ. */
+    liens: ReadonlyArray<string> = [],
   ) => {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
@@ -275,7 +281,9 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
       const cite =
         html === null
           ? proprietaires.some(
-              (f) => f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase()),
+              (f) =>
+                liens.includes(f.url) ||
+                (f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase())),
             )
           : proprietaires.some((f) => html.includes(f.url));
       if (!cite) {
@@ -354,7 +362,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   sections.forEach((s, i) => signalerCoupe(raisonSectionCoupee(s), i));
 
   // Réponse directe.
-  const motsDirect = compterMotsContenu(a.directAnswer);
+  const motsDirect = compterMotsContenu(texteAffiche(a.directAnswer));
   if (motsDirect < 40 || motsDirect > 60) {
     pb.push({
       section: "directAnswer",
@@ -406,8 +414,21 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
     for (const d of controlerChiffres(texte, html, texte, admis, calcules))
       pb.push({ section, ...d });
   };
-  verifierSegment(a.directAnswer, null, "directAnswer");
-  for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
+  // Réponse directe et FAQ : le texte affiché est lu, les liens sont passés à part.
+  const verifierHorsBloc = (brut: string, section: "directAnswer" | "faq") => {
+    const texte = texteAffiche(brut);
+    for (const d of controlerChiffres(
+      texte,
+      null,
+      texte,
+      undefined,
+      undefined,
+      liensVisibles(brut),
+    ))
+      pb.push({ section, ...d });
+  };
+  verifierHorsBloc(a.directAnswer, "directAnswer");
+  for (const f of a.faq) verifierHorsBloc(`${f.question} ${f.answer}`, "faq");
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
@@ -435,7 +456,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {
-    const n = compterMotsContenu(f.answer);
+    const n = compterMotsContenu(texteAffiche(f.answer));
     if (n < 25 || n > 200)
       pb.push({
         section: "faq",
@@ -528,11 +549,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       });
     }
   });
-  controlerForme(a.directAnswer, a.directAnswer, "directAnswer");
+  controlerForme(a.directAnswer, texteAffiche(a.directAnswer), "directAnswer");
   controlerForme(avant, sansBalises(avant), "global");
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
-  for (const f of a.faq)
-    controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  for (const f of a.faq) {
+    const brut = `${f.question} ${f.answer}`;
+    controlerForme(brut, texteAffiche(brut), "faq");
+  }
   // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
   const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
   if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
@@ -547,7 +570,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   const total =
     motsDirect +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0);
+    compterMotsContenu(texteAffiche(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")));
   const { min, max } = e.structure.fourchetteMots;
   if (total < min || total > max) {
     pb.push({
@@ -598,6 +621,11 @@ function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): s
   const mince = consigneDossierMince(e.faits);
   return [
     `Titre (H1, rendu par la page) : ${e.structure.h1}`,
+    ...(e.titreCommande
+      ? [
+          `Titre commandé : ${e.titreCommande.replace(/\s+/g, " ")} (s'il porte un lieu, nomme ce lieu dans l'introduction).`,
+        ]
+      : []),
     `Angle unique : ${e.structure.angleUnique}`,
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),

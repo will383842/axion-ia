@@ -39,6 +39,7 @@
  * - Fail-open : toute erreur est journalisée sans interrompre le tick.
  */
 
+import { estRetireJamaisPublie } from "../publication/retrait-marque";
 import { estJobEssaiClaude } from "../essai-claude";
 import type { Queue } from "bullmq";
 import type { Prisma } from "../../../../prisma/generated/client";
@@ -335,6 +336,8 @@ export async function requeueContentGenJob(
     readonly status?: string;
     /** Message lu : après l'arrêt de sa campagne, un job ne compte qu'un essai, même après N pauses. */
     readonly errorMessage?: string | null;
+    /** Sortie lue par l'appelant : un article retiré « pour de bon » ne repart jamais. */
+    readonly outputJsonRaw?: unknown;
   },
   /**
    * `effacerBrouillon` : rejeu VOLONTAIRE depuis la console (texte neuf voulu). Faux par défaut :
@@ -349,6 +352,7 @@ export async function requeueContentGenJob(
   // Un brouillon d'essai (script essai-blog-claude-brouillon) ne se rejoue JAMAIS : le worker
   // le régénérerait via OpenAI puis le publierait seul. Point commun de tous les rejeux.
   if (estJobEssaiClaude({ inputPayload: job.inputPayload })) return false;
+  if (estRetireJamaisPublie(job.outputJsonRaw)) return false;
   const jobId = `gen-${job.id}`;
   const existing = await queue.getJob(jobId);
   const state = existing ? ((await existing.getState()) as BullJobState) : null;
@@ -380,8 +384,10 @@ export async function requeueContentGenJob(
         ? null
         : await prisma.contentGenJob.findUnique({
             where: { id: job.id },
-            select: { status: true, errorMessage: true, inputPayload: true },
+            select: { status: true, errorMessage: true, inputPayload: true, outputJsonRaw: true },
           });
+    // Appelant qui n'a pas lu la sortie : relue ici avant de réveiller.
+    if (estRetireJamaisPublie(ligne?.outputJsonRaw)) return false;
     if (ligne?.status === "cancelled" && motifAnnulationHumain(ligne.errorMessage)) {
       const p = ligne.inputPayload;
       if (p === null || typeof p !== "object" || Array.isArray(p)) return false;

@@ -3,6 +3,7 @@
  * dossier). Partagé par le vérificateur de faits et la vérification ciblée. Module PUR.
  */
 
+import { texteAffiche } from "./commun";
 import { DEROULE_JOURNEE_IA, ZONE_LANGUES_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -38,6 +39,27 @@ export const chiffresSeuls = (phrase: string) =>
 export interface Phrase {
   readonly texte: string;
   readonly section: Correction["section"];
+}
+
+const ACTE_OFFICIEL = /^https?:\/\/eur-lex\.europa\.eu\/eli\/reg\/(\d{4})\/(\d+)\/oj$/;
+
+/**
+ * Retire du texte le numéro « AAAA/N » des actes dont `url` est l'adresse officielle, au dossier comme
+ * texte de référence : l'adresse le prouve. Lui seul : ni année seule, ni date, seuil ou montant.
+ */
+export function sansNumeroDActeProuve(
+  texte: string,
+  faits: ReadonlyArray<{ readonly url: string; readonly texteReference: boolean }>,
+  urls: ReadonlyArray<string>,
+): string {
+  return urls.reduce((t, url) => {
+    const m = ACTE_OFFICIEL.exec(url);
+    if (!m || !faits.some((f) => f.url === url && f.texteReference)) return t;
+    return t.replace(
+      new RegExp(`(?<![\\p{N}/])${m[1]}/${m[2]}(?![\\p{N}/]|[.,]\\p{N})`, "gu"),
+      " ",
+    );
+  }, texte);
 }
 
 export const segmenterHtml = (html: string): string[] =>
@@ -105,16 +127,18 @@ export function lirePhrases(e: TexteLu): {
       if (nombresDe(corps).every((n) => !n.notable && !n.annee)) return true;
       return porteurs.length > 0 && porteurs.every((seg) => couverte(corps, seg, poses));
     };
-    ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s, admise);
+    // Un tableau ne se colle pas au paragraphe suivant : la lecture est coupée après lui.
+    const lu = segs.filter((_, k) => !hyp[k]).join("");
+    for (const bloc of lu.split(/(?<=<\/table>)/i)) ajouter(sansBalises(bloc), s, admise);
     for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
   };
-  ajouter(e.directAnswer, "directAnswer");
+  ajouter(texteAffiche(e.directAnswer), "directAnswer");
   const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
   ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
   positions.forEach((d, i) =>
     ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
-  for (const f of e.faq) ajouter(`${f.question} ${f.answer}`, "faq");
+  for (const f of e.faq) ajouter(texteAffiche(`${f.question} ${f.answer}`), "faq");
   return { verifiables: sortie, hypotheses, reste, admises };
 }
 

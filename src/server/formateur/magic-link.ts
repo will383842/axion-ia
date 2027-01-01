@@ -37,10 +37,10 @@ export async function createFormateurMagicLink(
 ): Promise<string> {
   const token = await signMagicToken({ scope: "formateur_login", resourceId: trainerId });
   const tokenHash = await sha256Hex(token);
-  // Purge opportuniste des liens consommés/expirés de ce formateur (borne la
-  // croissance de la table sans tâche planifiée).
+  // Purge opportuniste des seules lignes EXPIRÉES de ce formateur. Une ligne utilisée non
+  // expirée reste : la table porte aussi les sessions fermées, que la garde doit lire.
   await prisma.formateurMagicLink.deleteMany({
-    where: { trainerId, OR: [{ usedAt: { not: null } }, { expiresAt: { lt: new Date() } }] },
+    where: { trainerId, expiresAt: { lt: new Date() } },
   });
   await prisma.formateurMagicLink.create({
     data: {

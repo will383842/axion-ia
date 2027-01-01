@@ -24,6 +24,7 @@ import {
   listerContenusARattraper,
   PLAFOND_RATTRAPAGE,
 } from "@/server/content-gen/publication/rattrapage-publication";
+import { listerCandidatsRetrait } from "@/server/content-gen/publication/retrait-jamais-publies";
 import { requireAdmin } from "@/server/actions/content-gen/_auth";
 
 const MAX_ROWS = 10_000;
@@ -183,9 +184,41 @@ async function exportRattrapage(): Promise<Response> {
   );
 }
 
-export async function GET(req: NextRequest): Promise<Response> {
+/**
+ * Copie des anciens articles jamais publiés AVANT leur suppression : JSON complet, textes compris.
+ * Même sélection que le bouton « Supprimer définitivement ». Administrateurs seulement.
+ */
+async function exportJamaisPublies(): Promise<Response> {
+  let jobIds: ReadonlyArray<string>;
   try {
-    await requireAdmin();
+    jobIds = (await listerCandidatsRetrait(prisma)).lignes.map((l) => l.jobId);
+  } catch {
+    return new Response("liste indisponible, réessayez", { status: 503 });
+  }
+  const jobs = await prisma.contentGenJob.findMany({
+    where: { id: { in: [...jobIds] } },
+    select: {
+      id: true,
+      contentType: true,
+      createdAt: true,
+      inputPayload: true,
+      outputJsonRaw: true,
+      reviewQueue: { select: { reviewNotes: true, reviewedAt: true } },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+  return Response.json(jobs, {
+    headers: {
+      "Cache-Control": "no-store",
+      "Content-Disposition": `attachment; filename="anciens-articles-jamais-publies-${new Date().toISOString().slice(0, 10)}.json"`,
+    },
+  });
+}
+
+export async function GET(req: NextRequest): Promise<Response> {
+  let role: string;
+  try {
+    role = (await requireAdmin()).role;
   } catch (e) {
     const forbidden = e instanceof Error && e.message === "forbidden";
     return new Response(forbidden ? "forbidden" : "unauthorized", {
@@ -197,5 +230,11 @@ export async function GET(req: NextRequest): Promise<Response> {
   if (type === "jobs") return exportJobs(searchParams);
   if (type === "articles") return exportArticles(searchParams);
   if (type === "rattrapage") return exportRattrapage();
-  return new Response("invalid type — accepted: jobs | articles | rattrapage", { status: 400 });
+  if (type === "jamais-publies") {
+    if (role === "editor") return new Response("forbidden", { status: 403 });
+    return exportJamaisPublies();
+  }
+  return new Response("invalid type — accepted: jobs | articles | rattrapage | jamais-publies", {
+    status: 400,
+  });
 }

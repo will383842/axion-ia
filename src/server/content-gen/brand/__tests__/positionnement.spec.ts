@@ -60,7 +60,9 @@ describe("bloc de positionnement", () => {
   });
 
   it("donne le message principal, l'offre phare et le Diagnostic IA gratuit sans durée", () => {
-    expect(BLOC_POSITIONNEMENT).toContain("on chiffre, on forme, on met en place");
+    expect(BLOC_POSITIONNEMENT).toContain(
+      "nous transformons votre entreprise pour qu'elle gagne plus et dépense mieux",
+    );
     expect(BLOC_POSITIONNEMENT).not.toMatch(/partenaire IA de bout en bout des PME :/);
     expect(BLOC_POSITIONNEMENT).toContain("La Journée IA");
     expect(BLOC_POSITIONNEMENT).toContain(

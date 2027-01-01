@@ -116,7 +116,7 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
       const corps = await (await get()).text();
       expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
       expect(DESCRIPTION_ENTITE_FR).toMatch(
-        /^Axion-IA\.com est une entreprise française qui aide les entreprises, associations et collectivités/,
+        /^Axion-IA\.com est une entreprise française qui transforme les entreprises, associations et collectivités/,
       );
     },
     30_000,
