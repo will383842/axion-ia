@@ -3,6 +3,7 @@
  * Deux lectures : `lirePremiersPasPublic()` et `lireChallengesPublics()` (le challenge du mois). JAMAIS un montant de prime.
  * Rien des deux (réglage éteint, rien de publié, base en panne) = le bloc ne rend rien. Un challenge sans condition n'est pas rendu,
  * ni celui dont le titre dit « garanti » ou « offert », ni celui dont une phrase cite une somme.
+ * Le lien « Voir comment marchent les primes » n'apparaît que si la page des primes est ouverte, même sans challenge.
  * Classes de la feuille de la page (`public/refonte/pages/landing-apporteurs.css`), aucune règle ajoutée.
  */
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -14,6 +15,32 @@ import {
 } from "@/features/apporteurs-reseau/challenge-public";
 import { jourEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 
+const PAGE_DES_PRIMES = "primes-et-challenges-apporteur-d-affaires";
+
+/** La page des primes est-elle publique ? Fermée ou base en panne : non. */
+async function pageDesPrimesOuverte(): Promise<boolean> {
+  try {
+    const [{ etatPourSujet }, { pageOuverteParSlug }] = await Promise.all([
+      import("@/features/pages-apporteurs/vagues/etat-effectif"),
+      import("@/features/pages-apporteurs/publication"),
+    ]);
+    return !!(await pageOuverteParSlug(PAGE_DES_PRIMES, await etatPourSujet(PAGE_DES_PRIMES)));
+  } catch {
+    return false;
+  }
+}
+
+function LienPrimes() {
+  return (
+    <p className="lap-lien">
+      {/* Lien HTML simple : aucun JavaScript côté navigateur pour ce bloc. */}
+      <a href={`/fr/devenir-commercial-ia/guide/${PAGE_DES_PRIMES}`}>
+        Voir comment marchent les primes
+      </a>
+    </p>
+  );
+}
+
 export async function BlocChallengesDuMois() {
   const challenges = (await lireChallengesPublics()).filter(
     (c) =>
@@ -22,7 +49,14 @@ export async function BlocChallengesDuMois() {
       ![c.titre, ...c.conditions].some(citeUneSomme),
   );
   const premiersPas = await lirePremiersPasPublic();
-  if (challenges.length === 0 && !premiersPas) return null;
+  const lien = await pageDesPrimesOuverte();
+  if (challenges.length === 0 && !premiersPas) {
+    return lien ? (
+      <Section id="primes-comment">
+        <LienPrimes />
+      </Section>
+    ) : null;
+  }
   return (
     <Section fond="peche" id="challenges-du-mois" etiquette="lap-t-challenges">
       <Titre niveau={2} id="lap-t-challenges" texte="Des primes en plus" />
@@ -56,6 +90,7 @@ export async function BlocChallengesDuMois() {
           </article>
         </div>
       ))}
+      {lien ? <LienPrimes /> : null}
     </Section>
   );
 }

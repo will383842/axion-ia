@@ -22,6 +22,16 @@ vi.mock("@/features/apporteurs-reseau/challenge-public", async (original) => ({
   lireChallengesPublics: lire,
   lirePremiersPasPublic: pas,
 }));
+const guide = vi.hoisted(() => ({ ouverte: false, panne: false }));
+vi.mock("@/features/pages-apporteurs/vagues/etat-effectif", () => ({
+  etatPourSujet: async () => {
+    if (guide.panne) throw new Error("base en panne");
+    return {};
+  },
+}));
+vi.mock("@/features/pages-apporteurs/publication", () => ({
+  pageOuverteParSlug: async () => (guide.ouverte ? {} : null),
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -62,6 +72,8 @@ beforeEach(() => {
   lire.mockReset();
   pas.mockReset();
   pas.mockResolvedValue(null);
+  guide.ouverte = false;
+  guide.panne = false;
 });
 
 const PREMIERS_PAS = { titre: "Premiers pas", dureeJours: 100 };
@@ -163,6 +175,33 @@ describe("bloc « Challenges du mois »", () => {
     const classes = [...html.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1]!.split(/\s+/));
     expect(classes.length).toBeGreaterThan(5);
     for (const c of new Set(classes)) expect(css, c).toMatch(new RegExp(`\\.${c}(?![\\w-])`));
+  });
+});
+
+describe("le lien vers la page des primes", () => {
+  const LIEN =
+    'a[href="/fr/devenir-commercial-ia/guide/primes-et-challenges-apporteur-d-affaires"]';
+
+  it("page ouverte : affiché, avec ou sans challenge en cours", async () => {
+    guide.ouverte = true;
+    lire.mockResolvedValue([MARS]);
+    const avec = docDe(await rendre());
+    expect(avec.querySelector(`#challenges-du-mois ${LIEN}`)?.textContent).toBe(
+      "Voir comment marchent les primes",
+    );
+    lire.mockResolvedValue([]);
+    const sans = docDe(await rendre());
+    expect(sans.querySelector(LIEN)).not.toBeNull();
+    expect(sans.querySelector("#challenges-du-mois")).toBeNull();
+    expect(sans.querySelectorAll("article, h2")).toHaveLength(0);
+  });
+
+  it.each(["fermée", "en panne"])("page %s : aucun lien", async (etat) => {
+    guide.panne = etat === "en panne";
+    lire.mockResolvedValue([]);
+    expect(await rendre()).toBe("");
+    lire.mockResolvedValue([MARS]);
+    expect(docDe(await rendre()).querySelector(LIEN)).toBeNull();
   });
 });
 

@@ -216,3 +216,26 @@ export async function lireChallengesPublics(
     return [];
   }
 }
+
+/**
+ * Dernier jour du dernier challenge publié déjà fini (« AAAA-MM-JJ », Paris), pour la date de mise à jour
+ * de la page publique. Réglage éteint, aucun ou base illisible : `null`. Ne lève jamais.
+ */
+export async function lireDernierJourFini(maintenant: Date = new Date()): Promise<string | null> {
+  if (!challengesPagePubliqueActifs()) return null;
+  try {
+    const ligne = await prisma.challengeApporteur.findFirst({
+      where: {
+        finLe: { lt: new Date(`${jourParisDe(maintenant)}T00:00:00.000Z`) },
+        suspenduLe: null,
+        OR: [{ statut: "publie" }, { statut: "archive", publieAt: { not: null } }],
+      },
+      orderBy: { finLe: "desc" },
+      select: { finLe: true },
+    });
+    return ligne ? enJour(ligne.finLe) : null;
+  } catch {
+    console.warn("[challenge] dernier challenge fini illisible");
+    return null;
+  }
+}
