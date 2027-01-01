@@ -213,6 +213,15 @@ Sombres de famille, pour dégradés et halos seulement : nuit prune `#2a0d22`, e
 
 Jetons sourds hérités, valides mais **à ne plus choisir pour une page neuve** : prune sourde `--color-plum` `#7c4a63` ; sauge `--color-sage` `#5e6c54` (gardée par décision du 08/11/2026).
 
+### 5.2 bis Grenat et rouge vif : flyers « problèmes » seulement (décision de Will, 01/01/2027)
+
+| Couleur       | Valeur    | Usage                                                                                                                                                        |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Grenat**    | `#85111f` | **uniquement** les imprimés et images de la famille « problèmes » (§ 13.12), en fondu dans le mocha ou l'encre, jamais en aplat                              |
+| **Rouge vif** | `#d0112b` | le problème lui-même, en petite touche, **au recto seulement** des supports « problèmes » ; jamais en aplat, jamais sur la solution, une offre ou un contact |
+
+Ni l'un ni l'autre ne va sur le site, les e-mails, les documents ni la famille « offres » (§ 13.11).
+
 ### 5.3 Couleurs de rôle (carte et tuiles du hub)
 
 Toujours **avec une forme et un libellé** (WCAG 1.4.1), jamais seules.
@@ -274,6 +283,7 @@ Couples utiles hors tableau :
 - jaune clair `#ffd27a` sur orange brique **4,08** (24 px et plus seulement) ; `#ffe3c9` sur orange brique 4,72 ;
 - blanc sur `#e2491a` 4,04 et sur `#c24a1b` 4,90 : le texte se pose sur la partie foncée d'un dégradé vedette, jamais sur son bout clair ;
 - ivoire chaud sur prune 7,73 ; sur vert 7,29 ; sur orange brique 5,24 ; `#e6dfd2` sur encre 14,28.
+- flyers « problèmes » seulement (§ 13.12) : ivoire `#faf8f3` sur grenat `#85111f` **9,43** ; jaune `#ffd27a` sur grenat **7,03** ; rouge vif `#d0112b` sur ivoire 5,21 ; **rouge vif sur grenat interdit** (1,81).
 
 **En une phrase** : les couleurs **sombres** portent du texte clair et s'écrivent sur ivoire ou sable ; les couleurs **claires** (corail, or, anis, safran, braise, versions claires) portent du texte `#1a1815` et s'écrivent sur mocha ou encre, **jamais en texte sur ivoire**. L'ocre `#b06a12` ne passe 4,5:1 nulle part : icônes et grands titres seulement ; en texte, `#7d4a0a`.
 
@@ -339,7 +349,7 @@ La maquette du hub (`final/maquette-hub.html`) emploie des teintes qui ne sont p
 
 ## 6. Règles d'usage et proportions
 
-- **Proportion par page** : 60 % de fonds du socle ; 25 % d'orange brique et de texte ; **15 % de couleurs d'appoint au plus**, avec **deux aplats de section d'appoint au plus**. **Flyers et affiches (§ 13.11)** : la couleur du sujet peut aller jusqu'à 40 % de la page ; l'ivoire et le socle gardent la moitié au moins.
+- **Proportion par page** : 60 % de fonds du socle ; 25 % d'orange brique et de texte ; **15 % de couleurs d'appoint au plus**, avec **deux aplats de section d'appoint au plus**. **Flyers et affiches (§ 13.11)** : la couleur du sujet peut aller jusqu'à 40 % de la page ; l'ivoire et le socle gardent la moitié au moins. **Flyers « problèmes » (§ 13.12)** : ces parts ne s'appliquent pas à la tête sombre du recto (mocha à motifs fondu vers le grenat), où du texte de moins de 24 px est permis, au contraste mesuré au pire point.
 - **Orange brique visible sur chaque écran** : bouton, chiffre, souligné, mot d'accent ou lien.
 - **Une page de personne porte une seule famille** (`data-palette="elle|lui"` sur `<html>`).
 - **Une page neutre** (hub, service, article, contact) ne porte aucune famille, ou jamais deux dans le même écran. Elle prend les touches du § 5.2. Exception : sur les flyers et affiches, prune, or, vert et anis désignent un **sujet** et non une personne (§ 13.11.3).
@@ -824,6 +834,7 @@ h1 .accent {
 
 - **Usage** : deux taches de lumière aux coins d'une section sombre (braise en haut à gauche, framboise en bas à droite), ou très pâles sur le héros ivoire.
 - **Maximum** : 2 halos par section ; aucun texte de moins de 24 px dessus.
+- **Exception imprimée** : sur les flyers « problèmes » (§ 13.12), les deux lueurs sont grenat et portent du texte plus petit, au contraste mesuré au pire point.
 
 ```css
 .carte-sec::before {
@@ -1032,6 +1043,7 @@ h1 .accent {
 
 - **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (« à venir ») ; sur clair, séparateur en pointillés de 3 px.
 - **Maximum** : 1 trame par écran.
+- **Exception imprimée** : sur les flyers « problèmes » (§ 13.12), la trame est fine et serrée (points de 0,6 mm tous les 1,6 mm), comme sur les héros des pages apporteurs.
 
 ```css
 .carte {
@@ -4361,6 +4373,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 - Un challenge est une **invitation libre** : jamais de compte à rebours, de rareté, de reproche, de classement publié ni de compteur de progression (§ 2 ; filtre `formulesInterdites`).
 - **Format** : carré 1080 × 1080 et story 1080 × 1920, même gabarit que les réseaux (§ 13.5) **[À VALIDER]**.
 - **Fond** : ivoire ou safran ; un cachet rond (D10) avec la récompense en 6 mots au plus ; jamais de rouge d'alerte, de chronomètre ou de jauge.
+- Le rouge vif et le grenat des flyers « problèmes » (§ 13.12) ne valent **pas** pour les challenges.
 - **Logo** : en pied ; prénom de la personne au plus, jamais de nom de famille.
 - **Mini-grille** : le texte passe `formulesInterdites` ; pas de « ! » ; aucune somme hors grille de `pricing.ts`.
 
@@ -4388,7 +4401,7 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 - **Cartes de visite** : plus tard, sur demande. Règles le moment venu : 85 × 55 mm, fond perdu 1,5 mm (PDF 88 × 58 mm, gabarit Vistaprint), socle et logo de la charte, « Axion-IA.com » en brique.
 - **Kakémonos** : pas prévus pour l'instant.
-- **Flyers et affiches** : § 13.11. Les anciens flyers listés dans `src/content/imprimes.ts` ne servent plus de modèle.
+- **Flyers et affiches** : famille « offres » au § 13.11, famille « problèmes » au § 13.12. Les anciens flyers listés dans `src/content/imprimes.ts` ne servent plus de modèle.
 - **Mini-grille** : épreuve imprimée vérifiée ; aucun bleu ; aucune revendication de certification non délivrée.
 
 ### 13.11 Flyers et affiches : la famille « offres »
@@ -4564,6 +4577,26 @@ Même épreuve pour les versos.
 - [ ] Épreuve de la table réussie, recto et verso
 - [ ] Épreuve papier regardée, surtout l'anis, le corail et les textes de 8 pt
 
+### 13.12 Flyers et affiches : la famille « problèmes » (décision de Will, 01/01/2027)
+
+Un flyer « problèmes » part d'une difficulté du dirigeant. Dosage retenu : **« franc »** (variante R2 des maquettes). La famille « offres » (§ 13.11) ne change pas. Formats, fond perdu, zone sûre, logo, personnages, pied, ligne légale et textes interdits : ceux du § 13.11.
+
+**Recto**
+
+- **Titre** : il nomme un **vrai problème de dirigeant** (trésorerie, marges, ventes, recrutement…), pas une tâche. La réponse est au dos.
+- **Tête**, du bord haut à la courbe de la scène : fond sombre mocha `#2a2520` ou encre `#14100e` **à motifs**, les mêmes que les héros des pages apporteurs (trame de petits points clairs `#f7f3ea` à 28 %, grandes lueurs en ellipse parties des bords), fondu vers le grenat `#85111f`.
+- **Dosage**, tête de 154 × 106 mm avec fond perdu : lueur principale centrée à 160 ; 112 mm (rayons 150 × 104 mm, opacité 1, pleine sur 20 %), seconde à 158 ; 14 mm (rayons 78 × 66 mm, opacité 0,88, pleine sur 5 %), fondu à plusieurs arrêts. La trame s'efface derrière les petits textes.
+- **Sujet** : un onglet de la couleur du sujet, en haut à gauche, à la place du bandeau pleine largeur.
+- **Textes** : ivoire. La fin du titre, en Fraunces italique, se pose en rouge vif `#d0112b` sur une étiquette ivoire légèrement inclinée, soulignée d'un trait de feutre.
+- **Rouge vif** : en petite touche (ce mot, un détail du dessin), moins de 5 % de la surface.
+- **Renvoi** : pastille ivoire « La réponse au dos ».
+
+**Verso** : la solution, dans les couleurs habituelles (§ 13.11.7). En tête seulement, la même trame et un coin de grenat (moins de 3 % de la page), titre ivoire et `#ffd27a`. **Aucun rouge vif.**
+
+**Jamais** : aplat noir uni, aplat de rouge vif, rouge vif posé sur le grenat, urgence ou panneau d'alerte, bleu.
+
+**Épreuve de la table** (§ 13.11.10) : les deux familles posées ensemble se distinguent d'un coup d'œil. Avant tout tirage, une épreuve papier (fondus, points, rouge vif).
+
 ---
 
 ## 13 bis. La Journée IA (offre)
@@ -4720,6 +4753,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
 | 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table) ; exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10), 10, 13.5 et 13.10.                                                                                                                                                                                                                    |
+| 3.11    | 01/01/2027 | Grenat `#85111f` et rouge vif `#d0112b` réservés aux flyers « problèmes » (§ 5.2 bis, 5.4, 13.12) ; exceptions imprimées aux § 6, 8 (D14, D20) et 13.10 ; rien pour les challenges (§ 13.7).                                                                                                                                                                                                                                   |
 
 ---
 
