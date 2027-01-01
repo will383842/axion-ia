@@ -25,6 +25,7 @@ import {
   recompterPrime,
 } from "./challenge-constat";
 import { lirePaliers, palierDu } from "./challenge-paliers";
+import { lireNiveauxDeLaPersonne } from "./challenge-prime-comprise";
 import {
   challengeConstatable,
   estPrimeRetablie,
@@ -171,7 +172,17 @@ export async function etapeConstatFranchissement(maintenant: Date): Promise<numb
             estPrimeRetablie(prime?.motif),
             uneSeuleFois,
           );
-          const du = palierDu(paliers, r);
+          const { pourVerser } = await lireNiveauxDeLaPersonne({
+            challenge: c,
+            publies: paliers,
+            apporteurId,
+            prime,
+            nbJournees: r.nbJournees,
+            maintenant,
+            recompter: recompterPrime,
+            ventes: uneSeuleFois,
+          });
+          const du = palierDu(pourVerser, r);
           if (!du) continue;
           if (prime && fermee) {
             if (!niveauDejaRefuse(prime, du.palier.marche))

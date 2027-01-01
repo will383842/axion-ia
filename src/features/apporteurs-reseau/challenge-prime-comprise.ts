@@ -4,11 +4,13 @@
  *
  * Le règlement le dit par deux phrases (`lirePrimeComprise`). Sans elles, RIEN ne change. Avec elles, on ne
  * verse sur les niveaux visés que ce qui manque après la prime du mois (`niveauxDeLaPersonne`), et rien
- * tant qu'une vente de ce mois attend son paiement. Dans le doute, on verse plus tard, jamais trop.
+ * tant qu'une vente de ce mois attend son paiement ou sa commission. Dans le doute, on verse plus tard,
+ * jamais trop.
  *
  * Aucun montant, seuil, mois ni date ici : tout est lu en base ou au règlement publié. Le recompte est reçu
  * en paramètre (`recompter`), pour que le constat puisse appeler ce module et partager ses ventes lues.
  */
+import { ajouterJours } from "@/lib/jours-ouvres";
 import { prisma } from "@/lib/prisma";
 import { FACTURE_HORS_ESSAI } from "@/server/qualiopi/essai/perimetre";
 
@@ -20,7 +22,9 @@ import {
 } from "./challenge-constat";
 import {
   lirePaliers,
+  lirePaliersDeLaVersion,
   niveauDe,
+  niveauxDeLaPersonne,
   palierAtteint,
   rangsVisesPar,
   type Palier,
@@ -107,9 +111,12 @@ type Presentations = () => Promise<ReadonlyArray<{ apporteurId: string; siren: s
 const presentationsProtegees: Presentations = async () =>
   (await import("./passage-quotidien")).lirePresentationsProtegees();
 
+/** Jours laissés après la date limite pour qu'un passage crée la commission d'une vente payée à temps. */
+const JOURS_POUR_LA_COMMISSION = 2;
+
 interface CommandeDuMois {
-  /** Vrai : aucune commission, une facture attend un paiement ou le devis n'est pas entièrement facturé. */
-  enAttente: boolean;
+  /** Vrai : aucune commission, donc pas encore comptée dans J. Jusqu'à quand : `attendEncore`. */
+  sansCommission: boolean;
   /** Jour de Paris du paiement de toute la commande ; `null` tant qu'elle ne l'est pas. */
   payeeLe: string | null;
 }
@@ -202,7 +209,7 @@ async function lireCommandesDuMois(
     return j >= debut && j <= fin;
   };
 
-  const retenues: Array<{ factureId: string; enAttente: boolean; entiere: boolean }> = [];
+  const retenues: Array<{ factureId: string; sansCommission: boolean; entiere: boolean }> = [];
   for (const d of devis) {
     if (analyserLignesJourneeIa(d.lignes).journees < 1) continue;
     const factures = membres
@@ -232,7 +239,7 @@ async function lireCommandesDuMois(
       comptees.reduce((n, m) => n + m.montantHtCents, 0) >= d.montantTotalHtCents;
     retenues.push({
       factureId: comptees[0]!.id,
-      enAttente: tenue.length === 0 && !entiere,
+      sansCommission: tenue.length === 0,
       entiere,
     });
   }
@@ -242,11 +249,29 @@ async function lireCommandesDuMois(
   );
   return retenues.map((r) => {
     const le = r.entiere ? (payees.get(r.factureId) ?? null) : null;
-    return { enAttente: r.enAttente, payeeLe: le ? jourParisDe(le) : null };
+    return { sansCommission: r.sansCommission, payeeLe: le ? jourParisDe(le) : null };
   });
 }
 
-/** Le nombre de commandes de Journées IA de la personne, facturées dans le mois, qui attendent leur paiement. */
+/**
+ * Une vente sans commission est attendue jusqu'à la date limite comprise ; payée en entier à temps, deux
+ * jours de plus, le temps qu'un passage crée sa commission. Ensuite, plus d'attente.
+ */
+function attendEncore(c: CommandeDuMois, aujourdhui: string, jusquAu: string): boolean {
+  if (!c.sansCommission) return false;
+  if (aujourdhui <= jusquAu) return true;
+  const payeeATemps = c.payeeLe !== null && c.payeeLe <= jusquAu;
+  return payeeATemps && aujourdhui <= ajouterJours(jusquAu, JOURS_POUR_LA_COMMISSION);
+}
+
+/** Le dernier jour utile d'attente : le plus tardif des paiements du mois, borné à la date limite. */
+const finDeLAttente = (commandes: readonly CommandeDuMois[], jusquAu: string): string | null =>
+  commandes
+    .map((c) => (c.payeeLe !== null && c.payeeLe <= jusquAu ? c.payeeLe : jusquAu))
+    .sort()
+    .at(-1) ?? null;
+
+/** Les commandes de Journées IA de la personne, facturées dans le mois, sans commission (payées ou non). */
 export async function ventesDuMoisEnAttente(
   apporteurId: string,
   debut: string,
@@ -254,7 +279,7 @@ export async function ventesDuMoisEnAttente(
   presentations: Presentations = presentationsProtegees,
 ): Promise<number> {
   return (await lireCommandesDuMois(apporteurId, debut, fin, presentations)).filter(
-    (c) => c.enAttente,
+    (c) => c.sansCommission,
   ).length;
 }
 
@@ -388,22 +413,117 @@ export async function lirePrimeCompriseDe(o: {
       mois.finLe,
       presentationsProtegees,
     );
-    const ventesEnAttente = commandes.filter((c) => c.enAttente).length;
-    const fins = commandes.map((c) =>
-      c.payeeLe !== null && c.payeeLe <= lue.jusquAu ? c.payeeLe : lue.jusquAu,
-    );
     return {
       etat: "lue",
       rangsVises,
       mois: lue.mois,
       primeHtCents,
-      attente: o.aujourdhui <= lue.jusquAu && ventesEnAttente > 0,
-      ventesEnAttente,
-      finAttenteLe: fins.sort().at(-1) ?? null,
+      attente: commandes.some((c) => attendEncore(c, o.aujourdhui, lue.jusquAu)),
+      ventesEnAttente: commandes.filter((c) => c.sansCommission).length,
+      finAttenteLe: finDeLAttente(commandes, lue.jusquAu),
       jusquAu: lue.jusquAu,
     };
   } catch (err) {
     signalerErreurReseau("prime comprise : lecture en panne", err);
     return { etat: "illisible" };
   }
+}
+
+/**
+ * `finAttenteLe` seul, sans calculer la prime du mois : la date promise d'un niveau visé. `null` : aucune
+ * vente ce mois-là. Une lecture en panne LÈVE : jamais une date promise en silence.
+ */
+export async function finAttenteDeLaPersonne(
+  reglement: string,
+  apporteurId: string,
+): Promise<string | null> {
+  const lue = lirePrimeComprise(reglement);
+  const mois = estPrimeCompriseLue(lue) ? bornesDuMois(lue.mois) : null;
+  if (!estPrimeCompriseLue(lue) || !mois) return null;
+  const commandes = await lireCommandesDuMois(
+    apporteurId,
+    mois.debutLe,
+    mois.finLe,
+    presentationsProtegees,
+  );
+  return finDeLAttente(commandes, lue.jusquAu);
+}
+
+/** Les niveaux d'une personne aujourd'hui, et ce qui reste interdit. */
+export interface NiveauxLus {
+  comprise: PrimeComprise;
+  /** Ce qui peut se créer aujourd'hui. */
+  pourVerser: readonly Palier[];
+  /** Ce à quoi un versement déjà fait se compare. */
+  pourGarder: readonly Palier[];
+  /** Cette marche ne se verse pas aujourd'hui : attente, ou lecture illisible au-delà de la première version. */
+  interdit: (marche: number | null | undefined) => boolean;
+  /** Le niveau publié atteint par ce compte est-il interdit ? */
+  interditPour: (nbJournees: number) => boolean;
+}
+
+function niveaux(
+  publies: readonly Palier[],
+  comprise: PrimeComprise,
+  version1: readonly Palier[] | null,
+): NiveauxLus {
+  const interdit = (marche: number | null | undefined): boolean => {
+    if (marche === null || marche === undefined) return false;
+    if (comprise.etat === "lue") return comprise.attente && comprise.rangsVises.includes(marche);
+    return comprise.etat === "illisible" && !version1?.some((p) => p.marche === marche);
+  };
+  return {
+    comprise,
+    ...niveauxDeLaPersonne(publies, comprise, version1),
+    interdit,
+    interditPour: (n) => interdit(palierAtteint(publies, n)?.marche),
+  };
+}
+
+/**
+ * Les niveaux d'UNE personne sur CE challenge, aujourd'hui (jour de Paris). Sans les deux phrases au
+ * règlement, ou si elle ne peut toucher aucun niveau visé : les niveaux publiés, sans autre lecture.
+ * Illisible : l'alerte critique est levée ici.
+ */
+export async function lireNiveauxDeLaPersonne(o: {
+  challenge: Parameters<typeof lirePaliers>[0][number] & { reglement: string };
+  publies: readonly Palier[];
+  apporteurId: string;
+  /** Sa prime sur ce challenge, s'il en a une : ses rangs disent ce qu'elle a déjà touché. */
+  prime: { id: string; palierRang?: number | null } | null;
+  nbJournees: number;
+  maintenant: Date;
+  recompter: typeof recompterPrime;
+  ventes?: () => Promise<JourneeLue[]>;
+}): Promise<NiveauxLus> {
+  const publie = niveaux(o.publies, { etat: "sans_objet" }, null);
+  const lue = lirePrimeComprise(o.challenge.reglement);
+  if (niveauDe(o.challenge) !== "demarrage" || (!estPrimeCompriseLue(lue) && lue.etat === "aucune"))
+    return publie;
+  const versements = o.prime
+    ? await prisma.challengePrimeVersement.findMany({
+        where: { primeId: o.prime.id },
+        select: { palierRang: true },
+      })
+    : [];
+  const rangs = [o.prime?.palierRang, ...versements.map((v) => v.palierRang)].filter(
+    (r): r is number => typeof r === "number",
+  );
+  if (!primeComprisePertinente(o.challenge, o.publies, o.nbJournees, rangs)) return publie;
+  const comprise = await lirePrimeCompriseDe({
+    challenge: o.challenge,
+    apporteurId: o.apporteurId,
+    aujourdhui: jourParisDe(o.maintenant),
+    recompter: o.recompter,
+    ...(o.ventes ? { ventes: o.ventes } : {}),
+  });
+  if (comprise.etat !== "illisible") return niveaux(o.publies, comprise, null);
+  await alerterPrimeCompriseIllisible(o.challenge.id, o.maintenant);
+  return niveaux(o.publies, comprise, await lirePaliersDeLaVersion(o.challenge.id, 1));
+}
+
+/** La prime du mois ou l'attente ont-elles changé entre deux lectures ? */
+export function primeCompriseChangee(avant: PrimeComprise, apres: PrimeComprise): boolean {
+  if (avant.etat !== "lue" || apres.etat !== "lue") return avant.etat !== apres.etat;
+  return avant.primeHtCents !== apres.primeHtCents || avant.attente !== apres.attente;
 }

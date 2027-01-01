@@ -5,6 +5,8 @@
  * afficher une consigne ou un faux succès à un administrateur. Les pages traduisent le code par
  * cette table fermée ; un code inconnu n'affiche rien.
  */
+import { MESSAGE_PRIME_COMPRISE_MANQUANTE } from "./challenge-avenant";
+
 export const MESSAGES_RETOUR = {
   brouillon: "Brouillon enregistré. Rien n'est visible des apporteurs.",
   publie:
@@ -32,6 +34,7 @@ export const MESSAGES_ERREUR = {
   eteint: "Les challenges sont éteints.",
   amelioration_refusee:
     "Amélioration refusée, rien n'a changé. Les niveaux doivent monter, aucun ne baisse ni ne disparaît, un niveau déjà versé ne change pas, le paragraphe ajouté est obligatoire et ne pose aucune nouvelle condition, et la case doit être cochée.",
+  amelioration_prime_comprise: MESSAGE_PRIME_COMPRISE_MANQUANTE,
   amelioration_impossible:
     "Amélioration impossible, rien n'a changé : rôle, réglage des primes ou des niveaux, motif trop court, ou niveaux modifiés depuis la publication.",
   session: "Session expirée : reconnectez-vous.",

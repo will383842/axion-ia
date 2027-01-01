@@ -231,6 +231,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   technique: "Validation impossible. Réessayez.",
   montant_change:
     "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
+  prime_comprise_en_attente:
+    "Une vente de ce mois attend encore son paiement : ce niveau se valide plus tard. Les autres niveaux restent possibles.",
   montant_plus_haut:
     "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
   paliers_eteints:

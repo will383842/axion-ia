@@ -17,7 +17,13 @@ import { ECHEANCE_JOURS, jourParis } from "./autofacture-donnees";
 import type { PreuveJournee } from "./challenge-constat";
 import { etatDesJournees } from "./challenge-controle-comptage";
 import { naitAuFranchissement } from "./challenge-carte-annee";
-import { attenteApresRapport, validableAPartirDe } from "./challenge-regles";
+import {
+  attenteApresRapport,
+  estPrimeCompriseLue,
+  lirePrimeComprise,
+  validableAPartirDe,
+} from "./challenge-regles";
+import { rangsVisesPar } from "./challenge-paliers";
 import { paiementIntegralLe, paiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
@@ -212,6 +218,91 @@ export async function verifieesAuSeuil(
   return seuils.map((s) => pretes[Math.max(s, 1) - 1] ?? null);
 }
 
+/** Un niveau publié, dans la version du règlement qui fonde la ligne. */
+export interface NiveauPublie {
+  rang: number;
+  seuilJournees: number;
+  montantHtCents: number;
+}
+
+/** Ce qu'un complément paie : son montant, et ce qui était engagé avant lui. */
+export interface LignePayee {
+  rang: number;
+  avantCents: number;
+  montantCents: number;
+}
+
+/**
+ * Quand le règlement comprend la prime d'un mois : les seuils dont la ligne prend la date (sans les niveaux
+ * visés INUTILES, que la prime du mois couvrait déjà) et ceux qui sont visés. `null` : règle ordinaire.
+ */
+function seuilsAvecPrimeComprise(
+  reglement: string,
+  seuils: readonly number[],
+  niveaux: readonly NiveauPublie[],
+  ligne: LignePayee | null,
+): { retenus: readonly number[]; vises: ReadonlySet<number> } | null {
+  const lue = lirePrimeComprise(reglement);
+  if (!estPrimeCompriseLue(lue)) return null;
+  const publies = niveaux.map((n) => ({ marche: n.rang, seuil: n.seuilJournees }));
+  const rangsVises = rangsVisesPar(lue.seuilsVises, publies);
+  if (!rangsVises) return null;
+  const vises = new Set(
+    niveaux.filter((n) => rangsVises.includes(n.rang)).map((n) => n.seuilJournees),
+  );
+  const paye = niveaux.find((n) => n.rang === ligne?.rang);
+  if (!ligne || !paye) return { retenus: seuils, vises };
+  // Ce que la prime du mois a retiré au niveau payé, d'après les sommes enregistrées.
+  const retire = paye.montantHtCents - ligne.avantCents - ligne.montantCents;
+  const retenus = seuils.filter((s) => {
+    const n = niveaux.find((x) => x.seuilJournees === s);
+    return (
+      !n || !vises.has(s) || n.rang >= ligne.rang || n.montantHtCents - retire > ligne.avantCents
+    );
+  });
+  return { retenus, vises };
+}
+
+/**
+ * Les dates promises d'UNE ligne, une par niveau qu'elle paie, la plus proche en premier. La seule règle de
+ * ce choix, lue par l'échéance des autofactures et par la facture reçue. Un niveau visé par la prime comprise
+ * n'est jamais promis avant le 10 du mois qui suit la fin de l'attente.
+ */
+export async function datesPromisesDeLaLigne(o: {
+  reglement: string;
+  apporteurId: string;
+  preuves: readonly PreuveDePrime[];
+  /** Les seuils des niveaux que la ligne paie. */
+  seuils: readonly number[];
+  /** Tous les niveaux publiés de la version (lus seulement si le règlement comprend une prime). */
+  niveaux: readonly NiveauPublie[];
+  ligne: LignePayee | null;
+  verifiees: ReadonlyArray<string | null>;
+  publieLe: string | null;
+}): Promise<string[]> {
+  const comprise = seuilsAvecPrimeComprise(o.reglement, o.seuils, o.niveaux, o.ligne);
+  const retenus = comprise?.retenus ?? o.seuils;
+  let auPlusTot: string | null = null;
+  if (comprise && retenus.some((s) => comprise.vises.has(s))) {
+    // Chargé à l'appel : ce module est lu par des modules que le constat lit aussi.
+    const { finAttenteDeLaPersonne } = await import("./challenge-prime-comprise");
+    const fin = await finAttenteDeLaPersonne(o.reglement, o.apporteurId);
+    if (fin) auPlusTot = dateLimite(fin.slice(0, 7)).jour;
+  }
+  return retenus
+    .flatMap((seuil) => {
+      const calculee = datePromise(o.reglement, o.preuves, seuil, {
+        verifieLe: o.verifiees[o.seuils.indexOf(seuil)] ?? null,
+        publieLe: o.publieLe,
+      })
+        ?.toISOString()
+        .slice(0, 10);
+      if (!calculee) return [];
+      return [comprise?.vises.has(seuil) ? plusTard(calculee, auPlusTot) : calculee];
+    })
+    .sort();
+}
+
 export interface LigneAEcheance {
   activite: string;
   factureId: string;
@@ -279,6 +370,8 @@ async function lirePrime(id: string) {
   });
   if (!challenge) return null;
   let seuils = [challenge.seuil];
+  let niveaux: NiveauPublie[] = [];
+  let ligne: LignePayee | null = null;
   if (versement) {
     const rang = versement.palierRang;
     const paliers = await prisma.challengePalier.findMany({
@@ -287,7 +380,7 @@ async function lirePrime(id: string) {
         versionReglement: versement.versionReglement ?? prime.versionReglement ?? 1,
         rang: { lte: rang },
       },
-      select: { rang: true, seuilJournees: true },
+      select: { rang: true, seuilJournees: true, montantHtCents: true },
     });
     if (!paliers.some((p) => p.rang === rang)) return null;
     // Les niveaux sautés sont payés par cette ligne : chacun garde sa date, comme sur une facture reçue.
@@ -297,10 +390,16 @@ async function lirePrime(id: string) {
         statut: { in: [...STATUTS_VERSEMENT_ENGAGE] },
         palierRang: { lt: rang },
       },
-      select: { palierRang: true },
+      select: { palierRang: true, montantHtCents: true },
     });
     const dejaPaye = Math.max(0, ...engages.map((v) => v.palierRang));
     seuils = paliers.filter((p) => p.rang > dejaPaye).map((p) => p.seuilJournees);
+    niveaux = paliers;
+    ligne = {
+      rang,
+      avantCents: engages.reduce((n, v) => n + v.montantHtCents, 0),
+      montantCents: versement.montantHtCents,
+    };
   }
   const preuves = Array.isArray(prime.preuves) ? (prime.preuves as unknown as PreuveDePrime[]) : [];
   const paye = jourDuSeuil(parPaiement(preuves), Math.min(...seuils));
@@ -317,12 +416,18 @@ async function lirePrime(id: string) {
     paye && !reglementSeul
       ? [verifieLe, publieLe, finLe].reduce<string>((a, b) => plusTard(a, b), paye)
       : paye;
+  const [premiere] = await datesPromisesDeLaLigne({
+    reglement: challenge.reglement,
+    apporteurId: prime.apporteurId,
+    preuves,
+    seuils,
+    niveaux,
+    ligne,
+    verifiees,
+    publieLe,
+  });
   return {
-    promise: plusAncien(
-      seuils.map((s, i) =>
-        datePromise(challenge.reglement, preuves, s, { verifieLe: verifiees[i]!, publieLe }),
-      ),
-    ),
+    promise: premiere ? jourEnDate(premiere) : null,
     seuilPayeLe: paye ? jourEnDate(paye) : null,
     conditionsLe: conditions ? jourEnDate(conditions) : null,
     verifieeApresPaiement:

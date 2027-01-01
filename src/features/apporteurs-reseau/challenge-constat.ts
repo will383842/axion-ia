@@ -66,6 +66,7 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
+import { lireNiveauxDeLaPersonne, type NiveauxLus } from "./challenge-prime-comprise";
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import {
   commandesHorsContrat,
@@ -93,7 +94,7 @@ import {
 } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
-import { analyserLignesJourneeIa, estLigneJourneeIa, PALIER_CONFERENCE } from "./regles";
+import { analyserLignesJourneeIa, estLigneJourneeIa, euros, PALIER_CONFERENCE } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -757,7 +758,14 @@ async function ajusterComplement(
   du: Palier | null,
   ficheEffacee: boolean,
   maintenant: Date,
-): Promise<{ nouveau: string | null; efface: boolean; regagne?: number; corrigee?: number }> {
+): Promise<{
+  nouveau: string | null;
+  efface: boolean;
+  regagne?: number;
+  corrigee?: number;
+  /** Un complément est déjà engagé à ce rang et il manque encore cette somme. */
+  resteDu?: number;
+}> {
   const rien = { nouveau: null, efface: false };
   return sousVerrouPrime(primeId, async (tx) => {
     const prime = await tx.challengePrime.findUnique({ where: { id: primeId } });
@@ -816,7 +824,11 @@ async function ajusterComplement(
       });
       return { nouveau: cree.id, efface: false };
     }
-    if (!rouvrable) return existant.statut === "reprise" ? bloque : rien;
+    if (!rouvrable) {
+      if ((STATUTS_VERSEMENT_ENGAGE as readonly string[]).includes(existant.statut))
+        return { ...rien, resteDu: reste };
+      return existant.statut === "reprise" ? bloque : rien;
+    }
     const rouvert = await tx.challengePrimeVersement.updateMany({
       where: { id: existant.id, statut: existant.statut, motif: MOTIF_COMPLEMENT_RETIRE },
       data: {
@@ -998,6 +1010,35 @@ async function ajusterALaBaisse(id: string, du: Palier, maintenant: Date): Promi
       : "Le niveau atteint a baissé avant le virement : le montant à virer a été ajusté, sans avoir.",
     cibleType: "challenge_prime",
     cibleId: id,
+    niveau: "critique",
+    maintenant,
+  });
+}
+
+/**
+ * La prime du mois a monté après un virement : ce qui est viré dépasse ce que cette personne devait toucher,
+ * et le total dépasse le niveau publié atteint. Rien n'est repris : alerte seule, une fois par somme.
+ */
+async function alerterTropVerse(
+  prime: PrimeLue & { montantCorrigeHtCents?: number | null },
+  garde: Palier,
+  publie: Palier,
+  primeDuMoisCents: number,
+  maintenant: Date,
+): Promise<void> {
+  if (prime.montantCorrigeHtCents != null || primeDuMoisCents <= 0) return;
+  const vire = (await commissionsDeLaPrime(prisma, prime))
+    .filter((l) => l.commission.statut === "versee")
+    .reduce((n, l) => n + (l.commission.montantCents ?? 0), 0);
+  const trop = vire - garde.montantHtCents;
+  if (trop <= 0 || vire + primeDuMoisCents <= publie.montantHtCents) return;
+  await alerteInterne({
+    jobId: `challenge-prime-comprise-trop-verse-${prime.id}-${trop}`,
+    code: "challenge_prime_comprise_trop_verse",
+    titre: "Challenge de démarrage : plus versé que prévu avec la prime du mois",
+    message: `La prime du mois a monté après un virement : le total versé dépasse de ${euros(Math.min(trop, vire + primeDuMoisCents - publie.montantHtCents))} HT. Rien n'est repris automatiquement.`,
+    cibleType: "challenge_prime",
+    cibleId: prime.id,
     niveau: "critique",
     maintenant,
   });
@@ -1923,6 +1964,34 @@ export async function constaterChallengesAvecEtat(
       const prixMinimumCents = illisible ? 1 : condition;
       const bloque = illisible || sansPaliers;
       const existantes = await prisma.challengePrime.findMany({ where: { challengeId: c.id } });
+      // Les niveaux d'UNE personne : ceux publiés, sauf si le règlement y comprend la prime d'un mois.
+      const lus = new Map<string, Promise<NiveauxLus>>();
+      const niveauxPour = (
+        apporteurId: string,
+        prime: { id: string; palierRang?: number | null } | null,
+        nbJournees: number,
+      ): Promise<NiveauxLus> => {
+        const deja =
+          lus.get(apporteurId) ??
+          lireNiveauxDeLaPersonne({
+            challenge: {
+              id: c.id,
+              version: c.version ?? null,
+              niveau: c.niveau ?? null,
+              seuil: c.seuil,
+              primeHtCents: c.primeHtCents!,
+              reglement: c.reglement,
+            },
+            publies: paliers!,
+            apporteurId,
+            prime,
+            nbJournees,
+            maintenant,
+            recompter: recompterPrime,
+          });
+        lus.set(apporteurId, deja);
+        return deja;
+      };
       const { luesDuChallenge, periode, regles, fenetres, fenetreDe, acquises, comptes } =
         await compteDuChallenge(c, {
           lues,
@@ -2064,7 +2133,13 @@ export async function constaterChallengesAvecEtat(
         const prime = existantes.find((p) => p.apporteurId === apporteurId);
         // Créée à la main sur pièces : le constat n'y touche jamais.
         if (prime?.creeePar) continue;
-        const du = paliers ? palierDu(paliers, r) : null;
+        const personne = paliers
+          ? await niveauxPour(apporteurId, prime ?? null, r.nbJournees)
+          : null;
+        const comprise = !!personne && personne.comprise.etat !== "sans_objet";
+        const du = personne ? palierDu(personne.pourVerser, r) : null;
+        // Aucun niveau à verser aujourd'hui : rien ne naît au montant publié.
+        if (comprise && !du) continue;
         // Carte de l'année et Premiers pas : une décision prise plus tôt dans la période ferme la prime. Le
         // constat ne la rouvre pas, mais un niveau dû ne se perd jamais en silence. Une fois par prime et niveau.
         if (
@@ -2078,7 +2153,8 @@ export async function constaterChallengesAvecEtat(
         // La fenêtre propre est écrite avec la prime : création, validation et reprise lisent la même.
         const propre = aDesFenetresIndividuelles(regles) ? fenetres.get(apporteurId) : null;
         const donnees = {
-          ...donneesDe(r, du),
+          // Comprise : le niveau d'une prime corrigée à la main ne bouge pas non plus.
+          ...donneesDe(r, comprise && prime?.montantCorrigeHtCents != null ? null : du),
           ...(propre
             ? {
                 fenetreDebutLe: dateDuJour(propre.debutLe),
@@ -2229,18 +2305,39 @@ export async function constaterChallengesAvecEtat(
                 paliers && r && fiche
                   ? await preuvesSousContrat(r, fiche, c.reglement, seuil)
                   : null;
-              const atteint =
-                paliers && vu
-                  ? (paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier ?? null)
-                  : null;
-              if (atteint) await ajusterALaBaisse(p.id, atteint, maintenant);
+              const personne = vu ? await niveauxPour(p.apporteurId, p, r!.nbJournees) : null;
+              const couvert = (liste: readonly Palier[]) =>
+                vu ? (paliersCouverts(liste, vu.preuves, vu.contrat).at(-1)?.palier ?? null) : null;
+              const garde = personne ? couvert(personne.pourGarder) : null;
+              const atteint = personne ? couvert(personne.pourVerser) : null;
+              if (garde) await ajusterALaBaisse(p.id, garde, maintenant);
+              if (garde && personne!.comprise.etat === "lue")
+                await alerterTropVerse(
+                  p,
+                  garde,
+                  couvert(paliers!)!,
+                  personne!.comprise.primeHtCents,
+                  maintenant,
+                );
               if (paliers && c.paiementJusquAu && !p.creeePar) {
-                const { nouveau, efface, regagne, corrigee } = await ajusterComplement(
+                const { nouveau, efface, regagne, corrigee, resteDu } = await ajusterComplement(
                   p.id,
                   atteint,
                   !!fiche?.effaceLe,
                   maintenant,
                 );
+                if (resteDu && personne && personne.comprise.etat !== "sans_objet")
+                  // Sans date : une seule fois par prime et par somme.
+                  await alerteInterne({
+                    jobId: `challenge-prime-comprise-reste-du-${p.id}-${resteDu}`,
+                    code: "challenge_prime_comprise_reste_du",
+                    titre: "Challenge de démarrage : une somme reste due",
+                    message: `Un complément est déjà engagé à ce niveau et il manque encore ${euros(resteDu)} HT : aucun second complément ne peut être créé. À régler à la main.`,
+                    cibleType: "challenge_prime",
+                    cibleId: p.id,
+                    niveau: "critique",
+                    maintenant,
+                  });
                 if (nouveau)
                   await alerteInterne({
                     jobId: `challenge-complement-${nouveau}-${maintenant.getTime()}`,
@@ -2294,15 +2391,26 @@ export async function constaterChallengesAvecEtat(
               }
             }
             // Fenêtre de création fermée : le palier d'une prime encore à valider suit toujours le compte.
-            const du = paliers && !creationOuverte(p.apporteurId) ? palierDu(paliers, r) : null;
+            const personne =
+              paliers && !creationOuverte(p.apporteurId) && p.statut === "a_valider"
+                ? await niveauxPour(p.apporteurId, p, r!.nbJournees)
+                : null;
+            const comprise = !!personne && personne.comprise.etat !== "sans_objet";
+            const du = personne ? palierDu(personne.pourVerser, r!) : null;
             // Le même niveau peut avoir été relevé par une amélioration. Un montant corrigé à la main ne bouge pas.
             const releve =
               !!du &&
               p.montantCorrigeHtCents == null &&
               p.montantHtCents != null &&
               du.palier.montantHtCents > p.montantHtCents;
-            if (p.statut === "a_valider" && du && (du.palier.marche !== p.palierRang || releve))
-              await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r, du));
+            // Comprise : hausse ou baisse, mais jamais sur une prime corrigée à la main.
+            const change = comprise
+              ? p.montantCorrigeHtCents == null &&
+                !!du &&
+                (du.palier.marche !== p.palierRang || du.palier.montantHtCents !== p.montantHtCents)
+              : !!du && (du.palier.marche !== p.palierRang || releve);
+            if (p.statut === "a_valider" && du && change)
+              await ecrireRecompte(p, { statut: "a_valider" }, donneesDe(r!, du));
             continue;
           }
           // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.
