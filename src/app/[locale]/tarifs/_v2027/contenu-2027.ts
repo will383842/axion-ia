@@ -54,7 +54,7 @@ export const H1 = {
   avant: "Tarifs IA entreprise\u00a0: des prix clairs, ",
   accent: "des gains concrets",
 } as const;
-export const APPUI = `Six prestations, dont la Journée IA à ${PRIX_HT}.`;
+export const APPUI = `Nos offres, dont la Journée IA à ${PRIX_HT}. Chacune se prend seule.`;
 /** Micro-ligne sous le bouton : « … gratuit et sans engagement » (écriture de la maquette). */
 export const MICRO_APPEL = PREMIER_ECHANGE.replace(", sans engagement", " et sans engagement");
 /** Libellé du « En bref » replié au téléphone. */

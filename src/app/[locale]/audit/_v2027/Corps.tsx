@@ -68,7 +68,7 @@ export async function CorpsAuditHub2027() {
                   />
                 </svg>
               </span>{" "}
-              du temps.
+              de la marge.
             </h1>
             <p className="appui">{HUB.appui}</p>
             <Appel depuis="audit-hero" />

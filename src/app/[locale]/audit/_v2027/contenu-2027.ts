@@ -33,12 +33,12 @@ export const CHEMIN_DEMANDE = "/audit/demande";
 // ── Hub : /fr/audit ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 export const HUB = {
-  titreMeta: "Audit IA PME : où gagner du temps avec l’IA",
+  titreMeta: "Audit IA PME : où gagner de la marge",
   descriptionMeta:
     "Audit IA en entreprise : nous repérons les tâches que l’IA peut prendre et les chiffrons en heures et en euros. Audit ciblé ou stratégique, sur devis.",
   ogAlt:
     "Audit IA en entreprise : les tâches que l’IA peut prendre, chiffrées en heures et en euros.",
-  h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " du temps." },
+  h1: { avant: "Audit IA en entreprise : où ", accent: "gagner", apres: " de la marge." },
   appui: "Pour les PME : les tâches que l’IA peut prendre, chiffrées.",
   enBrefTitre: "L’audit en bref",
   enBref:
@@ -213,7 +213,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
     nomCourt: "Audit ciblé",
     titreMeta: "Audit IA d’un service : plan chiffré en main · Axion-IA.com",
     descriptionMeta:
-      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
+      "Un service vous coûte trop cher ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
     ogAlt: "Audit IA d’un service : un plan chiffré en main, sur devis.",
     h1: {
       avant: "Où gagner en ",
@@ -382,7 +382,7 @@ export const NIVEAUX: Record<CleNiveau, Niveau> = {
       },
       {
         q: "L’audit stratégique engage-t-il à poursuivre ?",
-        r: "Non. Le plan est le vôtre : vous pouvez le mettre en œuvre seul, avec Axion-IA.com ou avec un autre prestataire. La mise en place par Axion-IA.com, si vous la souhaitez, se chiffre sur devis écrit distinct.",
+        r: "Non. La suite, c’est vous qui la décidez. Si vous le souhaitez, nous pouvons la réaliser avec vous, sur devis écrit.",
       },
     ],
     pourQui: [

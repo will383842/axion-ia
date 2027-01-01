@@ -25,7 +25,7 @@ export function jsonLdAuditHub2027() {
   const webPage = buildCollectionPageJsonLd({
     locale: "fr",
     path: CHEMIN_HUB,
-    name: "Audit IA en entreprise : où gagner du temps",
+    name: "Audit IA en entreprise : où gagner de la marge",
     description: HUB.descriptionMeta,
     datePublished: SITE_EDITORIAL_DATE,
     dateModified: DATE_MAJ_ISO,

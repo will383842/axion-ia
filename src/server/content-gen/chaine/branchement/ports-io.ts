@@ -348,6 +348,32 @@ async function memoriserVerdict(jobId: string, sortie: SortiePorte): Promise<voi
   await fusionnerReprise(jobId, (r) => ({ ...r, verdict: sortie }));
 }
 
+/**
+ * Correction ciblée : l'appel a eu lieu. Rangé à côté de `reprise` (qui est réécrite à chaque
+ * article mémorisé) ; un nouveau brief efface les deux.
+ */
+async function memoriserCorrectionAppelee(jobId: string): Promise<void> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, brief: true },
+  });
+  if (!ligne || typeof ligne.brief !== "object" || ligne.brief === null) return;
+  const brief = { ...(ligne.brief as Record<string, unknown>), correctionAppelee: true } as never;
+  if (await ecraseraitUneRelance(jobId)) return;
+  await prisma.contenuBrief.update({ where: { id: ligne.id }, data: { brief } });
+}
+
+async function relireCorrectionAppelee(jobId: string): Promise<boolean> {
+  const ligne = await prisma.contenuBrief.findFirst({
+    where: { jobId, statut: "valide" },
+    orderBy: { createdAt: "asc" },
+    select: { brief: true },
+  });
+  const env = ligne?.brief as Record<string, unknown> | null | undefined;
+  return env?.["correctionAppelee"] === true;
+}
+
 /** Dépôt de secours, rangé à côté de `reprise` (clé ajoutée : aucune migration). */
 async function memoriserDepotSecours(jobId: string, contenu: ContenuARelire): Promise<void> {
   const ligne = await prisma.contenuBrief.findFirst({
@@ -816,6 +842,8 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
       memoriserArticle(jobId, article, reecritures, avis, autreMotif),
     memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
     relireReprise: () => relireReprise(jobId),
+    memoriserCorrectionAppelee: () => memoriserCorrectionAppelee(jobId),
+    relireCorrectionAppelee: () => relireCorrectionAppelee(jobId),
     memoriserDepotSecours: (_id, contenu) => memoriserDepotSecours(jobId, contenu),
     relireDepotSecours: () => relireDepotSecours(jobId),
     verifierAvantEcriture: () => verifierAvantEcriture(),

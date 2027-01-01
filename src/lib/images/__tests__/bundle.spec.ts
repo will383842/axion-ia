@@ -21,7 +21,9 @@ describe("bundle : le module d'images ne va jamais dans le navigateur", () => {
     const fautifs: string[] = [];
     for (const f of fichiers(SRC)) {
       const t = readFileSync(f, "utf8");
-      if (!DIRECTIVE.test(t)) continue;
+      // La directive contient forcément « use client » : ce préfiltre ne peut rien écarter de fautif, et il
+      // évite le retour arrière de l'expression sur les fichiers à longs commentaires.
+      if (!t.includes("use client") || !DIRECTIVE.test(t)) continue;
       const imports = [...t.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)].map(
         (m) => m[1]!,
       );

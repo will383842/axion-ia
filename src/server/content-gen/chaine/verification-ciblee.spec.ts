@@ -394,6 +394,8 @@ describe("E4 : après l'éditeur", () => {
             coutUsd: 0.1,
             sources: [],
           };
+        // Correction ciblée d'avant l'éditeur (correction-ciblee.spec.ts) : muette ici, donc sautée.
+        if (req.user.includes('source="phrase-1"')) return { texte: "", coutUsd: 0, sources: [] };
         cibles += 1;
         return { texte: reponseCiblee(), coutUsd: 0.05, sources: [] };
       },
