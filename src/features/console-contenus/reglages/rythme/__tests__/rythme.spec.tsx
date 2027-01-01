@@ -134,6 +134,44 @@ describe("réglages › rythme", () => {
     expect(screen.queryByRole("button", { name: /Remettre en jeu/ })).toBeNull();
   });
 
+  it("sujets périmés, reportés et en reprise : affichés, remise en jeu confirmée (type périmé)", async () => {
+    getVue.mockResolvedValue({
+      bloques: [],
+      perimes: [
+        { id: "B7", n: 7, jourCible: "2027-01-02", question: "Titre daté ?", joursDeRetard: 3 },
+      ],
+      reportes: [{ id: "B8" }, { id: "B9" }],
+      reportesVoieApi: [{ id: "B10" }],
+      enReprise: [{ id: "B11" }],
+    });
+    const { container } = await rendre("editor");
+    expect(screen.getByText("Titre daté ?")).toBeTruthy();
+    expect(container.textContent).toContain("3 sujets reportés");
+    expect(container.textContent).toContain("1 sujet en reprise");
+    expect(screen.queryByText("Aucun sujet bloqué.")).toBeNull();
+    const bouton = screen.getByRole("button", { name: /Remettre en jeu : Titre daté/ });
+    const confirmer = vi.spyOn(window, "confirm").mockReturnValue(false);
+    bouton.click();
+    expect(confirmer).toHaveBeenCalledWith(CONFIRMATION_REMISE);
+    confirmer.mockRestore();
+    const champs = bouton.closest("form")!;
+    expect(champs.querySelector<HTMLInputElement>('input[name="type"]')!.value).toBe("perime");
+    expect(champs.querySelector<HTMLInputElement>('input[name="id"]')!.value).toBe("B7");
+
+    const f = new FormData();
+    f.set("type", "perime");
+    f.set("id", "B7");
+    await expect(remettreEnJeu(f)).rejects.toThrow("REDIRECT:ok");
+    expect((remettre.mock.calls[0]![0] as FormData).get("type")).toBe("perime");
+  });
+
+  it("seuls des reportés : le compte, pas « Aucun sujet bloqué »", async () => {
+    getVue.mockResolvedValue({ bloques: [], reportes: [{ id: "B8" }] });
+    await rendre("admin");
+    expect(screen.getByText(/1 sujet reporté/)).toBeTruthy();
+    expect(screen.queryByText("Aucun sujet bloqué.")).toBeNull();
+  });
+
   it("le refus reçu est affiché en alerte", async () => {
     await rendre("admin", { erreur: "Le job a changé entre-temps" });
     expect(screen.getByRole("alert").textContent).toBe("Le job a changé entre-temps");

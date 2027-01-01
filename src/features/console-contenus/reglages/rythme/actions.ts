@@ -45,7 +45,7 @@ export async function remettreEnJeu(formData: FormData): Promise<void> {
     );
   }
   const envoi = new FormData();
-  envoi.set("type", "job");
+  envoi.set("type", formData.get("type") === "perime" ? "perime" : "job");
   envoi.set("id", String(formData.get("id") ?? ""));
   envoi.set("retour", lienReglage(prefixe, "rythme"));
   try {

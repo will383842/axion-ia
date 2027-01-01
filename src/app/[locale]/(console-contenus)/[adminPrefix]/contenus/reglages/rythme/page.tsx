@@ -143,7 +143,7 @@ export default async function PageRythme({
         ) : vue === null ? (
           <p>indisponible</p>
         ) : (
-          <Bloques lignes={vue.bloques} peutRemettre={equipe} />
+          <Bloques vue={vue} peutRemettre={equipe} />
         )}
       </section>
     </Cadre>
