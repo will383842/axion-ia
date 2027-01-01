@@ -129,7 +129,7 @@ const MOTS_OUTILS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 /** Mots porteurs (trois lettres ou plus, hors mots-outils), réduits à leurs cinq premières lettres. */
-const porteurs = (t: string): Set<string> =>
+export const porteurs = (t: string): Set<string> =>
   new Set(
     normaliserTitre(t)
       .split(/[\s-]+/)
@@ -313,7 +313,9 @@ export async function verifierPhrasesCiblees(
         "phrases-a-juger",
         cibles
           .map((c) => {
-            const p = situees.find((s) => s.phrase === c.phrase);
+            const p =
+              situees.find((s) => s.phrase === c.phrase) ??
+              situees.find((s) => normaliserTitre(s.phrase) === normaliserTitre(c.phrase));
             const remarque = c.remarque ? `\nRemarque : ${c.remarque}` : "";
             return `Phrase : ${c.phrase}\nParagraphe : ${p?.paragraphe ?? c.phrase}${remarque}`;
           })
