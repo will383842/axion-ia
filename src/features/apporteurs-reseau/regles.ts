@@ -893,6 +893,13 @@ export function calculerCommissionAvecRegle(e: Parameters<typeof calculerCommiss
   if (e.activite === "conference" || e.palier === PALIER_CONFERENCE)
     return { calcul, regle: "tarif_avant_date_effet" };
   if (e.activite !== "formation") return { calcul, regle: "taux_ht" };
+  const longue = palierFormationLongue(e.palier);
+  if (longue) {
+    // Calculée : le nombre de journées est valide (`commissionFormationLongue`).
+    if (Math.max(0, e.factureHtCents) < longue.p.prixJourCents * e.quantite!)
+      return { calcul, regle: "prorata_remise" };
+    return { calcul, regle: longue.sessions > 1 ? "forfait_sessions" : "forfait_palier" };
+  }
   const p = PALIERS_FORMATION.find((x) => x.id === e.palier);
   if (!p) return { calcul, regle: null };
   const q = quantiteSessions(e.quantite);

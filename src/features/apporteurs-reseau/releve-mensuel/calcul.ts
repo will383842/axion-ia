@@ -19,7 +19,7 @@ import {
   jourParis,
 } from "../autofacture-donnees";
 import { estPrimeChallenge, precisionDePrime } from "../prime-challenge";
-import { PALIERS_FORMATION } from "../regles";
+import { PALIER_JOURNEE_IA, libellePalierFormation, palierFormationLongue } from "../regles";
 import { jsonCanonique } from "./empreinte";
 import { bornesPeriode, debutAnnee, exigerPeriodeClose } from "./periode";
 import {
@@ -93,6 +93,18 @@ function normaliser(
 
 // ── Libellés ────────────────────────────────────────────────────────────────────────────────────
 
+export interface OptionsCalcul {
+  /**
+   * Comparaison avec un relevé DÉJÀ figé, jamais pour en figer un (`comparaison.ts`) : les paliers Journée IA
+   * et « 3 jours ou plus » s'écrivent comme avant, sous le nom de l'activité. Rien d'autre ne change.
+   */
+  readonly libellesAnciens?: boolean;
+}
+
+/** Les seuls paliers qu'un relevé figé a pu écrire sous le nom de l'activité. */
+export const aUnLibelleAncien = (palier: string | null): boolean =>
+  palier === PALIER_JOURNEE_IA || palierFormationLongue(palier) !== null;
+
 const PRESTATION_PAR_ACTIVITE: Readonly<Record<string, string>> = {
   formation: "Formation",
   un_a_un: "Accompagnement 1-to-1",
@@ -125,18 +137,22 @@ function detailPrime(p: PrimeExpliquee): string {
   return `${p.avoir ? `Avoir : ${genre.toLowerCase()}` : genre}, ${precisionDePrime(p)}`;
 }
 
-function prestation(c: CommissionLue): string | null {
+function prestation(c: CommissionLue, o: OptionsCalcul): string | null {
   if (primeExpliquee(c) && c.prime) return detailPrime(c.prime);
   if (c.parrainage) return LIBELLE_PARRAINAGE;
-  const palier = PALIERS_FORMATION.find((p) => p.id === c.palier);
-  if (palier) return palier.libelle;
+  // Comme sur l'autofacture : le palier l'emporte sur l'activité lue sur la facture du client.
+  if (!(o.libellesAnciens && aUnLibelleAncien(c.palier))) {
+    if (c.palier === PALIER_JOURNEE_IA) return "Journée IA";
+    const palier = libellePalierFormation(c.palier);
+    if (palier) return palier;
+  }
   return PRESTATION_PAR_ACTIVITE[c.activite] ?? "Prestation";
 }
 
-function libelleRegle(code: CodeRegleAffichable, c: CommissionLue): string {
+function libelleRegle(code: CodeRegleAffichable, c: CommissionLue, o: OptionsCalcul): string {
   switch (code) {
     case "forfait_palier":
-      return `Forfait du palier ${prestation(c) ?? "de la prestation"}`;
+      return `Forfait du palier ${prestation(c, o) ?? "de la prestation"}`;
     case "prorata_remise":
       return "Forfait au prorata du prix facturé (art. 4.1 bis)";
     case "forfait_sessions":
@@ -181,11 +197,15 @@ function libelleRegle(code: CodeRegleAffichable, c: CommissionLue): string {
 }
 
 /** La règle STOCKÉE sur la commission, ou `null` (jamais recalculée, jamais `formation_3j_plus`). */
-function regleLue(c: CommissionLue, anomalies: AnomalieReleve[]): RegleLue | null {
+function regleLue(
+  c: CommissionLue,
+  anomalies: AnomalieReleve[],
+  o: OptionsCalcul,
+): RegleLue | null {
   if (c.regleAppliquee === null) return null;
   if ((CODES_REGLE_AFFICHABLES as readonly string[]).includes(c.regleAppliquee)) {
     const code = c.regleAppliquee as CodeRegleAffichable;
-    return { code, libelle: libelleRegle(code, c) };
+    return { code, libelle: libelleRegle(code, c, o) };
   }
   // Le code réservé (Q7) se tait : ni libellé ni anomalie. Tout autre code est une anomalie.
   if (c.regleAppliquee !== "formation_3j_plus") {
@@ -223,6 +243,7 @@ interface Contexte {
   readonly pieces: ReadonlyMap<string, PieceLue>;
   readonly coupure: Date;
   readonly anomalies: AnomalieReleve[];
+  readonly options: OptionsCalcul;
 }
 
 function totauxPiece(
@@ -266,15 +287,16 @@ function ligneDe(
   c: CommissionLue,
   base: Pick<LigneReleve, "dateEmission" | "pieceNumero" | "montantHtCents" | "statut">,
   anomalies: AnomalieReleve[] | null,
+  options: OptionsCalcul,
 ): LigneReleve {
   const parrain = c.parrainage;
-  const regle = anomalies ? regleLue(c, anomalies) : null;
+  const regle = anomalies ? regleLue(c, anomalies, options) : null;
   // Une prime ne porte ni facture client, ni encaissement, ni base, ni prix public.
   const sansCommande = parrain || primeExpliquee(c) || c.primeTitre !== undefined;
   return {
     ...base,
     entreprise: entrepriseDe(c),
-    prestation: prestation(c),
+    prestation: prestation(c, options),
     factureClient:
       sansCommande || !c.factureClientNumero
         ? null
@@ -342,6 +364,7 @@ function facturees(ctx: Contexte, debut: Date, fin: Date) {
             },
       },
       ctx.anomalies,
+      ctx.options,
     );
   });
   const parNumero = new Map<string, CommissionLue[]>();
@@ -400,6 +423,7 @@ function avoirs(ctx: Contexte, debut: Date, fin: Date) {
         statut: null,
       },
       ctx.anomalies,
+      ctx.options,
     ),
   );
   const parNumero = new Map<string, { p: PieceLue; ht: number }>();
@@ -632,7 +656,7 @@ function report(ctx: Contexte, preparationAt: Date) {
     idsReportes.add(c.id);
     enAttente.push({
       entreprise: entrepriseDe(c),
-      prestation: prestation(c),
+      prestation: prestation(c, ctx.options),
       montantHtCents: c.montantCents ?? 0,
       motif: c.autofactureAttenteMotif,
       depuisLe: jour(c.autofactureAttenteDepuis),
@@ -664,7 +688,7 @@ function report(ctx: Contexte, preparationAt: Date) {
     if (statut === null) continue;
     indicatif.lignes.push({
       entreprise: entrepriseDe(c),
-      prestation: prestation(c),
+      prestation: prestation(c, ctx.options),
       statut,
       montantHtCents: c.montantCents,
     });
@@ -702,13 +726,22 @@ function aDeduire(ctx: Contexte): number {
 
 const somme = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0);
 
-export function calculerReleve(entree: EntreeReleve): ResultatCalculReleve {
+export function calculerReleve(
+  entree: EntreeReleve,
+  options: OptionsCalcul = {},
+): ResultatCalculReleve {
   exigerPeriodeClose(entree.periode, entree.preparationAt);
   const anomalies: AnomalieReleve[] = [];
   const { commissions, pieces } = normaliser(entree, anomalies);
   const { debut, coupure } = bornesPeriode(entree.periode);
   const piecesParNumero = new Map(pieces.map((p) => [p.numero, p]));
-  const ctx: Contexte = { commissions, pieces: piecesParNumero, coupure, anomalies };
+  const ctx: Contexte = {
+    commissions,
+    pieces: piecesParNumero,
+    coupure,
+    anomalies,
+    options,
+  };
 
   const a = facturees(ctx, debut, coupure);
   const b = avoirs(ctx, debut, coupure);

@@ -130,6 +130,13 @@ describe("rendu", () => {
     expect(h.declarationProps?.jeton).toBe("jeton-valide");
   });
 
+  it("« Comment ça se passe » est demandé replié au nouvel espace", async () => {
+    vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
+    await rendre();
+    vi.unstubAllEnvs();
+    expect(h.declarationProps?.aideRepliee).toBe(true);
+  });
+
   it("la liste reçoit les déclarations du dossier et la version de contrat", async () => {
     h.declarations = [{ id: "d1" }];
     await rendre();
