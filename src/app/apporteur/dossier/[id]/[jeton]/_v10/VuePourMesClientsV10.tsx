@@ -20,6 +20,7 @@ import { Bloc } from "./blocs/Bloc";
 import { EnTeteSection } from "./blocs/EnTeteSection";
 import { Icone } from "./icones";
 import { BienImprimer } from "./supports/BienImprimer";
+import { CarteCatalogue } from "./supports/CarteCatalogue";
 import { CarteDeVisite, type DonneesCarte } from "./supports/CarteDeVisite";
 import { CarteFicheVedette } from "./supports/CarteFicheVedette";
 import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
@@ -104,6 +105,7 @@ export async function VuePourMesClientsV10({
   // Appelée comme une fonction : un composant asynchrone imbriqué ne se rend pas en HTML statique.
   const sectionCarte = carte ? await CarteDeVisite({ ctx, carte, q: recherche }) : null;
   const accordCache = carte && carte.contexteCarte.accordPage === "n" ? carte.accord : null;
+  const catalogue = recherche === "" ? await CarteCatalogue({ ctx }) : null;
   const lienOutils = lienDocument(ctx, "/outils");
   const montreKit = kitReseaux && recherche === "";
 
@@ -165,6 +167,8 @@ export async function VuePourMesClientsV10({
       </div>
 
       <p className="mt-4 text-[18px] leading-relaxed">{T.intro}</p>
+
+      {catalogue}
 
       <nav aria-label={T.titre} className="sb-onglets mt-4">
         {montreFiches ? (

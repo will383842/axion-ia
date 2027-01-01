@@ -40,6 +40,7 @@ import {
   versionGabaritInstantane,
 } from "@/server/qualiopi/documents/templates/gabarit-versions";
 import { LettreMissionPdf } from "@/server/qualiopi/documents/templates/lettre-mission";
+import { LettreMissionPdf as LettreMissionPdfV1 } from "@/server/qualiopi/documents/templates/archives/lettre-mission.v1";
 import { LettreMissionV2Pdf } from "@/server/qualiopi/documents/templates/lettre-mission-v2";
 import {
   VERSIONS_ARRETEES,
@@ -66,7 +67,7 @@ const FAMILLES = [
   },
   {
     type: "lettre_mission",
-    parDefaut: { version: 1, fichier: "lettre-mission.tsx", Composant: LettreMissionPdf },
+    parDefaut: { version: 4, fichier: "lettre-mission.tsx", Composant: LettreMissionPdf },
     arretee: { version: 3, fichier: "lettre-mission-v2.tsx", Composant: LettreMissionV2Pdf },
     figee: {
       version: 2,
@@ -103,7 +104,8 @@ const EMPREINTES: Readonly<Record<string, string>> = {
   "archives/contrat-cadre.v4-premier-dessin.tsx":
     "2c8a6ec6e91f2ba9f9f2f0c802301b445e726c5c9eeaf683aed2b19bfed4eba6",
   "contrat-cadre.tsx": "46d081e89f3441e04b89c2308c613cfb542c3bc2d416d419d144db95f85b5c94",
-  "lettre-mission.tsx": "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
+  // REFONTE-525 : v4, dessin accepté, mêmes mots ; la v1 est dans les archives, à l'identique.
+  "lettre-mission.tsx": "91d5d8523095b6a1dff56cc3b2597f56e7c92acec16114a5b9d025af551a6fdd",
   "archives/lettre-mission-v2.v2.tsx":
     "0272584e43169a8e7aeacb0735e02c1a462610e1e72ca10667c110ae06393b54",
   "lettre-mission-v2.tsx": "f8833141f1df56d63ef7316a841f062856cfacf95d2b87801e462543ad0663b2",
@@ -133,9 +135,10 @@ describe("le registre porte les deux familles, sans que l'une écrase l'autre", 
         expect(versionGabaritAEcrire(f.type)).toBe(f.parDefaut.version);
         expect(versionGabaritAEcrire(f.type, f.parDefaut.version)).toBe(f.parDefaut.version);
         expect(versionGabaritAEcrire(f.type, f.arretee.version)).toBe(f.arretee.version);
-        expect(() => versionGabaritAEcrire(f.type, f.arretee.version + 1)).toThrow(
-          /émission refusée/,
-        );
+        // La première version que personne n'a écrite (REFONTE-525 : la lettre courante, v4, est
+        // au-dessus de ses versions arrêtées).
+        const inconnue = Math.max(f.arretee.version, f.parDefaut.version) + 1;
+        expect(() => versionGabaritAEcrire(f.type, inconnue)).toThrow(/émission refusée/);
       });
 
       it("chaque version se rejoue avec son propre composant", () => {
@@ -177,10 +180,12 @@ describe("le registre porte les deux familles, sans que l'une écrase l'autre", 
   }
 
   it("une lettre v1 déjà émise, avec ou sans version dans son instantané, se rend avec le texte v1", () => {
-    expect(composantGabarit("lettre_mission", versionGabaritInstantane({}))).toBe(LettreMissionPdf);
+    expect(composantGabarit("lettre_mission", versionGabaritInstantane({}))).toBe(
+      LettreMissionPdfV1,
+    );
     expect(
       composantGabarit("lettre_mission", versionGabaritInstantane({ gabaritVersion: 1 })),
-    ).toBe(LettreMissionPdf);
+    ).toBe(LettreMissionPdfV1);
   });
 
   it("un fichier source n'est inscrit qu'à un seul endroit (arrêté, archivé ou courant)", () => {

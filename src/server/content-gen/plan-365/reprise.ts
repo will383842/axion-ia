@@ -73,6 +73,8 @@ export interface JobPlanVue {
    * si elle l'est encore, absent si inconnu ou sans repère (jamais repris : échec fermé).
    */
   readonly pageCiteePubliee?: boolean;
+  /** Ancien article jamais publié, retiré « pour de bon » : jamais repris. */
+  readonly retire?: boolean;
 }
 
 export interface DiagnosticJobPlan {
@@ -114,6 +116,14 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
           raison: `${job.retryCount} reprise(s) sans succès (plafond ${ESSAIS_REPRISE_PLAN_MAX}). Dernière cause : ${raison}`,
         }
       : { reprenable: true, categorie, raison };
+
+  if (job.retire) {
+    return {
+      reprenable: false,
+      categorie: "annule_a_la_main",
+      raison: "ancien article jamais publié, retiré pour de bon : il n'est pas réécrit",
+    };
+  }
 
   if (job.status === "cancelled") {
     if (msg.startsWith("plan365_doublon_publie") && job.pageCiteePubliee === false) {

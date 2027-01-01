@@ -9,6 +9,7 @@
 
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { OU_RETIRE_JAMAIS_PUBLIE } from "@/server/content-gen/publication/retrait-marque";
 import { requireAdmin } from "./_auth";
 
 const FiltersSchema = z
@@ -51,7 +52,7 @@ export async function getCityContentEquityMatrix(filters?: {
     by: ["anchorVilleSlug", "contentType"],
     where: {
       anchorVilleSlug: { not: null },
-      status: { not: "cancelled" },
+      OR: [{ status: { not: "cancelled" } }, OU_RETIRE_JAMAIS_PUBLIE],
       ...(filters?.campaignId ? { campaignId: filters.campaignId } : {}),
     },
     _count: { _all: true },
@@ -199,7 +200,7 @@ export async function getContentTypeEquitySummary(
     by: ["anchorVilleSlug", "contentType"],
     where: {
       anchorVilleSlug: { not: null },
-      status: { not: "cancelled" },
+      OR: [{ status: { not: "cancelled" } }, OU_RETIRE_JAMAIS_PUBLIE],
       ...(campaignId ? { campaignId } : {}),
     },
     _count: { _all: true },

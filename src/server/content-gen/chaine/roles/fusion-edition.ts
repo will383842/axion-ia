@@ -40,6 +40,8 @@ export type EntreeFusion = EntreeRedaction & {
   readonly nuances?: ReadonlyArray<Correction>;
   /** Avis de l'expert : un avis de calcul ouvre l'exemple fictif de sa section. */
   readonly avis?: ReadonlyArray<Correction>;
+  /** Phrases déjà corrigées sur la source : elles restent mot pour mot. */
+  readonly figees?: ReadonlyArray<string>;
 };
 
 export interface ResultatFusion {
@@ -548,7 +550,11 @@ export function fusionnerEdition(
       return origine.html;
     }
     const calcul = typeof origine.section === "number" && calculs.has(origine.section);
+    const porte = (html: string, phrase: string) =>
+      ` ${normaliserTitre(sansBalises(html))} `.includes(` ${normaliserTitre(phrase)} `);
+    const figees = (e.figees ?? []).filter((phrase) => porte(origine.html, phrase));
     const controler: Controle = (candidat) => {
+      if (figees.some((phrase) => !porte(candidat, phrase))) return "probleme_introduit";
       if (
         !memesNombres(e, origine.html, candidat) &&
         !(calcul && calculAdmis(e, origine.html, candidat))

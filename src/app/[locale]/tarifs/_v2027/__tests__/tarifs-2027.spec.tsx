@@ -250,7 +250,7 @@ describe("fidélité à la maquette (décision de Will, 19/12/2026)", () => {
     for (const c of ["hero c-hero t-hero", "t-six", "p-l", "papier", "b12-g", "p27-nuit t-fin"])
       expect(html).toContain(c);
     const t = texteDe(html).replace(/\s+/g, " ");
-    expect(t).toContain("Six prestations, dont la Journée IA à");
+    expect(t).toContain("Nos offres, dont la Journée IA à");
     expect(t).toContain("Du premier échange à la mise en route");
     expect(t).toContain("Vos questions sur les tarifs");
     expect(t).toContain("Williams Jullin");

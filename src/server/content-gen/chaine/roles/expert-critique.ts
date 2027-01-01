@@ -31,6 +31,7 @@ import {
   type AppelModele,
   type CompteurCout,
   type Correction,
+  texteAffiche,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
@@ -90,7 +91,8 @@ export type ResultatExpert =
 const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
   tpe: "dirigeant de TPE",
   pme: "dirigeant de PME",
-  eti: "dirigeant d'ETI",
+  // Aucun texte pour les ETI : un besoin ainsi profilé est lu comme une PME.
+  eti: "dirigeant de PME",
   grand_groupe: "membre de la direction d'un grand groupe",
   public: "responsable d'une administration ou d'un service de l'État",
 };
@@ -249,7 +251,7 @@ export async function critiquerArticle(
   );
 
   // Contrôle déterministe : ne jamais suggérer au lecteur de faire seul ce qu'Axion-IA met en place.
-  const texte = `${e.directAnswer} ${sansBalises(e.bodyHtml)}`;
+  const texte = `${texteAffiche(e.directAnswer)} ${sansBalises(e.bodyHtml)}`;
   let faibles = (Object.keys(notes) as Array<keyof NotesExpert>).filter(
     (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
@@ -259,7 +261,11 @@ export async function critiquerArticle(
       FAIRE_SEUL.test(sansBalises(s)),
     );
     corrections.push({
-      section: FAIRE_SEUL.test(e.directAnswer) ? "directAnswer" : idx >= 0 ? idx : "global",
+      section: FAIRE_SEUL.test(texteAffiche(e.directAnswer))
+        ? "directAnswer"
+        : idx >= 0
+          ? idx
+          : "global",
       probleme: "conseil_faire_seul",
       attendu: `Ne jamais suggérer de faire seul : Axion-IA.com s'occupe de la mise en place (premier pas : ${PREMIER_CONTACT})`,
     });

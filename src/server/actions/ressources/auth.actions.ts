@@ -16,6 +16,7 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { createRessourcesMagicLink } from "@/server/ressources/magic-link";
 import { buildRessourcesMagicLinkUrl } from "@/server/ressources/routes";
 import { clearRessourcesCookie } from "@/server/ressources/cookie";
+import { fermerSessionRessources } from "@/server/ressources/fermer-session";
 
 export interface RessourcesAuthState {
   readonly ok: boolean;
@@ -86,5 +87,6 @@ async function envoyerLienRessources(email: string, ip: string): Promise<void> {
 }
 
 export async function logoutRessourcesAction(): Promise<void> {
+  await fermerSessionRessources();
   await clearRessourcesCookie();
 }
