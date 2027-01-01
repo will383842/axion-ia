@@ -7,6 +7,7 @@
  * garde de chaque ligne que ce que le calcul consomme.
  */
 
+import { OU_RETIRE_JAMAIS_PUBLIE } from "../publication/retrait-marque";
 import { prisma } from "@/lib/prisma";
 import {
   calculerRapportBlocageCout,
@@ -61,7 +62,10 @@ export async function chargerLignesBlocageCout(
   // LIMITE + 1 : on ne prétend « partiel » que s'il y avait réellement plus de lignes.
   while (lignes.length <= LIMITE_JOBS) {
     const lot = await prisma.contentGenJob.findMany({
-      where: { createdAt: { gte: depuis }, status: { in: [...STATUTS_MESURES] } },
+      where: {
+        createdAt: { gte: depuis },
+        OR: [{ status: { in: [...STATUTS_MESURES] } }, OU_RETIRE_JAMAIS_PUBLIE],
+      },
       select: {
         id: true,
         contentType: true,

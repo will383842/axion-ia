@@ -169,13 +169,17 @@ const PAGES_ADMIN = [
     path: `/fr/${ADMIN_PREFIX}/contacts/rendez-vous/calendrier`,
     label: "contacts · rendez-vous · calendrier",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen`, label: "/content-gen" },
+  // Les écrans devenus des renvois vers la console contenus se mesurent avec « ?ancien=1 ».
+  { path: `/fr/${ADMIN_PREFIX}/content-gen?ancien=1`, label: "/content-gen" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/author/manon`, label: "/content-gen/author/manon" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/brand-voice-drift`,
     label: "content-gen · brand-voice-drift",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/campaigns/new`, label: "/content-gen/campaigns/new" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/campaigns/new?ancien=1`,
+    label: "/content-gen/campaigns/new",
+  },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/citations-backfill`,
     label: "content-gen · citations-backfill",
@@ -187,28 +191,35 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/cities-order`, label: "/content-gen/cities-order" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/city-coverage`, label: "/content-gen/city-coverage" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/city-equity`, label: "/content-gen/city-equity" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/costs`, label: "/content-gen/costs" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage`, label: "/content-gen/coverage" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/new`, label: "/content-gen/coverage/new" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/costs?ancien=1`, label: "/content-gen/costs" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/coverage?ancien=1`, label: "/content-gen/coverage" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/presets`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/new?ancien=1`,
+    label: "/content-gen/coverage/new",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/coverage/presets?ancien=1`,
     label: "content-gen · coverage · presets",
   },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/embeddings`, label: "/content-gen/embeddings" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/external-links`, label: "/content-gen/external-links" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches`, label: "/content-gen/geo/batches" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches/new`,
-    label: "content-gen · geo · batches · new",
+    path: `/fr/${ADMIN_PREFIX}/content-gen/geo/batches?ancien=1`,
+    label: "/content-gen/geo/batches",
   },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/geo/coverage-table`,
     label: "content-gen · geo · coverage-table",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/geo/history`, label: "/content-gen/geo/history" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images`, label: "/content-gen/hero-images" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images?ancien=1`,
+    label: "/content-gen/hero-images",
+  },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/jobs`, label: "/content-gen/jobs" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly`, label: "/content-gen/kb-readonly" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly?ancien=1`,
+    label: "/content-gen/kb-readonly",
+  },
   // Les anciens écrans analytics, keyword-strategy et keyword-tracking redirigent (308) vers
   // l'écran « Visibilité » : on mesure l'arrivée, onglet par onglet.
   ...["sante", "prospects", "google", "exploration", "ia-bing", "equipe", "depenses"].map(
@@ -225,29 +236,34 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/news`, label: "/content-gen/news" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/observatoire`, label: "/content-gen/observatoire" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/onboarding`, label: "/content-gen/onboarding" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/orchestrator`, label: "/content-gen/orchestrator" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/orchestrator/adhoc`,
     label: "content-gen · orchestrator · adhoc",
   },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/publications`, label: "/content-gen/publications" },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/publications-status`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/publications?ancien=1`,
+    label: "/content-gen/publications",
+  },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/publications-status?ancien=1`,
     label: "content-gen · publications-status",
   },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/quality`, label: "/content-gen/quality" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/queue`, label: "/content-gen/queue" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/review-queue`, label: "/content-gen/review-queue" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss`, label: "/content-gen/rss" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/import`, label: "/content-gen/rss/import" },
-  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/new`, label: "/content-gen/rss/new" },
+  {
+    path: `/fr/${ADMIN_PREFIX}/content-gen/review-queue?ancien=1`,
+    label: "/content-gen/review-queue",
+  },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss?ancien=1`, label: "/content-gen/rss" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/import?ancien=1`, label: "/content-gen/rss/import" },
+  { path: `/fr/${ADMIN_PREFIX}/content-gen/rss/new?ancien=1`, label: "/content-gen/rss/new" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/settings`, label: "/content-gen/settings" },
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/settings/audience-mix`,
     label: "content-gen · settings · audience-mix",
   },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/banned-phrases`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/banned-phrases?ancien=1`,
     label: "content-gen · settings · banned-phrases",
   },
   {
@@ -267,7 +283,7 @@ const PAGES_ADMIN = [
     label: "content-gen · settings · kb-ingest",
   },
   {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/kill-switch`,
+    path: `/fr/${ADMIN_PREFIX}/content-gen/settings/kill-switch?ancien=1`,
     label: "content-gen · settings · kill-switch",
   },
   {
@@ -439,6 +455,35 @@ function cibleLocale(): boolean {
   return base.includes("localhost") || base.includes("127.0.0.1");
 }
 
+// La console des contenus (`/contenus`), à la taille d'un ordinateur et d'un téléphone.
+const CONTENUS = `/fr/${ADMIN_PREFIX}/contenus`;
+const PAGES_CONTENUS = [
+  "",
+  "/relire",
+  "/publies",
+  "/calendrier",
+  // Un mois passé : ses jours grisés n'existent pas le 1er du mois courant.
+  "/calendrier?mois=2026-12",
+  "/campagnes",
+  "/campagnes?nouvelle=1",
+  "/reglages",
+  "/reglages/rythme",
+  "/reglages/mots-cles",
+  "/reglages/sources",
+  "/reglages/photos",
+  "/reglages/connaissances",
+  "/reglages/phrases",
+];
+
+// Anciennes adresses qui ne sont que des renvois : leur page ne se mesure pas, on vérifie où elles
+// mènent. Les arrivées sont mesurées plus haut (`?ancien=1`) et dans PAGES_CONTENUS.
+// Le fragment est facultatif : le renvoi suivi par le navigateur ne le garde pas toujours.
+const RENVOIS = [
+  { depuis: "orchestrator", vers: /\/contenus$/ },
+  { depuis: "geo/batches/new?ancien=1", vers: /\/contenus\/campagnes\?nouvelle=1(#nouvelle)?$/ },
+  { depuis: "geo/history?ancien=1", vers: /\/contenus\/campagnes$/ },
+];
+
 test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
   // 🔴 2026-08-22 — UN DÉLAI PLUS LONG QUE SON BUDGET NE PEUT JAMAIS EXPIRER.
   //
@@ -594,5 +639,41 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
         );
       }
     });
+  }
+
+  for (const { depuis, vers } of RENVOIS) {
+    test(`renvoi content-gen/${depuis} — arrive dans la console contenus @a11y-admin`, async () => {
+      const page = pagePartagee;
+      await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/${depuis}`);
+      // L'adresse finale exacte : `/login` ne peut pas y correspondre.
+      await expect(page).toHaveURL(vers, { timeout: 15_000 });
+      await expect(page.locator(".cc-app h1").first()).toBeVisible();
+    });
+  }
+
+  for (const largeur of [1440, 390]) {
+    for (const chemin of PAGES_CONTENUS) {
+      test(`console contenus ${chemin || "/"} à ${largeur} px — 0 violation serious/critical @a11y-admin`, async () => {
+        const page = pagePartagee;
+        const avant = page.viewportSize();
+        await page.setViewportSize({ width: largeur, height: 900 });
+        try {
+          const response = await page.goto(`${CONTENUS}${chemin}`);
+          expect(response?.status(), `${chemin} doit répondre 200`).toBe(200);
+          await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 });
+          await expect(page.locator(".cc-app h1").first()).toBeVisible();
+          await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+            .analyze();
+          const bloquantes = violations
+            .filter((v) => v.impact === "serious" || v.impact === "critical")
+            .map((v) => ({ id: v.id, ou: v.nodes.map((n) => n.target.join(" ")) }));
+          expect(bloquantes, `0 violation serious/critical attendue sur ${chemin}`).toEqual([]);
+        } finally {
+          if (avant) await page.setViewportSize(avant);
+        }
+      });
+    }
   }
 });

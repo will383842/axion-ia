@@ -40,6 +40,7 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const lancement = vi.fn();
 const liste = vi.fn(() => ({ rows: [] as unknown[] }));
+const archivees = vi.fn(() => ({ rows: [] as unknown[] }));
 vi.mock("../lire-lancer", () => ({ lireLancement: (...a: unknown[]) => lancement(...a) }));
 vi.mock("../lire-nouvelle", () => ({
   regionsAvecVilles: () => [{ slug: "bretagne", nom: "Bretagne", villes: 5 }],
@@ -59,7 +60,7 @@ vi.mock("@/server/actions/content-gen/coverage", () => ({
   launchCampaign: async () => undefined,
   pauseCampaign: (...a: unknown[]) => pause(...a),
   resumeCampaign: (...a: unknown[]) => reprise(...a),
-  listCampaigns: async () => liste(),
+  listCampaigns: async (o?: { view?: string }) => (o?.view === "archived" ? archivees() : liste()),
 }));
 
 import { Cartes, groupeDe, trierEnGroupes, type Campagne } from "../Cartes";
@@ -140,7 +141,7 @@ describe("cartes", () => {
     expect(c.textContent).not.toContain("Démarre le");
     expect(c.textContent).not.toContain("En cours");
     expect(c.closest("section")?.getAttribute("aria-labelledby")).toBe("camp-brouillons");
-    expect(within(c).getByRole("link", { name: /Modifier la campagne/ })).toBeTruthy();
+    expect(within(c).getByRole("link", { name: /Ouvrir la campagne/ })).toBeTruthy();
     // Un LIEN vers le récapitulatif (GET), jamais un formulaire : il ne lance rien.
     const lancer = within(c).getByRole("link", {
       name: "Lancer Camp d : voir le coût avant de confirmer",
@@ -265,8 +266,8 @@ describe("cartes", () => {
     rendre(false);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     expect(screen.queryByRole("link", { name: /Lancer/ })).toBeNull();
-    // Une carte « Ouvrir » ou « Modifier » par campagne non terminée.
-    expect(screen.getAllByRole("link", { name: /Ouvrir|Modifier/ })).toHaveLength(4);
+    // Une carte « Ouvrir » par campagne, terminées comprises (sinon plus de désarchivage).
+    expect(screen.getAllByRole("link", { name: /Ouvrir la campagne/ })).toHaveLength(7);
   });
 
   it("en pause : « Reprendre » reste, plus un lien « Voir le coût de la reprise »", () => {
@@ -283,7 +284,7 @@ describe("cartes", () => {
   it("« Ouvrir » vise la fiche existante avec le préfixe reçu", () => {
     rendre(true);
     const lien = screen.getByRole("link", { name: /Ouvrir la campagne Camp r/ });
-    expect(lien.getAttribute("href")).toBe(`/fr/${P}/content-gen/coverage/r`);
+    expect(lien.getAttribute("href")).toBe(`/fr/${P}/contenus/campagnes/r`);
   });
 
   it("le formulaire envoie l'id de la campagne", () => {
@@ -653,6 +654,29 @@ describe("page", () => {
     expect(screen.getByText("Votre accès ne permet pas de voir les campagnes.")).toBeTruthy();
     expect(liste).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: "+ Nouvelle campagne" })).toBeNull();
+  });
+
+  it("campagnes archivées : groupe replié « Archivées », avec « Ouvrir »", async () => {
+    role.mockReturnValue("admin");
+    archivees.mockReturnValueOnce({ rows: [camp("vieille", "completed")] });
+    const { container } = render(await PageCampagnes({ params }));
+    const bloc = container.querySelector("details.cc-camp-archives") as HTMLDetailsElement;
+    expect(bloc.open).toBe(false);
+    expect(bloc.querySelector("summary")!.textContent).toBe("Archivées (1)");
+    expect(bloc.querySelector("a")!.getAttribute("href")).toMatch(
+      /\/contenus\/campagnes\/vieille$/,
+    );
+    expect(bloc.querySelector("a")!.textContent).toContain("Ouvrir");
+  });
+
+  it("archivées illisibles : « indisponible », le reste de la page s'affiche", async () => {
+    role.mockReturnValue("admin");
+    archivees.mockImplementationOnce(() => {
+      throw new Error("base coupée");
+    });
+    render(await PageCampagnes({ params }));
+    expect(screen.getByText("Campagnes archivées : indisponible.")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /En cours/ })).toBeTruthy();
   });
 
   it("toute autre panne de lecture remonte", async () => {

@@ -197,12 +197,16 @@ describe("REQ-INT-007 — face ROUGE : un écrivain de facturation qui n'émet p
   });
 });
 
+/** Le dépôt réel est lu et confronté UNE fois, partagé par les deux essais (ni l'un ni l'autre ne modifie le bilan). */
+let bilanReel: ReturnType<typeof confronterEcrivains> | undefined;
+const duDepot = () => (bilanReel ??= confronterEcrivains(lireLeDepot(RACINE)));
+
 describe("REQ-INT-007 — face VERTE : le dépôt réel", () => {
   it(
     "REQ-INT-007 : zéro faute, et chaque écrivain de facturation confronté par identité",
     { timeout: 60_000 },
     () => {
-      const b = confronterEcrivains(lireLeDepot(RACINE));
+      const b = duDepot();
       expect(b.fautes).toEqual([]);
       const nommes = (evenement: string) =>
         b.ecrivains
@@ -232,17 +236,21 @@ describe("REQ-INT-007 — face VERTE : le dépôt réel", () => {
     },
   );
 
-  it("REQ-INT-032 : les deux faits sans écrivain le sont PAR MESURE écrite, pas par panne", () => {
-    const b = confronterEcrivains(lireLeDepot(RACINE));
-    for (const evenement of ["facture.annulee", "paiement.rembourse"]) {
-      expect(b.parEvenement[evenement]).toBe(0);
-      expect(REGLES.find((r) => r.evenement === evenement)?.sansEcrivainMesure).toMatch(
-        /^2026-09-29 : aucune écriture de src\//,
-      );
-    }
-    // Les autres règles n'ont PAS ce passe-droit : zéro y reste une panne.
-    for (const r of REGLES.filter((x) => x.sansEcrivainMesure === undefined)) {
-      expect(b.parEvenement[r.evenement]).toBeGreaterThan(0);
-    }
-  });
+  it(
+    "REQ-INT-032 : les deux faits sans écrivain le sont PAR MESURE écrite, pas par panne",
+    { timeout: 60_000 },
+    () => {
+      const b = duDepot();
+      for (const evenement of ["facture.annulee", "paiement.rembourse"]) {
+        expect(b.parEvenement[evenement]).toBe(0);
+        expect(REGLES.find((r) => r.evenement === evenement)?.sansEcrivainMesure).toMatch(
+          /^2026-09-29 : aucune écriture de src\//,
+        );
+      }
+      // Les autres règles n'ont PAS ce passe-droit : zéro y reste une panne.
+      for (const r of REGLES.filter((x) => x.sansEcrivainMesure === undefined)) {
+        expect(b.parEvenement[r.evenement]).toBeGreaterThan(0);
+      }
+    },
+  );
 });

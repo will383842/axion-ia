@@ -45,6 +45,25 @@ const preuve = (nom: string): PreuveSignature => ({
 });
 
 /**
+ * Les conventions des 22 formations servent à trois points (3, 7 sans Journée IA, D) avec les MÊMES
+ * données : chacune n'est rendue qu'une fois, par acompte, et sa géométrie relue par chaque point
+ * (aucun ne la modifie). « Sans Journée IA » est le champ absent : le gabarit ne teste que `=== true`.
+ */
+const CONVENTIONS = new Map<string, Promise<Rendu>>();
+function convention(c: ReturnType<typeof cas507>[number], acompte: number): Promise<Rendu> {
+  const cle = `${acompte} ${c.nom} ${c.tripartite}`;
+  let r = CONVENTIONS.get(cle);
+  if (r === undefined) {
+    r = rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
+      data: c.data,
+      identite: IDENTITE_486,
+    });
+    CONVENTIONS.set(cle, r);
+  }
+  return r;
+}
+
+/**
  * Chaque texte d'un cadre de signature reste dans ce cadre. Les cadres se repèrent à leur titre :
  * les titres sont alignés, à l'écart (3 mm) et au retrait (3 mm) de `charte/v3` près.
  */
@@ -160,10 +179,7 @@ describe("REFONTE-507, point 3 — conditions financières jamais sur le pied de
     it(`les 22 formations, deux conventions, acompte ${acompte} %`, async () => {
       const fautes: string[] = [];
       for (const c of cas507(acompte)) {
-        const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
-          data: c.data,
-          identite: IDENTITE_486,
-        });
+        const r = await convention(c, acompte);
         fautes.push(...defauts(r).map((t) => `${c.nom} : ${t}`));
       }
       expect(fautes).toEqual([]);
@@ -196,10 +212,12 @@ describe("REFONTE-507, point 7 — un titre est suivi d'au moins trois lignes", 
       const fautes: string[] = [];
       for (const acompte of [30, 0]) {
         for (const c of cas507(acompte)) {
-          const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
-            data: { ...c.data, journeeIa },
-            identite: IDENTITE_486,
-          });
+          const r = journeeIa
+            ? await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
+                data: { ...c.data, journeeIa },
+                identite: IDENTITE_486,
+              })
+            : await convention(c, acompte);
           fautes.push(...titresOrphelins(r).map((t) => `${c.nom} (${acompte} %) : ${t}`));
         }
       }
@@ -340,10 +358,7 @@ describe("REFONTE-507, point D — la carte « Objet » ne se coupe pas, la page
   it("les 22 formations, deux conventions", async () => {
     const fautes: string[] = [];
     for (const c of cas507(30)) {
-      const r = await rendre(c.tripartite ? ConventionTripartitePdf : ConventionPdf, {
-        data: c.data,
-        identite: IDENTITE_486,
-      });
+      const r = await convention(c, 30);
       // Deux cartes entières : chacune commence et finit sur la même page.
       const cartes: Array<[string, string]> = [
         ["Intitulé", "Objectifs"],

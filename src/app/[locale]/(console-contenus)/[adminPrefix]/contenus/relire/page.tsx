@@ -14,12 +14,21 @@ import { peutLancerCampagne } from "@/features/console-contenus/campagnes/droit-
 import { Cadre, compterARelire } from "@/features/console-contenus/contrat-serveur";
 import {
   filtreARelire,
+  filtreEcritsDeCampagneArretee,
   filtreQuarantaineARelire,
 } from "@/features/console-contenus/compteurs-donnees";
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
+import { Approuves } from "@/features/console-contenus/relire/Approuves";
+import { AnciensJamaisPublies } from "@/features/console-contenus/relire/AnciensJamaisPublies";
+import {
+  lireAnciensJamaisPublies,
+  lireRetraitConfirme,
+} from "@/features/console-contenus/relire/lire-retrait";
+import { lireApprouves } from "@/features/console-contenus/relire/lire-approuves";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
+import { CampagnesArretees } from "@/features/console-contenus/relire/CampagnesArretees";
 import {
   FILTRES,
   compterParFamille,
@@ -29,6 +38,8 @@ import {
   lireFiltre,
   type FicheARelire,
 } from "@/features/console-contenus/relire/donnees";
+import { EnPanne } from "@/features/console-contenus/relire/EnPanne";
+import { lireEnPanne, lirePagePanne } from "@/features/console-contenus/relire/panne";
 import {
   COOKIE_MESSAGE,
   lireMessage,
@@ -98,10 +109,14 @@ export default async function PageARelire({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { adminPrefix } = await params;
-  const filtre = lireFiltre((await searchParams).filtre);
+  const sp = await searchParams;
+  const filtre = lireFiltre(sp.filtre);
+  const relance = typeof sp.relance === "string" ? sp.relance : "";
   const maintenant = new Date(); // UN instant figé pour toute la page
 
-  const session = (await auth()) as { user?: { role?: string | null } | null } | null;
+  const session = (await auth()) as {
+    user?: { id?: string; role?: string | null } | null;
+  } | null;
   const ecrit = peutLancerCampagne(session?.user?.role);
   const superAdmin = session?.user?.role === "super_admin";
 
@@ -121,6 +136,28 @@ export default async function PageARelire({
   ];
   const aRelire = visibles.filter((f) => !estSousSeuil(f.note, seuil));
 
+  const campagne =
+    typeof sp.campagne === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(sp.campagne)
+      ? sp.campagne
+      : undefined;
+  const enPanne = ecrit ? await lireEnPanne(lirePagePanne(sp.panne), campagne) : null;
+  const arretes = filtrer(
+    (await lireJobs(filtreEcritsDeCampagneArretee()))
+      .map(ficheDepuisLigne)
+      .filter((f) => f.titre !== "Sans titre"),
+    filtre,
+  );
+
+  // La partie « anciens articles » est réservée aux administrateurs : les fiches ne quittent les
+  // « Approuvés » que pour qui les voit là.
+  const peutSupprimer = superAdmin || session?.user?.role === "admin";
+  const anciens = peutSupprimer ? await lireAnciensJamaisPublies() : null;
+  const approuves = await lireApprouves(
+    maintenant,
+    anciens && !anciens.indisponible ? anciens.jobIds : [],
+  );
+  const supprimes = await lireRetraitConfirme(sp.supprimes, session?.user?.id, maintenant);
+
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
   return (
@@ -134,6 +171,12 @@ export default async function PageARelire({
 
       {message && !refusAfficheSousFiche(message, aRelire, bloquees) ? (
         <BandeauMessage message={message} />
+      ) : null}
+
+      {supprimes > 0 ? (
+        <p role="status" className="cc-relire-message cc-ok">
+          Anciens articles supprimés définitivement : {supprimes}.
+        </p>
       ) : null}
 
       <nav aria-label="Filtrer par famille" className="cc-filtres">
@@ -175,6 +218,14 @@ export default async function PageARelire({
         superAdmin={superAdmin}
         message={message}
       />
+
+      <Approuves adminPrefix={adminPrefix} donnees={approuves} />
+
+      {anciens ? <AnciensJamaisPublies adminPrefix={adminPrefix} donnees={anciens} /> : null}
+
+      <CampagnesArretees adminPrefix={adminPrefix} fiches={arretes} maintenant={maintenant} />
+
+      <EnPanne adminPrefix={adminPrefix} donnees={enPanne} info={relance} campagne={campagne} />
     </Cadre>
   );
 }

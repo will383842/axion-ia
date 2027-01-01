@@ -36,6 +36,13 @@
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts livret ./livret.pdf --appliquer
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts fiche-loi-ia ./loi-ia.pdf --appliquer
  *
+ *
+ * LE CATALOGUE 2027 (48 pages) n'est pas une annexe d'e-mail : deux fichiers à clé fixe, sans version
+ * enregistrée ; le fichier remplacé est copié sous `documents-apporteurs/archives/`.
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts catalogue-2027 ./fond.pdf --appliquer
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts catalogue-2027 ./imprimeur.pdf --imprimeur --appliquer
+ * Pour le retirer : supprimer l'objet R2 (la carte et la route disparaissent).
+ *
  * Sans `--appliquer` (essai à blanc), RIEN n'est écrit et il n'y a aucun accès à la base ni à R2.
  * Avec `--appliquer` : `DATABASE_URL` et les variables R2 de l'application (`R2_ACCOUNT_ID`,
  * `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, compartiment). Se lance depuis un clone du dépôt, pas depuis le conteneur de production
@@ -61,10 +68,17 @@ import {
   PREFIXE_DOCUMENTS_APPORTEURS,
   TAILLE_MAX_PIECES_OCTETS,
 } from "@/features/apporteurs-reseau/documents-joints";
+import { CLE_R2_CATALOGUE_2027 } from "@/features/apporteurs-reseau/documents-prives";
+import {
+  CLE_R2_CATALOGUE_2027_IMPRIMEUR,
+  PAGES_CATALOGUE,
+} from "@/features/apporteurs-reseau/supports/catalogue-2027/modele";
 import { enteteObjetR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
 /** Place laissée au contrat lui-même (quelques centaines de Ko) dans le plafond de l'e-mail. */
 const RESERVE_CONTRAT_OCTETS = 1_048_576;
+
+const ID_CATALOGUE = "catalogue-2027";
 
 const mo = (n: number): string => `${(n / 1_048_576).toFixed(2)} Mo`;
 
@@ -104,13 +118,24 @@ async function main(): Promise<void> {
           `    ${v.sha256.slice(0, 16)} déposée le ${v.deposeAt.toISOString()}${v.retireeAt ? " (retirée)" : ""}`,
         );
     }
+    for (const cle of [CLE_R2_CATALOGUE_2027, CLE_R2_CATALOGUE_2027_IMPRIMEUR]) {
+      const entete = await enteteObjetR2(cle);
+      console.log(
+        `${ID_CATALOGUE.padEnd(20)} ${cle.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent"}`,
+      );
+    }
+    return;
+  }
+
+  if (id === ID_CATALOGUE) {
+    await deposerCatalogue(chemin, appliquer, args.includes("--imprimeur"));
     return;
   }
 
   const doc = DOCUMENTS_ANNEXES.find((d) => d.id === id);
   if (!doc) {
     console.error(
-      `Document inconnu : « ${id} ». Connus : ${DOCUMENTS_ANNEXES.map((d) => d.id).join(", ")}.`,
+      `Document inconnu : « ${id} ». Connus : ${[...DOCUMENTS_ANNEXES.map((d) => d.id), ID_CATALOGUE].join(", ")}.`,
     );
     process.exit(1);
   }
@@ -195,6 +220,56 @@ async function main(): Promise<void> {
   console.log(
     "Version enregistrée et clé fixe réécrite. Elle partira avec le prochain e-mail « contrat signé ».",
   );
+}
+
+/** Le catalogue : clé fixe, jamais joint aux e-mails, jamais au registre des versions. */
+async function deposerCatalogue(
+  chemin: string | undefined,
+  appliquer: boolean,
+  imprimeur: boolean,
+): Promise<void> {
+  if (!chemin || !existsSync(chemin)) {
+    console.error(`Fichier introuvable : ${chemin ?? "(aucun chemin donné)"}.`);
+    process.exit(1);
+  }
+  const pdf = readFileSync(chemin);
+  if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") {
+    console.error("Ce fichier n'est pas un PDF (il ne commence pas par « %PDF- ») : refusé.");
+    process.exit(1);
+  }
+  const { PDFDocument } = await import("pdf-lib");
+  const pages = (await PDFDocument.load(pdf, { updateMetadata: false })).getPages();
+  const [l, h] = imprimeur ? [216, 303] : [210, 297];
+  const auFormat = pages.every((p) => {
+    const { width, height } = p.getMediaBox();
+    return Math.abs((width * 25.4) / 72 - l) < 0.5 && Math.abs((height * 25.4) / 72 - h) < 0.5;
+  });
+  if (pages.length !== PAGES_CATALOGUE || !auFormat) {
+    console.error(`Refusé : il faut ${PAGES_CATALOGUE} pages de ${l} × ${h} mm.`);
+    process.exit(1);
+  }
+  const cle = imprimeur ? CLE_R2_CATALOGUE_2027_IMPRIMEUR : CLE_R2_CATALOGUE_2027;
+  const sha256 = createHash("sha256").update(pdf).digest("hex");
+  console.log(`Clé R2    : ${cle}`);
+  console.log(`Fichier   : ${chemin} — ${mo(pdf.byteLength)} — sha256 ${sha256}`);
+  if (!appliquer) {
+    console.log("Essai à blanc : rien n'est écrit. Ajoutez --appliquer pour déposer.");
+    return;
+  }
+  exigerR2();
+  const ancien = await getObjectBufferR2(cle);
+  if (!ancien?.byteLength && (await enteteObjetR2(cle))) {
+    console.error("PDF en place présent mais illisible : rien n'est déposé. Relancez plus tard.");
+    process.exit(1);
+  }
+  if (ancien?.byteLength) {
+    const shaAncien = createHash("sha256").update(ancien).digest("hex");
+    const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${ID_CATALOGUE}${imprimeur ? "-imprimeur" : ""}-${shaAncien.slice(0, 16)}.pdf`;
+    await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
+    console.log(`Version remplacée gardée : ${cleArchive}`);
+  }
+  await uploadToR2(cle, pdf, "application/pdf", { sha256 });
+  console.log("Déposé.");
 }
 
 main().catch((err: unknown) => {

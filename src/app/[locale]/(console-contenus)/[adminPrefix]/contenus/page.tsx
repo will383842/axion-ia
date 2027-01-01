@@ -58,7 +58,7 @@ export default async function PageAccueil({
         </h2>
         {peutLancer ? (
           <Link
-            href={lienConsole(adminPrefix, "campagnes", undefined, "nouvelle")}
+            href={lienConsole(adminPrefix, "campagnes", { nouvelle: 1 }, "nouvelle")}
             className="cc-btn cc-btn-p"
           >
             + Nouvelle campagne

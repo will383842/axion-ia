@@ -292,6 +292,8 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   // 2026-12-26 (IMAGES-173) : le test du titre de la galerie rend `CorpsGalerie2027` avec la vraie
   // liste `MODULES` de la taxonomie, en lecture seule, pour mesurer les titres réellement affichés.
   "tests/unit/refonte/repli-heros-galerie.spec.ts",
+  // Console contenus, page Photos : reprend seulement `resolveAdminThumbSrc` pour ses vignettes.
+  "src/features/console-contenus/reglages/photos/lire-photos.ts",
 ]);
 
 function looksLikeImageBank(filePath: string, content: string): boolean {

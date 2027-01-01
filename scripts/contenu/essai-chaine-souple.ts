@@ -24,10 +24,11 @@
  * mise en forme). Un appel payé puis perdu compte à sa réservation. Dès que le total atteint le plafond,
  * le script s'arrête proprement et dit ce qui reste à faire.
  *
- * Code de sortie 1 si : un titre est bloqué pour la FORME (anomalie), un titre « publiable » porte un
+ * Code de sortie 1 si : un titre est bloqué pour la FORME (anomalie), un titre non retenu porte un
  * problème de FOND (« FOND publié sans relecture »), un incident technique, ou (en --vrai) un titre
- * « non jugé ». Verdict aligné sur content-publish-worker.ts : retenu pour le FOND si et seulement si
- * `relectureObligatoire`, sinon publiable.
+ * « non jugé ». Trois états : « erreur à corriger » (un défaut de FOND reste dans le texte), « à relire »
+ * (`relectureObligatoire` pour des phrases retirées, des avis ou des doutes seulement), « rien à
+ * signaler ». La publication (content-publish-worker.ts) ne change pas.
  *
  * SEULE EXCEPTION, propre au compte rendu de l'essai (la porte et la production ne changent pas) :
  * sans base, B06 est toujours « non évalué » avec la raison « non branchée ». Cette ligne est rangée
@@ -93,9 +94,13 @@ const CSV_TITRES = "docs/contenu/titres-2027-priorite.csv";
 const PLAN_ESSAI: ReadonlyArray<SujetPlan365> = [...PLAN_COMPLET, ...SUJETS_ESSAI_HORS_PLAN];
 
 export type VerdictEssai =
-  | "publiable"
+  /** Rien ne retient l'article. */
+  | "rien à signaler"
   | "bon, sauf B06 non jugé dans l'essai"
-  | "retenu pour le FOND"
+  /** Un défaut de FOND reste dans le texte. */
+  | "erreur à corriger"
+  /** Retenu pour des phrases retirées, des avis ou des doutes seulement. */
+  | "à relire"
   | "bloqué pour la FORME"
   | "arrêté par le plafond de l'essai"
   | "incident technique"
@@ -170,7 +175,7 @@ export const PLAFOND_REEL_TEXTE =
 /** Ce que l'essai ne reproduit pas : en tête du résumé markdown et du bilan. */
 export const NON_REPRODUIT: readonly string[] = [
   "Les réglages de la porte lus en base (la porte est évaluée avec les réglages par défaut).",
-  "La preuve des faits du worker de publication : un titre « publiable » ici peut être retenu en production.",
+  "La preuve des faits du worker de publication : un titre « rien à signaler » ici peut être retenu en production.",
   "Le CostLedger et les plafonds jour/mois : réservation et solde en mémoire, la dépense de l'essai leur est invisible.",
 ];
 
@@ -268,11 +273,13 @@ export interface LigneEssai {
   readonly jetonsSortie: number;
   readonly reecritures: number;
   readonly problemesFond: readonly string[];
+  /** Pourquoi une ligne « à relire » l'est. */
+  readonly aRelire?: readonly string[];
   /** Critère que l'essai ne peut pas juger (B06 sans voisins) : affiché à part, hors FOND. */
   readonly nonJuges?: readonly string[];
   readonly avertissementsForme: readonly string[];
   readonly verdict: VerdictEssai;
-  /** Vrai si la ligne est publiable alors qu'un problème de FOND est signalé. */
+  /** Vrai si rien ne retient la ligne alors qu'un problème de FOND est signalé. */
   readonly fondPublieSansRelecture: boolean;
   readonly appels?: readonly AppelEssai[];
   /** Diagnostic de la collecte de faits (faits écartés par motif, pages lues, relance). */
@@ -488,7 +495,11 @@ function jeton(probleme: string): string {
   return probleme.trim().split(/[\s:]/)[0] ?? "";
 }
 
+/** Textes libres du vérificateur qui disent un défaut de FOND (même rattachement que la chaîne). */
+const LIBELLE_DE_FOND = /^(?:affirmation non confirmée|lien mort ou détourné)(?![\p{L}])/u;
+
 function classerProbleme(probleme: string): "fond" | "forme" | null {
+  if (LIBELLE_DE_FOND.test(probleme.trim())) return "fond";
   const code = jeton(probleme);
   if (CODES_FOND.has(code)) return "fond";
   return CODES_FORME.has(code) ? "forme" : null;
@@ -578,29 +589,35 @@ export function analyserIssue(
     }
     const saufB06 =
       c.relectureObligatoire === true && fond.length === 0 && retenuPourB06Seul(c, mesure);
-    if (c.relectureObligatoire && fond.length === 0 && !saufB06)
-      fond.push(
-        (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
-          ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
-          : c.motifRelecture === "avis_a_nuancer"
-            ? "avis « à nuancer » (relecture obligatoire)"
-            : "fond non corrigé (relecture obligatoire)",
-      );
-    // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient pour le FOND.
+    // Même règle que content-publish-worker.ts : seul `relectureObligatoire` retient l'article.
     const retenu = c.relectureObligatoire === true && !saufB06;
+    const aRelire =
+      retenu && fond.length === 0
+        ? [
+            (c.correctionsARelire ?? []).some((x) => x.probleme === "phrase_retiree")
+              ? "phrases retirées par la réparation mécanique (relecture obligatoire)"
+              : c.motifRelecture === "avis_a_nuancer"
+                ? "avis « à nuancer » (relecture obligatoire)"
+                : "doute à lever (relecture obligatoire)",
+          ]
+        : [];
     return {
       ...base,
       etat: "a_relire",
       coutUsd: c.coutUsd,
       reecritures: c.reecrituresFaites,
       problemesFond: fond,
+      ...(aRelire.length > 0 ? { aRelire } : {}),
       ...(nonJuges.length > 0 ? { nonJuges } : {}),
       avertissementsForme: forme,
-      verdict: retenu
-        ? "retenu pour le FOND"
-        : saufB06
-          ? "bon, sauf B06 non jugé dans l'essai"
-          : "publiable",
+      verdict:
+        fond.length > 0
+          ? "erreur à corriger"
+          : retenu
+            ? "à relire"
+            : saufB06
+              ? "bon, sauf B06 non jugé dans l'essai"
+              : "rien à signaler",
       fondPublieSansRelecture: !retenu && fond.length > 0,
     };
   }
@@ -633,7 +650,7 @@ export function analyserIssue(
       ...(classe === null ? { causesNonDeterminees: [texte] } : {}),
       verdict:
         classe === "fond"
-          ? "retenu pour le FOND"
+          ? "erreur à corriger"
           : classe === "forme"
             ? "bloqué pour la FORME"
             : "cause non déterminée",
@@ -809,6 +826,7 @@ export function afficherBilan(b: BilanEssai): string {
         `${x.reecritures} réécriture(s) · FOND : ${x.problemesFond.length} · FORME : ${x.avertissementsForme.length} · ${x.verdict}${x.fondPublieSansRelecture ? ` · ⚠ ${DRAPEAU_FOND_PUBLIE}` : ""}`,
     );
     for (const p of x.problemesFond) l.push(`    FOND   ${p}`);
+    for (const p of x.aRelire ?? []) l.push(`    À RELIRE  ${p}`);
     for (const p of x.nonJuges ?? []) l.push(`    NON JUGÉ DANS L'ESSAI  ${p}`);
     for (const p of x.avertissementsForme) l.push(`    FORME  ${p}`);
     for (const p of x.causesNonDeterminees ?? []) l.push(`    CAUSE NON DÉTERMINÉE  ${p}`);
@@ -865,9 +883,14 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
     l.push("");
   }
   const fonds = b.lignes.filter((x) => x.problemesFond.length > 0);
-  l.push("## Retenus pour le FOND", "");
-  if (fonds.length === 0) l.push("Aucun.");
+  l.push("## Erreurs à corriger", "");
+  if (fonds.length === 0) l.push("Aucune.");
   for (const x of fonds) l.push(`- ${x.id} : ${x.problemesFond.map(echapper).join(" ; ")}`);
+  l.push("");
+  const aRelire = b.lignes.filter((x) => x.verdict === "à relire");
+  l.push("## À relire", "");
+  if (aRelire.length === 0) l.push("Aucun.");
+  for (const x of aRelire) l.push(`- ${x.id} : ${(x.aRelire ?? []).map(echapper).join(" ; ")}`);
   l.push("");
   const nonJugees = b.lignes.filter((x) => (x.nonJuges?.length ?? 0) > 0);
   if (nonJugees.length > 0) {
@@ -908,7 +931,7 @@ export function resumeMarkdown(b: BilanEssai, date: string): string {
 
 /**
  * Code de sortie : 1 si un titre demandé n'est pas traité (plafond), ou si une ligne est bloquée pour la
- * FORME, publiable avec du FOND (drapeau), en incident technique, ou « non jugé » en mode vrai.
+ * FORME, non retenue avec du FOND (drapeau), en incident technique, ou « non jugé » en mode vrai.
  */
 export function codeSortie(b: BilanEssai): 0 | 1 {
   return b.restants.length > 0 ||

@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 import { euros } from "../regles";
 import { calculerReleve } from "./calcul";
-import { empreinteControle } from "./empreinte";
+import { memesDonnees } from "./comparaison";
 import { lireEntreeReleve } from "./lecture";
 import { formaterNumeroReleve } from "./numerotation";
 import { rendreEtStockerPdfReleve } from "./pdf";
@@ -148,9 +148,7 @@ export async function etablirRectificatif(
     contenu,
   );
   if (attentes) return refus(attentes);
-  if (
-    empreinteControle(contenu) === empreinteControle(cible.contenu as unknown as ContenuReleveV1)
-  ) {
+  if (memesDonnees(entree, contenu, cible.contenu as unknown as ContenuReleveV1)) {
     return refus("Aucun changement depuis le relevé envoyé : rien à rectifier.");
   }
 

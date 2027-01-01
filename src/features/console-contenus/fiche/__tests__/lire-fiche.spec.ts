@@ -116,4 +116,49 @@ describe("lireFiche", () => {
       expect(await lireFiche({ genre: "a", id: "a1" })).toMatchObject({ gabarit: "faq" });
     });
   });
+
+  describe("où relancer un article en panne", () => {
+    const job = (e: Record<string, unknown>) => ({
+      id: "j1",
+      status: "failed",
+      contentType: "blog_from_title",
+      anchorVilleSlug: null,
+      inputPayload: {},
+      idempotencyKey: "campagne:x",
+      createdAt: new Date(),
+      startedAt: null,
+      completedAt: null,
+      campaignId: "c1",
+      campaign: { status: "running", archivedAt: null },
+      outputJsonRaw: null,
+      reviewQueue: null,
+      ...e,
+    });
+    const vieux = new Date("2020-01-01T00:00:00Z");
+
+    it.each([
+      ["récent", {}, { sorte: "en-panne" }],
+      ["sujet du plan", { idempotencyKey: "plan365:v1:E01" }, { sorte: "rythme" }],
+      ["ancien, avec campagne", { createdAt: vieux }, { sorte: "campagne", campagneId: "c1" }],
+      [
+        "ancien, sans campagne",
+        { createdAt: vieux, campaignId: null, campaign: null },
+        { sorte: "non" },
+      ],
+      [
+        "campagne en pause",
+        { campaign: { status: "paused", archivedAt: null } },
+        { sorte: "campagne-en-pause", campagneId: "c1" },
+      ],
+      [
+        "campagne annulée",
+        { campaign: { status: "cancelled", archivedAt: null } },
+        { sorte: "non" },
+      ],
+      ["page de ville", { contentType: "landing_ville" }, { sorte: "non" }],
+    ])("%s", async (_nom, e, attendu) => {
+      h.jobFindUnique.mockResolvedValue(job(e));
+      expect(await lireFiche({ genre: "j", id: "j1" })).toMatchObject({ relance: attendu });
+    });
+  });
 });

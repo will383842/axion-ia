@@ -14,6 +14,7 @@
  * V2 ajoute embedding cosine via KB V4 helpers (Voyage AI dim 1024).
  */
 
+import { OU_RETIRE_JAMAIS_PUBLIE } from "../publication/retrait-marque";
 import { levenshteinSimilarity } from "./similarite-titres";
 import { prisma } from "@/lib/prisma";
 import { conditionsHorsRefresh, type ExclusionRefresh } from "../lib/refresh";
@@ -123,7 +124,20 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
     // `queued` / `running` / `needs_review` comparés aussi : deux jobs créés
     // à la même minute (rafale RSS de minuit) ne se voyaient pas, chacun ne
     // regardant que ce qui était déjà publié.
-    const recent = await prisma.contentGenJob.findMany({
+    const colonnes = {
+      id: true,
+      inputPayload: true,
+      anchorVilleSlug: true,
+      targetAudienceSize: true,
+      targetAudienceOrganisation: true,
+    } as const;
+    const exclusions = {
+      ...(input.excludeJobId ? { id: { not: input.excludeJobId } } : {}),
+      ...(input.reecritDepuis
+        ? { NOT: { status: "queued" as const, createdAt: { gt: input.reecritDepuis } } }
+        : {}),
+    };
+    const vivants = await prisma.contentGenJob.findMany({
       where: {
         createdAt: { gte: cutoff },
         status: {
@@ -137,21 +151,24 @@ export async function checkDedup(input: DedupGuardInput): Promise<DedupGuardResu
             "running",
           ],
         },
-        ...(input.excludeJobId ? { id: { not: input.excludeJobId } } : {}),
-        ...(input.reecritDepuis
-          ? { NOT: { status: "queued" as const, createdAt: { gt: input.reecritDepuis } } }
-          : {}),
+        ...exclusions,
       },
       orderBy: { createdAt: "desc" },
       take: LOOKBACK_LIMIT,
-      select: {
-        id: true,
-        inputPayload: true,
-        anchorVilleSlug: true,
-        targetAudienceSize: true,
-        targetAudienceOrganisation: true,
-      },
+      select: colonnes,
     });
+    // Retirés « pour de bon » : leur sujet compte toujours, comme la fiche approuvée.
+    const retires = await prisma.contentGenJob.findMany({
+      where: {
+        createdAt: { gte: cutoff },
+        ...OU_RETIRE_JAMAIS_PUBLIE,
+        ...exclusions,
+      },
+      orderBy: { createdAt: "desc" },
+      take: LOOKBACK_LIMIT,
+      select: colonnes,
+    });
+    const recent = [...vivants, ...(retires ?? [])];
 
     for (const job of recent) {
       const otherTitle = titleOfPayload(job.inputPayload);

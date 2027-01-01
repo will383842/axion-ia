@@ -492,3 +492,23 @@ describe("points de reprise : écriture tardive après le délai maximal", () =>
     expect((await ecrireTout(null, false)).mock.calls.length).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe("creerPortsChaine : l'appel de correction ciblée reste en mémoire du job", () => {
+  it("mémoire ancienne sans le champ : faux ; après écriture : vrai, reprise gardée", async () => {
+    let brief: Record<string, unknown> = { reprise: { version: 1 } };
+    Object.assign(prisma, {
+      contentGenerationJob: { findUnique: vi.fn(async () => null) },
+      contenuBrief: {
+        findFirst: vi.fn(async () => ({ id: "b1", brief })),
+        update: vi.fn(async ({ data }: { data: { brief: Record<string, unknown> } }) => {
+          brief = data.brief;
+        }),
+      },
+    });
+    const ports = await creerPortsChaine("j1", "blog_article");
+    await expect(ports.relireCorrectionAppelee!("j1")).resolves.toBe(false);
+    await ports.memoriserCorrectionAppelee!("j1");
+    await expect(ports.relireCorrectionAppelee!("j1")).resolves.toBe(true);
+    expect(brief["reprise"]).toEqual({ version: 1 });
+  });
+});
