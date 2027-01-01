@@ -25,6 +25,12 @@ vi.mock("bullmq", () => ({
   }),
   Queue: vi.fn().mockImplementation(() => ({ add: h.add })),
 }));
+// Redis injoignable, comme avec l'adresse d'essai ci-dessous, mais SANS attendre les reconnexions d'ioredis
+// (environ 20 s par essai) : chaque commande échoue tout de suite, le worker prend le même chemin.
+vi.mock("@/lib/redis", () => {
+  const injoignable = () => Promise.reject(new Error("redis injoignable (essai)"));
+  return { redis: { get: injoignable, set: injoignable, del: injoignable } };
+});
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     reviewQueue: {
