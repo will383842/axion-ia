@@ -68,14 +68,14 @@ export const TEXTES_APPORTEUR: TextesCorpsApporteurs = {
   },
   primes: {
     titre: { avant: "En plus, des ", accent: "challenges" },
-    court: "Ils changent d’un mois à l’autre.",
-    long: "Au-delà de la commission, des primes et des challenges existent. Leur contenu change d’un mois à l’autre.",
+    court: "Ils changent dans l’année.",
+    long: "Au-delà de la commission, des primes et des challenges existent. Leur contenu change dans l’année.",
     cartes: [
       {
         id: "mois",
         titre: "Le rythme",
-        gros: "Mensuel",
-        texte: "un nouveau programme chaque mois",
+        gros: "Dans l’année",
+        texte: "les programmes changent",
       },
       {
         id: "espace",

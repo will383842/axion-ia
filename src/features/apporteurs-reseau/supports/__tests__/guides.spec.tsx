@@ -144,6 +144,13 @@ describe("publications", () => {
 });
 
 describe("dossier média", () => {
+  it("dit qui a fondé l'entreprise, sans taille d'équipe", () => {
+    expect(FAITS_DOSSIER.qui).toContain(
+      "Elle a été fondée par Williams Jullin, qui y travaille avec ses équipes.",
+    );
+    expect(FAITS_DOSSIER.qui).not.toMatch(/\d|personnes/);
+  });
+
   const dossier = {
     id: "d1",
     prenom: "Lea",
