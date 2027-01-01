@@ -40,6 +40,21 @@ export async function createRessourcesMagicLink(
   return token;
 }
 
+/**
+ * Le lien est-il encore utilisable ? Lecture SEULE : rien n'est écrit. Sert à la page
+ * affichée à l'ouverture du lien (GET) ; la consommation reste au clic.
+ */
+export async function ressourcesMagicLinkUtilisable(token: string): Promise<boolean> {
+  const verified = await verifyMagicToken(token, { scope: "ressources_login" });
+  if (!verified.ok) return false;
+  const tokenHash = await sha256Hex(token);
+  const lien = await prisma.ressourcesMagicLink.findFirst({
+    where: { tokenHash, usedAt: null, expiresAt: { gt: new Date() } },
+    select: { id: true },
+  });
+  return lien !== null;
+}
+
 /** Consomme un lien (signature + expiration + usage unique atomique). */
 export async function consumeRessourcesMagicLink(token: string): Promise<string | null> {
   const verified = await verifyMagicToken(token, { scope: "ressources_login" });
