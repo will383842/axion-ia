@@ -17,6 +17,10 @@
  */
 
 import { sujetIndustriel } from "./sujet-industriel";
+import { detecterInterdits } from "@/lib/contenu/interdits-publication";
+import { isQualiopiPublicDisclosureEnabled } from "@/server/qualiopi/config/flag";
+import { nombresDe } from "./nombres";
+import { masquerNormes } from "./noms-de-normes";
 import { z } from "zod";
 import { CONSIGNE_PDF } from "./adresses-pdf";
 import { META_TITLE_RULE } from "../../shared/titre-unique";
@@ -149,6 +153,38 @@ function completerFaqPrevue(
   )
     questions.some((_, i) => i !== principale && traitees.has(i) && prendre(i, ajouts));
   if (distinctes >= FAQ_PREVUE_MIN) faqPrevue.push(...ajouts);
+}
+
+/** Même condition que la porte pour le financement public. */
+const porteInterdit = (t: string): boolean =>
+  detecterInterdits(t, {
+    actualite: false,
+    financementPublicAutorise: isQualiopiPublicDisclosureEnabled(),
+  }).length > 0;
+
+/** Chiffres notables d'un texte, hors années et noms de normes. */
+const chiffresNotables = (t: string): string[] =>
+  nombresDe(masquerNormes(t)).flatMap((n) => (n.notable && !n.annee ? [n.cle] : []));
+
+const questionRefusee = (q: string): boolean => porteInterdit(q) || chiffresNotables(q).length > 0;
+
+/**
+ * Faits à collecter sans ceux des questions refusées : le fait lui-même interdit, ou qui reprend le
+ * chiffre d'une telle question, ou les deux tiers de ses mots.
+ */
+function faitsPermis(faits: ReadonlyArray<string>, refusees: ReadonlyArray<string>): string[] {
+  return faits.filter((f) => {
+    if (porteInterdit(f)) return false;
+    const mots = new Set(motsSignificatifs(f));
+    const chiffres = new Set(chiffresNotables(f));
+    return !refusees.some((q) => {
+      const sujet = [...new Set(motsSignificatifs(q))];
+      return (
+        chiffresNotables(q).some((c) => chiffres.has(c)) ||
+        (sujet.length > 0 && sujet.filter((m) => mots.has(m)).length * 3 >= sujet.length * 2)
+      );
+    });
+  });
 }
 
 /** Un apport B chiffré et sourcé : son sujet doit être parmi les faits à collecter. */
@@ -1585,6 +1621,10 @@ function valider(
         i !== principale && q.origine === "autre-source" && test(q.question) ? [i] : [],
       ),
     );
+  // Jamais en FAQ, même par un repli : ce que la porte refuserait, et un chiffre que rien ne prouve.
+  const interdites = new Set<number>(
+    gardees.flatMap((q, i) => (questionRefusee(q.question) ? [i] : [])),
+  );
   const horsDuSujet = autres((q) => horsSujet(q, termes));
   const incomprises = autres((q) => !estAutonome(q));
   // Une quasi-répétition d'un intertitre, ou d'une question qu'un H2 traite, est traitée elle aussi.
@@ -1600,7 +1640,11 @@ function valider(
   const distinctesHorsH2 = () =>
     new Set(
       gardees.flatMap((q, i) =>
-        i !== principale && !traitees.has(i) && !horsDuSujet.has(i) && !incomprises.has(i)
+        i !== principale &&
+        !traitees.has(i) &&
+        !interdites.has(i) &&
+        !horsDuSujet.has(i) &&
+        !incomprises.has(i)
           ? [cleQuestion(q.question)]
           : [],
       ),
@@ -1611,6 +1655,7 @@ function valider(
     const cle = cleQuestion(q.question);
     if (q.motif !== "sans_origine_reelle" || vuesBrief.has(cle)) continue;
     if (horsSujet(q.question, termes) || !estAutonome(q.question)) continue;
+    if (questionRefusee(q.question)) continue;
     vuesBrief.add(cle);
     gardees.push({
       question: q.question,
@@ -1639,16 +1684,18 @@ function valider(
   const sousLeMinimum = (faq: ReadonlyArray<number>) =>
     new Set(faq.filter((i) => i !== principale).map((i) => cleQuestion(gardees[i]?.question ?? "")))
       .size < FAQ_PREVUE_MIN;
-  let ecartees = new Set<number>([...horsDuSujet, ...incomprises]);
+  let ecartees = new Set<number>([...interdites, ...horsDuSujet, ...incomprises]);
   let prevue = prevoirFaq(ecartees);
   for (const repli of [incomprises, new Set<number>()]) {
-    if (ecartees.size === repli.size || !sousLeMinimum(prevue.faq)) break;
-    ecartees = repli;
+    const suivant = new Set<number>([...interdites, ...repli]);
+    if (ecartees.size === suivant.size || !sousLeMinimum(prevue.faq)) break;
+    ecartees = suivant;
     prevue = prevoirFaq(ecartees);
   }
   for (const [motif, visees] of [
-    ["hors sujet", [...horsDuSujet].filter((i) => !incomprises.has(i))],
-    ["incompréhensibles seules", [...incomprises]],
+    ["interdites ou chiffrées", [...interdites]],
+    ["hors sujet", [...horsDuSujet].filter((i) => !incomprises.has(i) && !interdites.has(i))],
+    ["incompréhensibles seules", [...incomprises].filter((i) => !interdites.has(i))],
   ] as const) {
     const sorties = visees.filter((i) => ecartees.has(i));
     if (sorties.length > 0) {
@@ -1817,7 +1864,10 @@ function valider(
     ecartFormat,
     questionPrincipale: principale,
     questionsEcartees,
-    faitsACollecter: collecte.faits,
+    faitsACollecter: faitsPermis(
+      collecte.faits,
+      [...interdites].map((i) => gardees[i]!.question),
+    ),
     planHn: planRemappe,
     faqPrevue,
     apportsReserves: apports,

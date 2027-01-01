@@ -60,6 +60,7 @@ import {
   segmenterHtml,
   uneLigne,
   type Phrase,
+  sansNumeroDActeProuve,
 } from "./lecture-verification";
 
 export { CODE_NON_EXAMINEE };
@@ -112,7 +113,8 @@ export type MotifLien =
 
 /** Refus d'un robot ou panne passagère : dit que le site répond, pas que la page est morte. */
 export function statutNonTestable(statut: number): boolean {
-  return statut === 401 || statut === 403 || statut === 429 || (statut >= 500 && statut <= 599);
+  // 202 : EUR-Lex répond ainsi aux robots sur une page qui existe.
+  return [202, 401, 403, 429].includes(statut) || (statut >= 500 && statut <= 599);
 }
 
 export type VerdictAffirmation = "confirme" | "a_retirer" | "a_nuancer";
@@ -520,9 +522,8 @@ export async function verifierFaits(
         } else {
           // Chaque chiffre et chaque année de l'affirmation doit figurer dans l'extrait confirmé.
           const anneePub = anneesDePublication([url]);
-          if (
-            nombresSansEquivalent(a.affirmation, [a.extrait], anneePub, textesDe(url)).length > 0
-          ) {
+          const aProuver = sansNumeroDActeProuve(a.affirmation, e.faits, [url]);
+          if (nombresSansEquivalent(aProuver, [a.extrait], anneePub, textesDe(url)).length > 0) {
             verdict = "a_retirer";
             motif = "extrait_introuvable";
           }
@@ -590,7 +591,8 @@ export async function verifierFaits(
     );
     const urls = couvrantes.map((l) => l.sourceUrl).filter((u): u is string => u !== null);
     const anneesPub = anneesDePublication(urls);
-    if (nombresSansEquivalent(p.texte, extraits, anneesPub, urls.flatMap(textesDe)).length > 0) {
+    const aProuver = sansNumeroDActeProuve(p.texte, e.faits, urls);
+    if (nombresSansEquivalent(aProuver, extraits, anneesPub, urls.flatMap(textesDe)).length > 0) {
       tableau.push({
         affirmation: p.texte,
         section: p.section,
