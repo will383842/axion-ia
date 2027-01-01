@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
       findMany: async (a: {
         where: { statut: string; debutLe: { lte: Date }; finLe: { gte: Date } };
       }) => {
+        if ((a.where as { niveau?: unknown }).niveau === "demarrage") return base.lignes;
         const w = a.where;
         return (base.lignes as Ligne[]).filter(
           (l) => l.statut === w.statut && l.debutLe <= w.debutLe.lte && l.finLe >= w.finLe.gte,
@@ -70,6 +71,22 @@ describe("moisSuivantSansChallenge", () => {
       ligne("2027-02-02", "2027-02-28"),
     ];
     expect(await le("2027-01-25T12:00:00Z")).toBe("février");
+  });
+  it("se tait quand « Premiers pas » est ouvert le 1er du mois suivant", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const premiersPas = (departAuPlusTotLe: string, entrantsJusquAu: string) => ({
+      ...ligne("2027-01-01", "2027-12-31"),
+      niveau: "demarrage",
+      dureeIndividuelleJours: 100,
+      departAuPlusTotLe: jour(departAuPlusTotLe),
+      entrantsJusquAu: jour(entrantsJusquAu),
+    });
+    base.lignes = [premiersPas("2027-02-01", "2027-06-30")];
+    expect(await le("2027-01-20T12:00:00Z")).toBeNull();
+    // Entrées closes avant le 1er : la carte reste.
+    base.lignes = [premiersPas("2027-01-01", "2027-01-31")];
+    expect(await le("2027-01-20T12:00:00Z")).toBe("février");
   });
   it("réglage éteint : rien", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED", "");

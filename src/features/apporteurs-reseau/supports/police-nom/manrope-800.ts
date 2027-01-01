@@ -1,7 +1,7 @@
 /**
- * Manrope ExtraBold COMPLÈTE (740 glyphes : latin étendu, vietnamien, cyrillique, grec). La police de
- * `public/fonts` est réduite : sans celle-ci, « Ł » ou « Ş » sortent en carrés. En base64 dans un module
- * pour suivre la route dans l'image, sans réglage de traçage.
+ * Manrope ExtraBold COMPLÈTE (latin étendu, vietnamien, cyrillique, grec). La police de `public/fonts` est
+ * réduite : sans celle-ci, « Ł » ou « Ş » ne sont pas dessinés. En base64 dans un module pour suivre la
+ * route dans l'image, sans réglage de traçage ; chargé par `choisir.ts` seulement quand un nom le demande.
  *
  * Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope), SIL Open Font
  * License 1.1 (texte : `LICENCE-MANROPE.txt`). Fichier repris de `@expo-google-fonts/manrope@0.4.3`.

@@ -56,9 +56,12 @@ function afficher(ctx: ContexteEspace, v: VueEncartChallenge, idTitre: string): 
 export function VueChallenge({
   ctx,
   affiche,
+  autreMontre = false,
 }: {
   ctx: ContexteEspace;
   affiche: AfficheEspace | null;
+  /** Un challenge est déjà montré au-dessus (« Premiers pas ») : ne pas écrire qu'il n'y en a aucun. */
+  autreMontre?: boolean;
 }): React.JSX.Element {
   const enCours = affiche?.enCours ?? null;
   const aVenir = affiche?.aVenir ?? null;
@@ -83,7 +86,7 @@ export function VueChallenge({
       ) : null}
       {affiche?.indisponible ? (
         <p className="text-fg-soft mt-4 text-[16px]">{LIBELLES_AFFICHE.indisponible}</p>
-      ) : !enCours && !aVenir ? (
+      ) : !enCours && !aVenir && !autreMontre ? (
         <p className="text-fg-soft mt-4 text-[16px]">{LIBELLES_AFFICHE.aucun}</p>
       ) : null}
       {estConsole(ctx) ? (

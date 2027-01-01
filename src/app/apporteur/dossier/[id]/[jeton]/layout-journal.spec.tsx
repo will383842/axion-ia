@@ -123,16 +123,63 @@ describe("layout de l'espace : jamais bloquant", () => {
   it("noterConnexion qui rejette : l'enfant s'affiche quand même", async () => {
     h.lire.mockResolvedValue({ id: ID, statut: "signe", versionLien: 4 });
     h.noter.mockRejectedValue(new Error("journal en panne"));
-    expect(await rendre()).toBe("<p>ENFANT</p>");
+    expect((await rendre()).startsWith("<p>ENFANT</p>")).toBe(true);
   });
 
   it("la lecture qui lève : l'enfant s'affiche quand même", async () => {
     h.lire.mockRejectedValue(new Error("base"));
     expect(await rendre()).toBe("<p>ENFANT</p>");
   });
+});
 
-  it("aucun HTML ajouté : seulement les enfants", async () => {
+// Le journal ne dit pas QUELLE page a été vue : la ligne d'information est donc posée sur TOUTE page
+// dont l'ouverture est notée (ADR 0051 § m). Une ouverture notée = l'information a été montrée.
+describe("l'information sur le logiciel de suivi", () => {
+  const LIGNE = "data-information-crm";
+  const TITRE = "Votre contrat est aussi suivi dans notre logiciel (CRM) : ce qu’il reçoit";
+
+  it("repliée par défaut : le titre seul est visible, texte et lien sont dans le dépliant", async () => {
     h.lire.mockResolvedValue({ id: ID, statut: "signe", versionLien: 4 });
+    const html = await rendre();
+    const depliant = /<details([^>]*)><summary([^>]*)>([^<]*)<\/summary>([\s\S]*)<\/details>/.exec(
+      html,
+    );
+    expect(depliant).not.toBeNull();
+    const [, attributs, resume, titre, dedans] = depliant!;
+    expect(attributs).not.toMatch(/\sopen/);
+    expect(titre!.replace(/&#x27;/g, "'")).toBe(TITRE);
+    expect(resume).toContain("min-h-[48px]");
+    expect(dedans).toContain("jamais l’adresse elle-même");
+    expect(dedans).toContain('href="/fr/politique-confidentialite"');
+  });
+
+  it.each([
+    ["dossier à remplir", { statut: "dossier_en_cours" }],
+    ["à vérifier", { statut: "a_verifier" }],
+    ["signé", { statut: "signe" }],
+    ["accès limité", { statut: "resilie", restreint: true }],
+  ])("%s : après la page, avec le lien sans fuite du lien personnel", async (_cas, x) => {
+    h.lire.mockResolvedValue({ id: ID, versionLien: 4, ...x });
+    const html = await rendre();
+    expect(html.startsWith("<p>ENFANT</p><")).toBe(true);
+    expect(html).toContain(LIGNE);
+    expect(html).toContain("votre type d’activité (particulier ou société)");
+    expect(html).toContain("jamais l’adresse elle-même");
+    expect(html).toContain('href="/fr/politique-confidentialite"');
+    expect(html).toContain('referrerPolicy="no-referrer"');
+    expect(html).toContain('rel="noreferrer noopener"');
+    expect(html).toContain("min-h-[48px]");
+    expect(html).toContain("text-[18px]");
+    expect(html).not.toContain(JETON);
+    expect(html).not.toMatch(/<(input|button)|role="alert"/);
+    expect(h.noter).toHaveBeenCalledWith(expect.objectContaining({ evenement: "ouverture" }));
+  });
+
+  it.each([
+    ["espace fermé", { id: ID, statut: "refuse", versionLien: 1 }],
+    ["lien non reconnu", null],
+  ])("%s : aucune ligne, la page neutre ne dit rien", async (_cas, dossier) => {
+    h.lire.mockResolvedValue(dossier);
     expect(await rendre()).toBe("<p>ENFANT</p>");
   });
 });

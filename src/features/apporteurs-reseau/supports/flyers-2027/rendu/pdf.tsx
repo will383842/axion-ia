@@ -19,6 +19,8 @@ import {
 
 import { garantirGlyphesJustes } from "@/lib/pdf/glyphes-justes";
 
+import { choisirPoliceNom } from "../../police-nom/choisir";
+
 import { cheminsQr } from "./qr";
 import { corpsDe, signesPoses } from "../corps";
 import {
@@ -32,9 +34,11 @@ import {
 const PT = 72 / 25.4;
 const mm = (v: number): number => v * PT;
 const FAMILLE = "ManropeFlyer";
+const FAMILLE_COMPLETE = "ManropeFlyerComplete";
 const ENCRE = "rgb(26,24,21)";
 const BLANC = "rgb(255,255,255)";
 let policePrete = false;
+let completePrete = false;
 
 function enregistrerPolice(): void {
   if (policePrete) return;
@@ -48,6 +52,16 @@ function enregistrerPolice(): void {
     fonts: [fonte("Manrope-Bold.ttf", 700), fonte("Manrope-ExtraBold.ttf", 800)],
   });
   policePrete = true;
+}
+
+/** La police complète du nom, enregistrée au premier nom qui la demande. */
+function enregistrerComplete(police: Buffer, fontWeight: number): void {
+  if (completePrete) return;
+  Font.register({
+    family: FAMILLE_COMPLETE,
+    fonts: [{ src: `data:font/ttf;base64,${police.toString("base64")}`, fontWeight }],
+  });
+  completePrete = true;
 }
 
 const fond = (cle: string, face: FaceFlyer): string =>
@@ -65,7 +79,14 @@ export async function rendreFlyerPdf(
   const garde = sortie === "imprimeur" ? flyer.gabarit.fondPerduImprimeur : 0;
   const rogne = page.fondPerdu - garde;
   const taille: [number, number] = [mm(page.largeur - 2 * rogne), mm(page.hauteur - 2 * rogne)];
-  const corps = corpsDe(modele, champs);
+  const choix = await choisirPoliceNom(modele.nom, champs.nom.graisse);
+  if (choix.complete) enregistrerComplete(choix.police, champs.nom.graisse);
+  const familleNom = choix.complete ? FAMILLE_COMPLETE : FAMILLE;
+  const corps = corpsDe(
+    { ...modele, nom: choix.nom },
+    champs,
+    choix.complete ? choix.police : undefined,
+  );
   const q = champs.qr;
   const qr = cheminsQr(modele.urlQr, q.cote);
 
@@ -99,14 +120,20 @@ export async function rendreFlyerPdf(
               height={mm(z.h)}
               viewBox={`${mm(z.x)} ${mm(z.y)} ${mm(z.l)} ${mm(z.h)}`}
             >
-              <Text
-                x={mm(champs.nom.x)}
-                y={mm(champs.nom.base)}
-                fill={BLANC}
-                style={{ fontFamily: FAMILLE, fontWeight: champs.nom.graisse, fontSize: corps.nom }}
-              >
-                {modele.nom}
-              </Text>
+              {choix.nom ? (
+                <Text
+                  x={mm(champs.nom.x)}
+                  y={mm(champs.nom.base)}
+                  fill={BLANC}
+                  style={{
+                    fontFamily: familleNom,
+                    fontWeight: champs.nom.graisse,
+                    fontSize: corps.nom,
+                  }}
+                >
+                  {choix.nom}
+                </Text>
+              ) : null}
               {signesPoses(modele.telephone, corps.telephone, champs.telephone.lettrageEm).map(
                 (c, i) => (
                   <Text
