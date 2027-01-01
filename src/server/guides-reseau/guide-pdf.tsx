@@ -1,164 +1,230 @@
 /**
- * Rendu PDF d'un guide fabriqué (G3) — @react-pdf/renderer, charte de la marque, mise en page « magazine » :
- * couverture, sommaire, pages intérieures, page de fin. Texte seulement venant du corps ; la seule image est le
- * logo de la marque (PNG du dépôt). Date de création FIXE (rendu reproductible).
+ * Rendu PDF d'un guide fabriqué (G3) — @react-pdf/renderer, au dessin accepté (famille de la charte v3,
+ * REFONTE-525) : couverture ivoire à bas « nuit » et arches, sommaire, pages intérieures à en-tête et numéros,
+ * page de fin. Texte seulement venant du corps ; la seule image est le logo de la marque (PNG du dépôt). Date de
+ * création FIXE (rendu reproductible). Un PDF déjà fabriqué et rangé n'est jamais refait.
  * Chargé À L'APPEL par `fabrique-pdf.ts` (polices et moteur de rendu ne s'importent jamais au build).
  * NE PAS "use client" — rendu serveur exclusif.
  */
 import React from "react";
-import path from "node:path";
-import { Document, Page, Text, View, Image, Link, StyleSheet } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  Link,
+  Svg,
+  Path,
+  Circle,
+  Rect,
+  StyleSheet,
+} from "@react-pdf/renderer";
 import { IDENTITE_LEGALE, COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
-import { COULEURS_MARQUE as C } from "@/lib/brand/couleurs-marque";
-// Plomberie PDF (polices enregistrées à l'import, nettoyage d'espaces) empruntée à `registre-pdf` : AUCUN import
-// direct du domaine Qualiopi ici (garde `qualiopi:isolation-check`).
-import { txt, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
+import {
+  C,
+  Logo,
+  SANS,
+  SANS_COUPURE,
+  SERIF,
+  couperAuMot,
+  defsDecor,
+  enregistrerPolicesDecor,
+  mm,
+  portail,
+  vague,
+} from "@/lib/pdf/decor-2027";
+// Plomberie PDF (nettoyage d'espaces, mise en tampon) empruntée à `registre-pdf` : AUCUN import direct du
+// domaine Qualiopi ici (garde `qualiopi:isolation-check`).
+import { txt as nettoyer, enBuffer } from "@/features/conformite-rgpd/registre-pdf";
 import type { ContenuGuide, SectionGuide } from "./fabrique-pdf";
 
-const SERIF = "Fraunces";
-const SANS = "Manrope";
-const MARGE = 56;
-const LOGO = path.join(process.cwd(), "public", "logo-axion-ia-rectangle-sombre.png");
+const MARGE = mm(16);
 /** Page de contact existante du site (jamais la réservation payante). */
 export const LIEN_CONTACT = "https://axion-ia.com/fr/contact";
 
-// Pas de coupure de mot en fin de ligne (« con-tact »). Réglé sur chaque texte du guide, jamais
-// globalement : le réglage global de @react-pdf toucherait aussi les factures et documents Qualiopi.
-const SANS_COUPURE = (mot: string): string[] => [mot];
+/** Ponctuation double : jamais seule en début de ligne (espace insécable, mêmes mots). */
+const txt = (v: string): string =>
+  nettoyer(v)
+    .replace(/ ([?!:;»])/g, "\u00a0$1")
+    .replace(/« /g, "«\u00a0");
+
+/** Texte sans coupure de mot. Réglé ici, jamais globalement (cela toucherait les factures et documents). */
+function T(props: React.ComponentProps<typeof Text>) {
+  return <Text hyphenationCallback={SANS_COUPURE} {...props} />;
+}
 
 const s = StyleSheet.create({
   // Couverture
-  pageCouv: { backgroundColor: C.bg, fontFamily: SANS, color: C.fg },
-  bandeau: {
-    backgroundColor: C.terracotta,
-    height: 330,
-    paddingHorizontal: MARGE,
-    paddingTop: 64,
-    justifyContent: "space-between",
-    paddingBottom: 44,
-  },
-  // Logo rectangle officiel, version sombre (le bandeau de couverture est terracotta).
-  logoRond: { width: 156, height: 66 },
-  logoImg: { width: 156, height: 66 },
-  surtitre: {
-    fontSize: 11,
-    letterSpacing: 3,
-    textTransform: "uppercase",
-    color: "#ffffff",
-    fontWeight: "bold",
-  },
-  filet: { width: 56, height: 3, backgroundColor: C.terracotta, marginBottom: 26 },
-  corpsCouv: { paddingHorizontal: MARGE, paddingTop: 64, flexGrow: 1 },
-  titreCouv: { fontFamily: SERIF, fontSize: 34, lineHeight: 1.2, color: C.fg, marginBottom: 22 },
-  sousTitre: { fontSize: 13, lineHeight: 1.6, color: C["fg-soft"], maxWidth: 400 },
-  pied: {
+  pageCouv: { backgroundColor: C.fond, fontFamily: SANS, color: C.texte },
+  fondPage: { position: "absolute", top: 0, left: 0 },
+  marque: {
     position: "absolute",
-    bottom: 40,
-    left: MARGE,
-    right: MARGE,
-    borderTopWidth: 1,
-    borderTopColor: C["border-strong"],
-    paddingTop: 10,
+    top: mm(16),
+    left: mm(18),
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  slogan: {
+    marginLeft: mm(6),
+    width: mm(70),
+    fontSize: 11,
+    fontWeight: 700,
+    lineHeight: 1.35,
+    color: C.brique,
+  },
+  corpsCouv: { position: "absolute", top: mm(48), left: mm(18), width: mm(174) },
+  surtitre: { fontSize: 14, fontWeight: 800, color: C.framboise, marginBottom: mm(3) },
+  titreCouv: { fontWeight: 800, letterSpacing: -1.2, lineHeight: 1.12, color: C.texte },
+  sousTitre: {
+    fontSize: 13,
+    fontWeight: 700,
+    lineHeight: 1.45,
+    color: C.doux,
+    marginTop: mm(6),
+    maxWidth: mm(158),
+  },
+  basCouv: {
+    position: "absolute",
+    left: mm(18),
+    right: mm(18),
+    bottom: mm(8),
+    borderTopWidth: 0.85,
+    borderTopColor: C.clair,
+    paddingTop: mm(2.5),
     flexDirection: "row",
     justifyContent: "space-between",
     fontSize: 9,
-    color: C["fg-soft"],
+    color: C.clair,
   },
   // Pages intérieures
   page: {
-    backgroundColor: C.bg,
+    backgroundColor: C.fond,
     fontFamily: SANS,
-    color: C.fg,
-    paddingTop: 70,
-    paddingBottom: 72,
+    fontSize: 10.5,
+    lineHeight: 1.45,
+    color: C.texte,
+    paddingTop: mm(34),
+    paddingBottom: mm(22),
     paddingHorizontal: MARGE,
   },
-  entete: {
+  enteteTitre: { fontSize: 9.5, fontWeight: 800, lineHeight: 1.35 },
+  enteteSlogan: { fontSize: 8.5, fontWeight: 700, lineHeight: 1.35, color: C.brique },
+  pied: {
     position: "absolute",
-    top: 28,
+    bottom: mm(7),
     left: MARGE,
     right: MARGE,
-    paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: C["border-strong"],
-    fontSize: 8.5,
-    color: C["fg-soft"],
-  },
-  piedPage: {
-    position: "absolute",
-    bottom: 28,
-    left: MARGE,
-    right: MARGE,
+    borderTopWidth: 0.85,
+    borderTopColor: C.filet,
+    paddingTop: mm(2),
     flexDirection: "row",
     justifyContent: "space-between",
-    fontSize: 8.5,
-    color: C["fg-soft"],
+    alignItems: "flex-end",
+    fontSize: 8,
+    lineHeight: 1.45,
+    color: C.doux,
+  },
+  // ⚠️ `lineHeight: 0` voulu : un `<Text render>` à interligne non nul disparaît (react-pdf 4).
+  piedNumero: {
+    width: mm(30),
+    textAlign: "right",
+    fontWeight: 800,
+    color: C.texte,
+    lineHeight: 0,
+    paddingBottom: 3,
   },
   // Sommaire
-  titreSommaire: { fontFamily: SERIF, fontSize: 28, color: C.fg, marginBottom: 28 },
+  titreSommaire: {
+    fontSize: 28,
+    fontWeight: 800,
+    letterSpacing: -0.8,
+    lineHeight: 1.15,
+    marginBottom: mm(6),
+  },
   ligneSommaire: {
     flexDirection: "row",
-    alignItems: "baseline",
-    paddingVertical: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: C["border-strong"],
+    alignItems: "center",
+    paddingVertical: mm(3),
+    borderBottomWidth: 0.85,
+    borderBottomColor: C.filet,
   },
-  numSommaire: { width: 44, fontFamily: SERIF, fontSize: 18, color: C.terracotta },
-  texteSommaire: { flex: 1, fontSize: 13, lineHeight: 1.4, color: C.fg },
+  numSommaire: {
+    width: mm(15),
+    fontSize: 18,
+    fontWeight: 800,
+    lineHeight: 1.3,
+    color: C.framboise,
+  },
+  texteSommaire: { flex: 1, fontSize: 13, fontWeight: 700, lineHeight: 1.3 },
   // Sections
-  enteteSection: { marginTop: 22, marginBottom: 14 },
-  grandNum: { fontFamily: SERIF, fontSize: 46, lineHeight: 1, color: C.terracotta },
-  titreSection: {
+  enteteSection: { flexDirection: "row", alignItems: "center", marginBottom: mm(4) },
+  grandNum: {
+    width: mm(30),
+    fontSize: 46,
+    fontWeight: 800,
+    letterSpacing: -2,
+    lineHeight: 1.1,
+    color: C.framboise,
+  },
+  titreSection: { flex: 1, fontSize: 21, fontWeight: 800, letterSpacing: -0.6, lineHeight: 1.2 },
+  accent: {
     fontFamily: SERIF,
-    fontSize: 21,
-    lineHeight: 1.25,
-    color: C.fg,
-    marginTop: 6,
+    fontStyle: "italic",
+    fontWeight: 400,
+    letterSpacing: 0,
+    color: C.brique,
   },
-  paragraphe: { fontSize: 10.5, lineHeight: 1.6, color: C.fg, marginBottom: 10 },
+  paragraphe: { fontSize: 10.5, lineHeight: 1.6, marginBottom: mm(3) },
   encadre: {
-    marginTop: 8,
-    marginBottom: 14,
-    backgroundColor: C["sand-deep"],
-    borderLeftWidth: 4,
-    borderLeftColor: C.terracotta,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    marginTop: mm(1),
+    marginBottom: mm(4),
+    backgroundColor: C.pecheClaire,
+    borderRadius: mm(4.5),
+    paddingVertical: mm(4),
+    paddingHorizontal: mm(5),
   },
-  encadreTitre: {
-    fontSize: 9,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-    fontWeight: "bold",
-    color: C["terracotta-deep"],
-    marginBottom: 8,
-  },
-  puce: { flexDirection: "row", marginBottom: 6 },
-  pastille: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: C.terracotta,
-    marginTop: 5,
-    marginRight: 10,
-  },
-  puceTexte: { flex: 1, fontSize: 10.5, lineHeight: 1.55, color: C.fg },
+  encadreTitre: { fontSize: 12, fontWeight: 800, color: C.briqueProfonde, marginBottom: mm(2) },
+  puce: { flexDirection: "row", marginBottom: mm(1.6) },
+  puceTexte: { flex: 1, fontSize: 10.5, lineHeight: 1.5, marginLeft: mm(2.6) },
+  separation: { height: mm(5) },
   // Fin
-  titreFin: { fontFamily: SERIF, fontSize: 30, color: C.fg, marginBottom: 20 },
-  texteFin: { fontSize: 13, lineHeight: 1.6, color: C.fg, marginBottom: 26, maxWidth: 420 },
+  carteFin: {
+    marginTop: mm(28),
+    backgroundColor: C.prune,
+    borderRadius: mm(6),
+    paddingVertical: mm(12),
+    paddingHorizontal: mm(10),
+  },
+  titreFin: {
+    fontSize: 30,
+    fontWeight: 800,
+    letterSpacing: -0.8,
+    lineHeight: 1.2,
+    color: C.clair,
+    marginBottom: mm(4),
+  },
+  texteFin: {
+    fontSize: 13,
+    lineHeight: 1.6,
+    color: C.clair,
+    marginBottom: mm(7),
+    maxWidth: mm(140),
+  },
   boutonLien: {
     alignSelf: "flex-start",
-    backgroundColor: C.terracotta,
-    color: "#ffffff",
-    fontWeight: "bold",
+    backgroundColor: C.safran,
+    color: C.texte,
+    borderRadius: mm(3.5),
+    fontWeight: 800,
     fontSize: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 22,
+    paddingVertical: mm(3.5),
+    paddingHorizontal: mm(7),
     textDecoration: "none",
-    marginBottom: 14,
+    marginBottom: mm(3),
   },
-  urlFin: { fontSize: 10, color: C["fg-soft"], marginBottom: 36 },
-  coord: { fontSize: 11, lineHeight: 1.7, color: C.fg },
+  urlFin: { fontSize: 10, color: C.clair, marginBottom: mm(8) },
+  coord: { fontSize: 11, lineHeight: 1.7, color: C.clair },
 });
 
 const DATE_FIXE = new Date("2026-01-01T00:00:00Z");
@@ -168,7 +234,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
 /** Sous-titre : début du premier paragraphe, coupé au mot (≤ 150 caractères), jamais au milieu d'un mot. */
 export function sousTitreCouverture(contenu: ContenuGuide): string {
-  const p = txt(contenu.sections[0]?.paragraphes[0] ?? "")
+  const p = nettoyer(contenu.sections[0]?.paragraphes[0] ?? "")
     .replace(/\s+/g, " ")
     .trim();
   if (p === "—" || p === "") return "";
@@ -183,76 +249,133 @@ export function sousTitreCouverture(contenu: ContenuGuide): string {
   return `${base}…`;
 }
 
-function SectionBloc({ section, i }: { section: SectionGuide; i: number }) {
-  const [premier, ...suite] = section.paragraphes;
+/** Taille du titre de couverture : il reste dans la moitié haute jusqu'à 120 caractères. */
+function tailleTitre(titre: string): number {
+  return titre.length <= 40 ? 44 : titre.length <= 75 ? 36 : 28;
+}
+
+/** Un style react-pdf. */
+type Style = NonNullable<Parameters<typeof StyleSheet.create>[0][string]>;
+
+/** Titre avec un mot en Fraunces italique (mêmes mots, même ordre). */
+function TitreAccent({ style, texte }: { style: Style | Style[]; texte: string }) {
+  const [avant, mot, apres] = couperAuMot(texte);
   return (
-    <View>
-      {/* Titre + premier paragraphe indissociables : jamais de titre orphelin en bas de page. */}
-      <View wrap={false}>
-        <View style={s.enteteSection}>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.grandNum}>
-            {num(i)}
-          </Text>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.titreSection}>
-            {txt(section.titre)}
-          </Text>
-        </View>
-        {premier !== undefined && (
-          <Text hyphenationCallback={SANS_COUPURE} style={s.paragraphe}>
-            {txt(premier)}
-          </Text>
-        )}
-      </View>
-      {suite.map((p, j) => (
-        <Text
-          hyphenationCallback={SANS_COUPURE}
-          key={j}
-          style={s.paragraphe}
-          orphans={3}
-          widows={3}
-        >
-          {txt(p)}
-        </Text>
-      ))}
-      {section.puces.length > 0 && (
-        <View style={s.encadre} wrap={false}>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.encadreTitre}>
-            À retenir
-          </Text>
-          {section.puces.map((p, j) => (
-            <View key={j} style={s.puce}>
-              <View style={s.pastille} />
-              <Text hyphenationCallback={SANS_COUPURE} style={s.puceTexte}>
-                {txt(p)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
+    <T style={style}>
+      {avant}
+      {mot === "" ? null : <Text style={s.accent}>{mot}</Text>}
+      {apres}
+    </T>
   );
 }
 
-export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
-  const entite = txt(IDENTITE_LEGALE.legalName);
-  const sousTitre = sousTitreCouverture(contenu);
-  const enteteFixe = (
+/** Bas « nuit » de la couverture : arches de la marque et formes, sans aucun texte. */
+function FondCouverture() {
+  return (
+    <Svg width={mm(210)} height={mm(297)} viewBox="0 0 210 297" style={s.fondPage}>
+      {defsDecor()}
+      <Path d="M0 176A24 24 0 0 1 24 152H210V297H0Z" fill="url(#d7nuit)" />
+      {portail(148, 275, 1.05, true)}
+      {portail(76, 275, 0.62, false)}
+      {vague(108, 170, C.clair, 1.2)}
+      {vague(114, 177, C.safran, 1.2)}
+      <Circle cx={26} cy={258} r={3} fill={C.safran} />
+      <Rect
+        x={36}
+        y={182}
+        width={8}
+        height={8}
+        rx={1.4}
+        fill={C.brique}
+        stroke={C.clair}
+        strokeWidth={0.7}
+      />
+      <Path d="M24 214l6 2-5 4z" fill={C.anis} stroke={C.clair} strokeWidth={0.7} />
+      <Rect x={0} y={275} width={210} height={22} fill={C.nuit} />
+    </Svg>
+  );
+}
+
+/** En-tête (logo, titre, slogan, arches sur un filet brique) et pied paginé des pages intérieures. */
+function Cadre({ titre }: { titre: string }) {
+  return (
     <>
-      <Text hyphenationCallback={SANS_COUPURE} style={s.entete} fixed>
-        {txt(contenu.titre)}
-      </Text>
-      <View style={s.piedPage} fixed>
-        <Text hyphenationCallback={SANS_COUPURE}>Axion IA</Text>
+      <View style={{ position: "absolute", top: 0, left: 0, width: mm(210), height: mm(29) }} fixed>
+        <Svg width={mm(210)} height={mm(29)} viewBox="0 0 210 29">
+          {defsDecor()}
+          <Rect x={0} y={26} width={210} height={1.3} fill="url(#d7br)" />
+          {portail(186, 26, 0.17, true)}
+          {portail(171.5, 26, 0.12, false)}
+        </Svg>
+        <View style={{ position: "absolute", left: MARGE, top: mm(8) }}>
+          <Logo largeur={mm(28)} />
+        </View>
+        <View style={{ position: "absolute", left: mm(49), top: mm(7), width: mm(112) }}>
+          <T style={s.enteteTitre}>{titre}</T>
+          <T style={s.enteteSlogan}>{SLOGAN_AXION_COURT}</T>
+        </View>
+      </View>
+      <View style={s.pied} fixed>
+        <T>Axion IA</T>
         <Text
-          hyphenationCallback={SANS_COUPURE}
+          style={s.piedNumero}
           render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
+          fixed
         />
       </View>
     </>
   );
+}
+
+function SectionBloc({ section, i }: { section: SectionGuide; i: number }) {
+  return (
+    <>
+      {/* Jamais de titre seul en bas de page : il réclame de la place après lui. */}
+      <View style={s.enteteSection} wrap={false} minPresenceAhead={90}>
+        <T style={s.grandNum}>{num(i)}</T>
+        <TitreAccent style={s.titreSection} texte={txt(section.titre)} />
+      </View>
+      {section.paragraphes.map((p, j) => (
+        <T key={j} style={s.paragraphe} orphans={3} widows={3}>
+          {txt(p)}
+        </T>
+      ))}
+      {section.puces.length > 0 && (
+        <View style={s.encadre}>
+          <T style={s.encadreTitre} minPresenceAhead={40}>
+            À retenir
+          </T>
+          {section.puces.map((p, j) => (
+            <View key={j} style={s.puce} wrap={false}>
+              <Svg width={mm(4)} height={mm(4)} viewBox="0 0 20 20" style={{ marginTop: 2 }}>
+                <Circle cx={10} cy={10} r={9.6} fill={C.vert} />
+                <Path
+                  d="M5.5 10.4l3 3 6-6.4"
+                  fill="none"
+                  stroke={C.papier}
+                  strokeWidth={2.2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </Svg>
+              <T style={s.puceTexte}>{txt(p)}</T>
+            </View>
+          ))}
+        </View>
+      )}
+      <View style={s.separation} />
+    </>
+  );
+}
+
+export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
+  enregistrerPolicesDecor();
+  const titre = txt(contenu.titre);
+  const entite = txt(IDENTITE_LEGALE.legalName);
+  const sousTitre = txt(sousTitreCouverture(contenu));
   return (
     <Document
-      title={txt(contenu.titre)}
+      title={nettoyer(contenu.titre)}
       author={IDENTITE_LEGALE.legalName}
       creator={IDENTITE_LEGALE.legalName}
       producer={IDENTITE_LEGALE.legalName}
@@ -261,53 +384,37 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
     >
       {/* Couverture */}
       <Page size="A4" style={s.pageCouv}>
-        <View style={s.bandeau}>
-          <View style={s.logoRond}>
-            {/* eslint-disable-next-line jsx-a11y/alt-text -- <Image> de @react-pdf, pas un <img> HTML */}
-            <Image src={LOGO} style={s.logoImg} />
-          </View>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.surtitre}>
-            Guide pratique
-          </Text>
+        <FondCouverture />
+        <View style={s.marque}>
+          <Logo largeur={mm(45)} />
+          <T style={s.slogan}>{SLOGAN_AXION_COURT}</T>
         </View>
         <View style={s.corpsCouv}>
-          <View style={s.filet} />
-          <Text hyphenationCallback={SANS_COUPURE} style={s.titreCouv}>
-            {txt(contenu.titre)}
-          </Text>
-          {sousTitre !== "" && (
-            <Text hyphenationCallback={SANS_COUPURE} style={s.sousTitre}>
-              {sousTitre}
-            </Text>
-          )}
+          <T style={s.surtitre}>Guide pratique</T>
+          <TitreAccent style={[s.titreCouv, { fontSize: tailleTitre(titre) }]} texte={titre} />
+          {sousTitre !== "" && <T style={s.sousTitre}>{sousTitre}</T>}
         </View>
-        <View style={s.pied}>
-          <Text hyphenationCallback={SANS_COUPURE}>Axion IA</Text>
-          <Text hyphenationCallback={SANS_COUPURE}>Partout en France</Text>
+        <View style={s.basCouv}>
+          <T>Axion IA</T>
+          <T>Partout en France</T>
         </View>
       </Page>
 
       {/* Sommaire */}
       <Page size="A4" style={s.page}>
-        {enteteFixe}
-        <Text hyphenationCallback={SANS_COUPURE} style={s.titreSommaire}>
-          Sommaire
-        </Text>
+        <Cadre titre={titre} />
+        <T style={s.titreSommaire}>Sommaire</T>
         {contenu.sections.map((sec, i) => (
           <View key={i} style={s.ligneSommaire} wrap={false}>
-            <Text hyphenationCallback={SANS_COUPURE} style={s.numSommaire}>
-              {num(i)}
-            </Text>
-            <Text hyphenationCallback={SANS_COUPURE} style={s.texteSommaire}>
-              {txt(sec.titre)}
-            </Text>
+            <T style={s.numSommaire}>{num(i)}</T>
+            <T style={s.texteSommaire}>{txt(sec.titre)}</T>
           </View>
         ))}
       </Page>
 
       {/* Pages intérieures */}
       <Page size="A4" style={s.page}>
-        {enteteFixe}
+        <Cadre titre={titre} />
         {contenu.sections.map((sec, i) => (
           <SectionBloc key={i} section={sec} i={i} />
         ))}
@@ -315,28 +422,19 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
 
       {/* Page de fin */}
       <Page size="A4" style={s.page}>
-        {enteteFixe}
-        <View style={{ marginTop: 120 }}>
-          <View style={s.filet} />
-          <Text hyphenationCallback={SANS_COUPURE} style={s.titreFin}>
-            Aller plus loin
-          </Text>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.texteFin}>
-            Vous voulez échanger sur votre situation ? Écrivez-nous ou prenez contact : nous vous
-            répondons avec plaisir, partout en France.
-          </Text>
+        <Cadre titre={titre} />
+        <View style={s.carteFin} wrap={false}>
+          <T style={s.titreFin}>Aller plus loin</T>
+          <T style={s.texteFin}>
+            Vous voulez échanger sur votre situation{"\u00a0"}? Écrivez-nous ou prenez contact
+            {"\u00a0"}: nous vous répondons avec plaisir, partout en France.
+          </T>
           <Link src={LIEN_CONTACT} style={s.boutonLien}>
             Contacter Axion IA
           </Link>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.urlFin}>
-            {LIEN_CONTACT}
-          </Text>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.coord}>
-            {entite}
-          </Text>
-          <Text hyphenationCallback={SANS_COUPURE} style={s.coord}>
-            {COORDONNEES_PUBLIQUES.contactEmail}
-          </Text>
+          <T style={s.urlFin}>{LIEN_CONTACT}</T>
+          <T style={s.coord}>{entite}</T>
+          <T style={s.coord}>{COORDONNEES_PUBLIQUES.contactEmail}</T>
         </View>
       </Page>
     </Document>
@@ -344,5 +442,6 @@ export function GuidePdf({ contenu }: { contenu: ContenuGuide }) {
 }
 
 export async function rendreGuidePdf(contenu: ContenuGuide): Promise<Buffer> {
+  enregistrerPolicesDecor();
   return enBuffer(<GuidePdf contenu={contenu} />);
 }
