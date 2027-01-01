@@ -155,7 +155,12 @@ function Niveaux({
     <div className="grid gap-2">
       <ol
         data-niveaux=""
-        className="grid gap-2 min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col min-[1100px]:items-end"
+        // Au-delà de six marches, elles ne tiennent plus côte à côte : cinq par rangée.
+        className={`grid gap-2 min-[1100px]:items-end ${
+          niveaux.length > 6
+            ? "min-[1100px]:grid-cols-5"
+            : "min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col"
+        }`}
       >
         {niveaux.map((n, i) => (
           <li
