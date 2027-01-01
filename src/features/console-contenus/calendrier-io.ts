@@ -5,13 +5,7 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { lirePlanEffectif } from "@/server/content-gen/plan-365/jours-deplaces-io";
-import { plan365Allume, PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
-import { lireReglagesPlan2027Io } from "@/server/content-gen/plan-365/plan-365-io";
-import {
-  CLE_INSTANTANE_DRAPEAUX_PLAN_2027,
-  lireInstantane,
-} from "@/server/content-gen/plan-365/instantane-drapeaux";
-import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 import {
   construireCalendrier,
   construireSansDate,
@@ -27,19 +21,6 @@ function borneUtc(jour: string, decalageJours: number): Date {
   const d = new Date(`${jour}T00:00:00.000Z`);
   d.setUTCDate(d.getUTCDate() + decalageJours);
   return d;
-}
-
-/**
- * Le rythme de publication part-il ? Interrupteur de la console ET drapeau du worker (lu dans son
- * instantané : le site ne voit pas son environnement). Worker inconnu : la console fait foi.
- */
-async function lireRythmeAllume(maintenant: Date = new Date()): Promise<boolean> {
-  if ((await lireReglagesPlan2027Io()).allume !== true) return false;
-  const serveur = lireInstantane(
-    await readContentGenConfigDirect<unknown>(CLE_INSTANTANE_DRAPEAUX_PLAN_2027, null),
-    maintenant,
-  );
-  return !serveur.connu || plan365Allume(serveur.env);
 }
 
 async function lireJobsParSujet(
@@ -66,10 +47,10 @@ async function lireJobsParSujet(
   return jobsParSujet;
 }
 
-/** Les titres sans date (rythme éteint), quel que soit le mois affiché. Lecture seule. */
+/** Les titres sans date, dans l'ordre de la liste, quel que soit le mois affiché. Lecture seule. */
 export async function lireSansDate(): Promise<ReadonlyArray<ElementCalendrier>> {
-  const [plan, rythmeAllume] = await Promise.all([lirePlanEffectif(), lireRythmeAllume()]);
-  const sujets = plan.filter((s) => estSansDate(s, rythmeAllume));
+  // `n` : le rang dans la liste, celui que suit le worker pour les titres prioritaires.
+  const sujets = (await lirePlanEffectif()).filter(estSansDate).sort((a, b) => a.n - b.n);
   return construireSansDate(sujets, await lireJobsParSujet(sujets));
 }
 
@@ -83,10 +64,8 @@ export async function lireCalendrier(
   fin: string,
 ): Promise<ReadonlyArray<JourCalendrier>> {
   // Plan effectif : la date déplacée depuis la console, la même que celle que lit le worker.
-  const [plan, rythmeAllume] = await Promise.all([lirePlanEffectif(), lireRythmeAllume()]);
-  const sujets = plan.filter(
-    (s) => s.jourCible >= debut && s.jourCible <= fin && !estSansDate(s, rythmeAllume),
-  );
+  const plan = await lirePlanEffectif();
+  const sujets = plan.filter((s) => s.jourCible >= debut && s.jourCible <= fin && !estSansDate(s));
 
   const [articlesBruts, jobsParSujet] = await Promise.all([
     prisma.article.findMany({

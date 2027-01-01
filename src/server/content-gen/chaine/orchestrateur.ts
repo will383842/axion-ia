@@ -809,7 +809,11 @@ export function metaDescriptionDepuis(directAnswer: string): string {
   // Recopié de META_LENGTH : l'orchestrateur est pur (C10).
   const min = 110;
   const max = 160;
-  const texte = directAnswer.replace(/\s+/g, " ").trim();
+  // Les balises ne sont ni comptées ni recopiées dans la méta.
+  const texte = directAnswer
+    .replace(/<\/?[a-z][^<>]*>/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const fin = /[.!?…»)"”]$/;
   if (texte.length <= max) return fin.test(texte) || texte.length === 0 ? texte : `${texte}.`;
   // Fin de phrase : ponctuation suivie d'une espace. Ne comptent pas « M. Durand » (abréviations),
@@ -1738,6 +1742,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
+      // Sujet du plan : sa question est le titre commandé.
+      ...(besoin.strateg.contextePlan !== undefined && besoin.strateg.besoin?.question
+        ? { titreCommande: besoin.strateg.besoin.question }
+        : {}),
       ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
       ...(exemples !== undefined ? { exemples } : {}),
       ...(connaissances !== undefined ? { connaissances } : {}),

@@ -1103,6 +1103,49 @@ export function hrefInterdit(href: string): boolean {
   return chemin.split("/").some((seg) => seg === "appel") || /calendly/.test(h);
 }
 
+/**
+ * Même résultat que `replace(/<[^>]*>/g, " ")`, en temps linéaire : après le dernier « > » rien ne
+ * peut correspondre, et chaque « < » y coûterait une lecture jusqu'à la fin.
+ */
+export const otees = (html: string): string => {
+  const fin = html.lastIndexOf(">") + 1;
+  return html.slice(0, fin).replace(/<[^>]*>/g, " ") + html.slice(fin);
+};
+
+/** De vraies balises seulement : « <412 € > » et le contenu d'un commentaire restent lus. */
+const VRAIE_BALISE = /<\/?[a-z][^<>]*>/gi;
+
+/** Texte affiché de la réponse directe et de la FAQ (le corps HTML garde `sansBalises`). */
+export const texteAffiche = (brut: string): string =>
+  brut
+    .replace(/<!--(?:apport:[A-D]|\/apport)-->/g, "")
+    .replace(VRAIE_BALISE, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const horsCommentaires = (html: string): string =>
+  html
+    .split("<!--")
+    .map((bout, i) => {
+      if (i === 0) return bout;
+      const fin = bout.indexOf("-->");
+      return fin < 0 ? "" : bout.slice(fin + 3);
+    })
+    .join("");
+
+/** Adresses des liens qui ont un texte visible : les seuls qui sourcent un chiffre hors bloc. */
+export const liensVisibles = (html: string): string[] =>
+  horsCommentaires(html)
+    .split(/(?=<a[\s/>])/i)
+    .flatMap((bout) => {
+      const ouvrante = /^<a[^<>]*>/i.exec(bout)?.[0];
+      const fin = bout.search(/<\/a\s*>/i);
+      if (ouvrante === undefined || fin < 0) return [];
+      const vu = texteAffiche(bout.slice(ouvrante.length, fin)).replace(/&#?[a-z0-9]+;/gi, "");
+      return /[\p{L}\p{N}]/u.test(vu) ? hrefsDe(ouvrante) : [];
+    });
+
 /** Tous les href d'un fragment HTML (guillemets doubles, simples ou absents). */
 export function hrefsDe(html: string): string[] {
   const sortie: string[] = [];

@@ -3,23 +3,27 @@
  *
  * Définit le périmètre de mission, les formations confiées, le tarif,
  * les obligations de confidentialité et de conformité Qualiopi.
+ * Version 4 (REFONTE-525) : dessin accepté (charte v3), mêmes mots que la v1, archivée dans
+ * `archives/lettre-mission.v1.tsx`. Les numéros 2 et 3 sont ceux de la lettre d'une page
+ * (`lettre-mission-v2.tsx`).
+ *
  * Rendu serveur exclusif — NE PAS "use client".
  */
 
 import React from "react";
-import { Document, Text } from "@react-pdf/renderer";
+import { Document, Text, View } from "@react-pdf/renderer";
+import { formatEur, type PreuvesParPartie } from "@/server/qualiopi/documents/base-layout";
 import {
   QualiopiPage,
   DocSection,
   FieldRow,
-  NdaFieldRow,
   DataTable,
   BulletList,
   SignatureZone,
-  formatEur,
   pdfStyles,
-  type PreuvesParPartie,
-} from "@/server/qualiopi/documents/base-layout";
+} from "@/server/qualiopi/documents/charte/v3/dossier";
+import { Carte, Champ } from "@/server/qualiopi/documents/charte/v3/contrat";
+import { mm } from "@/server/qualiopi/documents/charte/v3/typo";
 import type { OrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 
 // ============================================================
@@ -101,6 +105,25 @@ export interface LettreMissionData {
   signatures?: PreuvesParPartie;
 }
 
+/** Largeur d'une carte de partie, en caractères : au-delà, une adresse électronique en sortait. */
+const EMAIL_PAR_LIGNE = 30;
+
+/**
+ * Une adresse électronique est un seul « mot » : très longue, elle est coupée après « @ », « . »,
+ * « - » ou « _ », sans tiret ajouté.
+ */
+function emailEnLignes(valeur: string): string {
+  if (valeur.length <= EMAIL_PAR_LIGNE) return valeur;
+  const lignes = [""];
+  for (const morceau of valeur.match(/[^@._-]*[@._-]?/g) ?? []) {
+    for (const bout of morceau.match(new RegExp(`.{1,${EMAIL_PAR_LIGNE}}`, "g")) ?? []) {
+      if (lignes.at(-1)!.length + bout.length > EMAIL_PAR_LIGNE) lignes.push("");
+      lignes[lignes.length - 1] += bout;
+    }
+  }
+  return lignes.filter((l) => l !== "").join("\n");
+}
+
 // ============================================================
 // Composant
 // ============================================================
@@ -120,54 +143,59 @@ export function LettreMissionPdf({
         identite={identite}
         {...(data.estCopie ? { estCopie: true as const } : {})}
       >
-        {/* 1. Parties */}
+        {/* 1. Parties — deux cartes côte à côte, comme sur la maquette acceptée. */}
         <DocSection title="1. Parties">
-          <Text style={[pdfStyles.paragraph, { fontWeight: "bold" }]}>
-            Organisme de formation (mandant)
-          </Text>
-          <FieldRow label="Raison sociale" value={identite.raisonSociale || "Axion-IA SAS"} />
-          <FieldRow label="SIRET" value={identite.siret} required />
-          <NdaFieldRow nda={identite.nda} />
-          {/*
-            🔴 F29 — la ligne n'apparaît QUE si le numéro existe.
-            Marquée `required`, elle imprimait « Non renseigné » dans le style
-            des champs manquants sur chaque convention, contrat et certificat —
-            c'est-à-dire précisément les pièces qui partent chez le client, chez
-            l'OPCO et chez le certificateur. Attirer l'œil en rouge sur une
-            absence est pire que l'omettre : un organisme non encore certifié
-            n'a simplement pas de numéro Qualiopi à porter, et la ligne n'a
-            aucune raison d'exister. Même traitement que la facture et le devis.
-          */}
-          {identite.qualiopi ? <FieldRow label="Qualiopi" value={identite.qualiopi} /> : null}
-          <FieldRow label="Adresse" value={identite.adresseSiege} required />
-
-          <Text style={[pdfStyles.paragraph, { fontWeight: "bold", marginTop: 8 }]}>
-            {data.formateur.statut === "dirigeant"
-              ? "Formateur (dirigeant de l'organisme)"
-              : data.formateur.statut === "salarie"
-                ? "Formateur (salarié de l'organisme)"
-                : "Formateur (mandataire sous-traitant)"}
-          </Text>
-          <FieldRow label="Nom / Prénom" value={data.formateur.nomPrenom} />
-          {data.formateur.siretOuSirenOuNaf ? (
-            <FieldRow label="SIRET / SIREN / NAF" value={data.formateur.siretOuSirenOuNaf} />
-          ) : null}
-          {/*
-            Adresse PROFESSIONNELLE, ligne optionnelle (2026-08-01). Le « — »
-            historique est filtré ici pour que les pièces legacy re-rendues
-            depuis `metadata.renderData` en profitent aussi. Jamais l'adresse
-            de l'organisme en repli : elle identifie l'AUTRE partie (section 1).
-          */}
-          {data.formateur.adresse &&
-          data.formateur.adresse.trim() !== "" &&
-          data.formateur.adresse.trim() !== "—" ? (
-            <FieldRow label="Adresse professionnelle" value={data.formateur.adresse} />
-          ) : null}
-          <FieldRow label="Email" value={data.formateur.email} />
-          {data.formateur.telephone ? (
-            <FieldRow label="Téléphone" value={data.formateur.telephone} />
-          ) : null}
-          <FieldRow label="Spécialité" value={data.formateur.specialite} />
+          <View style={{ flexDirection: "row", columnGap: mm(4) }}>
+            <View style={{ flex: 1 }}>
+              <Carte style={{ flexGrow: 1 }}>
+                <Text style={[pdfStyles.paragraph, { fontWeight: 800 }]}>
+                  Organisme de formation (mandant)
+                </Text>
+                <Champ label="Raison sociale" value={identite.raisonSociale || "Axion-IA SAS"} />
+                <Champ label="SIRET" value={identite.siret} required />
+                {identite.nda.trim() !== "" ? (
+                  <Champ label="NDA" value={identite.nda.trim()} />
+                ) : null}
+                {/*
+                  🔴 F29 — la ligne n'apparaît QUE si le numéro existe. Marquée `required`, elle
+                  imprimait « Non renseigné » dans le style des champs manquants sur des pièces qui
+                  partent chez le client : un organisme non encore certifié n'a simplement pas de
+                  numéro Qualiopi à porter. Même traitement que la facture et le devis.
+                */}
+                {identite.qualiopi ? <Champ label="Qualiopi" value={identite.qualiopi} /> : null}
+                <Champ label="Adresse" value={identite.adresseSiege} required />
+              </Carte>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Carte teinte="peche" style={{ flexGrow: 1 }}>
+                <Text style={[pdfStyles.paragraph, { fontWeight: 800 }]}>
+                  {data.formateur.statut === "dirigeant"
+                    ? "Formateur (dirigeant de l'organisme)"
+                    : data.formateur.statut === "salarie"
+                      ? "Formateur (salarié de l'organisme)"
+                      : "Formateur (mandataire sous-traitant)"}
+                </Text>
+                <Champ label="Nom / Prénom" value={data.formateur.nomPrenom} />
+                {data.formateur.siretOuSirenOuNaf ? (
+                  <Champ label="SIRET / SIREN / NAF" value={data.formateur.siretOuSirenOuNaf} />
+                ) : null}
+                {/*
+                  Adresse PROFESSIONNELLE, ligne optionnelle (2026-08-01). Le « — » historique est
+                  filtré ici. Jamais l'adresse de l'organisme en repli : elle identifie l'AUTRE partie.
+                */}
+                {data.formateur.adresse &&
+                data.formateur.adresse.trim() !== "" &&
+                data.formateur.adresse.trim() !== "—" ? (
+                  <Champ label="Adresse professionnelle" value={data.formateur.adresse} />
+                ) : null}
+                <Champ label="Email" value={emailEnLignes(data.formateur.email)} />
+                {data.formateur.telephone ? (
+                  <Champ label="Téléphone" value={data.formateur.telephone} />
+                ) : null}
+                <Champ label="Spécialité" value={data.formateur.specialite} />
+              </Carte>
+            </View>
+          </View>
         </DocSection>
 
         {/* 2. Objet et périmètre */}

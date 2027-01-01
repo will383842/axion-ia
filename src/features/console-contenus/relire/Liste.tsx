@@ -6,6 +6,8 @@ import { RefusFocalise } from "./RefusFocalise";
 import { ApprouverQuandMeme, ficheAUnRefus } from "./ApprouverQuandMeme";
 import Link from "next/link";
 import { SubmitButton } from "@/components/admin/content-gen/SubmitButton";
+import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
+import { CONFIRMATION_APPROBATION } from "../confirmations";
 import { LIBELLE_FAMILLE, TAG_FAMILLE } from "../famille";
 import { cleFiche, lienFiche } from "../liens";
 import { approuverDepuisConsole, demanderModifsDepuisConsole } from "./actions";
@@ -119,13 +121,13 @@ export function Liste({
                 {f.empreinte ? (
                   <input type="hidden" name="empreinteTexte" value={f.empreinte} />
                 ) : null}
-                <SubmitButton
+                <ConfirmSubmitButton
                   className="cc-btn cc-btn-p cc-sm cc-relire-btn"
-                  pendingLabel="Approbation…"
+                  confirmMessage={CONFIRMATION_APPROBATION}
                   ariaLabel={`Approuver « ${f.titre} »`}
                 >
                   Approuver
-                </SubmitButton>
+                </ConfirmSubmitButton>
               </form>
             ) : null}
             {peutEcrire && f.reviewId ? (

@@ -1,0 +1,21 @@
+/* Réglages › Connaissances. */
+.cc-app .cc-conn {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cc-app .cc-conn li {
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-conn summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--cc-brique-f);
+}
+.cc-app .cc-conn-texte {
+  margin: 0;
+  white-space: pre-wrap;
+}

@@ -69,7 +69,7 @@ describe("CampagnesEnCours", () => {
   it("aucune campagne : lien vers la création", () => {
     render(<CampagnesEnCours adminPrefix={P} campagnes={[]} peutLancer />);
     expect(screen.getByRole("link").getAttribute("href")).toBe(
-      `/fr/${P}/contenus/campagnes#nouvelle`,
+      `/fr/${P}/contenus/campagnes?nouvelle=1#nouvelle`,
     );
   });
 

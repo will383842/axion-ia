@@ -5,6 +5,9 @@ const h = vi.hoisted(() => ({
   findUnique: vi.fn(),
   approveReview: vi.fn(),
   requestEdits: vi.fn(),
+  rejectReview: vi.fn(),
+  restaurer: vi.fn(),
+  corriger: vi.fn(),
   rafraichirCompteurs: vi.fn(),
   revalidatePath: vi.fn(),
 }));
@@ -23,12 +26,23 @@ vi.mock("@/lib/prefixe-admin", () => ({ prefixeAdminAttendu: () => "pfx" }));
 vi.mock("@/server/actions/content-gen/review", () => ({
   approveReview: (...a: unknown[]) => h.approveReview(...a),
   requestEdits: (...a: unknown[]) => h.requestEdits(...a),
+  rejectReview: (...a: unknown[]) => h.rejectReview(...a),
+  restaurerVersionPrecedente: (...a: unknown[]) => h.restaurer(...a),
+}));
+vi.mock("@/server/actions/content-gen/corriger-passage", () => ({
+  corrigerPassageRelecture: (...a: unknown[]) => h.corriger(...a),
 }));
 vi.mock("../../contrat-serveur", () => ({
   rafraichirCompteurs: () => h.rafraichirCompteurs(),
 }));
 
-import { approuverDepuisFiche, demanderModificationsDepuisFiche } from "../actions";
+import {
+  approuverDepuisFiche,
+  corrigerDepuisFiche,
+  demanderModificationsDepuisFiche,
+  ecarterDepuisFiche,
+  restaurerDepuisFiche,
+} from "../actions";
 
 function form(champs: Record<string, string>): FormData {
   const f = new FormData();
@@ -131,5 +145,70 @@ describe("actions de la fiche", () => {
       expect(m).toContain("?erreur=");
     }
     expect(h.requestEdits).not.toHaveBeenCalled();
+  });
+});
+
+describe("corriger, écarter, remettre une version", () => {
+  const CHANGEE =
+    "La fiche ou son texte vient de changer : rechargez la page. Rien n'a été modifié.";
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    h.auth.mockResolvedValue({ user: { role: "admin" } });
+    h.findUnique.mockResolvedValue({ id: "rev1" });
+    h.corriger.mockResolvedValue({ ok: true, message: "Passage corrigé." });
+    h.rejectReview.mockResolvedValue({ ok: true });
+    h.restaurer.mockResolvedValue({ ok: true });
+  });
+
+  it("corriger : empreinte, endroit et cases transmis à l'action existante", async () => {
+    const m = await redirige(
+      corrigerDepuisFiche(
+        null,
+        form({
+          ...BASE,
+          ancien: "a",
+          nouveau: "b",
+          endroit: "title",
+          empreinteTexte: "e1",
+          toutes: "oui",
+        }),
+      ),
+    );
+    expect(h.corriger).toHaveBeenCalledWith("rev1", "a", "b", "title", "e1", {
+      toutes: true,
+      retirerCaches: false,
+    });
+    expect(m).toContain(`${RETOUR}?fait=passage&info=`);
+  });
+
+  it("texte changé entre-temps : le refus revient dans le formulaire", async () => {
+    h.corriger.mockResolvedValue({ ok: false, message: CHANGEE });
+    await expect(
+      corrigerDepuisFiche(null, form({ ...BASE, ancien: "a", nouveau: "b" })),
+    ).resolves.toEqual({ ok: false, message: CHANGEE });
+  });
+
+  it("écarter : motif de 5 caractères exigé", async () => {
+    await expect(ecarterDepuisFiche(null, form({ ...BASE, motif: "non" }))).resolves.toMatchObject({
+      ok: false,
+    });
+    expect(h.rejectReview).not.toHaveBeenCalled();
+    const m = await redirige(ecarterDepuisFiche(null, form({ ...BASE, motif: "hors sujet" })));
+    expect(h.rejectReview).toHaveBeenCalledWith("rev1", "hors sujet");
+    expect(m).toBe(`NEXT_REDIRECT:${RETOUR}?fait=ecarte`);
+  });
+
+  it("version : index et date transmis, index absent refusé", async () => {
+    await expect(restaurerDepuisFiche(null, form(BASE))).resolves.toMatchObject({ ok: false });
+    expect(h.restaurer).not.toHaveBeenCalled();
+    await redirige(restaurerDepuisFiche(null, form({ ...BASE, index: "1", versionDu: "d" })));
+    expect(h.restaurer).toHaveBeenCalledWith("rev1", 1, "d");
+  });
+
+  it("lecteur : aucune écriture", async () => {
+    h.auth.mockResolvedValue({ user: { role: "reader" } });
+    await redirige(ecarterDepuisFiche(null, form({ ...BASE, motif: "hors sujet" })));
+    expect(h.rejectReview).not.toHaveBeenCalled();
   });
 });

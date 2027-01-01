@@ -184,8 +184,9 @@ const EMPREINTES: Readonly<
     version: 3,
   },
   lettre_mission: {
-    sha: "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
-    version: 1,
+    // v4 — 01/01/2027, REFONTE-525 : dessin accepté (charte v3), textes inchangés ; v1 archivée.
+    sha: "91d5d8523095b6a1dff56cc3b2597f56e7c92acec16114a5b9d025af551a6fdd",
+    version: 4,
   },
   mandat_opco: {
     // v1 — 04/10/2026 : premier texte (INT-T66-A), avec les trois ajouts de la juriste
@@ -487,6 +488,8 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // 31/12/2026 (REFONTE-513) : premier dessin, choisi par la photo (`dessin` absent).
   "contrat-sous-traitance.v2-premier-dessin.tsx":
     "826c87dd9c49c4d2424bfb8a9457e22bd6b99cbb8c14752e6588fb05a01136eb",
+  // 01/01/2027 (REFONTE-525) : copie d'avant le nouveau dessin (empreinte de l'ancienne v1).
+  "lettre-mission.v1.tsx": "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
 };
 
 describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {
@@ -663,9 +666,15 @@ const EMPREINTES_DESSIN_V8: Readonly<Record<string, string>> = {
   // Les zones de signature du devis viennent du socle (REFONTE-490).
   "src/server/qualiopi/documents/base-layout.tsx":
     "00cbb47125b52d38d8636b6a924031827d86ff7ed54de8ba679f35c0b4902806",
+  // 01/01/2027 (REFONTE-528) : dessin de la lettre de mission v4. Ces deux sources servent aussi
+  // à d'autres pièces (contrats, conventions, pièces du dossier) : la même règle s'y applique.
+  "src/server/qualiopi/documents/charte/v3/contrat.tsx":
+    "970eb908bd7e9e277d1ca2658e6a7df7006ea1248669b509495a5c461fe0cf0f",
+  "src/server/qualiopi/documents/charte/v3/dossier.tsx":
+    "59e7ddaf9b41a8b9bdf3f986d0d4b5ab860ddf73730701e9672400c663ff12ac",
 };
 
-describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sans qu'on tranche", () => {
+describe("⛔ le dessin des devis (v8, v9), factures (v4, v5) et lettre (v4) ne change pas sans qu'on tranche", () => {
   const mesure = (chemin: string): string =>
     createHash("sha256")
       .update(texteMesurable(readFileSync(join(process.cwd(), chemin), "utf8")), "utf8")
@@ -677,7 +686,7 @@ describe("⛔ le dessin des devis (v8, v9) et factures (v4, v5) ne change pas sa
       .map(([chemin]) => `${chemin} → ${mesure(chemin)}`);
     expect(
       modifies,
-      "Une source du dessin des devis et factures émis a changé.\n" +
+      "Une source du dessin des devis, factures ou lettres de mission émis a changé.\n" +
         "  · Si le rendu de ces pièces est INCHANGÉ (ajout d'un composant ou d'une propriété " +
         "facultative pour une autre famille, renommage, commentaire) : vérifiez-le en comparant le " +
         "PDF avant et après, puis reportez l'empreinte ci-dessus, sans changer de version.\n" +
