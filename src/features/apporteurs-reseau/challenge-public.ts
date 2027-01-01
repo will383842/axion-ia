@@ -83,6 +83,77 @@ function ecarter(): [] {
   return [];
 }
 
+/** « Premiers pas » tel qu'on peut le dire à qui n'a pas signé : JAMAIS un montant. */
+export type PremiersPasPublic = { titre: string; dureeJours: number };
+
+/**
+ * « Premiers pas » ouvert au jour `jour` (« AAAA-MM-JJ », Paris) : challenge de démarrage publié, non
+ * suspendu, jour compris entre le départ au plus tôt et le dernier jour d'entrée, durée remplie, titre et
+ * règlement admis. Ne lit pas le réglage de la page publique (l'e-mail du contrat s'en passe). Ne lève
+ * jamais : `null` à la place.
+ */
+export async function lirePremiersPasOuverts(jour: string): Promise<PremiersPasPublic | null> {
+  // Niveaux éteints : « Premiers pas » ne se constate pas, on n'en dit rien.
+  if (!challengesPaliersActifs()) return null;
+  try {
+    const leJour = new Date(`${jour}T00:00:00.000Z`);
+    const lignes = await prisma.challengeApporteur.findMany({
+      where: {
+        statut: "publie",
+        niveau: "demarrage",
+        suspenduLe: null,
+        dureeIndividuelleJours: { not: null },
+        departAuPlusTotLe: { lte: leJour },
+        entrantsJusquAu: { gte: leJour },
+        finLe: { gte: leJour },
+      },
+      orderBy: [{ debutLe: "asc" }, { id: "asc" }],
+      select: {
+        titre: true,
+        reglement: true,
+        statut: true,
+        niveau: true,
+        suspenduLe: true,
+        dureeIndividuelleJours: true,
+        departAuPlusTotLe: true,
+        entrantsJusquAu: true,
+        finLe: true,
+      },
+    });
+    for (const c of lignes) {
+      // Mêmes conditions que la requête, redites ici : rien ne se dit sur une ligne douteuse.
+      if (c.statut !== "publie" || c.niveau !== "demarrage" || c.suspenduLe) continue;
+      const dureeJours = c.dureeIndividuelleJours;
+      if (!dureeJours || dureeJours < 1) continue;
+      if (!c.departAuPlusTotLe || enJour(c.departAuPlusTotLe) > jour) continue;
+      if (!c.entrantsJusquAu || enJour(c.entrantsJusquAu) < jour) continue;
+      if (enJour(c.finLe) < jour) continue;
+      if (
+        !c.reglement.trim() ||
+        formulesInterdites(c.titre).length ||
+        formulesInterdites(c.reglement).length ||
+        TITRE_QUI_PROMET.test(c.titre)
+      ) {
+        ecarter();
+        continue;
+      }
+      return { titre: c.titre, dureeJours };
+    }
+    return null;
+  } catch {
+    console.warn("[challenge] « Premiers pas » illisible : rien n'en est dit");
+    return null;
+  }
+}
+
+/** « Premiers pas » pour la page publique : le réglage de cette page doit aussi être allumé. */
+export async function lirePremiersPasPublic(
+  maintenant: Date = new Date(),
+): Promise<PremiersPasPublic | null> {
+  if (!challengesPagePubliqueActifs()) return null;
+  return lirePremiersPasOuverts(jourParisDe(maintenant));
+}
+
 /** Les challenges publiés dont la période couvre le jour de Paris de `maintenant`, ordre fixe. */
 export async function lireChallengesPublics(
   maintenant: Date = new Date(),

@@ -107,7 +107,7 @@ describe("l'argent", () => {
     }
   });
 
-  it("la section des primes ne porte ni montant ni palier : ils changent chaque mois (24/12/2026)", async () => {
+  it("la section des primes ne porte ni montant ni palier : ils changent dans l'année", async () => {
     const html = await rendu();
     const i = html.indexOf('id="primes"');
     expect(i).toBeGreaterThan(-1);
@@ -117,7 +117,9 @@ describe("l'argent", () => {
       expect(t).not.toMatch(/€|&euro;|\d[\d\s\u00a0\u202f]*(?:euros?|eur)\b/i);
       expect(t).not.toMatch(/paliers?\b|premiers[\s\u00a0]jours/i);
     }
-    expect(texteDe(section)).toContain("Ils changent chaque mois.");
+    expect(texteDe(section)).toContain("Ils changent dans l’année.");
+    // Nulle part sur la page les challenges ne sont dits mensuels.
+    expect(texteDe(html)).not.toMatch(/chaque mois|d.un mois à l.autre|mensuel|du mois en cours/i);
     expect(texteDe(section)).toContain("dans l’espace apporteur, avec leur règlement");
     // Trois cartes pleines, sans aucun chiffre.
     expect(contenu.PRIMES.cartes).toHaveLength(3);
