@@ -104,6 +104,14 @@ function BoutonDevenir({
   );
 }
 
+/** Les écrans du nouvel espace : [téléphone, ordinateur, montre un montant]. */
+const ECRANS_ESPACE = [
+  ["espaceTel", "espaceBureau", true],
+  ["suiviTel", "suiviBureau", false],
+  ["commissionsTel", "commissionsBureau", true],
+  ["supportsTel", "supportsBureau", false],
+] as const;
+
 /** Une vraie capture, cadre dessiné en CSS autour ; rien si la capture n'est pas encore prise. */
 function Ecran({
   capture,
@@ -127,7 +135,7 @@ function Ecran({
           sizes={type === "tel" ? "300px" : "(min-width: 1024px) 60vw, 100vw"}
         />
       </div>
-      <figcaption>{legende}</figcaption>
+      <figcaption>{capture.legende ?? legende}</figcaption>
     </figure>
   );
 }
@@ -337,7 +345,12 @@ export function CorpsCommunApporteurs2027({
           <span className="lap-m">{espace.court}</span>
           <span className="lap-d">{espace.long}</span>
         </p>
-        <Duo tel={CAPTURES.espaceTel} pc={CAPTURES.espaceBureau} legende={espace.legende} />
+        {ECRANS_ESPACE.map(([tel, pc, montreUnMontant]) =>
+          // Un écran qui montre un virement d'exemple suit l'interrupteur de la commission.
+          montreUnMontant && !COMMISSION_VISIBLE ? null : (
+            <Duo key={tel} tel={CAPTURES[tel]} pc={CAPTURES[pc]} legende={espace.legende} />
+          ),
+        )}
       </Section>
 
       {/* 8. La commission (montant public seulement si l'interrupteur R7 le permet) */}
