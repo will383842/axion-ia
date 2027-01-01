@@ -52,6 +52,8 @@ const INFINITIF = /(?:er|ir|re)$/;
 
 /** Un verbe conjugué ou un infinitif est-il possible ? Sans dictionnaire : dans le doute, oui. */
 function peutPorterUnVerbe(question: string): boolean {
+  // Tout en majuscules : chaque mot passerait pour un sigle, on ne juge pas.
+  if (!/\p{Ll}/u.test(question)) return true;
   const mots = question.match(/[\p{L}\p{N}]+/gu) ?? [];
   const sigles = new Set(
     (question.match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? []).map((m) => m.toLowerCase()),

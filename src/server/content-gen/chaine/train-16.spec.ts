@@ -21,7 +21,7 @@ import {
   type EntreeRedaction,
 } from "./roles/redacteur";
 import { strategeBrief, SYSTEM_STRATEG, type EntreeStrateg } from "./roles/strateg-brief";
-import { verifierTitres } from "./roles/structure-hn";
+import { motCleBrut, motCleRemplacable, verifierTitres } from "./roles/structure-hn";
 import { verifierFaits, type EntreeVerification } from "./roles/verificateur-faits";
 
 // ── A. Titres et questions en français ──────────────────────────────────────────────────────────
@@ -78,15 +78,19 @@ const brief = async (o: {
   liees?: Array<number | null>;
   questions?: string[];
   faqPrevue?: number[];
+  h1?: string;
+  principale?: string;
+  types?: string[];
 }) => {
-  const toutes = [PRINCIPALE, ...(o.questions ?? [REELLE])];
+  const principale = o.principale ?? PRINCIPALE;
+  const toutes = [principale, ...(o.questions ?? [REELLE])];
   const q = (question: string) => ({
     question,
     origine: "search-console" as const,
     reference: "requête",
   });
   const entree: EntreeStrateg = {
-    besoin: { question: PRINCIPALE, origine: "plan-editorial", reference: "plan 1" },
+    besoin: { question: principale, origine: "plan-editorial", reference: "plan 1" },
     noteTerrain:
       "Un atelier de 40 salariés note ses défauts sur papier et perd la cause d'un lot à l'autre.",
     questionsConnues: toutes.map(q),
@@ -101,7 +105,7 @@ const brief = async (o: {
     intention: "informational",
     gabaritCible: "analyse",
     motCle: "IA plasturgie non-conformité",
-    h1: PRINCIPALE,
+    h1: o.h1 ?? PRINCIPALE,
     lecteur: { profil: "pme", metier: "dirigeant d'un atelier de plasturgie" },
     angleUnique: "Relier le défaut au moule et au lot, ce que les pages lues ne disent pas.",
     lacunesConcurrents: ["aucune ne relie au moule"],
@@ -109,7 +113,7 @@ const brief = async (o: {
     questions: toutes.map((question, i) => ({ ...q(question), principale: i === 0 })),
     faitsACollecter: ["Que demande la norme ISO 9001 pour traiter une non-conformité ?"],
     planHn: o.intitules.map((intitule, i) => ({
-      type: "informatif",
+      type: o.types?.[i] ?? "informatif",
       intitule,
       question: o.liees?.[i] ?? null,
       blocAttendu: "liste",
@@ -136,7 +140,8 @@ const brief = async (o: {
     new CompteurCout(),
   );
   if (r.verdict !== "brief_pret") throw new Error(JSON.stringify(r));
-  return { r, appels, h2: r.structure.planHn.map((p) => p.intitule) };
+  const faq = r.structure.faqPrevue.map((i) => r.brief.questions[i]!.question);
+  return { r, appels, faq, h2: r.structure.planHn.map((p) => p.intitule) };
 };
 
 const BRUT = "Que change l'IA plasturgie non-conformité pour votre atelier ?";
@@ -146,16 +151,24 @@ const SAINS = [
   "Comment former l'équipe au suivi ?",
 ];
 
+const ETIQUETTE = "IA plasturgie non-conformité : ce que cela change pour votre entreprise";
+const AVEC_MOT_CLE = "Où l'IA suit-elle les non-conformités en plasturgie ?";
+const AUTRES = [
+  "Qui saisit les rebuts dans l'atelier ?",
+  "Comment relire un lot refusé par le client ?",
+  "Quand faut-il arrêter une presse ?",
+];
+
 describe("A2. correction au brief, sans appel de plus", () => {
   it("le H2 fautif prend la question réelle à laquelle il répond", async () => {
-    const b = await brief({ intitules: [BRUT, ...SAINS], liees: [1] });
-    expect(b.h2).toEqual([REELLE, ...SAINS]);
+    const b = await brief({ intitules: [BRUT, AVEC_MOT_CLE, ...SAINS], liees: [1] });
+    expect(b.h2).toEqual([REELLE, AVEC_MOT_CLE, ...SAINS]);
     expect(b.appels).toBe(1);
     expect(b.r.avertissements).not.toContain("motcle_brut");
   });
 
   it("sans question pour le remplacer : gardé, simple avertissement", async () => {
-    const b = await brief({ intitules: [BRUT, ...SAINS] });
+    const b = await brief({ intitules: [BRUT, ...SAINS], types: ["etape"] });
     expect(b.h2).toEqual([BRUT, ...SAINS]);
     expect(b.appels).toBe(1);
     expect(b.r.avertissements).toContain("motcle_brut");
@@ -180,6 +193,86 @@ describe("A3. une question de FAQ porte un verbe", () => {
   ])("admise : %s", (q) => expect(estAutonome(q)).toBe(true));
 });
 
+describe("A4. forme étiquette, mot-clé gardé, pas de doublon en FAQ", () => {
+  it("question liée principale sans « ? » : le mot-clé passe en étiquette", async () => {
+    const b = await brief({
+      principale: "Réduire les non-conformités dans un atelier de plasturgie",
+      h1: "IA plasturgie non-conformité : comment les suivre à Oyonnax ?",
+      intitules: [BRUT, ...SAINS],
+      liees: [0],
+    });
+    expect(b.h2).toEqual([ETIQUETTE, ...SAINS]);
+    expect(b.r.avertissements).not.toContain("motcle_brut");
+    expect(b.r.avertissements).not.toContain("mot_cle_absent_h2");
+    expect(b.appels).toBe(1);
+  });
+
+  it("une seule étiquette par plan : le second H2 brut reste, signalé", async () => {
+    const second = "Comment préparer l'IA plasturgie non-conformité en atelier ?";
+    const b = await brief({ intitules: [BRUT, second, ...SAINS] });
+    expect(b.h2).toEqual([ETIQUETTE, second, ...SAINS]);
+    expect(b.r.avertissements).toContain("motcle_brut");
+  });
+
+  it("la question ferait perdre le dernier H2 au mot-clé : étiquette", async () => {
+    const b = await brief({
+      intitules: [BRUT, ...SAINS],
+      liees: [1],
+      questions: [REELLE, ...AUTRES],
+    });
+    expect(b.h2).toEqual([ETIQUETTE, ...SAINS]);
+    expect(b.r.avertissements).not.toContain("mot_cle_absent_h2");
+  });
+
+  it("titre aussi retenu en FAQ, 3 questions restent : retiré de la FAQ", async () => {
+    const principale = "Quels défauts suivre dans un atelier de plasturgie ?";
+    const b = await brief({
+      principale,
+      intitules: [BRUT, AVEC_MOT_CLE, ...SAINS],
+      liees: [0],
+      questions: AUTRES,
+      faqPrevue: [0, 1, 2, 3],
+    });
+    expect(b.h2[0]).toBe(principale);
+    expect(b.faq).toEqual(AUTRES);
+  });
+
+  it("titre aussi retenu en FAQ, moins de 3 questions sinon : étiquette", async () => {
+    const b = await brief({
+      intitules: [BRUT, AVEC_MOT_CLE, ...SAINS],
+      liees: [1],
+      faqPrevue: [1],
+    });
+    expect(b.h2).toEqual([ETIQUETTE, AVEC_MOT_CLE, ...SAINS]);
+    expect(b.faq).toContain(REELLE);
+  });
+});
+
+describe("A5. sûr de signaler n'est pas sûr de remplacer", () => {
+  it.each([
+    ["ERP ou MES", false, false],
+    ["suivre sa marge chaque mois", false, false],
+    ["GMAO petite entreprise", true, false],
+    ["appels manqués garage", true, false],
+    ["assistant virtuel mairie", true, false],
+    ["budget prévisionnel entreprise", true, false],
+    ["charte IA école", true, false],
+    ["audit IA gratuit", true, false],
+    ["IA décolletage devis", true, true],
+  ])("%s : signalé %s, remplaçable %s", (motCle, signale, remplacable) => {
+    const titre = `Comment aborder ${motCle} cette année ?`;
+    expect(motCleBrut(titre, motCle)).toBe(signale);
+    expect(motCleBrut(titre, motCle) && motCleRemplacable(motCle)).toBe(remplacable);
+  });
+});
+
+describe("A6. une question en majuscules n'est pas refusée faute de verbe", () => {
+  it.each(["COMMENT SUIVRE LES REBUTS ?", "QUEL LOGICIEL CONVIENT À UNE MAIRIE ?"])(
+    "admise : %s",
+    (q) => expect(estAutonome(q)).toBe(true),
+  );
+});
+
 // ── B. Toutes les sources d'une même adresse ────────────────────────────────────────────────────
 
 const URL_A = "https://exemple.gouv.fr/a";
@@ -197,7 +290,7 @@ const fait = (url: string, extrait: string): FaitSource => ({
   texteReference: false,
 });
 
-const juger = async (faits: FaitSource[], cite: string) => {
+const juger = async (faits: FaitSource[], cite: string, relue?: string) => {
   const phrase = "Le délai de paiement est de 60 jours.";
   const entree: EntreeVerification = {
     directAnswer: "Une réponse courte sans rien à vérifier ici.",
@@ -213,7 +306,7 @@ const juger = async (faits: FaitSource[], cite: string) => {
       ],
     }),
     coutUsd: 0.1,
-    sources: [],
+    sources: relue === undefined ? [] : [{ url: URL_A, titre: "A", texte: relue }],
   });
   const r = await verifierFaits(entree, appel, new CompteurCout());
   if (r.verdict === "illisible") throw new Error(r.raison);
@@ -223,6 +316,10 @@ const juger = async (faits: FaitSource[], cite: string) => {
 describe("B1. deux faits à la même adresse", () => {
   it("nombre dans le premier extrait seulement : admis", async () => {
     expect(await juger([fait(URL_A, PREMIER), fait(URL_A, SECOND)], PREMIER)).toBe("verifie");
+  });
+  it("page relue contraire à l'ancien extrait : refusé", async () => {
+    const relue = "Le délai de paiement est de trente jours.";
+    expect(await juger([fait(URL_A, PREMIER)], PREMIER, relue)).toBe("a_corriger");
   });
   it("dans aucun des deux : refusé", async () => {
     const autre = "Le délai court à compter de la facture.";

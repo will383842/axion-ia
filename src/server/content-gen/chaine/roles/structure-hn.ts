@@ -392,11 +392,15 @@ export interface EntreeTitres {
 
 const MARQUE = /axion[\s-]?ia|\|/i;
 
-/** Articles et prépositions (sans accents) : un mot-clé qui en porte se lit déjà comme du français. */
+/**
+ * Articles, prépositions, possessifs, démonstratifs, « et », « ou », « chaque » (sans accents) : un
+ * mot-clé qui en porte se lit déjà comme du français.
+ */
 const LIAISONS: ReadonlySet<string> = new Set(
-  "le la les l un une des du de d au aux a en dans pour par sur sous avec sans chez entre vers contre".split(
-    " ",
-  ),
+  (
+    "le la les l un une des du de d au aux a en dans pour par sur sous avec sans chez entre vers contre " +
+    "son sa ses mon ma mes votre vos notre nos leur leurs et ou chaque ce cette ces"
+  ).split(" "),
 );
 
 /**
@@ -411,6 +415,16 @@ export function motCleBrut(titre: string, motCle: string): boolean {
   return phrase
     .split(/[,;.!?…()«»"“”—–|:]|\s-\s/)
     .some((part) => ` ${normaliserTitre(part)} `.includes(` ${cle} `));
+}
+
+/**
+ * Un titre qui recopie ce mot-clé peut-il être REMPLACÉ par le code ? `motCleBrut` suffit à signaler,
+ * pas à remplacer : sans dictionnaire, « budget prévisionnel entreprise » ou « audit IA gratuit » ne se
+ * jugent pas sûrement. Règle : seulement un mot-clé qui COMMENCE par « IA » (« IA décolletage devis »),
+ * une requête qui n'est pas une phrase. Dans tous les autres cas : signalé, titre gardé.
+ */
+export function motCleRemplacable(motCle: string): boolean {
+  return normaliserTitre(motCle).startsWith("ia ");
 }
 
 /** Vérifie le H1 et les H2 d'un plan (H-2 à H-4, H-6 à H-8, H-11). Liste vide = conforme. */

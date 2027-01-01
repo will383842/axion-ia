@@ -419,11 +419,22 @@ export async function verifierFaits(
       ),
     );
 
-  /** Texte où une phrase citée doit figurer en entier : la page relue et tous les extraits du dossier à cette adresse. */
-  const textesDe = (url: string): string[] =>
-    [pages.get(url) ?? "", ...e.faits.filter((f) => f.url === url).map((f) => f.extrait)].filter(
-      (t) => t.trim() !== "",
-    );
+  /**
+   * Texte où une phrase citée doit figurer en entier : la page réellement relue SEULE si elle a du texte,
+   * sinon tous les extraits du dossier à cette adresse.
+   */
+  const textesDe = (url: string): string[] => {
+    const relues = (reponse.sources ?? [])
+      .filter((s) => s.url === url)
+      .map((s) => s.texte ?? "")
+      .filter((t) => t.trim() !== "");
+    return relues.length > 0
+      ? relues
+      : e.faits
+          .filter((f) => f.url === url)
+          .map((f) => f.extrait)
+          .filter((t) => t.trim() !== "");
+  };
 
   const { hypotheses, reste, admises } = lirePhrases(e);
   /** Chaque phrase de l'article visée est sans risque, ou ne porte que des chiffres admis. */
