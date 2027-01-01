@@ -65,7 +65,7 @@ export const VERSIONS_ARRETEES: Readonly<
     },
   },
   // Lot S5 — lettre de mission d'une page, conditions particulières du contrat-cadre.
-  // La v1 reste la version émise par défaut.
+  // La version émise par défaut est la v4 (ex-v1 au dessin accepté, REFONTE-525).
   lettre_mission: {
     // v2 — figée mot pour mot (copie de l'ancien `lettre-mission-v2.tsx`).
     2: {

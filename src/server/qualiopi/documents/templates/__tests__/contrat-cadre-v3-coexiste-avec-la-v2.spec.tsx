@@ -11,6 +11,8 @@
  *  · le texte d'une version arrêtée ne change jamais en place.
  */
 
+import { gabaritArchive } from "@/server/qualiopi/documents/templates/archives";
+import type { TypeGabaritSignable } from "@/server/qualiopi/documents/templates/gabarit-versions";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -155,11 +157,11 @@ describe("L7a — la v3 est arrêtée, la v2 reste émise par défaut", () => {
   });
 
   // Le lot de la lettre (S5) est arrivé : sa v2 est arrêtée à côté de la v3 du
-  // contrat-cadre, et la v1 reste émise par défaut (cf.
+  // contrat-cadre, et la lettre courante reste émise par défaut — v4 depuis REFONTE-525 (cf.
   // `versions-arretees-deux-familles.spec.ts`).
   it("la lettre de mission a sa propre version arrêtée (S5), sans toucher au contrat-cadre", () => {
     expect(derniereVersionArretee("lettre_mission")).toBe(3);
-    expect(versionGabaritCourante("lettre_mission")).toBe(1);
+    expect(versionGabaritCourante("lettre_mission")).toBe(4);
     expect(derniereVersionArretee("contrat_sous_traitance")).toBe(4);
   });
 
@@ -250,9 +252,15 @@ describe("⛔ le texte d'une version arrêtée ne change pas", () => {
   });
 
   it("une version arrêtée est toujours AU-DESSUS de la version émise par défaut", () => {
+    // REFONTE-525 — une seule exception : les v2 et v3 de la lettre de mission sont une AUTRE
+    // lettre (celle d'une page) ; la lettre émise par défaut est passée à 4 au-dessus d'elles.
     for (const [type, parVersion] of Object.entries(VERSIONS_ARRETEES)) {
       for (const v of Object.keys(parVersion ?? {}).map(Number)) {
-        expect(v, type).toBeGreaterThan(versionGabaritCourante(type) ?? Infinity);
+        const courante = versionGabaritCourante(type) ?? Infinity;
+        if (type === "lettre_mission") expect([2, 3], type).toContain(v);
+        else expect(v, type).toBeGreaterThan(courante);
+        expect(v, type).not.toBe(courante);
+        expect(gabaritArchive(type as TypeGabaritSignable, v), type).toBeNull();
       }
     }
   });

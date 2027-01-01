@@ -253,8 +253,11 @@ export const GABARIT_VERSIONS: Record<TypeGabaritSignable, number> = {
     au seuil). Arrêtée elle aussi ; la v2 est figée dans `archives/lettre-mission-v2.v2.tsx`.
     Même chemin pour le contrat-cadre : v4 arrêtée le 14/10/2026 (art. 18.2), v3 figée
     dans `archives/contrat-cadre.v3.tsx`.
+    v4 — 01/01/2027, REFONTE-525 : la lettre émise par défaut (ex-v1) passe au dessin accepté
+    (charte v3), mêmes mots ; v1 archivée (`archives/lettre-mission.v1.tsx`). Le numéro saute à 4
+    parce que 2 et 3 sont ceux de la lettre d'une page (versions arrêtées).
   */
-  lettre_mission: 1,
+  lettre_mission: 4,
   /* v2 — 31/12/2026, REFONTE-513 : dessin accepté (charte v3) ; v1 archivée. */
   mandat_opco: 2,
   /*

@@ -184,8 +184,9 @@ const EMPREINTES: Readonly<
     version: 3,
   },
   lettre_mission: {
-    sha: "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
-    version: 1,
+    // v4 — 01/01/2027, REFONTE-525 : dessin accepté (charte v3), textes inchangés ; v1 archivée.
+    sha: "91d5d8523095b6a1dff56cc3b2597f56e7c92acec16114a5b9d025af551a6fdd",
+    version: 4,
   },
   mandat_opco: {
     // v1 — 04/10/2026 : premier texte (INT-T66-A), avec les trois ajouts de la juriste
@@ -487,6 +488,8 @@ const EMPREINTES_ARCHIVES: Readonly<Record<string, string>> = {
   // 31/12/2026 (REFONTE-513) : premier dessin, choisi par la photo (`dessin` absent).
   "contrat-sous-traitance.v2-premier-dessin.tsx":
     "826c87dd9c49c4d2424bfb8a9457e22bd6b99cbb8c14752e6588fb05a01136eb",
+  // 01/01/2027 (REFONTE-525) : copie d'avant le nouveau dessin (empreinte de l'ancienne v1).
+  "lettre-mission.v1.tsx": "5ecd3292d85abac664088d4ef4648748c63de2a3a6330f86f11cc6a09a96fd9c",
 };
 
 describe("⛔ le texte d'une version ARCHIVÉE ne change jamais", () => {

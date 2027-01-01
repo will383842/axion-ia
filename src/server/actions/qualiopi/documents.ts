@@ -1863,11 +1863,10 @@ export async function genererLettreMissionAction(input: {
     // `trainerId` en plus de la session : c'est lui qui rend la pièce
     // retrouvable et signable sans détour par la session (cf. lettre-cadre).
     refs: { sessionId, ...(principalTrainerId !== null ? { trainerId: principalTrainerId } : {}) },
-    // Lot S5 — ce texte-ci est la v1, version émise par défaut ; la v2 n'est
-    // qu'une version ARRÊTÉE en avance. On la date explicitement : si la v2
-    // devenait un jour la courante sans archiver la v1, l'émission échouerait
-    // au lieu de sceller une pièce rejouée avec un autre texte.
-    gabaritVersion: 1,
+    // Lot S5 / REFONTE-525 — ce texte-ci est la v4, version émise par défaut ; les v2 et v3
+    // sont la lettre d'une page. On la date explicitement : si la courante changeait sans
+    // archiver la v4, l'émission échouerait au lieu de sceller une pièce rejouée autrement.
+    gabaritVersion: 4,
   });
 
   await logQualiopiActivity({
@@ -2351,8 +2350,8 @@ export async function genererLettreMissionCadreAction(input: {
         identite,
       }),
     refs: { trainerId },
-    // Lot S5 — la lettre-CADRE imprime le texte v1 : on le date tel.
-    gabaritVersion: 1,
+    // Lot S5 / REFONTE-525 — la lettre-CADRE imprime le même gabarit : on la date v4.
+    gabaritVersion: 4,
     metadata: {
       lettreCadre: {
         du: dateDebut,
