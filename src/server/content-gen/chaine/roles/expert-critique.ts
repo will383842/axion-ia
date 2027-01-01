@@ -91,7 +91,8 @@ export type ResultatExpert =
 const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
   tpe: "dirigeant de TPE",
   pme: "dirigeant de PME",
-  eti: "dirigeant d'ETI",
+  // Aucun texte pour les ETI : un besoin ainsi profilé est lu comme une PME.
+  eti: "dirigeant de PME",
   grand_groupe: "membre de la direction d'un grand groupe",
   public: "responsable d'une administration ou d'un service de l'État",
 };

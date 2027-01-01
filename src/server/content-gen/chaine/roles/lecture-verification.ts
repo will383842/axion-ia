@@ -41,6 +41,27 @@ export interface Phrase {
   readonly section: Correction["section"];
 }
 
+const ACTE_OFFICIEL = /^https?:\/\/eur-lex\.europa\.eu\/eli\/reg\/(\d{4})\/(\d+)\/oj$/;
+
+/**
+ * Retire du texte le numéro « AAAA/N » des actes dont `url` est l'adresse officielle, au dossier comme
+ * texte de référence : l'adresse le prouve. Lui seul : ni année seule, ni date, seuil ou montant.
+ */
+export function sansNumeroDActeProuve(
+  texte: string,
+  faits: ReadonlyArray<{ readonly url: string; readonly texteReference: boolean }>,
+  urls: ReadonlyArray<string>,
+): string {
+  return urls.reduce((t, url) => {
+    const m = ACTE_OFFICIEL.exec(url);
+    if (!m || !faits.some((f) => f.url === url && f.texteReference)) return t;
+    return t.replace(
+      new RegExp(`(?<![\\p{N}/])${m[1]}/${m[2]}(?![\\p{N}/]|[.,]\\p{N})`, "gu"),
+      " ",
+    );
+  }, texte);
+}
+
 export const segmenterHtml = (html: string): string[] =>
   html.split(/(?=<(?:p|li|td|h2|h3)[\s>])/i).filter((x) => x.trim() !== "");
 
@@ -106,7 +127,9 @@ export function lirePhrases(e: TexteLu): {
       if (nombresDe(corps).every((n) => !n.notable && !n.annee)) return true;
       return porteurs.length > 0 && porteurs.every((seg) => couverte(corps, seg, poses));
     };
-    ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s, admise);
+    // Un tableau ne se colle pas au paragraphe suivant : la lecture est coupée après lui.
+    const lu = segs.filter((_, k) => !hyp[k]).join("");
+    for (const bloc of lu.split(/(?<=<\/table>)/i)) ajouter(sansBalises(bloc), s, admise);
     for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
   };
   ajouter(texteAffiche(e.directAnswer), "directAnswer");

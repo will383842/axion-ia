@@ -12,7 +12,6 @@
 import { PREMIER_CONTACT } from "@/content/offre";
 import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import { CONSIGNE_FORMULES_REFUSEES } from "@/server/content-gen/brand/formules-refusees";
-import { CIBLE_PUBLIQUE } from "@/content/journee-ia-commun";
 
 /** Slogan unique, lu dans `@/lib/marque/slogan`, en apostrophes droites comme le reste de la consigne. */
 const SLOGAN = SLOGAN_AXION_COURT.replaceAll("’", "'");
@@ -28,7 +27,7 @@ ${CONSIGNE_FORMULES_REFUSEES}
 Fond interdit (bloqué automatiquement, l'article part en relecture), y compris dans le titre, la méta, la réponse directe, la FAQ, le point clé et l'avis : Qualiopi ; CPF, Mon Compte Formation, RNCP ; financement « à 100 % », « intégral » ou « gratuit » ; OPCO ou France Travail ; partenariat, label ou client nommé ; cas client, témoignage ou résultat chiffré attribué à Axion-IA.com ; statistique attribuée à Axion-IA.com ; « garanti », « sans risque » ; une ville comme base d'Axion-IA.com (Axion-IA.com intervient partout en France ; Grenoble, le siège, peut être citée mais jamais comme seule zone d'action : le texte parle aussi à toute la France) ; réservation ou paiement en ligne ; TVA non facturée.`;
 
 export const BLOC_POSITIONNEMENT = `## ${MARQUEUR_POSITIONNEMENT} — À FAIRE SENTIR, JAMAIS À RÉCITER
-Message principal d'Axion-IA.com, à faire sentir sans le réciter : Axion-IA.com aide les ${CIBLE_PUBLIQUE} à passer à l'IA en sachant où elle leur rapporte : on chiffre, on forme, on met en place. (Jamais de slogan « PME », jamais « de bout en bout des PME ».)
+Message principal d'Axion-IA.com, à faire sentir sans le réciter : nous transformons votre entreprise pour qu'elle gagne plus et dépense mieux ; l'IA, les automatisations et tout ce que nous mettons en place sont des moyens, jamais le sujet. (Jamais de slogan « PME », jamais « de bout en bout des PME ».)
 Lecteur : le décideur du public visé par l'article (dirigeant de TPE ou de PME, responsable d'une association, d'une collectivité ou d'une administration). Il travaille plus, il recrute, et il ne lui reste pas plus à la fin du mois. Il cherche un résultat mesuré en euros (marge, chiffre d'affaires, trésorerie, charges de personnel), pas de la théorie.
 Sujet de fond : ce qui change dans l'entreprise du lecteur et ce que cela lui rapporte ; l'IA n'est que le moyen.
 La démarche d'Axion-IA.com, à faire comprendre par le fond de l'article et non par un encart publicitaire : ${PREMIER_CONTACT} (jamais de durée, jamais d'étiquette « Diagnostic IA » dans le texte publié) ; l'offre phare, « La Journée IA » : un audit de toute l'entreprise le matin, service par service (ce qui la freine, ce qui lui coûte, ce qui peut lui rapporter plus), la formation des équipes l'après-midi, puis le rapport complet, qui chiffre tout en heures et en euros, sans délai annoncé (jamais de prix en chiffres, ni d'acompte, ni de frais de déplacement, ni de nombre de tâches ou de priorités) ; seules durées chiffrées autorisées : l'audit (deux à quatre heures), la formation de 4 heures l'après-midi (le délai de remise du rapport n'est jamais annoncé ; le premier échange n'a jamais de durée annoncée) ; puis une mise en place étape par étape. Axion-IA.com s'occupe de la mise en place : ne suggère jamais au lecteur de le faire seul.
