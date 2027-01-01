@@ -154,7 +154,16 @@ test.describe("Visibilité, partie 2 @visibilite", () => {
     await sansDebordement(page);
     const lien = page.getByRole("main").getByRole("link", { name: /Arrêt d'urgence/ });
     await lien.click();
-    await expect(page).toHaveURL(/\/settings\/kill-switch$/, { timeout: 30_000 });
+    // L'ancien écran d'arrêt renvoie vers les réglages de la console contenus.
+    await expect(page).toHaveURL(/\/contenus\/reglages$/, { timeout: 30_000 });
+    await expect(page.locator("h1").first()).toHaveText("Les réglages");
+    await expect(page.getByText(/Arrêt d’urgence/)).toBeVisible();
+    // Le bouton d'arrêt : on le voit, on ne l'actionne jamais.
+    await expect(page.locator("summary", { hasText: "Tout mettre en pause" })).toBeVisible();
+    await sansDebordement(page);
+    // L'ancien écran reste contrôlé.
+    await page.goto(`${CONSOLE}/settings/kill-switch?ancien=1`, { waitUntil: "load" });
+    await expect(page).toHaveURL(/\/settings\/kill-switch\?ancien=1$/);
     await expect(page.locator("h1").first()).toHaveText("Arrêt d'urgence");
     await expect(page.getByRole("button", { name: "Arrêter les générations" })).toBeVisible();
     await sansDebordement(page);

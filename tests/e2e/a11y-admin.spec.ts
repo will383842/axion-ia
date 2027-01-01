@@ -464,6 +464,26 @@ function cibleLocale(): boolean {
   return base.includes("localhost") || base.includes("127.0.0.1");
 }
 
+// La console des contenus (`/contenus`), à la taille d'un ordinateur et d'un téléphone.
+const CONTENUS = `/fr/${ADMIN_PREFIX}/contenus`;
+const PAGES_CONTENUS = [
+  "",
+  "/relire",
+  "/publies",
+  "/calendrier",
+  // Un mois passé : ses jours grisés n'existent pas le 1er du mois courant.
+  "/calendrier?mois=2026-12",
+  "/campagnes",
+  "/campagnes?nouvelle=1",
+  "/reglages",
+  "/reglages/rythme",
+  "/reglages/mots-cles",
+  "/reglages/sources",
+  "/reglages/photos",
+  "/reglages/connaissances",
+  "/reglages/phrases",
+];
+
 test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
   // 🔴 2026-08-22 — UN DÉLAI PLUS LONG QUE SON BUDGET NE PEUT JAMAIS EXPIRER.
   //
@@ -619,5 +639,31 @@ test.describe("a11y console admin WCAG 2.2 AA @a11y-admin", () => {
         );
       }
     });
+  }
+
+  for (const largeur of [1440, 390]) {
+    for (const chemin of PAGES_CONTENUS) {
+      test(`console contenus ${chemin || "/"} à ${largeur} px — 0 violation serious/critical @a11y-admin`, async () => {
+        const page = pagePartagee;
+        const avant = page.viewportSize();
+        await page.setViewportSize({ width: largeur, height: 900 });
+        try {
+          const response = await page.goto(`${CONTENUS}${chemin}`);
+          expect(response?.status(), `${chemin} doit répondre 200`).toBe(200);
+          await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 });
+          await expect(page.locator(".cc-app h1").first()).toBeVisible();
+          await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
+            .analyze();
+          const bloquantes = violations
+            .filter((v) => v.impact === "serious" || v.impact === "critical")
+            .map((v) => ({ id: v.id, ou: v.nodes.map((n) => n.target.join(" ")) }));
+          expect(bloquantes, `0 violation serious/critical attendue sur ${chemin}`).toEqual([]);
+        } finally {
+          if (avant) await page.setViewportSize(avant);
+        }
+      });
+    }
   }
 });

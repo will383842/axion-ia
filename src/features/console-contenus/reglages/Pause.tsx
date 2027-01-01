@@ -56,6 +56,17 @@ export function Pause({
                   : "Un article approuvé part en ligne tout de suite, dans la limite du jour."}
           </span>
         </div>
+        {etat !== null ? (
+          <div className="cc-info">
+            <strong>
+              {enPause
+                ? "Arrêt d’urgence activé."
+                : peutAgir
+                  ? "Arrêt d’urgence : « Tout mettre en pause »."
+                  : "Arrêt d’urgence non activé."}
+            </strong>
+          </div>
+        ) : null}
         {enPause && etat?.reason ? <div className="cc-info">Motif : {etat.reason}</div> : null}
         {erreur ? (
           <p role="alert" className="cc-tag cc-framb">
