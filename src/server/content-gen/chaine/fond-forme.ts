@@ -52,8 +52,6 @@
  * phrase_interne_retiree : FORME geste mécanique : phrase de coulisses retirée avant la porte
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
  *
- * lieu_du_titre_absent   : FORME le titre nomme une commune que le texte ne cite pas
- *
  * -- Critères de la porte (B01-B17, `porte-qualite/criteres/`)
  * B01 : FOND  doctrine et marque, interdits de publication
  * B02 : FOND  faits chiffrés sourcés
@@ -151,8 +149,6 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
 /** Liste fermée des codes de FORME connus (ne bloquent jamais). */
 export const CODES_FORME: ReadonlySet<string> = new Set([
   "cta_multiple",
-  // Lieu du titre jamais nommé (`roles/lieu-du-titre.ts`).
-  "lieu_du_titre_absent",
   // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
   "phrase_retiree",
   // Geste mécanique (`branchement/reparation-mecanique.ts`) : phrase de coulisses retirée.

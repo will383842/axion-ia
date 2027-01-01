@@ -3,6 +3,7 @@
  * dossier). Partagé par le vérificateur de faits et la vérification ciblée. Module PUR.
  */
 
+import { texteAffiche } from "./commun";
 import { DEROULE_JOURNEE_IA, ZONE_LANGUES_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { IDENTITE_LEGALE } from "@/lib/identite-legale-ssot";
@@ -108,13 +109,13 @@ export function lirePhrases(e: TexteLu): {
     ajouter(sansBalises(segs.filter((_, k) => !hyp[k]).join("")), s, admise);
     for (const seg of segs.filter((_, k) => hyp[k])) hypotheses.push(...phrases(sansBalises(seg)));
   };
-  ajouter(sansBalises(e.directAnswer), "directAnswer");
+  ajouter(texteAffiche(e.directAnswer), "directAnswer");
   const positions = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
   ajouterHtml(e.bodyHtml.slice(0, positions[0] ?? e.bodyHtml.length), "global");
   positions.forEach((d, i) =>
     ajouterHtml(e.bodyHtml.slice(d, positions[i + 1] ?? e.bodyHtml.length), i),
   );
-  for (const f of e.faq) ajouter(sansBalises(`${f.question} ${f.answer}`), "faq");
+  for (const f of e.faq) ajouter(texteAffiche(`${f.question} ${f.answer}`), "faq");
   return { verifiables: sortie, hypotheses, reste, admises };
 }
 

@@ -36,6 +36,7 @@ import {
   type CompteurCout,
   type Correction,
   hrefsDe,
+  texteAffiche,
 } from "./commun";
 import { estOffre, estVerifiable, phrases } from "./phrases-verifiables";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./correspondance-phrases";
@@ -252,11 +253,11 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
       if (!hyp[k] && !/^<h[23]/i.test(seg)) ajouter(sansBalises(seg), s);
     });
   };
-  ajouter(sansBalises(e.directAnswer), "directAnswer");
+  ajouter(texteAffiche(e.directAnswer), "directAnswer");
   const debuts = [...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0);
   ajouterHtml(e.bodyHtml.slice(0, debuts[0] ?? e.bodyHtml.length), "global");
   debuts.forEach((d, i) => ajouterHtml(e.bodyHtml.slice(d, debuts[i + 1] ?? e.bodyHtml.length), i));
-  for (const f of e.faq) ajouter(sansBalises(f.answer), "faq");
+  for (const f of e.faq) ajouter(texteAffiche(f.answer), "faq");
   return sortie;
 }
 

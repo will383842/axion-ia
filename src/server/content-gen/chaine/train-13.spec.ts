@@ -1,15 +1,18 @@
 /**
- * Train 13 : les contrôles lisent le texte affiché (ni balises, ni adresses, ni marques internes),
- * une reprise en tête qui désigne la phrase retirée est traitée, le lieu du titre est vérifié.
- * Textes inventés.
+ * Train 13 : les contrôles lisent le texte affiché (ni balises, ni adresses), en temps borné ; le
+ * rédacteur reçoit le titre commandé. Textes inventés.
  */
 import { describe, expect, it } from "vitest";
 import essai from "./__fixtures__/essai-10-c575.json";
-import { PROBLEME_REPRISE_ORPHELINE, reparerDefautsDeFond } from "./reparation-fond";
-import { trierCorrections, type Correction } from "./roles/commun";
+import { reparerDefautsDeFond } from "./reparation-fond";
+import { CompteurCout } from "./roles/commun";
 import { lirePhrases } from "./roles/lecture-verification";
-import { analyserArticle, type ArticleRedige, type EntreeRedaction } from "./roles/redacteur";
-import { CODES_FORME } from "./fond-forme";
+import {
+  analyserArticle,
+  redigerArticle,
+  type ArticleRedige,
+  type EntreeRedaction,
+} from "./roles/redacteur";
 
 const ENTREE = {
   brief: essai.brief,
@@ -87,102 +90,42 @@ describe("point 2 : un nombre dans une adresse n'est pas un chiffre du texte", (
   });
 });
 
-const reparer = (html: string) => {
-  let i = -1;
-  const bodyHtml = ARTICLE.bodyHtml
-    .split(/(?=<h2[\s>])/)
-    .map((m) => (m.startsWith("<h2") && ++i === 2 ? `${m}${html}` : m))
-    .join("");
-  const a = { ...ARTICLE, bodyHtml };
-  const r = reparerDefautsDeFond(ENTREE, a, analyserArticle(ENTREE, a));
-  if (!r.ok) throw new Error(r.raison);
-  return {
-    retires: r.retraits.map((x) => x.texte),
-    orphelines: r.gardes.filter((g) => g.probleme === PROBLEME_REPRISE_ORPHELINE),
-    corps: r.article.bodyHtml,
-  };
-};
-
-const GARDEE = "Comparez vos lots.";
-const PARTIE = "La pièce coûte 412 € en atelier.";
-const SUITE = "Notez ensuite le résultat.";
-
-describe("point 3 : reprise en tête de ce qui vient d'être retiré", () => {
-  it.each([
-    "Vérifiez ce point avec la durée retenue.",
-    "Appliquez cette règle à chaque poste.",
-    "Pour cette durée, prévenez l'équipe.",
-    "Gardez cette obligation en tête.",
-    "Avant ce délai, réunissez l'équipe.",
-    "Reportez ce chiffre sur la fiche.",
-    "Relisez ce texte avec le chef.",
-  ])("elle part avec la phrase retirée : %s", (orpheline) => {
-    const r = reparer(`<p>${GARDEE} ${PARTIE}</p><p>${orpheline} ${SUITE}</p>`);
-    expect(r.retires).toEqual([PARTIE, orpheline]);
-    expect(r.orphelines).toEqual([]);
-  });
-
-  it.each([
-    ["un chiffre", `<p>${GARDEE} ${PARTIE}</p><p>Vérifiez ce point en 3 étapes. ${SUITE}</p>`],
-    ["une source", `<p>${GARDEE} ${PARTIE}</p><p>Vérifiez ce point selon l'INSEE. ${SUITE}</p>`],
-    ["une puce", `<ul><li>${GARDEE} ${PARTIE}</li><li>Vérifiez ce point. ${SUITE}</li></ul>`],
-    ["seule dans son paragraphe", `<p>${GARDEE} ${PARTIE}</p><p>Vérifiez ce point.</p>`],
-  ])("avec %s : gardée, à relire", (_n, html) => {
-    const r = reparer(html);
-    expect(r.retires).toEqual([PARTIE]);
-    expect(r.orphelines).toHaveLength(1);
-    expect(r.corps).not.toMatch(/<(p|li)[^>]*>\s*<\/\1>/);
-  });
-
-  it("la phrase d'avant est conservée : rien ne bouge", () => {
-    const r = reparer(`<p>${PARTIE} ${GARDEE}</p><p>Vérifiez ce point. ${SUITE}</p>`);
-    expect(r.retires).toEqual([PARTIE]);
-    expect(r.orphelines).toEqual([]);
+describe("point 2 : temps borné", () => {
+  it.each(["<", "<a ", "<a>", "<!--"])("50 000 « %s » en moins de 2 secondes", (motif) => {
+    const texte = `${motif.repeat(50_000)} La pièce coûte 412 €.`;
+    const a = {
+      ...ARTICLE,
+      directAnswer: texte,
+      faq: [{ question: "Que retenir ?", answer: texte }],
+    };
+    const debut = performance.now();
+    const defauts = analyserArticle(ENTREE, a);
+    // La réparation relit l'article à chaque candidat : mesurée sur les seuls « < » demandés.
+    if (motif === "<") reparerDefautsDeFond(ENTREE, a, defauts);
+    expect(performance.now() - debut).toBeLessThan(2000);
   });
 });
 
-const LIEU = "lieu_du_titre_absent";
-const avecTitre = (h1: string, article: ArticleRedige = ARTICLE) =>
-  analyserArticle({ ...ENTREE, structure: { ...ENTREE.structure, h1 } }, article).filter(
-    (c) => c.probleme === LIEU,
-  );
+describe("point 3 : le rédacteur voit le titre commandé", () => {
+  const demande = async (e: EntreeRedaction): Promise<string> => {
+    let user = "";
+    await redigerArticle(
+      e,
+      async (r) => {
+        user ||= r.user;
+        throw new Error("arrêt");
+      },
+      new CompteurCout(),
+    ).catch(() => undefined);
+    return user;
+  };
+  const LIGNE =
+    "Titre commandé : Usinage à Oyonnax (s'il porte un lieu, nomme ce lieu dans l'introduction).";
 
-describe("point 4 : le lieu du titre est nommé dans le texte", () => {
-  it.each([
-    ["Usinage à Oyonnax : par où commencer ?", "Oyonnax"],
-    ["Devis d'atelier au Mans : que faire ?", "Le Mans"],
-  ])("absent : %s", (h1, ville) => {
-    const [c, ...reste] = avecTitre(h1);
-    expect(reste).toEqual([]);
-    expect(c?.section).toBe("directAnswer");
-    expect(c?.attendu).toContain(ville);
-    expect(CODES_FORME.has(LIEU)).toBe(true);
-  });
-
-  it("une adresse ne nomme pas la ville", () => {
-    const a = {
-      ...ARTICLE,
-      directAnswer: `${ARTICLE.directAnswer} <a href='/fr/oyonnax'>Voir</a>`,
-    };
-    expect(avecTitre("Usinage à Oyonnax", a)).toHaveLength(1);
-  });
-
-  it("nommé : rien", () => {
-    const a = { ...ARTICLE, directAnswer: `À Oyonnax, ${ARTICLE.directAnswer}` };
-    expect(avecTitre("Usinage à Oyonnax", a)).toEqual([]);
-  });
-
-  it.each([
-    "Usinage : par où commencer ?",
-    "Passer à la suite en atelier",
-    "Oyonnax et ses ateliers",
-  ])("lieu pas sûr : %s", (h1) => expect(avecTitre(h1)).toEqual([]));
-
-  it("seul, il ne déclenche aucun appel ; avec un autre renvoi, il part avec lui", () => {
-    const lieu: Correction = { section: "directAnswer", probleme: LIEU, attendu: "x" };
-    const autre: Correction = { section: 0, probleme: "ouverture_absente", attendu: "y" };
-    const o = { plafondAtteint: false, demandeur: "redacteur" };
-    expect(trierCorrections([lieu], o)).toEqual({ aAppliquer: [], aRelire: [lieu] });
-    expect(trierCorrections([autre, lieu], o).aAppliquer).toEqual([autre, lieu]);
+  it("une ligne quand l'entrée le porte, rien sinon", async () => {
+    const avec = await demande({ ...ENTREE, titreCommande: "Usinage à Oyonnax" });
+    const sans = await demande(ENTREE);
+    expect(avec.split("\n\n")).toContain(LIGNE);
+    expect(avec.replace(`\n\n${LIGNE}`, "")).toBe(sans);
   });
 });

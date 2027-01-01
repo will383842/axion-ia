@@ -31,6 +31,7 @@ import {
   type AppelModele,
   type CompteurCout,
   type Correction,
+  texteAffiche,
 } from "./commun";
 import { schemaJsonDe } from "./schema-json";
 import { avecConsignes, type ConsignesRedaction } from "./consignes-editoriales";
@@ -249,7 +250,7 @@ export async function critiquerArticle(
   );
 
   // Contrôle déterministe : ne jamais suggérer au lecteur de faire seul ce qu'Axion-IA met en place.
-  const texte = `${sansBalises(e.directAnswer)} ${sansBalises(e.bodyHtml)}`;
+  const texte = `${texteAffiche(e.directAnswer)} ${sansBalises(e.bodyHtml)}`;
   let faibles = (Object.keys(notes) as Array<keyof NotesExpert>).filter(
     (q) => (notes[q] ?? NOTE_Q7_DEFAUT) < NOTE_MIN_REFUS,
   );
@@ -259,7 +260,7 @@ export async function critiquerArticle(
       FAIRE_SEUL.test(sansBalises(s)),
     );
     corrections.push({
-      section: FAIRE_SEUL.test(sansBalises(e.directAnswer))
+      section: FAIRE_SEUL.test(texteAffiche(e.directAnswer))
         ? "directAnswer"
         : idx >= 0
           ? idx

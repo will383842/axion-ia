@@ -811,7 +811,7 @@ export function metaDescriptionDepuis(directAnswer: string): string {
   const max = 160;
   // Les balises ne sont ni comptées ni recopiées dans la méta.
   const texte = directAnswer
-    .replace(/<[^<>]*>/g, "")
+    .replace(/<\/?[a-z][^<>]*>/gi, "")
     .replace(/\s+/g, " ")
     .trim();
   const fin = /[.!?…»)"”]$/;
@@ -1742,6 +1742,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       structure,
       faits,
       maintenant: ports.maintenant(),
+      // Sujet du plan : sa question est le titre commandé.
+      ...(besoin.strateg.contextePlan !== undefined && besoin.strateg.besoin?.question
+        ? { titreCommande: besoin.strateg.besoin.question }
+        : {}),
       ...(ports.consignes !== undefined ? { consignes: ports.consignes } : {}),
       ...(exemples !== undefined ? { exemples } : {}),
       ...(connaissances !== undefined ? { connaissances } : {}),

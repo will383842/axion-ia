@@ -5,6 +5,7 @@
  * section). Tout le reste est un AVERTISSEMENT : il va au journal, il ne coûte jamais une
  * réécriture et ne fait jamais abandonner le contenu. Aucune correction « global ».
  */
+import { texteAffiche } from "./commun";
 import { motsSignificatifs, normaliserTitre } from "./structure-hn";
 import type { Correction } from "./commun";
 
@@ -116,7 +117,7 @@ export function controlerSeo(e: EntreeSeo): ConstatSeo[] {
   const constats: ConstatSeo[] = [];
   const corpsTexte = sansBalises(article.bodyHtml);
   const faqTexte = article.faq.map((f) => `${f.question} ${f.answer}`).join(" ");
-  const toutTexte = `${sansBalises(article.directAnswer)} ${corpsTexte} ${sansBalises(faqTexte)}`;
+  const toutTexte = `${texteAffiche(article.directAnswer)} ${corpsTexte} ${texteAffiche(faqTexte)}`;
 
   if (!presenceMotCle(sansBalises(article.directAnswer), e.motCle)) {
     constats.push({

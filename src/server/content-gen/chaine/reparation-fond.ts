@@ -25,7 +25,13 @@ import { MOTIFS_AUTORITE, motifsAutorite } from "../fact-check/autorites-sans-so
 import { extraireApports } from "../porte-qualite/apports";
 import { baliseEquilibree } from "../quality/faits-avant-publication";
 import { decouperEnPhrases } from "./roles/abreviations";
-import { estCorrectionGrave, hrefsDe, type Correction } from "./roles/commun";
+import {
+  estCorrectionGrave,
+  hrefsDe,
+  type Correction,
+  texteAffiche,
+  liensVisibles,
+} from "./roles/commun";
 import { LONGUEUR_MIN_AFFIRMATION, correspond } from "./roles/correspondance-phrases";
 import { nombresDe } from "./roles/nombres";
 import {
@@ -111,9 +117,9 @@ const RENVOI =
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
   /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|les\s+deux(?=\s*(?:[^\s\p{L}\p{N}]|$)|\s+(?:\p{L}+ent|ont|sont|vont|font|se|ne|y|en|aussi)(?![\p{L}])|\s+[ns]['’])|tou(?:s|tes)\s+deux|l(?:['’]|&apos;)\s*une?\s+et\s+l(?:['’]|&apos;)\s*autre|ces\s+derni(?:ers|ères)|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
-/** En tête, au besoin après « Vérifiez », « Pour », « Avant »… : désigne ce qui vient d'être dit. */
+/** En tête, au besoin après « Vérifiez », « Pour »… : désigne ce qui vient d'être dit (à relire). */
 const DESIGNE_EN_TETE =
-  /^[«"“(\s]*(?:(?:\p{L}+ez|pour|sur|avec|dans|avant|après|sous|à|en|de|selon)\s+){0,2}(?:ce|cet|cette|ces)\s+(?:points?|règles?|durées?|obligations?|délais?|chiffres?|textes?|seuils?|taux|montants?|échéances?|dates?|conditions?|exigences?|dispositions?|mesures?|exceptions?|périodes?|limites?|étapes?|critères?|principes?|calculs?|résultats?)(?![\p{L}])/iu;
+  /^[«"“(\s]*(?:(?:\p{L}+ez|pour|sur|avec|dans|avant|après|sous|à|en|de|selon)\s+){0,2}(?:ce|cet|cette)\s+(?:point|règle|durée|obligation|délai|chiffre|texte|article|montant|seuil)(?![\p{L}])(?!(?:\s|&nbsp;)*:)/iu;
 /** « Selon la même source », « D'après ce rapport » : reprise d'une attribution. */
 const REPRISE_D_ATTRIBUTION =
   /^[«"“(\s]*(?:toujours\s+)?(?:selon|d['’]après)\s+(?:ce|cet|cette|ces|la\s+même|le\s+même|les\s+mêmes)(?![\p{L}])/iu;
@@ -245,21 +251,9 @@ const orpheline = (e: EntreeRedaction, suite: Suite, texte: string): boolean =>
   memeSansAntecedent(suite, texte) ||
   renvoiPerdu(suite, texte);
 
-/** La phrase désigne, en tête, ce que disait la phrase retirée JUSTE avant. */
+/** La phrase désigne, en tête, ce que disait la phrase retirée JUSTE avant : signalée, jamais retirée. */
 const designeLaRetiree = (suite: Suite, texte: string): boolean =>
   suite.coupee && !suite.separee && DESIGNE_EN_TETE.test(texte);
-
-/** Sans chiffre, source, ni étape de liste : elle peut partir avec ce qu'elle désigne. */
-const peutPartir = (e: EntreeRedaction, phrase: string, puce: boolean): boolean => {
-  const texte = sansBalises(phrase);
-  return (
-    !puce &&
-    !/\p{Nd}/u.test(texte) &&
-    nombresDe(texte).length === 0 &&
-    hrefsDe(phrase).length === 0 &&
-    !attribueAUnOrganisme(e, texte, [])
-  );
-};
 
 const LIEN = /<a(?=[\s>])[^>]*>([\s\S]*?)<\/a>/gi;
 
@@ -306,26 +300,25 @@ function nettoyer(
   /** Chiffres de l'exemple de la même section (`chiffres-admis.ts`). */
   admis?: ReadonlySet<string>,
   suite: Suite = nouvelleSuite(),
-  /** Le bloc est une puce (`<li>`). */
-  puce = false,
 ): string {
   const gardees: string[] = [];
   let change = false;
-  // Contexte du contrôle : le texte affiché du bloc entier, comme dans `analyserArticle`.
-  const contexte = sansBalises(html ?? citation);
-  const liens = html === null ? hrefsDe(citation) : [];
+  // Réponse directe et FAQ (`html` nul) : le texte affiché, comme dans `analyserArticle`.
+  const lisible = html === null ? texteAffiche : sansBalises;
+  // Contexte du contrôle : le texte du bloc entier.
+  const contexte = lisible(html ?? citation);
+  const liens = html === null ? liensVisibles(citation) : [];
   let precedenteRetiree = false;
   if (suite.coupee) suite.autreBloc = true;
   const toutes = phrasesDe(contenu);
   for (const [i, phrase] of toutes.entries()) {
-    const texte = sansBalises(phrase);
+    const texte = lisible(phrase);
     const chiffres = x.chiffres(texte, html, contexte, admis, undefined, liens);
     const mauvais = hrefsDe(phrase).filter((h) => !x.lienPermis(h));
     const vise = x.viser?.(texte, section) ?? null;
     const reprise: boolean =
       (precedenteRetiree && (REPRISE.test(texte) || CONDITION.test(texte))) ||
-      orpheline(x.e, suite, texte) ||
-      (designeLaRetiree(suite, texte) && peutPartir(x.e, phrase, puce));
+      orpheline(x.e, suite, texte);
     precedenteRetiree = false;
     const garder = () => {
       suite.coupee = false;
@@ -392,7 +385,7 @@ function nettoyer(
     if (
       !/\p{Nd}/u.test(texte) &&
       (hrefsDe(phrase).length > 0 || ATTRIBUTION.test(texte)) &&
-      voisins.some((v) => /\p{Nd}/u.test(sansBalises(v)) && hrefsDe(v).length === 0)
+      voisins.some((v) => /\p{Nd}/u.test(lisible(v)) && hrefsDe(v).length === 0)
     ) {
       throw new Renoncer("un chiffre serait séparé de sa source");
     }
@@ -449,8 +442,7 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
       ];
       // La liste ouvre après le bloc, dans le même segment (`segmenter` coupe avant `<li>`).
       const avantListe = /^(?:\s|<!--[\s\S]*?-->)*<(?:ul|ol)[\s>]/i.test(seg.slice(entier.length));
-      const puce = balise.toLowerCase() === "li";
-      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses, suite, puce);
+      const propre = nettoyer(x, contenu ?? "", section, seg, "", avantListe, poses, suite);
       if (propre === (contenu ?? "")) return seg;
       if (dansTable) throw new Renoncer("le défaut est dans un tableau");
       if (estVide(propre)) throw new Renoncer("un paragraphe deviendrait vide");
@@ -461,9 +453,9 @@ function nettoyerFragment(x: Contexte, html: string, section: Correction["sectio
 
 function mots(a: ArticleRedige): number {
   return (
-    compterMotsContenu(sansBalises(a.directAnswer)) +
+    compterMotsContenu(texteAffiche(a.directAnswer)) +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    compterMotsContenu(sansBalises(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")))
+    compterMotsContenu(texteAffiche(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")))
   );
 }
 
@@ -474,12 +466,12 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
     const tout = `${f.question} ${f.answer}`;
     const fautive =
       x.chiffres(
-        sansBalises(f.question),
+        texteAffiche(f.question),
         null,
-        sansBalises(tout),
+        texteAffiche(tout),
         undefined,
         undefined,
-        hrefsDe(tout),
+        liensVisibles(tout),
       ).length > 0 ||
       (x.viser?.(f.question, "faq") ?? null) !== null ||
       hrefsDe(f.question).some((h) => !x.lienPermis(h));
@@ -488,7 +480,7 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
       x.candidats?.push({
         cle: cleQuestion,
         section: "faq",
-        texte: sansBalises(tout),
+        texte: texteAffiche(tout),
         motif: "question de FAQ entière",
       });
     }
@@ -505,7 +497,7 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
       section: "faq",
       motif: "question de FAQ entière",
       nature: "phrase",
-      texte: sansBalises(tout),
+      texte: texteAffiche(tout),
     });
     retirees += 1;
   }
@@ -525,8 +517,8 @@ function nettoyerFaq(x: Contexte, a: ArticleRedige): ArticleRedige["faq"] {
 /** Phrases de texte suivi de l'article, groupées par fragment ; `titre` : un intertitre les sépare. */
 function fragmentsDe(a: ArticleRedige) {
   type Lue = { texte: string; titre: boolean; debut: boolean; horsLecture?: boolean };
-  const lire = (html: string): Lue[] =>
-    phrasesDe(html).map((p, i) => ({ texte: sansBalises(p), titre: false, debut: i === 0 }));
+  const lire = (html: string, lisible = sansBalises): Lue[] =>
+    phrasesDe(html).map((p, i) => ({ texte: lisible(p), titre: false, debut: i === 0 }));
   const fragment = (html: string): Lue[] =>
     segmenter(html).flatMap((seg) => {
       if (/^<h[23](?=[\s>])/i.test(seg)) return [{ texte: "", titre: true, debut: true }];
@@ -536,10 +528,16 @@ function fragmentsDe(a: ArticleRedige) {
     });
   const { avant, sections } = decouperSections(a.bodyHtml);
   return [
-    { section: "directAnswer" as Correction["section"], phrases: lire(a.directAnswer) },
+    {
+      section: "directAnswer" as Correction["section"],
+      phrases: lire(a.directAnswer, texteAffiche),
+    },
     { section: "global" as Correction["section"], phrases: fragment(avant) },
     ...sections.map((s, i) => ({ section: i as Correction["section"], phrases: fragment(s) })),
-    ...a.faq.map((f) => ({ section: "faq" as Correction["section"], phrases: lire(f.answer) })),
+    ...a.faq.map((f) => ({
+      section: "faq" as Correction["section"],
+      phrases: lire(f.answer, texteAffiche),
+    })),
   ];
 }
 
@@ -548,11 +546,11 @@ function lesOrphelines(
   e: EntreeRedaction,
   avant: ArticleRedige,
   retraits: ReadonlyArray<Retrait>,
-): Array<{ section: Correction["section"]; texte: string }> {
+): Array<{ section: Correction["section"]; texte: string; signalee?: true }> {
   const partis = new Set(
     retraits.filter((r) => r.nature === "phrase").map((r) => cleDe(r.section, r.texte)),
   );
-  const orphelines: Array<{ section: Correction["section"]; texte: string }> = [];
+  const orphelines: Array<{ section: Correction["section"]; texte: string; signalee?: true }> = [];
   for (const { section, phrases: lues } of fragmentsDe(avant)) {
     const suite = nouvelleSuite();
     for (const { texte, titre, debut, horsLecture } of lues) {
@@ -565,8 +563,9 @@ function lesOrphelines(
         suite.retirees.push(texte);
       } else {
         if (debut && suite.coupee) suite.autreBloc = true;
-        if (orpheline(e, suite, texte) || designeLaRetiree(suite, texte))
-          orphelines.push({ section, texte });
+        if (orpheline(e, suite, texte)) orphelines.push({ section, texte });
+        else if (designeLaRetiree(suite, texte))
+          orphelines.push({ section, texte, signalee: true });
         suite.coupee = false;
         suite.separee = false;
         suite.restantes.push(texte);
@@ -690,7 +689,8 @@ function appliquer(
   let orphelinesRetenues = 0;
   const essayer = (essai: ReadonlySet<string>): { motif: string | null; orphelines: number } => {
     try {
-      return { motif: null, orphelines: tenter(essai).orphelines.length };
+      const { orphelines } = tenter(essai);
+      return { motif: null, orphelines: orphelines.filter((o) => !o.signalee).length };
     } catch (err) {
       if (!(err instanceof Renoncer)) throw err;
       return { motif: err.message, orphelines: 0 };
