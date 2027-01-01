@@ -26,6 +26,14 @@
 // ⚠️ Les `alt`/`name` DOIVENT rester identiques au texte déjà rendu par la page
 // (aucune régression a11y/SEO). En cas de doute, la page est la référence.
 
+import {
+  AFFICHES,
+  AFFICHES_IA_OUVERTE,
+  CHEMIN_AFFICHES,
+  DOSSIER_AFFICHES,
+  VUE_ENSEMBLE,
+  srcAffiche,
+} from "@/content/affiches";
 import { APERCU_DIMENSIONS, COUVERTURE_GUIDE, textesPageGuide } from "@/content/guide-ia-page";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
@@ -38,6 +46,7 @@ export type PageImageSlot =
   | "banner" // bandeau full-bleed / quadriptyque
   | "portrait" // portrait fondateur / formateur
   | "hero" // visuel principal du héros
+  | "affiche" // affiche ou flyer de la marque
   | "inline"; // illustration inline dans le corps
 
 export interface PageImage {
@@ -186,7 +195,33 @@ const PRESSE_PAGE_IMAGES: readonly PageImage[] = PHOTOS_PRESSE_FONDATEUR.map((ph
 const CHEMIN_PORTRAITS_PRESSE =
   (REFONTE.pages.presse as ChoixRefonte) === "nouvelle" ? "/presse/kit-media" : "/presse";
 
+/** Affiches et flyers : déclarés SEULEMENT quand la page est allumée (`AFFICHES_IA_OUVERTE`). */
+const AFFICHES_PAGE_IMAGES: readonly PageImage[] = [
+  {
+    src: `${DOSSIER_AFFICHES}/${VUE_ENSEMBLE.fichier}.jpg`,
+    nameFr: VUE_ENSEMBLE.titre,
+    nameEn: VUE_ENSEMBLE.titre,
+    altFr: VUE_ENSEMBLE.alt,
+    altEn: VUE_ENSEMBLE.alt,
+    width: VUE_ENSEMBLE.largeur,
+    height: VUE_ENSEMBLE.hauteur,
+    representativeOfPage: true,
+    slot: "affiche",
+  },
+  ...AFFICHES.map((a): PageImage => ({
+    src: srcAffiche(a),
+    nameFr: a.titre,
+    nameEn: a.titre,
+    altFr: a.alt,
+    altEn: a.alt,
+    width: a.largeur,
+    height: a.hauteur,
+    slot: "affiche",
+  })),
+];
+
 const PAGES_DECLAREES: readonly PageImagesManifest[] = [
+  ...(AFFICHES_IA_OUVERTE ? [{ path: CHEMIN_AFFICHES, images: AFFICHES_PAGE_IMAGES }] : []),
   {
     path: "/a-propos",
     images: [

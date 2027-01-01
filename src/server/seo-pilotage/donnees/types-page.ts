@@ -75,6 +75,7 @@ const PAR_SEGMENT: Readonly<Record<string, TypePage>> = {
   booking: "conversion",
   // Galerie
   galerie: "galerie",
+  "affiches-ia": "galerie",
   // Sections réelles classées « autre » par categories.ts : offres
   formations: "offre",
   catalogue: "offre",

@@ -1,0 +1,40 @@
+/** Textes de la page `/fr/affiches-ia` (ceux des affiches sont dans `src/content/affiches.ts`). Aucun nombre d'affiches écrit. */
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+
+export const H1 = "Nos affiches et flyers sur l’IA en entreprise";
+export const TITRE_META = "Affiches et flyers IA pour les entreprises | Axion-IA.com";
+export const DESCRIPTION_META =
+  "Les affiches et flyers d’Axion-IA.com expliqués : La Journée IA, audit, formations, automatisations, coaching du dirigeant. Partout en France.";
+export const EN_BREF =
+  "Axion-IA.com présente ici ses affiches et flyers, une image pour chaque offre et pour chaque situation de dirigeant : La Journée IA, l’audit, les formations, les automatisations, la trésorerie, les marges. Pour les entreprises, les associations et les collectivités, partout en France.";
+export const TITRE_EN_BREF = "En bref";
+
+export const FIL = [
+  { nom: "Accueil", href: "/" },
+  { nom: "Affiches et flyers", href: "/affiches-ia" },
+] as const;
+
+export const PARTIES = [
+  { famille: "offre", id: "nos-offres", titre: "Nos offres" },
+  { famille: "situation", id: "selon-votre-situation", titre: "Selon votre situation" },
+] as const;
+
+/** Phrase de prix de La Journée IA : montant lu dans `pricing.ts`, jamais retapé. */
+export const PRIX_JOURNEE = `La Journée IA est à ${formatTierPrice(JOURNEE_IA_TIER, "fr")} la journée.`;
+
+export const TITRE_FAQ = "Deux questions";
+export const FAQ = [
+  {
+    q: "Puis-je réutiliser ces affiches ?",
+    r: "Oui, en citant Axion-IA.com et en donnant le lien vers la licence CC BY 4.0. Le logo reste protégé.",
+  },
+  {
+    q: "Comment parler de mon projet ?",
+    r: "Réservez un appel : un échange gratuit avec une personne de l’équipe, en visio ou au téléphone.",
+  },
+] as const;
+
+export const FIN = {
+  titre: "Parlons de votre entreprise",
+  texte: "Nous transformons votre entreprise. L’IA est le moyen.",
+} as const;

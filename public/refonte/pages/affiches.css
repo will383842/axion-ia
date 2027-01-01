@@ -1,0 +1,93 @@
+/*
+ * « Affiches et flyers » v2027 : feuille propre à la page, servie comme fichier statique. Tout est sous `.p27`.
+ * Aucun hex, aucun rgba : jetons de globals.css. Mobile d'abord, rien ne déborde à 320 px. Aucun JavaScript.
+ */
+.p27 .af-hero {
+  background: var(--color-bg);
+  padding-block: 12px var(--sec-v);
+}
+.p27 .af-ancres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .af-ancres a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-peche);
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+}
+.p27 .af-vue {
+  display: block;
+  width: 100%;
+  max-width: 1200px;
+  height: auto;
+  margin-inline: auto;
+}
+.p27 .af-bref {
+  margin-top: var(--s-4);
+  max-width: 70ch;
+}
+.p27 .af-bref-t {
+  margin: 0;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+}
+.p27 .af-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--s-4);
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.p27 .af-carte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  scroll-margin-top: 6rem;
+}
+.p27 .af-carte h3 {
+  margin-block: var(--s-2) 0;
+  font-size: var(--fs-body);
+  font-weight: 800;
+}
+.p27 .af-carte p {
+  margin-block: 0.5rem 0;
+}
+.p27 .af-fig {
+  margin: 0;
+}
+.p27 .af-lien-img {
+  display: block;
+}
+.p27 .af-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.p27 .af-fig figcaption {
+  margin-top: 0.5rem;
+  font-size: var(--fs-small);
+  color: var(--color-fg-soft);
+}
+.p27 .af-suite {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  color: var(--color-terracotta-deep);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.p27 .af-fin {
+  text-align: center;
+}
