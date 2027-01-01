@@ -117,6 +117,8 @@ const RENVOI =
 /** Début de phrase qui reprend la précédente (testé sur le texte sans balises). */
 const REPRISE =
   /^[«"“(\s]*(?:ce\s+chiffre|ces\s+chiffres|cette\s+part|cette\s+proportion|ce\s+taux|ce\s+résultat|cet\s+écart|cette\s+hausse|cette\s+baisse|cela|ceci|c(?:['’]|&apos;)\s*est|(?:ce|cet|cette)(?!\s+(?:semaine|année|fois|mois|jour)(?![\p{L}]))|ces|les\s+deux(?=\s*(?:[^\s\p{L}\p{N}]|$)|\s+(?:\p{L}+ent|ont|sont|vont|font|se|ne|y|en|aussi)(?![\p{L}])|\s+[ns]['’])|tou(?:s|tes)\s+deux|l(?:['’]|&apos;)\s*une?\s+et\s+l(?:['’]|&apos;)\s*autre|ces\s+derni(?:ers|ères)|la\s+première|le\s+premier|celle|celui|celles|ceux|l(?:['’]|&apos;)\s*autre|les\s+autres|la\s+seconde|le\s+second|ce\s+qui|soit|autrement\s+dit|en\s+d(?:['’]|&apos;)\s*autres\s+termes|ainsi|donc|par\s+conséquent|à\s+l(?:['’]|&apos;)\s*inverse|en\s+revanche|mais|ils|elles?|il(?!\s+(?:faut|y\s+a|existe|suffit)(?![\p{L}])))(?![\p{L}\p{N}])/iu;
+/** La phrase s'ouvre sur un mot qui renvoie à celle d'avant (« Il… », « Cela… », « Ces… »). */
+export const commenceParUneReprise = (texte: string): boolean => REPRISE.test(texte);
 /** En tête, au besoin après « Vérifiez », « Pour »… : désigne ce qui vient d'être dit (à relire). */
 const DESIGNE_EN_TETE =
   /^[«"“(\s]*(?:(?:\p{L}+ez|pour|sur|avec|dans|avant|après|sous|à|en|de|selon)\s+){0,2}(?:ce|cet|cette)\s+(?:point|règle|durée|obligation|délai|chiffre|texte|article|montant|seuil)(?![\p{L}])(?!(?:\s|&nbsp;)*:)/iu;
@@ -803,6 +805,32 @@ function renoncerOuLever(err: unknown): ResultatReparationFond {
   throw err;
 }
 
+/** Phrases de texte suivi dont un chiffre est refusé par le contrat de faits (même contrôle). */
+export function phrasesAuChiffreRefuse(
+  e: EntreeRedaction,
+  article: ArticleRedige,
+): Array<{ section: Correction["section"]; texte: string }> {
+  const candidats: Candidat[] = [];
+  const x: Contexte = {
+    e,
+    chiffres: creerControleChiffres(e, texteDeLArticle(article)),
+    lienPermis: () => true,
+    motifLien: "",
+    retraits: [],
+    accepte: new Set(),
+    candidats,
+  };
+  try {
+    retirerPhrases(x, article);
+  } catch (err) {
+    if (err instanceof Renoncer) return [];
+    throw err;
+  }
+  return candidats
+    .filter((c) => c.motif.startsWith("chiffre_"))
+    .map(({ section, texte }) => ({ section, texte }));
+}
+
 export function reparerDefautsDeFond(
   e: EntreeRedaction,
   article: ArticleRedige,
@@ -945,6 +973,29 @@ function localiser(
     throw new Renoncer("affirmation dans un intertitre, un tableau ou un bloc d'hypothèses");
   }
   return { unite, cherche };
+}
+
+/**
+ * La phrase entière que vise une affirmation, si elle est unique et retirable (mêmes règles que la
+ * réparation) ; `null` sinon. `cle` : son texte normalisé.
+ */
+export function situerPhrase(
+  e: EntreeRedaction,
+  article: ArticleRedige,
+  affirmation: string,
+  section: Correction["section"],
+): { section: Correction["section"]; cle: string } | null {
+  try {
+    const unites = unitesDe(
+      article,
+      e.faits.map((f) => f.editeur),
+    );
+    const { unite } = localiser(article, unites, affirmation, section);
+    return { section: unite.section, cle: unite.texte };
+  } catch (err) {
+    if (err instanceof Renoncer) return null;
+    throw err;
+  }
 }
 
 /** Mêmes textes, sur tout l'article ; l'intertitre retiré ne désigne que sa propre section. */

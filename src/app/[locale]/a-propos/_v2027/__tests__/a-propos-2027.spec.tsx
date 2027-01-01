@@ -68,7 +68,7 @@ describe("rendu du corps", () => {
     const html = await rendu();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h1 = texteDe(html.match(/<h1[\s\S]*?<\/h1>/)![0]).replace(/\s+/g, " ");
-    expect(h1).toContain("Axion-IA.com, entreprise française de l’IA");
+    expect(h1).toContain("Axion-IA.com transforme les entreprises");
     expect(html).toContain('data-refonte="2027"');
     expect(html).toContain('data-page="a-propos"');
     expect(html).not.toContain("<main");

@@ -434,8 +434,8 @@ describe("accueil v2027 : structure et SEO", () => {
 
   it("title, description et nom de page : ceux de la FICHE-SEO v4, description ≤ 160", async () => {
     const { TITRE, NOM_PAGE, DESCRIPTION_META, resoudre } = await import("../contenu-2027");
-    expect(TITRE).toBe("L’IA au travail dans votre entreprise · Axion-IA.com");
-    expect(NOM_PAGE).toBe("L’IA au travail dans votre entreprise");
+    expect(TITRE).toBe("IA en entreprise\u202f: plus de rentabilité · Axion-IA.com");
+    expect(NOM_PAGE).toBe("Plus de rentabilité, moins de charges");
     const d = resoudre(DESCRIPTION_META);
     expect(d.length).toBeGreaterThanOrEqual(110);
     expect(d.length).toBeLessThanOrEqual(160);
