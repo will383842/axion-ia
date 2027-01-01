@@ -801,6 +801,12 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/relire/donnees.ts",
   "src/features/console-contenus/relire/panne.ts",
   "src/features/console-contenus/relire/points-en-doute.ts",
+  // Retrait des anciens articles jamais publiés : la partie repliée de « À relire » appelle la
+  // sélection et le retrait du générateur, et son essai les joue contre un vrai Postgres.
+  "src/features/console-contenus/relire/AnciensJamaisPublies.tsx",
+  "src/features/console-contenus/relire/actions-retrait.ts",
+  "src/features/console-contenus/relire/lire-retrait.ts",
+  "tests/integration/retrait-jamais-publies/retrait.spec.ts",
   // Essai concurrent du verrou de lancement contre un vrai Postgres (appelle les actions).
   "tests/integration/campagnes/verrou-lancement.spec.ts",
   // Ajout d'articles contre un vrai Postgres (double envoi), même motif.
