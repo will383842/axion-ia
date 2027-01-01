@@ -122,6 +122,23 @@ describe("catalogue 2027 : assemblage", () => {
     expect(nom.l).toBeLessThanOrEqual(128 * MM + 0.5);
   });
 
+  it.each([
+    // Saisi avec un accent décomposé (« e » puis U+0301) : il sort composé.
+    ["Łukasz Żółć-Şahin Jose\u0301", "Łukasz Żółć-Şahin José"],
+    ["Ștefan Đặng Ũrĩ", "Ștefan Đặng Ũrĩ"],
+    ["Анна Ελένη Martin", "Анна Ελένη Martin"],
+    ["Camille Martin \u{1F600}", "Camille Martin"],
+  ])("« %s » : toutes les lettres sont dessinées", async (saisi, attendu) => {
+    const pdf = await assemblerCatalogue(fond, { ...modele, nom: saisi }, "bureau");
+    const lus = (await textes(pdf, 48)).map((i) => i.texte);
+    expect(lus).toEqual([attendu, modele.telephone]);
+  });
+
+  it("écriture que la police ne sait pas dessiner : aucun carré, le nom n'est pas écrit", async () => {
+    const pdf = await assemblerCatalogue(fond, { ...modele, nom: "王小明" }, "bureau");
+    expect((await textes(pdf, 48)).map((i) => i.texte)).toEqual([modele.telephone]);
+  });
+
   it("sans téléphone : le nom seul, rien à la place du numéro", async () => {
     const pdf = await assemblerCatalogue(fond, { ...modele, telephone: null }, "bureau");
     expect((await textes(pdf, 48)).map((i) => i.texte)).toEqual(["Camille Martin"]);
