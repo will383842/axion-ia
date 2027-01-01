@@ -1606,7 +1606,7 @@ function valider(
     question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
   }));
   /** Rangs des H2 qui ont pris leur question. */
-  const parQuestion = new Set<number>();
+  let parQuestion: number[] = [];
   const poserTitre = (rang: number, titre: string) => {
     titresPris.add(normaliserTitre(titre));
     planRemappe[rang] = { ...planRemappe[rang]!, intitule: titre };
@@ -1614,7 +1614,7 @@ function valider(
   };
   /** Étiquette, ou retour au titre d'origine (signalé) si elle est déjà prise ou ne convient pas. */
   const poserEtiquette = (rang: number) => {
-    parQuestion.delete(rang);
+    parQuestion = parQuestion.filter((r) => r !== rang);
     if (titreAdmis(plan[rang]!, etiquette)) poserTitre(rang, etiquette);
     else planRemappe[rang] = { ...planRemappe[rang]!, intitule: plan[rang]!.intitule };
   };
@@ -1628,7 +1628,7 @@ function valider(
       !questionRefusee(question) &&
       titreAdmis(plan[rang]!, question)
     ) {
-      parQuestion.add(rang);
+      parQuestion.push(rang);
       poserTitre(rang, question);
     } else poserEtiquette(rang);
   });
