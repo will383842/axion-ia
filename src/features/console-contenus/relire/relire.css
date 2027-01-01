@@ -119,3 +119,34 @@
   min-height: 44px;
   line-height: 44px;
 }
+.cc-app .cc-relire-anciens summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+.cc-app .cc-relire-anciens summary h2 {
+  display: inline;
+}
+.cc-app .cc-relire-anciens .cc-relire-liste h3 {
+  overflow-wrap: anywhere;
+}
+.cc-app .cc-relire-anciens .cc-relire-liste .cc-ligne {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cc-app .cc-relire-copie {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.cc-app .cc-relire-nombre {
+  min-width: 0;
+  width: 110px;
+}
+.cc-app .cc-relire-supprimer {
+  min-height: 44px;
+  background: var(--cc-framb-doux);
+  color: var(--cc-framboise);
+}
+.cc-app .cc-relire-anciens .cc-relire-liste {
+  list-style: none;
+  padding-left: 0;
+}

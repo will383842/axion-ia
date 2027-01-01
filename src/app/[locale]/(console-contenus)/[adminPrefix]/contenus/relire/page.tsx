@@ -20,6 +20,8 @@ import {
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
 import { lienConsole } from "@/features/console-contenus/liens";
 import { Approuves } from "@/features/console-contenus/relire/Approuves";
+import { AnciensJamaisPublies } from "@/features/console-contenus/relire/AnciensJamaisPublies";
+import { lireAnciensJamaisPublies } from "@/features/console-contenus/relire/lire-retrait";
 import { lireApprouves } from "@/features/console-contenus/relire/lire-approuves";
 import { Bloques } from "@/features/console-contenus/relire/Bloques";
 import { BandeauMessage, Liste } from "@/features/console-contenus/relire/Liste";
@@ -141,7 +143,11 @@ export default async function PageARelire({
     filtre,
   );
 
-  const approuves = await lireApprouves(maintenant);
+  const anciens = await lireAnciensJamaisPublies();
+  const approuves = await lireApprouves(maintenant, anciens.indisponible ? [] : anciens.jobIds);
+  const peutSupprimer = superAdmin || session?.user?.role === "admin";
+  const supprimes =
+    typeof sp.supprimes === "string" && /^\d{1,3}$/.test(sp.supprimes) ? Number(sp.supprimes) : 0;
 
   const message = lireMessage((await cookies()).get(COOKIE_MESSAGE)?.value);
 
@@ -156,6 +162,12 @@ export default async function PageARelire({
 
       {message && !refusAfficheSousFiche(message, aRelire, bloquees) ? (
         <BandeauMessage message={message} />
+      ) : null}
+
+      {supprimes > 0 ? (
+        <p role="status" className="cc-relire-message cc-ok">
+          Anciens articles supprimés définitivement : {supprimes}.
+        </p>
       ) : null}
 
       <nav aria-label="Filtrer par famille" className="cc-filtres">
@@ -199,6 +211,8 @@ export default async function PageARelire({
       />
 
       <Approuves adminPrefix={adminPrefix} donnees={approuves} />
+
+      {peutSupprimer ? <AnciensJamaisPublies adminPrefix={adminPrefix} donnees={anciens} /> : null}
 
       <CampagnesArretees adminPrefix={adminPrefix} fiches={arretes} maintenant={maintenant} />
 
