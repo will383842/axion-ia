@@ -291,13 +291,14 @@ describe("coupé : la lettre d'avant, à l'identique", () => {
     expect(ACTION.match(/genererLettreMissionV2\(/g)?.length).toBe(1);
   });
 
-  it("les deux générateurs v1 (session et cadre) datent leur pièce v1", () => {
-    expect(ACTION.match(/gabaritVersion: 1,/g)?.length).toBe(2);
+  it("les deux générateurs (session et cadre) datent leur pièce v4 (ex-v1, REFONTE-525)", () => {
+    expect(ACTION.match(/gabaritVersion: 4,/g)?.length).toBe(2);
   });
 
-  it("la v1 reste la version émise par défaut ; les v2 (figée) et v3 sont arrêtées", () => {
-    expect(GABARIT_VERSIONS.lettre_mission).toBe(1);
-    expect(composantGabarit("lettre_mission", 1)).toBe(LettreMissionPdf);
+  it("la v4 est émise par défaut (v1 archivée) ; les v2 (figée) et v3 sont arrêtées", () => {
+    expect(GABARIT_VERSIONS.lettre_mission).toBe(4);
+    expect(composantGabarit("lettre_mission", 4)).toBe(LettreMissionPdf);
+    expect(composantGabarit("lettre_mission", 1)).not.toBe(LettreMissionPdf);
     expect(composantGabarit("lettre_mission", 3)).toBe(LettreMissionV2Pdf);
     expect(composantGabarit("lettre_mission", 2)).not.toBe(LettreMissionV2Pdf);
     expect(composantGabarit("lettre_mission", 2)).not.toBeNull();
