@@ -84,7 +84,10 @@ const challenge = (id: string, niveau: string, titre: string) => ({
     affiche: null,
   },
 });
-const DEMARRAGE = challenge("c-pp", "demarrage", "Premiers pas essai");
+const DEMARRAGE = {
+  ...challenge("c-pp", "demarrage", "Premiers pas essai"),
+  dureeIndividuelleJours: 120,
+};
 const CARTE = challenge("c-an", "annuel", "Carte essai");
 
 const marche = (p: Partial<MarcheAvancement> = {}): MarcheAvancement => ({
@@ -152,11 +155,11 @@ describe("Premiers pas", () => {
     const rendu = await rendre();
     const t = texte(rendu);
     expect(t).toContain(
-      "Votre période : Journées IA facturées entre le 10 mars 2027 et le 8 juillet 2027",
+      "Vos 120 premiers jours\u00a0: du 10 mars au 8 juillet 2027".replace("\u00a0", " "),
     );
     expect(t).not.toContain("31 décembre 2027");
     expect(t).not.toContain("15 février 2028");
-    expect(t).toContain("La date limite de paiement par le client est écrite au règlement.");
+    expect(t).toContain("Le client paie en entier, dans le délai du règlement.");
     expect(t).toContain("✓ Contrat signé");
     expect(rendu.match(/data-marche="neutre"/g)).toHaveLength(2);
     expect(t).not.toMatch(/Prime enregistrée|Prime en tout|!/);
@@ -178,7 +181,7 @@ describe("Premiers pas", () => {
     h.avancement.mockResolvedValue({ etat: "indisponible" });
     const t = texte(await rendre());
     expect(t).toContain("Mise à jour en cours");
-    expect(t).not.toMatch(/Votre période|Contrat signé|facturées entre/);
+    expect(t).not.toMatch(/premiers jours :|Votre période|Contrat signé|facturées entre/);
   });
 
   it("source illisible avant le premier jour : rien n'est annoncé", async () => {

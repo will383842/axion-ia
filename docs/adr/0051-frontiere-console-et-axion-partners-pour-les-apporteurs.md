@@ -159,6 +159,39 @@ sous **contrat en cours**, la fiche d'une personne opposée part (le contrat con
 lire la mention publiée dans la politique de confidentialité. Même règle pour le nom et
 l'empreinte de tous. Les autres restent dans la console, comptées.
 
+**La mention commande les noms et les candidats.** Tant que la mention publiée ne cite pas le
+prénom et le nom, le réglage des noms ne fait rien partir de nominatif ; tant qu'elle ne parle que
+d'un contrat envoyé, le réglage des candidats (avant tout contrat) ne fait rien partir
+(`MENTION_PUBLIEE`, `config.ts`).
+
+**Qui est réputé informé** (à partir de `CRM_RESEAU_INFORMES_DEPUIS`) : la personne qui a signé son
+contrat, rempli un formulaire du réseau, ou **vu au moins deux pages de son espace dans une même
+visite** (un filtre de messagerie qui ouvre le lien reçu n'en ouvre qu'une ; qui n'en a vu qu'une
+sera pris à sa visite suivante). Une ligne
+d'information est posée sur toute page de l'espace dont l'ouverture est notée au journal des visites
+(`apporteur_connexions`), et « Mon compte » la reprend. Le journal ne dit pas quelle page a été
+vue : retirer la ligne d'une page retirerait la preuve. La ligne est un titre toujours visible, le
+détail dans un dépliant fermé. La lecture du journal sert seulement à savoir qui est informé : elle
+n'ajoute rien à ce qui est envoyé. Ne comptent jamais : la vue « en tant que »
+(rien n'est écrit), une ouverture qui semble automatique, un appareil non reconnu (dont le détail
+retiré après 12 mois), une tentative refusée, une demande de lien, une déconnexion. Journal
+illisible : rien ne part. Limites : le journal ne distingue pas qui tient le lien, et un robot qui se
+présente comme un navigateur n'est pas reconnu. La date doit être **postérieure à la mise en ligne
+de la ligne d'information** : une visite plus ancienne ne l'a pas montrée. Un plancher dans le code
+(`PLANCHER_INFORMES`, 3 janvier 2027, 00:00, heure de Paris) le tient : une date réglée avant lui
+vaut absente. Si la mise en ligne de l'information est retardée, reculer le plancher.
+
+**Jamais de première photo sans empreinte.** La photo à six clés (le CRM suspendrait toute la
+prospection d'un apporteur arrivé sans empreinte) ne part que pour une fiche que le CRM a **accusée**
+(`acquitte_le`, écrit sur la seule réponse « créé » ou « mis à jour »). Un envoi seulement tenté
+(503, 404, délai, 422, « ignoré ») ne prouve rien, quel que soit le réglage changé ensuite : les
+autres attendent les étapes, comptés `sans_empreinte`. De même, une clôture par étapes d'une fiche
+jamais accusée ne part qu'en remplaçant la fiche candidat que le CRM tient déjà. **Contrepartie** :
+après une réponse perdue, une clôture ne part plus d'elle-même. Une alerte sans donnée personnelle
+la confie à un traitement à la main, une seule fois par fiche ; les fiches concernées sont les lignes
+de `crm_reseau_synchro` marquées `empreinte_refusee = cloture_a_la_main`. Les envois réservés aux
+apporteurs connus actifs attendent eux aussi l'accusé.
+
 **Les candidatures à un emploi ne sont pas concernées** : l'ADR 0047 est inchangé. Une fiche
 apporteur créée par nous depuis une candidature à une offre d'emploi ne part pas tant que la
 personne n'a pas elle-même réservé un échange ou ouvert un dossier.
@@ -168,7 +201,8 @@ personne n'a pas elle-même réservé un échange ou ouvert un dossier.
 **L'empreinte commande** (accord du 28/12/2026 avec le CRM, qui suspend toute prospection pour un
 apporteur sans empreinte) : son réglage éteint, ni étape, ni nom, ni contrat non contresigné ne
 partent ; une personne sans adresse connue ne part pas. Une clôture ne part que pour une personne
-dont le CRM a déjà accusé une empreinte, et sans la clé des empreintes.
+dont le CRM a déjà accusé une empreinte (le cas d'une réponse perdue est traité plus haut), et sans
+la clé des empreintes.
 
 **Tout est éteint par défaut**, réglage par réglage. Cet ADR autorise le code, pas l'allumage :
 chaque allumage demande une décision de Will.
