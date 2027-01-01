@@ -12,7 +12,7 @@ export interface CaptureEcran {
 }
 
 /**
- * 24/12/2026 : les primes et les challenges changent chaque mois, la page ne montre donc plus aucun montant de prime.
+ * 24/12/2026 : les primes et les challenges changent dans l’année, la page ne montre donc plus aucun montant de prime.
  * Les captures des primes affichent toujours un montant : retirées (`null`). Celles de l’espace apporteur sont refaites
  * sans challenge.
  */

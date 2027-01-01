@@ -19,6 +19,12 @@ const SRC = join(process.cwd(), "src");
 const MARQUEURS_ETAPE =
   /etapeMission|etape-suivi-formateur|etapeSuiviFormateur|trainerStatement\.update(Many)?\(|\b(emettre|transmettre)Autofacture\(/;
 
+/**
+ * « use server » en tête de ligne, après d'éventuels commentaires. Chaque commentaire s'arrête à SA fin :
+ * l'ancien motif pouvait les découper de mille façons, et bloquait des minutes sur un fichier très commenté.
+ */
+const USE_SERVER = /^\s*(?:\/\/[^\n]*\n\s*|\/\*(?:[^*]|\*(?!\/))*\*\/\s*)*["']use server["']/m;
+
 function fichiers(dossier: string): string[] {
   return readdirSync(dossier).flatMap((nom) => {
     const chemin = join(dossier, nom);
@@ -32,7 +38,7 @@ function actionsExportees(): Array<{ fichier: string; nom: string; corps: string
   const sortie: Array<{ fichier: string; nom: string; corps: string }> = [];
   for (const f of fichiers(SRC)) {
     const texte = readFileSync(f, "utf8");
-    if (!/^\s*(\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*)*["']use server["']/m.test(texte)) continue;
+    if (!USE_SERVER.test(texte)) continue;
     for (const morceau of texte.split(/\nexport (?=async function )/).slice(1)) {
       const nom = /^async function (\w+)/.exec(morceau)?.[1];
       if (nom) sortie.push({ fichier: relative(process.cwd(), f), nom, corps: morceau });

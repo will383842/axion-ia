@@ -1,6 +1,6 @@
 /**
  * Valeurs d'EXEMPLE d'un challenge d'apporteur. Elles ne sont PLUS affichées sur la page publique
- * `/fr/apporteur-affaires` : les primes et les challenges changent chaque mois, la page ne cite
+ * `/fr/apporteur-affaires` : les primes et les challenges changent dans l'année, la page ne cite
  * donc ni montant ni palier.
  *
  * Seul usage restant : semer un challenge d'exemple pour les captures de l'espace apporteur
