@@ -6,7 +6,7 @@
  * Mêmes faits que `quality/file-maj-articles-io.ts` (module d'entrées-sorties, non importable ici).
  */
 
-import { encadrerDonnees } from "./commun";
+import { encadrerDonnees, otees } from "./commun";
 import type { FaitSource } from "./collecteur-faits";
 
 export const REPERES_CONTROLES_LE = "2026-12-31";
@@ -74,10 +74,8 @@ const PARLE_AI_ACT = new RegExp(
 const PARLE_ISO_9001 = /\biso[\s-]*9001\b/;
 
 export function reperesPour(textes: ReadonlyArray<string | null | undefined>): FaitSource[] {
-  const lu = textes
-    .filter(Boolean)
-    .join(" \n ")
-    .replace(/<[^>]*>|&nbsp;/g, " ")
+  const lu = otees(textes.filter(Boolean).join(" \n "))
+    .replace(/&nbsp;/g, " ")
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()

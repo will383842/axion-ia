@@ -11,9 +11,13 @@
 
 import { marquerBlocsHypotheses, nombresSitues } from "./nombres";
 
+/** Les SEULES marques internes de la chaîne (apports B07) : ce n'est pas du texte. */
+export const sansMarques = (html: string): string =>
+  html.replace(/<!--(?:apport:[A-D]|\/apport)-->/g, "");
+
 /** Seules de vraies balises sont ôtées : un « < » écrit dans le texte reste, et casse la forme. */
 const normaliser = (html: string): string =>
-  html
+  sansMarques(html)
     .replace(/<\/?[a-z][^<>]*>/gi, " ")
     .replace(/&nbsp;/g, " ")
     .normalize("NFKC")
@@ -35,7 +39,7 @@ function lire(html: string): Tableau | null {
   const debut = bas.lastIndexOf("<table");
   const fin = bas.indexOf("</table>", debut);
   if (debut < 0 || fin < 0) return null;
-  const table = html.slice(debut, fin);
+  const table = sansMarques(html.slice(debut, fin));
   if (table.includes("<!--") || /(?:col|row)span/i.test(table)) return null;
   const rangs = table
     .split(/<tr(?=[\s>])/i)
