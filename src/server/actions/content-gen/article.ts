@@ -311,14 +311,22 @@ export async function updateArticle(input: UpdateArticleInput): Promise<Resultat
       // Audit indexation 2026-05-15 P0-5 — créer l'historique slug AVANT update
       // pour préserver l'ancien slug (rename perte SEO zéro). FR-only V1.
       if (slugChanged) {
-        await tx.articleSlugHistory.create({
-          data: {
-            articleId: input.articleId,
-            oldSlug: t.slug,
-            oldLocale: "fr",
-            reason: `rename_via_updateArticle:${session.userId}`,
-          },
+        // Aller-retour (A → B → A → C) : l'adresse est déjà notée pour CE MÊME article, rien à
+        // ajouter. Notée pour un autre : la contrainte d'unicité refuse, comme avant.
+        const deja = await tx.articleSlugHistory.findUnique({
+          where: { oldLocale_oldSlug: { oldLocale: "fr", oldSlug: t.slug } },
+          select: { articleId: true },
         });
+        if (deja?.articleId !== input.articleId) {
+          await tx.articleSlugHistory.create({
+            data: {
+              articleId: input.articleId,
+              oldSlug: t.slug,
+              oldLocale: "fr",
+              reason: `rename_via_updateArticle:${session.userId}`,
+            },
+          });
+        }
       }
       await tx.articleTranslation.update({
         where: { id: t.id },

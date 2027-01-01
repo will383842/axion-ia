@@ -54,6 +54,9 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
   // Read active anomaly alerts from contentGenConfig (set by content-monitoring-worker)
   let alertCount = 0;
   const alertLabels: string[] = [];
+  // « En panne » ne montre que l'arrêt de chaîne ; baisse de qualité et rejets vont à l'écran qualité.
+  let chaineArretee = false;
+  let alerteQualite = false;
 
   // Cost cap banner state
   type CostCapVal = {
@@ -81,6 +84,8 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
       const val = a.value as { active?: boolean; message?: string } | null;
       if (val?.active) {
         alertCount++;
+        if (a.key === "alert_pipeline_stall") chaineArretee = true;
+        else alerteQualite = true;
         alertLabels.push(val.message ?? a.key);
       }
     }
@@ -229,14 +234,21 @@ export default async function ContentGenLayout({ children, params }: ContentGenL
           </strong>{" "}
           {alertLabels.join(" · ")}
           {" · "}
-          <AdminButton
-            href={lienConsole(adminPrefix, "relire", undefined, "en-panne")}
-            variant="ghost"
-            size="sm"
-            iconAfter={ArrowRight}
-          >
-            Voir ce qui est en panne
-          </AdminButton>
+          {chaineArretee ? (
+            <AdminButton
+              href={lienConsole(adminPrefix, "relire", undefined, "en-panne")}
+              variant="ghost"
+              size="sm"
+              iconAfter={ArrowRight}
+            >
+              Voir ce qui est en panne
+            </AdminButton>
+          ) : null}
+          {alerteQualite ? (
+            <AdminButton href={`${base}/quality`} variant="ghost" size="sm" iconAfter={ArrowRight}>
+              Voir la qualité
+            </AdminButton>
+          ) : null}
         </div>
       )}
       {children}
