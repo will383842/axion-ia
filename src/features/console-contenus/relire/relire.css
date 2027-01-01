@@ -122,9 +122,10 @@
 .cc-app .cc-relire-anciens summary {
   cursor: pointer;
   min-height: 44px;
-}
-.cc-app .cc-relire-anciens summary h2 {
-  display: inline;
+  /* Même allure que les titres de partie (le vrai titre, masqué, est juste avant). */
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 .cc-app .cc-relire-anciens .cc-relire-liste h3 {
   overflow-wrap: anywhere;

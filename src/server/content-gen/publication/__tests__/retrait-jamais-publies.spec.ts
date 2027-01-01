@@ -307,3 +307,36 @@ describe("retrait", () => {
     ).toEqual({ title: "T", contentType: "qa_derived", primaryKeyword: "k", [CLE_RETIRE]: true });
   });
 });
+
+describe("retouche entre l'affichage et le clic", () => {
+  const retoucher = (b: ReturnType<typeof base>) => {
+    const job = b.fiches[0]!.job;
+    job.outputJsonRaw.excerpt = "extrait retouché";
+    job.updatedAt = MAINTENANT;
+  };
+  const demander = async (b: ReturnType<typeof base>) => {
+    const l = await listerCandidatsRetrait(b.db, deps);
+    return { nombre: l.lignes.length, empreinte: l.empreinte };
+  };
+
+  it("après l'affichage : refusé, le texte reste", async () => {
+    const b = base([fiche(1)]);
+    const d = await demander(b);
+    retoucher(b);
+    expect(await retirerJamaisPublies(b.db, d, deps)).toMatchObject({ ok: false, raison: "liste" });
+    expect(b.ecritures).toEqual({ fiches: 0, jobs: 0 });
+  });
+
+  it("entre la liste et la transaction : refusé, le texte reste", async () => {
+    const b = base([fiche(1)]);
+    const d = await demander(b);
+    const tx = b.db.$transaction;
+    b.db.$transaction = async (fn: any) => {
+      retoucher(b);
+      return tx(fn);
+    };
+    expect(await retirerJamaisPublies(b.db, d, deps)).toMatchObject({ ok: false, raison: "liste" });
+    expect(b.fiches[0]!.job.outputJsonRaw.excerpt).toBe("extrait retouché");
+    expect(b.fiches[0]!.status).toBe("approved");
+  });
+});

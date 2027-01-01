@@ -8,7 +8,7 @@ import { supprimerAnciensDepuisConsole } from "./actions-retrait";
 import type { Anciens } from "./lire-retrait";
 
 export const PRECISION_SUPPRESSION =
-  "Les textes sont effacés pour toujours. Il ne reste qu'une ligne de comptabilité. Aucune page du site n'est touchée.";
+  "Les textes sont effacés pour toujours. Il ne reste que le titre, le type, le mot-clé, la date et le coût, pour la comptabilité. Aucune page du site n'est touchée.";
 
 export function AnciensJamaisPublies({
   adminPrefix,
@@ -26,12 +26,15 @@ export function AnciensJamaisPublies({
   }
   const n = donnees.lignes.length;
   if (n === 0) return null;
+  const titre = `Anciens articles jamais publiés (${donnees.total})`;
   return (
     <section aria-labelledby="titre-anciens">
+      {/* Hors de `summary`, qui efface le niveau de titre pour un lecteur d'écran. */}
+      <h2 id="titre-anciens" className="cc-sr">
+        {titre}
+      </h2>
       <details className="cc-relire-anciens">
-        <summary>
-          <h2 id="titre-anciens">Anciens articles jamais publiés ({donnees.total})</h2>
-        </summary>
+        <summary>{titre}</summary>
         <p>
           Ces textes ont été approuvés il y a plus de 14 jours, mais leur mise en ligne n&apos;a
           jamais eu lieu (envoi échoué ou actualité périmée) : ils ne sont pas sur le site.

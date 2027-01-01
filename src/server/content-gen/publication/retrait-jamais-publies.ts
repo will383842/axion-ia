@@ -17,10 +17,11 @@ import { motCleDuJob } from "../queue/mot-cle-du-job";
 import { extractJobTitle } from "../shared/admin-labels";
 import { adresseFinale } from "./adresse-finale";
 import { publicationEnVol } from "./enfiler-publication";
-import { CLE_RETIRE, PREFIXE_NOTE_RETRAIT } from "./retrait-marque";
+import { CLE_RETIRE, PLAFOND_RETRAIT, PREFIXE_NOTE_RETRAIT } from "./retrait-marque";
+
+export { PLAFOND_RETRAIT };
 
 export const AGE_MIN_RETRAIT_JOURS = 14;
-export const PLAFOND_RETRAIT = 200;
 /** Fiches approuvées lues au plus (la file n'a jamais approché ce volume). */
 const LECTURE_MAX = 2000;
 const STATUTS_JOB = ["needs_review", "approved", "publishing"] as const;
@@ -51,7 +52,7 @@ export interface ListeRetrait {
   readonly total: number;
   /** Tous les identifiants de tâches candidates (au-delà du plafond aussi). */
   readonly jobIds: ReadonlyArray<string>;
-  /** Empreinte de `lignes` : identités et textes. */
+  /** Empreinte de `lignes` : identités, textes et dernière écriture de chaque tâche. */
   readonly empreinte: string;
 }
 
@@ -102,6 +103,14 @@ export function sortieReduite(job: {
 }
 
 /** Candidates d'après la base seule (sans la file de publication). */
+/** Ce qu'une retouche change : l'identité, le texte, la dernière écriture de la tâche. */
+function signature(f: {
+  readonly id: string;
+  readonly job: { readonly id: string; readonly updatedAt: Date; readonly outputJsonRaw: unknown };
+}) {
+  return [f.id, f.job.id, empreinteSortie(f.job.outputJsonRaw), f.job.updatedAt.toISOString()];
+}
+
 async function lireCandidatesEnBase(db: BaseRetrait, maintenant: Date) {
   const fiches = await db.reviewQueue.findMany({
     where: conditionFiche(maintenant),
@@ -167,9 +176,7 @@ async function lister(db: BaseRetrait, deps: DepsRetrait) {
   const empreinte = createHash("sha256")
     .update(
       JSON.stringify(
-        retenues
-          .map((f) => [f.id, f.job.id, empreinteSortie(f.job.outputJsonRaw)])
-          .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+        retenues.map(signature).sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
       ),
     )
     .digest("hex");
@@ -221,11 +228,13 @@ export async function retirerJamaisPublies(
   try {
     await db.$transaction(
       async (tx) => {
-        // Relecture dans la transaction : un article, une FAQ ou une adresse apparus depuis la
-        // liste annulent tout.
-        const encore = new Set((await lireCandidatesEnBase(tx, maintenant)).map((f) => f.id));
+        // Relecture dans la transaction : un article, une FAQ, une adresse ou une retouche apparus
+        // depuis la liste annulent tout.
+        const encore = new Map(
+          (await lireCandidatesEnBase(tx, maintenant)).map((f) => [f.id, String(signature(f))]),
+        );
         for (const f of vue.retenues) {
-          if (!encore.has(f.id)) throw new ListeChangee();
+          if (encore.get(f.id) !== String(signature(f))) throw new ListeChangee();
           const fiche = await tx.reviewQueue.updateMany({
             where: { id: f.id, ...conditionFiche(maintenant) },
             data: { status: "rejected", reviewNotes: noteDeRetrait(maintenant, f.reviewNotes) },

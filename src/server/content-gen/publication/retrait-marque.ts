@@ -5,6 +5,12 @@
  */
 import type { Prisma } from "../../../../prisma/generated/client";
 
+/** Nombre d'articles retirés au plus par un geste. */
+export const PLAFOND_RETRAIT = 200;
+
+/** Action écrite au journal d'activité après un retrait. */
+export const ACTION_JOURNAL_RETRAIT = "content-gen.jamais-publies.retrait";
+
 /** Début de la note de la fiche. Fixe : des requêtes filtrent dessus. */
 export const PREFIXE_NOTE_RETRAIT = "Ancien article jamais publié, retiré le ";
 

@@ -148,3 +148,26 @@ describe("suppression depuis la console", () => {
     expect(r.ok ? "" : r.message).toContain("rien n'a été supprimé");
   });
 });
+
+describe("textes de la partie", () => {
+  const html = () =>
+    renderToStaticMarkup(
+      <AnciensJamaisPublies adminPrefix="px" donnees={{ indisponible: false, ...liste }} />,
+    );
+
+  it("dit exactement ce qui reste", () => {
+    expect(PRECISION_SUPPRESSION).toBe(
+      "Les textes sont effacés pour toujours. Il ne reste que le titre, le type, le mot-clé, la date et le coût, pour la comptabilité. Aucune page du site n'est touchée.",
+    );
+  });
+
+  it("le titre reste un titre pour le lecteur d'écran : hors de summary", () => {
+    const boite = document.createElement("div");
+    boite.innerHTML = html();
+    expect(boite.querySelector("summary h2")).toBeNull();
+    const titre = boite.querySelector("h2#titre-anciens")!;
+    expect(titre.closest("details")).toBeNull();
+    expect(titre.textContent).toBe("Anciens articles jamais publiés (1)");
+    expect(boite.querySelector("summary")!.textContent).toBe("Anciens articles jamais publiés (1)");
+  });
+});

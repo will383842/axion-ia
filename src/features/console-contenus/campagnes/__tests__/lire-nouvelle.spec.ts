@@ -14,6 +14,7 @@ import {
   INSTANTANE_VALIDITE_MS,
   construireInstantane,
 } from "@/server/content-gen/plan-365/instantane-drapeaux";
+import { OU_RETIRE_JAMAIS_PUBLIE } from "@/server/content-gen/publication/retrait-marque";
 import { lireContexteNouvelle } from "../lire-nouvelle";
 
 const MAINTENANT = new Date("2026-12-25T10:00:00Z");
@@ -54,5 +55,18 @@ describe("lireContexteNouvelle : coût maximal par contenu", () => {
     } finally {
       vi.unstubAllEnvs();
     }
+  });
+});
+
+describe("lireContexteNouvelle : villes déjà servies", () => {
+  it("une ville dont les contenus ont été retirés n'est pas « sans article »", async () => {
+    const groupBy = vi.fn(async (_a: { where: unknown }) => []);
+    await lireContexteNouvelle(MAINTENANT, {
+      ...(db as object),
+      contentGenJob: { groupBy },
+    } as never);
+    expect(groupBy.mock.calls[0]![0].where).toMatchObject({
+      OR: [{ status: { notIn: ["failed", "cancelled"] } }, OU_RETIRE_JAMAIS_PUBLIE],
+    });
   });
 });

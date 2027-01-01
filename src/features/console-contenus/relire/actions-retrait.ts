@@ -12,6 +12,7 @@ import {
   retirerJamaisPublies,
   type ResultatRetrait,
 } from "@/server/content-gen/publication/retrait-jamais-publies";
+import { ACTION_JOURNAL_RETRAIT } from "@/server/content-gen/publication/retrait-marque";
 import { logActivity } from "@/server/content-gen/shared/activity-log";
 import { rafraichirCompteurs } from "../contrat-serveur";
 import { lienConsole } from "../liens";
@@ -55,7 +56,7 @@ export async function supprimerAnciensDepuisConsole(
   }
   await logActivity({
     session,
-    action: "content-gen.jamais-publies.retrait",
+    action: ACTION_JOURNAL_RETRAIT,
     targetType: "ReviewQueue",
     changes: { nombre: r.nombre, identifiants: r.jobIds },
   });
