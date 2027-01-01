@@ -18,6 +18,7 @@ import { jetonDossier } from "@/features/apporteurs-reseau/jeton";
 import { encryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { creerOuRetrouverClient } from "@/server/qualiopi/crm/porte-client";
 import { armerBacASable } from "../../tests/e2e/apporteurs-ui/outillage/bac-a-sable";
 
 if (process.env["APPORTEUR_BAC_A_SABLE"] !== "1" || !armerBacASable())
@@ -155,9 +156,14 @@ async function semer(): Promise<string> {
     if (i > 1) continue;
     const versee = i === 0;
     const ilYA = (j: number): Date => new Date(maintenant.getTime() - (versee ? j + 20 : j) * JOUR);
-    const client = await prisma.client.create({
-      data: { numero: `CLI-C-${u}-${i}`, raisonSociale: nom, siren, siret },
-    });
+    // Par la porte unique des fiches client, comme le produit (jamais `client.create` ici).
+    const client = await creerOuRetrouverClient(
+      prisma,
+      { raisonSociale: nom, siren, siret },
+      null,
+      { parAdminId: null },
+    );
+    if (client.statut !== "cree") throw new Error(`fiche ${nom} : ${client.statut}`);
     ids.clients.push(client.id);
     const lignes = [
       {
