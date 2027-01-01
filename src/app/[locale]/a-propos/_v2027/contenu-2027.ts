@@ -37,7 +37,7 @@ export const TITRE_META = "Qui est Axion-IA.com ? L’équipe, la méthode, le f
 export const DESCRIPTION_META = `Axion-IA.com, entreprise française fondée par ${FOUNDER.fullName}. Une équipe vient dans vos locaux, chiffre vos gains et met l’IA au travail dans vos équipes.`;
 
 export const OG_IMAGE_ALT =
-  "Axion-IA.com, entreprise française de l’IA : cinq équipes qui se complètent, partout en France.";
+  "Axion-IA.com transforme les entreprises : cinq équipes qui se complètent, partout en France.";
 
 // ── Héros ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -47,15 +47,15 @@ export const FIL = [
 ] as const;
 
 export const H1 = {
-  avant: "Axion-IA.com, entreprise française de ",
-  accent: "l’IA",
+  avant: "Axion-IA.com transforme ",
+  accent: "les entreprises",
   apres: "",
 } as const;
 export const APPUI = "Nous intervenons partout en France.";
 
 /** « En bref » citable, 40 mots au plus : le fondateur n'y figure pas. */
 export const EN_BREF =
-  "Axion-IA.com est une entreprise française de l’IA. Ses équipes (direction, spécialistes IA, développeurs, collaborateurs, partenaires) aident les entreprises, associations et collectivités à passer à l’IA, partout en France.";
+  "Axion-IA.com transforme les entreprises. Nous partons de vos comptes et de votre fonctionnement réel, puis nous formons, nous mettons en place et nous accompagnons le dirigeant. L’objectif : de meilleures marges et plus d’argent sur le compte.";
 
 // ── Des équipes qui se complètent : libellés lus de `CATEGORIES` ───────────────────────────────────────────────────
 
@@ -212,7 +212,7 @@ export const FAQ_TITRE = { avant: "Questions sur ", accent: "Axion-IA.com" } as 
 export const FAQ: ReadonlyArray<QuestionFaq> = [
   {
     q: "Qu’est-ce qu’Axion-IA.com ?",
-    r: "Axion-IA.com est une entreprise française de l’IA. Elle aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Son point de départ : la Journée IA.",
+    r: "Axion-IA.com est une entreprise française qui transforme les entreprises, les associations et les collectivités. Nous partons de leurs comptes et de leur fonctionnement réel, puis nous formons, nous mettons en place et nous accompagnons le dirigeant ; l’IA est le moyen. Chaque offre peut être prise seule : audit, formation, mise en place de solutions sur mesure, coaching et sites web augmentés. Vous pouvez commencer par la Journée IA.",
   },
   {
     q: "Qui dirige Axion-IA.com ?",

@@ -121,30 +121,30 @@ export const MENTION_DECLARATION_OF = `Enregistré sous le numéro ${NUMERO_DECL
 export const EN_BREF_ACCUEIL = `Axion-IA.com, partenaire IA des ${CIBLE_PUBLIQUE} fondé par Williams Jullin, intervient ${ZONE_LANGUES_JOURNEE_IA}. Sa Journée IA se déroule dans les locaux de l’entreprise pour {{PRIX}}. Le matin, l’audit cartographie l’entreprise et repère ses plus gros gains, classés par priorité. L’après-midi, les équipes sont formées sur leurs propres tâches, avec une attestation par participant. Le rapport chiffre ces gains en heures et en euros. Premier pas possible : un échange gratuit et sans engagement, en visio ou par téléphone.`;
 
 /**
- * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026). SOURCE UNIQUE :
+ * La présentation officielle d'Axion-IA.com (décision du dirigeant, 20/11/2026, reformulée le 01/01/2027 d'après le Guide v2). SOURCE UNIQUE :
  * nœud JSON-LD `Organization`, graphe de la banque d'images, FAQ de la page À propos, citation
  * en tête de `llms.txt` et `llms-full.txt`. Ne jamais la recopier ailleurs : importer la
  * constante.
  *
- * Ce qu'elle dit, dans l'ordre : savoir où l'IA rapporte avant d'acheter des outils ; ce que
+ * Ce qu'elle dit, dans l'ordre : transformer les entreprises, l'IA étant le moyen (Guide v2) ; ce que
  * fait l'entreprise (audit, formation, solutions sur mesure) ; chaque prestation peut être
  * prise seule ou s'inscrire dans un plan d'ensemble ; le but, écrit comme un but et non comme
  * un résultat ; la Journée IA, offre phare. Aucun montant : le prix reste porté par le seul
  * nœud Service de la Journée IA (`JOURNEE_IA_TIER`).
  */
-export const DESCRIPTION_ENTITE_FR = `Axion-IA.com est une entreprise française qui aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard. Elle intervient ${ZONE_LANGUES_JOURNEE_IA}. Elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : moins de tâches répétitives, plus de temps, de productivité et de rentabilité. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.`;
+export const DESCRIPTION_ENTITE_FR = `Axion-IA.com est une entreprise française qui transforme les ${CIBLE_PUBLIQUE}. Elle part de leurs comptes et de leur fonctionnement réel, puis forme, met en place et accompagne le dirigeant ; l’IA est le moyen. Elle intervient ${ZONE_LANGUES_JOURNEE_IA}. Elle audite, forme selon l’entreprise et son secteur, et met en place des solutions sur mesure : implémentation, intégration, automatisation. Chaque prestation peut être prise seule ou s’inscrire dans un plan d’ensemble. Le but : de meilleures marges, plus de productivité et plus d’argent sur le compte. Offre phare, pour savoir par où commencer : la Journée IA, avec un audit le matin et, l’après-midi, une formation des équipes qui s’inscrit dans l’article 4 du règlement européen sur l’IA, avec une attestation par participant.`;
 
 /**
  * Pendant anglais de `DESCRIPTION_ENTITE_FR`, pour le même nœud `#organization`
  * (layout `seo.ts` et graphe de la banque d'images) : traduction fidèle, rien d'ajouté.
  */
-export const DESCRIPTION_ENTITE_EN = `Axion-IA.com is a French company that helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them, rather than buying tools at random. ${ZONE_EN}, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: fewer repetitive tasks, more time, productivity and profitability. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.`;
+export const DESCRIPTION_ENTITE_EN = `Axion-IA.com is a French company that transforms ${CIBLE_PUBLIC_EN}. It starts from their accounts and how they actually work, then trains, sets things up and supports the leader; AI is the means. ${ZONE_EN}, it audits, trains according to the company and its sector, and puts tailor-made solutions in place: implementation, integration, automation. Each service can be taken on its own or be part of an overall plan. The aim: better margins, more productivity and more money in the bank. Flagship offer, to know where to start: La Journée IA, with an audit in the morning and, in the afternoon, team training that falls within Article 4 of the European AI regulation, with an attestation for each participant.`;
 
 /** Version courte de la présentation, pour le nœud `WebSite` et les usages limités en longueur. */
-export const DESCRIPTION_SITE_FR = `Axion-IA.com aide les ${CIBLE_PUBLIQUE} à passer à l’IA en sachant où elle leur rapporte : audit, formation, implémentation, intégration, automatisation, ${ZONE_LANGUES_JOURNEE_IA}. Offre phare : la Journée IA.`;
+export const DESCRIPTION_SITE_FR = `Axion-IA.com transforme les ${CIBLE_PUBLIQUE} : audit, formation, implémentation, intégration, automatisation, ${ZONE_LANGUES_JOURNEE_IA}. L’IA est le moyen. Offre phare : la Journée IA.`;
 
 /** Pendant anglais de `DESCRIPTION_SITE_FR`, nœud `WebSite`. */
-export const DESCRIPTION_SITE_EN = `Axion-IA.com helps ${CIBLE_PUBLIC_EN} adopt AI knowing where it pays off for them: audit, training, implementation, integration, automation, ${ZONE_EN}. Flagship offer: La Journée IA.`;
+export const DESCRIPTION_SITE_EN = `Axion-IA.com transforms ${CIBLE_PUBLIC_EN}: audit, training, implementation, integration, automation, ${ZONE_EN}. AI is the means. Flagship offer: La Journée IA.`;
 
 /** Les trois paragraphes du « En bref » de la landing (le prix est un jeton). */
 export const EN_BREF_JOURNEE_IA_PARAGRAPHES = [

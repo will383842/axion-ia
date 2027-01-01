@@ -205,9 +205,9 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     expect(lignes[4]).toBe(SLOGAN_AXION_LONG);
   }, 30_000);
 
-  it("la présentation officielle est celle décidée le 20/11/2026", () => {
+  it("la présentation officielle suit le Guide v2 (transformer les entreprises)", () => {
     expect(DESCRIPTION_ENTITE_FR).toMatch(
-      /^Axion-IA\.com est une entreprise française qui aide les entreprises, associations et collectivités à passer à l’IA en sachant où elle leur rapporte, plutôt que d’acheter des outils au hasard\./,
+      /^Axion-IA\.com est une entreprise française qui transforme les entreprises, associations et collectivités\. Elle part de leurs comptes et de leur fonctionnement réel/,
     );
     expect(DESCRIPTION_ENTITE_FR).toContain("Elle intervient partout en France");
     expect(DESCRIPTION_ENTITE_FR).toContain(

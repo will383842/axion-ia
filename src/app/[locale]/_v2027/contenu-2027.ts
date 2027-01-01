@@ -23,11 +23,11 @@ export function resoudre(texte: string): string {
 }
 
 /** Partie propre du title (le gabarit n'ajoute rien : `title.absolute`). */
-export const TITRE = "L\u2019IA au travail dans votre entreprise \u00b7 Axion-IA.com";
+export const TITRE = "Plus de rentabilit\u00e9, moins de charges \u00b7 Axion-IA.com";
 /** Nom de la page (WebPage.name, og:title) : le title sans la marque. */
-export const NOM_PAGE = "L\u2019IA au travail dans votre entreprise";
+export const NOM_PAGE = "Plus de rentabilit\u00e9, moins de charges";
 export const DESCRIPTION_META =
-  "L\u2019IA au travail dans votre entreprise\u202f: audit, formations, automatisations et mise en place. Notre offre phare, la Journ\u00e9e IA\u202f: {{PRIX}}.";
+  "Plus de rentabilit\u00e9, moins de charges\u202f: audit, formations, automatisations et mise en place. Notre offre phare, la Journ\u00e9e IA\u202f: {{PRIX}}.";
 export const OG_EYEBROW = "La Journ\u00e9e IA, dans vos locaux";
 export const OG_IMAGE_ALT = `${NOM_PAGE} \u00b7 ${OG_EYEBROW}`;
 

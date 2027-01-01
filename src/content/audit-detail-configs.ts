@@ -681,7 +681,7 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     h1Fr: "Audit IA d’un service :",
     h1EmFr: "un plan chiffré en main",
     metaDescriptionFr:
-      "Un service perd des heures ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
+      "Un service vous coûte trop cher ? L’audit IA repère les tâches que l’IA peut prendre, les compare et chiffre le plan pour votre budget. Sur devis écrit.",
     reponseDirecteFr:
       "L’audit IA ciblé passe un seul service de votre entreprise au crible : marketing, RH, finance, juridique, opérations ou support. Nos collaborateurs cartographient ses tâches, repèrent celles que l’IA peut prendre en charge et les comparent. Vous recevez un rapport avec un plan chiffré, remis lors d’un atelier de restitution. Sur devis écrit.",
     promiseFr: `Audit IA focalisé sur 1 département précis (marketing, RH, opérations, finance, juridique, support). Vous repartez avec la carte de ses processus, une fiche par opportunité IA, le tableau de scoring qui les compare et un plan d'exécution 3-12 mois chiffré — remis en atelier de restitution, prêt à défendre en budget. 3 niveaux Solo · Standard · Avancé selon la complexité, sur devis.`,
