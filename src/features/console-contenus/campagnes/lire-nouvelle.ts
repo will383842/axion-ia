@@ -14,6 +14,7 @@ import {
   CLE_PLAFOND_GENERATION,
   GENERATION_JOUR_DEFAUT,
 } from "@/server/content-gen/plafonds-console";
+import { OU_RETIRE_JAMAIS_PUBLIE } from "@/server/content-gen/publication/retrait-marque";
 import {
   relectureObligatoire,
   type PolitiquesRelecture,
@@ -64,7 +65,8 @@ export async function lireContexteNouvelle(
       by: ["anchorVilleSlug"],
       where: {
         anchorVilleSlug: { in: indexees.map((v) => v.slug) },
-        status: { notIn: [...STATUTS_SANS_ARTICLE] },
+        // Un contenu retiré a été écrit : sa ville ne redevient pas « sans article ».
+        OR: [{ status: { notIn: [...STATUTS_SANS_ARTICLE] } }, OU_RETIRE_JAMAIS_PUBLIE],
       },
       _count: { _all: true },
     }),

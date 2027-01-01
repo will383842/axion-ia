@@ -8,6 +8,7 @@
  * écriture, avec un message.
  */
 
+import { noteEstUnRetrait } from "../publication/retrait-marque";
 import { HORS_ATTENTE_SANS_TEXTE } from "../queue/budget-article-motif";
 import { Queue } from "bullmq";
 import { Prisma, type ContentGenJobStatus } from "../../../../prisma/generated/client";
@@ -237,6 +238,7 @@ export async function lireEcranPlan2027(
         errorMessage: true,
         retryCount: true,
         createdBy: true,
+        reviewQueue: { select: { reviewNotes: true } },
       },
     }),
   ]);
@@ -265,6 +267,7 @@ export async function lireEcranPlan2027(
         status: l.status,
         errorMessage: l.errorMessage,
         retryCount: l.retryCount,
+        ...(noteEstUnRetrait(l.reviewQueue?.reviewNotes) ? { retire: true } : {}),
       },
     ]),
   );

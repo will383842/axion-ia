@@ -36,6 +36,7 @@
  *   · `reseau-quotidien` (07:00 UTC, 2026-10-05) — démarrage manuel du réseau :
  *     confirmations réputées acquises, fins de protection, commissions,
  *     vigilance, « commande signée » (`features/apporteurs-reseau/passage-quotidien.ts`).
+ *     Manqué pendant un arrêt du worker : rejoué une fois au démarrage.
  *   · `reseau-facturation` (toutes les heures, minute 10 UTC, 2026-10-06) — seulement
  *     « commissions » et « autofacturation » : l'apporteur est facturé dès que sa commission est due.
  *     Même passage horaire (#39, PR 4) : demande de Kbis automatique + relance J+7, interrupteur
@@ -49,6 +50,7 @@
 import { Worker, type Job } from "bullmq";
 
 import { erreurNeutre, nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import type { VerdictRattrapage } from "@/features/apporteurs-reseau/rattrapage-passage-quotidien";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import type { ApporteurCronJobData, ApporteurCronJobType } from "@/server/queue/types";
 
@@ -717,6 +719,25 @@ export function startApporteurCronsWorker(): Worker<ApporteurCronJobData> {
   });
 
   return workerInstance;
+}
+
+/**
+ * Au démarrage du worker : rejoue UNE fois le passage quotidien du réseau manqué pendant un arrêt
+ * (voir `rattrapage-passage-quotidien.ts`). Attend que ce worker écoute. Ne lève jamais : appelée par
+ * `void` au démarrage.
+ */
+export async function rattraperPassageQuotidienSiManque(
+  maintenant?: Date,
+): Promise<VerdictRattrapage> {
+  try {
+    await workerInstance?.waitUntilReady();
+    const { rattraperPassageQuotidien } =
+      await import("@/features/apporteurs-reseau/rattrapage-passage-quotidien");
+    return await rattraperPassageQuotidien(maintenant);
+  } catch (err) {
+    console.warn(`[apporteur-crons] rattrapage du passage quotidien : ${nomErreurNeutre(err)}`);
+    return "illisible";
+  }
 }
 
 export async function stopApporteurCronsWorker(): Promise<void> {
