@@ -35,7 +35,11 @@ import { jourParis } from "./autofacture-donnees";
 import { annulerCommission } from "./ajustement";
 import { prevenirAjustement, prevenirRetenue } from "./avoir-client";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
-import { verifierAmelioration, type DemandeAmelioration } from "./challenge-avenant";
+import {
+  gardePrimeComprise,
+  verifierAmelioration,
+  type DemandeAmelioration,
+} from "./challenge-avenant";
 import { alerteInterne } from "./alerte-interne";
 import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
 import {
@@ -68,6 +72,7 @@ import {
   jourParisDe,
   estPrimeRetablie,
   fenetreDeLaPrime,
+  periodesSeChevauchent,
   empreinteChallenge,
   type CritereChallenge,
   type Fenetre,
@@ -2948,6 +2953,27 @@ export async function appliquerAmelioration(
       engagee,
     );
     if (!apres.ok) return { ok: false, code: "amelioration", message: apres.erreur };
+    const mensuels =
+      c.niveau === "demarrage"
+        ? await prisma.challengeApporteur.findMany({
+            where: { statut: "publie" },
+            select: { niveau: true, debutLe: true, finLe: true },
+          })
+        : [];
+    const garde = gardePrimeComprise({
+      niveau: c.niveau ?? null,
+      avant: { reglement: c.reglement, paliers },
+      apres: { reglement: apres.reglement, paliers: apres.paliers },
+      moisRecouvrant: mensuels.some(
+        (m) =>
+          niveauDe(m) === "mensuel" &&
+          periodesSeChevauchent(
+            { debutLe: enJour(m.debutLe)!, finLe: enJour(m.finLe)! },
+            { debutLe: enJour(c.debutLe)!, finLe: enJour(c.finLe)! },
+          ),
+      ),
+    });
+    if (garde) return { ok: false, code: "amelioration", message: garde };
     const version = (c.version ?? 1) + 1;
     const premier = apres.paliers[0]!;
     // Les mêmes entrées qu'à la publication, niveaux compris : le constat et la validation les relisent.

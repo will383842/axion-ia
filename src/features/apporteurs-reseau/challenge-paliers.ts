@@ -8,6 +8,8 @@
  */
 import { prisma } from "@/lib/prisma";
 
+import type { PrimeComprise } from "./challenge-prime-comprise";
+
 import { jourParisDe } from "./challenge-regles";
 import { challengesCooptationActifs } from "./interrupteur-challenges-cooptation";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
@@ -76,6 +78,52 @@ export function paliersLisibles(paliers: readonly Palier[]): readonly Palier[] |
 /** Le palier le plus haut atteint avec `n` Journées ; `null` sous le premier. */
 export function palierAtteint(paliers: readonly Palier[], n: number): Palier | null {
   return paliers.filter((p) => n >= p.seuil).at(-1) ?? null;
+}
+
+/**
+ * Les rangs des niveaux visés : les seuils cités doivent être des niveaux publiés, et TOUS les niveaux à
+ * partir du premier doivent être cités. Sinon `null` (la lecture est douteuse).
+ */
+export function rangsVisesPar(
+  seuilsVises: readonly number[],
+  publies: ReadonlyArray<Pick<Palier, "marche" | "seuil">>,
+): number[] | null {
+  if (!seuilsVises.every((s) => publies.some((p) => p.seuil === s))) return null;
+  const premier = Math.min(...seuilsVises);
+  const vises = publies.filter((p) => p.seuil >= premier);
+  return vises.every((p) => seuilsVises.includes(p.seuil)) ? vises.map((p) => p.marche) : null;
+}
+
+/**
+ * Les niveaux d'UNE personne quand certains comprennent la prime d'un challenge du mois. `pourGarder` : ce
+ * à quoi un versement déjà fait se compare ; `pourVerser` : ce qui peut se créer aujourd'hui. Les rangs
+ * sont conservés, donc la liste peut avoir un trou : ne pas la repasser à `paliersLisibles`.
+ * `publies` : les niveaux publiés, déjà lus et vérifiés.
+ */
+export function niveauxDeLaPersonne(
+  publies: readonly Palier[],
+  comprise: PrimeComprise,
+  niveauxVersion1: readonly Palier[] | null,
+): { pourVerser: readonly Palier[]; pourGarder: readonly Palier[] } {
+  if (comprise.etat === "sans_objet") return { pourVerser: publies, pourGarder: publies };
+  if (comprise.etat === "illisible")
+    return { pourVerser: niveauxVersion1 ?? [], pourGarder: publies };
+  const vises = new Set(comprise.rangsVises);
+  const gardes: Palier[] = [];
+  for (const p of [...publies].sort((a, b) => a.marche - b.marche)) {
+    if (!vises.has(p.marche)) {
+      gardes.push(p);
+      continue;
+    }
+    const montantHtCents = p.montantHtCents - comprise.primeHtCents;
+    // Un niveau qui n'ajoute rien au niveau gardé juste avant n'existe pas pour cette personne.
+    if (montantHtCents > (gardes.at(-1)?.montantHtCents ?? 0))
+      gardes.push({ ...p, montantHtCents });
+  }
+  return {
+    pourVerser: comprise.attente ? gardes.filter((p) => !vises.has(p.marche)) : gardes,
+    pourGarder: gardes,
+  };
 }
 
 type PreuveDatee = { jourFacture: string; journees: number };
