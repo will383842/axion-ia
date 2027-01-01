@@ -92,7 +92,13 @@ interface Payload {
    * publiés. Absent, incomplet, ou refusé par le filtre des formules de pression : aucun bloc —
    * l'e-mail ne porte jamais d'objectif imposé, de classement ni de pression.
    */
-  challengeDuMois?: { titre: string; periode: string; reglement: string };
+  challengeDuMois?: {
+    titre?: string;
+    periode?: string;
+    reglement?: string;
+    /** « Premiers pas » ouvert (facultatif) : ignoré d'un gabarit plus ancien. Aucun montant. */
+    premiersPas?: { titre: string; dureeJours: number } | null;
+  };
   /** Nom de l'apporteur (ou de la personne présentée) : seul le premier mot est dit, sauf `civilite`. */
   contactName?: string;
   /** Entreprise présentée, telle que saisie. */
@@ -1000,6 +1006,14 @@ function blocChallengeDuMois(
   return { titre, periode, reglement };
 }
 
+/** La durée de « Premiers pas » lue dans la charge, ou `null`. La durée vient toujours de la base. */
+function dureePremiersPas(v: unknown): number | null {
+  const p = (v as { premiersPas?: { dureeJours?: unknown } | null } | null | undefined)
+    ?.premiersPas;
+  const n = p?.dureeJours;
+  return typeof n === "number" && Number.isInteger(n) && n > 0 ? n : null;
+}
+
 export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const p = payload as Payload;
   const t = COPY_DEMARRAGE.dossierLien;
@@ -1010,6 +1024,7 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
   const libres = paragraphesLibres(p.texteLibre);
   const piecesJointes = phrasePiecesJointes(p.annexesJointes);
   const challenge = blocChallengeDuMois(p.challengeDuMois);
+  const premiersPas = dureePremiersPas(p.challengeDuMois);
   return (
     <EmailLayout
       famille="B"
@@ -1037,6 +1052,14 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
       )}
       {piecesJointes ? <Text style={emailStyles.paragraphStyle}>{piecesJointes}</Text> : null}
       <Text style={puce}>{ligneAPreparer()}</Text>
+      {premiersPas !== null ? (
+        <>
+          <Text style={intertitre}>Pour bien commencer : Premiers pas</Text>
+          <Text style={emailStyles.paragraphStyle}>
+            {`Pendant vos ${premiersPas} premiers jours, vos premières Journées IA payées donnent une prime, en plus de la commission. Vos ${premiersPas} jours commencent le jour où Axion-IA.com signe à son tour votre contrat. Le règlement est dans votre espace.`}
+          </Text>
+        </>
+      ) : null}
       {challenge ? (
         <>
           <Text style={intertitre}>Le challenge du mois</Text>

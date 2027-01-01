@@ -1,7 +1,7 @@
 /**
  * Landing « Devenir collaborateur : apporteur d'affaires » v2027, textes (maquette `41-landing-apporteurs`, 17/12/2026).
  * Aucun prix ni montant n'est tapé ici : la commission vient de `pricing.ts` (via `chiffres.ts`). Les primes et les
- * challenges changent chaque mois : ni montant ni palier sur la page, elle renvoie à l'espace apporteur.
+ * challenges changent dans l'année : ni montant ni palier sur la page, elle renvoie à l'espace apporteur.
  * Vocabulaire du lexique : « prime » et « challenge » (jamais « palier », « objectif », « classement »),
  * jamais « parrainage », jamais « Présenter un contact ». « Apporteur d'affaires » est permis ici : c'est le côté
  * recrutement (jamais sur un support vu par un client).
@@ -148,12 +148,12 @@ export const PAGE_WEB = {
 export const PRIMES = {
   titre: { avant: "Les ", accent: "primes" } as TexteAccent,
   court: "Des primes et des challenges en plus.",
-  long: "Des primes et des challenges en plus de votre commission, sur les Journées IA payées. Ils changent chaque mois.",
-  /** Aucun montant ni palier ici : les primes et les challenges changent chaque mois (décision du dirigeant, 24/12/2026). */
+  long: "Des primes et des challenges en plus de votre commission, sur les Journées IA payées. Ils changent dans l’année.",
+  /** Aucun montant ni palier ici : les primes et les challenges changent dans l’année. */
   cartes: [
     {
       id: "mois",
-      titre: "Chaque mois",
+      titre: "Dans l’année",
       gros: "Nouveau",
       texte: "de nouveaux challenges et de nouvelles primes",
     },
@@ -161,7 +161,7 @@ export const PRIMES = {
       id: "espace",
       titre: "Dans votre espace",
       gros: "En clair",
-      texte: "ceux du mois en cours, avec leur règlement",
+      texte: "ceux en cours, avec leur règlement",
     },
     {
       id: "regle",
@@ -172,7 +172,7 @@ export const PRIMES = {
   ],
   regle: "Journée IA apportée et payée",
   detail:
-    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Les primes et les challenges changent chaque mois : ceux du mois en cours sont dans l’espace apporteur, avec leur règlement.",
+    "Une prime n’existe que pour une Journée IA apportée par vous et payée en entier par l’entreprise. Les primes et les challenges changent dans l’année : ceux en cours sont dans l’espace apporteur, avec leur règlement.",
   legende: "Écran des primes dans l’espace apporteur",
 };
 
