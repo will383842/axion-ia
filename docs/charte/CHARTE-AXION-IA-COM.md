@@ -4562,7 +4562,7 @@ Même épreuve pour les versos.
 
 #### 13.11.12 Liste de contrôle
 
-- [ ] Page de 154 × 216 mm, fond perdu rempli sur les quatre côtés ; aucun texte à moins de 6 mm du bord coupé, ligne de pied à 4,5 mm au moins (§ 13.11.1)
+- [ ] Page de 154 × 216 mm, fond perdu rempli sur les quatre côtés ; aucun texte à moins de 6 mm du bord coupé, ligne de pied à 4,5 mm au moins, hors les deux écarts nommés au § 13.11.1
 - [ ] Bandeau de 30 mm au recto, 27 mm au verso, même couleur, sujet sur une ligne
 - [ ] Couleur propre à ce sujet, contrastes de 4,5:1 au moins au pire point
 - [ ] Titre compris en trois secondes ; dernière ligne en italique brique
@@ -4752,7 +4752,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.8     | 23/12/2026 | § 2 et exemple du bloc B2 : l’équipe d’Axion-IA.com suit le dossier ; plus de « un seul interlocuteur » (AU28).                                                                                                                                                                                                                                                                                                                |
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
-| 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10, 13.5 et 13.10 ; rien pour les challenges (§ 13.7).                                           |
+| 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10 et 13.10 ; rien pour les challenges (§ 13.7).                                           |
 
 ---
 
