@@ -119,6 +119,7 @@ beforeAll(async () => {
     `#!/usr/bin/env bash
 echo "$1" >> "$BAC/verbes"
 case "$1" in
+  logs) [ "\${!#}" = "$SANS_JOURNAL-SENTINELLE" ] && exit 1; echo "SENTINELLE autre ligne"; [ -z "$LISTE_CRM" ] || echo "$LISTE_CRM" ;;
   ps) for a in "$@"; do case "$a" in name=^*) n="\${a#name=^}"; [ "$n" = "$ABSENT-" ] || echo "\${n}SENTINELLE" ;; esac; done ;;
   inspect) case "$*" in *Mounts*) echo "/data/coolify/proxy|/traefik" ;; *) cat "$BAC/args" ;; esac ;;
   exec) shift; c="$1"; shift
@@ -258,6 +259,8 @@ describe("ce que le contrôle affiche", () => {
       "Facture d'apporteur émise et non virée : aucune",
       "Challenge portant une décision d'annonce : aucun",
       "Prime en attente de validation : aucune",
+      "Apporteurs à ne pas démarcher, liste du CRM : aucun envoi lu",
+      "Apporteur sans SIREN, hors de cette liste : aucun envoi lu",
       NOTE,
     ]);
     expect(r.code).toBe(0);
@@ -317,7 +320,55 @@ describe("ce que le contrôle affiche", () => {
   it("🔴 docker n'est appelé qu'en lecture", async () => {
     await jouer();
     const verbes = new Set(readFileSync(join(racine, "verbes"), "utf8").trim().split("\n"));
-    expect([...verbes].sort()).toEqual(["exec", "inspect", "ps"]);
+    expect([...verbes].sort()).toEqual(["exec", "inspect", "logs", "ps"]);
+  });
+
+  const ligneCrm = (n: number[]) =>
+    `[crm-reseau] apporteurs à ne pas démarcher : ${n[0]} lu(s), ${n[1]} ligne(s) envoyée(s), ` +
+    `${n[2]} sans SIREN, ${n[3]} SIREN mal formé(s), ${n[4]} essai(s) écarté(s), ` +
+    `${n[5]} effacé(s) écarté(s), ${n[6]} reçue(s) par le CRM`;
+  it.each([
+    [[9731, 9700, 0, 0, 30, 1, 9700], "reçue en entier", "aucun"],
+    [[9731, 9700, 28, 0, 2, 1, 9700], "reçue en entier", "au moins un"],
+    [[9731, 9700, 0, 28, 2, 1, 9700], "reçue en entier", "au moins un"],
+    [[9731, 9700, 28, 0, 2, 1, 9699], "compte différent", "au moins un"],
+    [[9731, 9700, 0, 0, 0, 0, 9700], "compte différent", "aucun"],
+    [[2, 0, 1, 0, 1, 0, 0], "aucun apporteur à transmettre", "au moins un"],
+  ])(
+    "🔴 liste des apporteurs au CRM %j : %s, sans SIREN %s, aucun nombre montré",
+    async (n, v, s) => {
+      const r = await jouer({ LISTE_CRM: ligneCrm(n as number[]) });
+      expect(r.sortie).toContain(`liste du CRM : ${v}\n`);
+      expect(r.sortie).toContain(`hors de cette liste : ${s}\n`);
+      expect(r.sortie).not.toMatch(/97\d\d|SENTINELLE/);
+      expect(r.code).toBe(0);
+    },
+  );
+  it("🔴 le format lu est celui que le worker écrit", () => {
+    const worker = readFileSync("src/server/queue/workers/crm-sync-worker.ts", "utf8");
+    for (const bout of [
+      "apporteurs à ne pas démarcher : ",
+      "lu(s), ",
+      "ligne(s) envoyée(s), ",
+      "sans SIREN, ",
+    ])
+      expect(worker).toContain(bout);
+    for (const bout of [
+      "SIREN mal formé(s), ",
+      "essai(s) écarté(s), ",
+      "effacé(s) écarté(s), ",
+      "reçue(s) par le CRM",
+    ])
+      expect(worker).toContain(bout);
+  });
+  it.each([
+    ["journal illisible", { SANS_JOURNAL: "worker" }],
+    ["ligne inattendue", { LISTE_CRM: "apporteurs à ne pas démarcher : SENTINELLE" }],
+  ])("🔴 %s : « illisible », et le run rougit", async (_n, env) => {
+    const r = await jouer(env);
+    expect(r.sortie).toContain("liste du CRM : illisible");
+    expect(r.sortie).not.toContain("SENTINELLE");
+    expect(r.code).not.toBe(0);
   });
 });
 

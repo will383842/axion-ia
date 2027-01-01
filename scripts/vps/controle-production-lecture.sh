@@ -236,6 +236,31 @@ renouvellement() { # <certificat PEM>
   sort -u <<<"$defis" | grep . | paste -sd ' ' - | grep -xE 'http|dns|tls'
 }
 
+# Dernier envoi au CRM du SIREN des apporteurs (« ne pas démarcher »), lu dans le journal du worker : `crm-sync-worker.ts`
+# y écrit des nombres seulement. Ici, aucun nombre : le compte est-il égal, et manque-t-il un SIREN ?
+# Rend « <verdict>|<sans SIREN> ». Journal illisible ou ligne inattendue : pas de réponse.
+liste_crm() {
+  local ligne n lus envoyees sans mal essais effaces recues verdict
+  [ -n "$1" ] || return 0
+  docker logs --tail 1 "$1" >/dev/null 2>&1 </dev/null || return 0
+  ligne="$(docker logs --since 48h "$1" 2>&1 </dev/null | grep -F 'apporteurs à ne pas démarcher :' | tail -n 1)"
+  if [ -z "$ligne" ]; then
+    echo "aucun envoi lu|aucun envoi lu"
+    return 0
+  fi
+  n="$(grep -oE '[0-9]+ (lu|ligne|sans|SIREN|essai|effac|reçue)' <<<"$ligne" | cut -d' ' -f1 | paste -sd ' ' -)"
+  grep -qxE '([0-9]+ ){6}[0-9]+' <<<"$n" || return 0
+  read -r lus envoyees sans mal essais effaces recues <<<"$n"
+  if [ "$lus" -ne $((envoyees + sans + mal + essais + effaces)) ] || [ "$envoyees" -ne "$recues" ]; then
+    verdict="compte différent"
+  elif [ "$envoyees" -eq 0 ]; then
+    verdict="aucun apporteur à transmettre"
+  else
+    verdict="reçue en entier"
+  fi
+  if [ $((sans + mal)) -gt 0 ]; then echo "$verdict|au moins un"; else echo "$verdict|aucun"; fi
+}
+
 CT_SITE="$(conteneur "$SITE")"
 CT_WORKER="$(conteneur "$WORKER")"
 
@@ -267,6 +292,9 @@ dire "Reprise ou avoir partiel de client en attente sur une commission facturée
 dire "Facture d'apporteur émise et non virée" "$(oui_non "$A_VIRER" "au moins une" aucune)" inconnu
 dire "Challenge portant une décision d'annonce" "$(oui_non "$ANNONCE" "au moins un" aucun)" inconnu
 dire "Prime en attente de validation" "$(oui_non "$PRIME" "au moins une" aucune)" inconnu
+LISTE_CRM="$(liste_crm "$CT_WORKER")"
+dire "Apporteurs à ne pas démarcher, liste du CRM" "${LISTE_CRM%%|*}"
+dire "Apporteur sans SIREN, hors de cette liste" "${LISTE_CRM##*|}"
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]
