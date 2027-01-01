@@ -180,6 +180,8 @@ export const REFONTE = {
     livres: "nouvelle",
     "livre-fiche": "nouvelle",
     departement: "nouvelle",
+    // Catalogue 2027 en ligne (/fr/catalogue), éteint : le public garde la redirection.
+    catalogue: "ancienne",
   },
 } as const;
 

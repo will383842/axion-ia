@@ -86,8 +86,8 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
     prefixes: ["/catalogue"],
     role: "service",
     rubrique: "formation",
-    titre: "Le catalogue de nos formations IA",
-    accent: "catalogue",
+    titre: "Le catalogue 2027 de nos offres IA",
+    accent: "catalogue 2027",
     motif: "galets",
   },
   {

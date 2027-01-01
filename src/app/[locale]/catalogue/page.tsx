@@ -48,6 +48,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata } from "@/lib/seo";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
+import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -65,6 +66,11 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // Catalogue 2027 (REFONTE-526), éteint : visible en aperçu seulement.
+  if (await pageNouvelle("catalogue", locale)) {
+    const { metaCatalogue2027 } = await import("./_v2027/meta-2027");
+    return avecApercu("catalogue", await metaCatalogue2027());
+  }
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES) return {};
   const isFr = locale === "fr";
   const title = isFr ? "Catalogue des offres Axion-IA.com" : "Axion-IA.com offering catalogue";
@@ -80,6 +86,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CataloguePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  if (await pageNouvelle("catalogue", locale)) {
+    const { CorpsCatalogue2027 } = await import("./_v2027/Corps");
+    setRequestLocale(locale);
+    return <CorpsCatalogue2027 />;
+  }
   if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES) {
     redirect(REDIRECTION_SANS_CERTIFICATION);
   }
