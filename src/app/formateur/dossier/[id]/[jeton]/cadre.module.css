@@ -130,6 +130,7 @@
 
   .etapes {
     display: grid;
+    justify-content: stretch;
     gap: 2px;
   }
 
@@ -163,4 +164,13 @@
   .barre {
     padding: 20px 18px;
   }
+}
+
+/* Le halo commun des écrans d'état porte une touche de bleu : ici, brique seule. */
+.contenu :global(.bg-halo-warm) {
+  background-image: radial-gradient(
+    at 92% 8%,
+    color-mix(in srgb, var(--color-terracotta) 10%, transparent) 0,
+    transparent 55%
+  );
 }
