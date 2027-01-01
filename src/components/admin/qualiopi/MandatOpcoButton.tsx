@@ -17,6 +17,7 @@ import {
   useMotifRectification,
   type PieceProduite,
 } from "@/components/admin/qualiopi/DocumentsSection";
+import { STYLE_BOUTON_PIECE } from "@/components/admin/qualiopi/style-bouton-piece";
 
 /**
  * « Générer le mandat OPCO » — rendu à côté des conventions, et SEULEMENT
@@ -140,6 +141,7 @@ export function MandatOpcoButton({
         onClick={handleClick}
         disabled={isPending || (rect.ouvert && !rect.valide)}
         className={dejaGenereLe ? "admin-button-ghost" : "admin-button"}
+        style={STYLE_BOUTON_PIECE}
         aria-label={
           dejaGenereLe ? `Régénérer : Mandat OPCO (dernière génération le ${dejaGenereLe})` : label
         }

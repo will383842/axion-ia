@@ -274,6 +274,8 @@
 .esp .sh-entree .pt h1 em{color:var(--tc);font-size:1.06em}
 .esp .sh-entree .centre{margin:0;padding:0;max-width:none;text-align:left}
 .esp .sh-entree .card{background:transparent;border:0;padding:0}
+/* Message au-dessus du formulaire : il ne touche plus l'étiquette du champ. */
+.esp .sh-entree .centre>.msg+.card{margin-top:20px}
 .esp .sh-entree label{display:block;font-weight:800;color:var(--fg);margin-bottom:6px}
 .esp .sh-entree .btn{margin-top:16px;border-radius:14px}
 .esp .sh-entree .etat{background:transparent;border:0;padding:0;margin:0;max-width:none;text-align:left}
