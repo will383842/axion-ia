@@ -74,8 +74,14 @@ function parcourir(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** Un seul arbre par fichier et par contenu : les trois règles lisent le même (aucune ne le modifie). */
+const ARBRES = new Map<string, { source: string; sf: ts.SourceFile }>();
 function arbre(fichier: string, source: string): ts.SourceFile {
-  return ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const connu = ARBRES.get(fichier);
+  if (connu?.source === source) return connu.sf;
+  const sf = ts.createSourceFile(fichier, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  ARBRES.set(fichier, { source, sf });
+  return sf;
 }
 
 /**
@@ -118,6 +124,10 @@ export function importe(
   noms: ReadonlySet<string>,
   modules: ReadonlySet<string> = new Set(),
 ): string[] {
+  // Préfiltre de texte : chaque nom gardé et chaque module gardé contient « devis ». Sans ce mot dans la
+  // source ni dans le chemin du fichier (spécifieur relatif), et sans échappement `\u` / `\x` qui pourrait
+  // l'écrire autrement, le parcours de l'arbre ne peut rien trouver.
+  if (!/devis/i.test(source) && !/devis/i.test(fichier) && !/\\[ux]/.test(source)) return [];
   const trouves: string[] = [];
   const sf = arbre(fichier, source);
   const duModule = (spec: ts.Expression | undefined): boolean => {
