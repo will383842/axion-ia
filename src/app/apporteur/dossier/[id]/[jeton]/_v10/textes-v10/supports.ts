@@ -146,6 +146,20 @@ export const TEXTES_SUPPORTS = {
     commentCommander: "Comment commander\u00a0?",
     dosDansPdf: "Le dos se trouve dans le PDF, avec «\u00a0Imprimer\u00a0».",
   },
+  // Le bouton « Envoyer » : le FICHIER part par le partage du téléphone, jamais une adresse de l'espace.
+  envoyer: {
+    bouton: "Envoyer",
+    preparation: "Préparation…",
+    echec: "Le fichier n'est pas prêt. Réessayez.",
+    consigne: "À une personne à la fois, quand elle est d'accord.",
+    libelle: "Votre message",
+    message:
+      "Bonjour, voici un document d’Axion-IA.com. Souhaitez-vous que nous en parlions\u00a0?",
+    telecharger: "Télécharger",
+    copier: "Copier le message",
+    copie: "Message copié.",
+    copieRefusee: "Le message est sélectionné : copiez-le.",
+  },
   // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
   impression: {
     etapes: [

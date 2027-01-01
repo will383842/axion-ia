@@ -19,6 +19,7 @@ import { qrEnDonnees, Recto, Verso } from "../../_vues/VueSupports";
 import { Bloc } from "../blocs/Bloc";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
+import { BoutonEnvoyer } from "./BoutonEnvoyer";
 import { CarteDeVisite, type DonneesCarte } from "./CarteDeVisite";
 
 /** Un support que CETTE personne peut ouvrir aujourd'hui. */
@@ -73,6 +74,10 @@ const BOUTON =
   "inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold";
 const PLEIN = `${BOUTON} bg-terracotta text-white`;
 const CONTOUR = `${BOUTON} border-terracotta text-terracotta-deep bg-paper border-2`;
+
+/** Le bouton du formulaire de la carte, en contour : « Envoyer » est le seul bouton plein de la page. */
+const CARTE_EN_CONTOUR =
+  "[&_form_button]:bg-paper [&_form_button]:text-terracotta-deep [&_form_button]:border-terracotta [&_form_button]:border-2 [&_form_button]:rounded-full [&_form_button]:bg-none! [&_form_button]:shadow-none!";
 
 const PT_EN_MM = 25.4 / 72;
 
@@ -254,6 +259,22 @@ function pdfDe(ctx: ContexteEspace, s: SupportRange): { bureau: string; imprimeu
   return null;
 }
 
+/** Le nom du fichier envoyé : le support et « axion-ia-com », rien de la personne ni de son dossier. */
+function nomNeutre(s: SupportRange): string {
+  const support =
+    s.genre === "carte"
+      ? "carte-de-visite"
+      : s.genre === "affiche"
+        ? "affiche-journee-ia"
+        : s.titre
+            .normalize("NFD")
+            .replace(/\p{M}/gu, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+  return `${support}-axion-ia-com.pdf`;
+}
+
 function Geste({
   geste,
   href,
@@ -336,7 +357,12 @@ export async function PageSupport({
       >
         {`← ${T.tiroirs.retour}`}
       </a>
-      {carte ?? (
+      {carte ? (
+        // La carte a son propre bouton plein (l'accord de la mention) : en contour quand « Envoyer » est là.
+        <div data-ecran-carte="" className={pdf ? CARTE_EN_CONTOUR : undefined}>
+          {carte}
+        </div>
+      ) : (
         <>
           <h2 className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]">
             {s.titre}
@@ -387,6 +413,20 @@ export async function PageSupport({
           icone="recherche"
           classe={CONTOUR}
         />
+        {pdf ? (
+          // Toute la largeur : le message et la consigne tiennent sous le bouton.
+          <li className="w-full noscript:hidden">
+            <BoutonEnvoyer
+              key={pdf.bureau}
+              pdf={pdf.bureau}
+              nomFichier={nomNeutre(s)}
+              textes={T.envoyer}
+              icone={<Icone nom="partager" taille={22} />}
+              classePlein={PLEIN}
+              classeContour={CONTOUR}
+            />
+          </li>
+        ) : null}
         {sansTelephone ? null : (
           <>
             <Geste
@@ -394,7 +434,8 @@ export async function PageSupport({
               href={console_ ? null : (pdf?.bureau ?? null)}
               libelle={T.tiroirs.imprimer}
               icone="imprimer"
-              classe={PLEIN}
+              // Avec « Envoyer », c'est lui le seul bouton plein.
+              classe={pdf ? CONTOUR : PLEIN}
               pdf
             />
             <Geste
