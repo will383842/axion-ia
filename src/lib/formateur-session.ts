@@ -18,6 +18,8 @@
 // ne puisse pas être présenté à l'autre (défense en profondeur, en plus de la
 // disjonction des espaces d'identifiants).
 
+import { b64urlDecode, b64urlEncode } from "./b64url";
+
 const ENCODER = new TextEncoder();
 const DECODER = new TextDecoder();
 
@@ -50,23 +52,6 @@ interface SessionPayload {
 
 /** Forme d'une empreinte d'adresse admise dans le jeton. */
 const EMPREINTE = /^[A-Za-z0-9_-]{16}$/;
-
-function b64urlEncode(bytes: Uint8Array): string {
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function b64urlDecode(s: string): Uint8Array {
-  const padded = s
-    .replace(/-/g, "+")
-    .replace(/_/g, "/")
-    .padEnd(s.length + ((4 - (s.length % 4)) % 4), "=");
-  const bin = atob(padded);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
 
 function getSecret(): Uint8Array {
   const s = process.env["AUTH_SECRET"];
