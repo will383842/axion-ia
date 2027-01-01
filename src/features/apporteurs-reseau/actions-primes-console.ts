@@ -1213,13 +1213,10 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
       challenge.reglement,
       paliers[0]!.seuil,
     );
-    const { pourGarder } = await niveauxAuClic(
-      challenge,
-      paliers,
-      prime.apporteurId,
-      prime,
-      recompte.nbJournees,
-    );
+    const lireSesNiveaux = () =>
+      niveauxAuClic(challenge, paliers, prime.apporteurId, prime, recompte.nbJournees);
+    const personne = await lireSesNiveaux();
+    const { pourGarder } = personne;
     const couverts = paliersCouverts(pourGarder, vu.preuves, vu.contrat).map((x) => x.palier);
     const plusHaut = couverts.at(-1);
 
@@ -1234,6 +1231,9 @@ export async function ramenerAuNiveau(id: string, motif: string): Promise<Result
       const relue = await tx.challengePrime.findUnique({ where: { id } });
       if (!relue || relue.statut !== "validee" || !relue.commissionId)
         return { fin: refus("deja_decidee") };
+      await verrouDesVentes(tx, relue.apporteurId);
+      if (await primeCompriseDeplacee(personne, lireSesNiveaux))
+        return { fin: refus("somme_changee") };
       // Jamais plus que la somme VALIDÉE : si le compte est remonté au-dessus depuis un premier essai échoué,
       // le reste est un complément, qui passe par la validation et ses contrôles.
       let niveau: { marche: number; montantHtCents: number } | undefined =
@@ -2713,6 +2713,7 @@ export async function deciderJournee(e: {
     const vue = await primeDe(prisma);
 
     const fait = await sousVerrouPrime(vue?.id ?? `${challengeId}:${apporteurId}`, async (tx) => {
+      await verrouDesVentes(tx, apporteurId);
       const prime = await primeDe(tx);
       // Prime apparue entre-temps : le verrou n'est pas le sien, on recommence.
       if (prime && prime.id !== vue?.id) return "technique" as const;

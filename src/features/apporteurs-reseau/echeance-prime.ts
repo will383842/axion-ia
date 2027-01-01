@@ -218,6 +218,10 @@ export async function verifieesAuSeuil(
   return seuils.map((s) => pretes[Math.max(s, 1) - 1] ?? null);
 }
 
+/** Le règlement comprend-il la prime d'un mois ? Sinon, aucune lecture de plus. */
+export const comprendUnePrime = (reglement: string): boolean =>
+  estPrimeCompriseLue(lirePrimeComprise(reglement));
+
 /** Un niveau publié, dans la version du règlement qui fonde la ligne. */
 export interface NiveauPublie {
   rang: number;
@@ -277,13 +281,19 @@ export async function datesPromisesDeLaLigne(o: {
   /** Tous les niveaux publiés de la version (lus seulement si le règlement comprend une prime). */
   niveaux: readonly NiveauPublie[];
   ligne: LignePayee | null;
+  /** Première validation : le rang payé d'emblée, s'il est connu. */
+  rangPremier?: number | null;
   verifiees: ReadonlyArray<string | null>;
   publieLe: string | null;
 }): Promise<string[]> {
   const comprise = seuilsAvecPrimeComprise(o.reglement, o.seuils, o.niveaux, o.ligne);
   const retenus = comprise?.retenus ?? o.seuils;
+  // Validée d'emblée à un niveau visé : la ligne entière attend comme lui.
+  const premier = o.niveaux.find((n) => n.rang === o.rangPremier);
+  const toutVise = !o.ligne && !!premier && !!comprise?.vises.has(premier.seuilJournees);
+  const vise = (seuil: number): boolean => toutVise || !!comprise?.vises.has(seuil);
   let auPlusTot: string | null = null;
-  if (comprise && retenus.some((s) => comprise.vises.has(s))) {
+  if (comprise && retenus.some(vise)) {
     // Chargé à l'appel : ce module est lu par des modules que le constat lit aussi.
     const { finAttenteDeLaPersonne } = await import("./challenge-prime-comprise");
     const fin = await finAttenteDeLaPersonne(o.reglement, o.apporteurId);
@@ -298,7 +308,7 @@ export async function datesPromisesDeLaLigne(o: {
         ?.toISOString()
         .slice(0, 10);
       if (!calculee) return [];
-      return [comprise?.vises.has(seuil) ? plusTard(calculee, auPlusTot) : calculee];
+      return [vise(seuil) ? plusTard(calculee, auPlusTot) : calculee];
     })
     .sort();
 }
@@ -372,6 +382,23 @@ async function lirePrime(id: string) {
   let seuils = [challenge.seuil];
   let niveaux: NiveauPublie[] = [];
   let ligne: LignePayee | null = null;
+  let rangPremier: number | null = null;
+  if (!versement && prime.commissionId && comprendUnePrime(challenge.reglement)) {
+    const premier = await prisma.challengePrimeVersement.findFirst({
+      where: { primeId: prime.id, commissionId: prime.commissionId },
+      select: { palierRang: true, versionReglement: true },
+    });
+    if (premier) {
+      rangPremier = premier.palierRang;
+      niveaux = await prisma.challengePalier.findMany({
+        where: {
+          challengeId: prime.challengeId,
+          versionReglement: premier.versionReglement ?? prime.versionReglement ?? 1,
+        },
+        select: { rang: true, seuilJournees: true, montantHtCents: true },
+      });
+    }
+  }
   if (versement) {
     const rang = versement.palierRang;
     const paliers = await prisma.challengePalier.findMany({
@@ -423,6 +450,7 @@ async function lirePrime(id: string) {
     seuils,
     niveaux,
     ligne,
+    rangPremier,
     verifiees,
     publieLe,
   });

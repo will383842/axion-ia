@@ -514,6 +514,103 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
     ]);
   });
 
+  /** Lance un geste pendant que le verrou des ventes est tenu : il attend, puis réussit. */
+  async function attendLeVerrou(p: Personne, geste: () => Promise<unknown>) {
+    let liberer = () => {};
+    let pris = () => {};
+    const tenu = new Promise<void>((r) => (pris = r));
+    const fin = new Promise<void>((r) => (liberer = r));
+    const verrou = prisma.$transaction(
+      async (tx) => {
+        await constat.verrouDesVentes(tx, p.id);
+        pris();
+        await fin;
+      },
+      { timeout: 60_000 },
+    );
+    await tenu;
+    let fini = false;
+    const clic = geste().finally(() => (fini = true));
+    await new Promise((r) => setTimeout(r, 1_500));
+    expect(fini).toBe(false);
+    liberer();
+    await verrou;
+    expect(await clic).toMatchObject({ ok: true });
+  }
+
+  it("prime du mois créée à la main : ses pièces et ses ventes du mois se réunissent", async () => {
+    const p = await personne();
+    await commande(p, 3, J("03", "10"), J("03", "20"));
+    const avant = await commande(p, 2, J("02", "10"), J("02", "20"));
+    await prisma.challengePrime.create({
+      data: {
+        challengeId: mensuel,
+        apporteurId: p.id,
+        statut: "a_valider",
+        creeePar: h.admin,
+        motif: "[à la main] essai",
+        atteintLe: D(J("03", "10"), "00:00"),
+        nbJournees: 2,
+        preuves: [{ factureId: avant.facture.id, numero: avant.facture.numero, journees: 2 }],
+        palierRang: 1,
+        montantHtCents: 13_000,
+      },
+    });
+    const r = await (
+      await import("@/features/apporteurs-reseau/challenge-prime-comprise")
+    ).lirePrimeCompriseDe({
+      challenge: await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: demarrage } }),
+      apporteurId: p.id,
+      aujourdhui: J("04", "20"),
+      recompter: constat.recompterPrime,
+    });
+    expect(r).toMatchObject({ etat: "lue", primeHtCents: 47_000 });
+  });
+
+  it("première validation à un niveau visé : pas avant le 10 qui suit la fin de l'attente", async () => {
+    const p = await personne();
+    await commande(p, 1, J("03", "25"), J("05", "10"));
+    await commande(p, 12, J("04", "05"), J("04", "12"));
+    await passage(J("05", "11"));
+    const prime = await laPrime(p);
+    expect(prime).toMatchObject({ palierRang: 6, montantHtCents: 170_000 });
+    expect(await actions.validerPrime(prime.id, true)).toEqual({ ok: true });
+    const [e] = await echeance.echeancesPrimes(
+      [{ activite: "prime_challenge", factureId: prime.id }],
+      D(J("05", "11")),
+    );
+    expect(e!.promise?.toISOString().slice(0, 10)).toBe(J("06", "10"));
+    const { commissionId } = await laPrime(p);
+    const { MOTIF_FACTURE_APPORTEUR } =
+      await import("@/features/apporteurs-reseau/contrat-primes-reglement");
+    await prisma.commissionApporteur.update({
+      where: { id: commissionId! },
+      data: { autofactureAttenteMotif: MOTIF_FACTURE_APPORTEUR, statut: "due" },
+    });
+    const [f] = await recue.lirePrimesAttendues({ ids: [commissionId!] });
+    await prisma.commissionApporteur.update({
+      where: { id: commissionId! },
+      data: { autofactureAttenteMotif: null },
+    });
+    expect(f!.datePromise).toBe(J("06", "10"));
+  });
+
+  it("« décider une Journée » attend le verrou des ventes", async () => {
+    const p = await personne();
+    const c = await commande(p, 5, J("03", "10"), J("03", "20"));
+    await passage(J("04", "20"), mensuel);
+    await attendLeVerrou(p, () =>
+      actions.deciderJournee({
+        challengeId: mensuel,
+        apporteurId: p.id,
+        numeroFacture: c.facture.numero,
+        geste: "ecarter",
+        journees: 1,
+        motif: "motif d'essai",
+      }),
+    );
+  });
+
   describe("départ : 5 ventes en mars, 8 après, démarrage 1 230", () => {
     async function depart() {
       const p = await personne();
@@ -595,9 +692,7 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       await primeMars(p, { statut: "validee" });
       await virement(p, 60_000);
       await passage(J("04", "21"));
-      expect(await actions.ramenerAuNiveau(prime.id, "autofacture trop haute")).toEqual({
-        ok: true,
-      });
+      await attendLeVerrou(p, () => actions.ramenerAuNiveau(prime.id, "autofacture trop haute"));
       expect(await apres(p)).toBe(1_100);
     });
     it("viré, puis la prime du mois monte : alerte du trop versé, rien d'autre", async () => {
@@ -821,30 +916,6 @@ describe.skipIf(!jetable)("prime comprise branchée : constat, console, dates", 
       expect(await actions.retirerCorrection(prime.id, "motif d'essai")).toEqual({ ok: true });
       expect(await laPrime(p)).toMatchObject({ palierRang: 4, montantHtCents: 44_000 });
     });
-
-    /** Lance un geste pendant que le verrou des ventes est tenu : il attend, puis réussit. */
-    async function attendLeVerrou(p: Personne, geste: () => Promise<unknown>) {
-      let liberer = () => {};
-      let pris = () => {};
-      const tenu = new Promise<void>((r) => (pris = r));
-      const fin = new Promise<void>((r) => (liberer = r));
-      const verrou = prisma.$transaction(
-        async (tx) => {
-          await constat.verrouDesVentes(tx, p.id);
-          pris();
-          await fin;
-        },
-        { timeout: 60_000 },
-      );
-      await tenu;
-      let fini = false;
-      const clic = geste().finally(() => (fini = true));
-      await new Promise((r) => setTimeout(r, 1_500));
-      expect(fini).toBe(false);
-      liberer();
-      await verrou;
-      expect(await clic).toMatchObject({ ok: true });
-    }
 
     it("garder, confirmer une reprise et reprendre pour fraude attendent aussi", async () => {
       const prete = async () => {

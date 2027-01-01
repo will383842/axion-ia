@@ -1971,8 +1971,10 @@ export async function constaterChallengesAvecEtat(
         prime: { id: string; palierRang?: number | null } | null,
         nbJournees: number,
       ): Promise<NiveauxLus> => {
+        // La réponse dépend de la prime et du compte reçus, pas seulement de la personne.
+        const cle = `${apporteurId}:${prime?.id ?? ""}:${prime?.palierRang ?? ""}:${nbJournees}`;
         const deja =
-          lus.get(apporteurId) ??
+          lus.get(cle) ??
           lireNiveauxDeLaPersonne({
             challenge: {
               id: c.id,
@@ -1989,7 +1991,7 @@ export async function constaterChallengesAvecEtat(
             maintenant,
             recompter: recompterPrime,
           });
-        lus.set(apporteurId, deja);
+        lus.set(cle, deja);
         return deja;
       };
       const { luesDuChallenge, periode, regles, fenetres, fenetreDe, acquises, comptes } =

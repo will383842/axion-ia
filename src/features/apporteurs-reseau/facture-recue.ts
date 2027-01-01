@@ -30,6 +30,7 @@ import { jourSeuilFacture, type PreuvePayee } from "./date-promise-prime";
 import { regleFactureRecue } from "./echeance-contrat";
 import type { RegleEcheance } from "./echeance-contrat-regles";
 import {
+  comprendUnePrime,
   datesPromisesDeLaLigne,
   verifieesAuSeuil,
   type LignePayee,
@@ -173,6 +174,19 @@ export async function lirePrimesAttendues(
       let seuils = [seuil];
       let niveaux: NiveauPublie[] = [];
       let payee: LignePayee | null = null;
+      let rangPremier: number | null = null;
+      if (!complement && versement && prime && c && comprendUnePrime(c.reglement)) {
+        rangPremier = versement.palierRang;
+        const paliers = await lirePaliersDeLaVersion(
+          c.id,
+          versement.versionReglement ?? prime.versionReglement ?? 1,
+        );
+        niveaux = (paliers ?? []).map((p) => ({
+          rang: p.marche,
+          seuilJournees: p.seuil,
+          montantHtCents: p.montantHtCents,
+        }));
+      }
       if (complement && c) {
         const paliers = await lirePaliersDeLaVersion(
           c.id,
@@ -214,6 +228,7 @@ export async function lirePrimesAttendues(
             seuils,
             niveaux,
             ligne: payee,
+            rangPremier,
             verifiees,
             publieLe,
           })
