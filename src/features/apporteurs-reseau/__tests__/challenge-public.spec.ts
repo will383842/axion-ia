@@ -22,6 +22,8 @@ vi.mock("@/lib/prisma", () => ({
       }) => {
         base.appels += 1;
         if (base.panne) throw new Error("base en panne");
+        // « Premiers pas » : toutes les lignes sont rendues, la lecture doit juger elle-même.
+        if ((a.where as { niveau?: unknown }).niveau === "demarrage") return base.lignes;
         const w = a.where;
         return (base.lignes as Ligne[])
           .filter((l) => l.statut === w.statut && l.debutLe <= w.debutLe.lte)
@@ -32,7 +34,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { lireChallengesPublics } from "../challenge-public";
+import { lireChallengesPublics, lirePremiersPasPublic } from "../challenge-public";
 
 const jour = (j: string) => new Date(`${j}T00:00:00.000Z`);
 function ligne(titre: string, debut: string, fin: string, plus: Record<string, unknown> = {}) {
@@ -238,4 +240,67 @@ describe("conditions du bloc public : prix minimum et mots du titre", () => {
       expect(await lire()).toEqual([]);
     },
   );
+});
+
+describe("lirePremiersPasPublic", () => {
+  const premiersPas = (plus: Record<string, unknown> = {}) =>
+    ligne("Premiers pas", "2027-01-01", "2027-12-31", {
+      niveau: "demarrage",
+      dureeIndividuelleJours: 100,
+      departAuPlusTotLe: jour("2027-02-01"),
+      entrantsJusquAu: jour("2027-06-30"),
+      ...plus,
+    });
+  const lire = (instant = "2027-03-10T12:00:00Z") => lirePremiersPasPublic(new Date(instant));
+  beforeEach(() => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    base.lignes = [premiersPas()];
+  });
+
+  it("ouvert : le titre et la durée, et JAMAIS un montant", async () => {
+    const p = await lire();
+    expect(p).toEqual({ titre: "Premiers pas", dureeJours: 100 });
+    expect(Object.keys(p!).sort()).toEqual(["dureeJours", "titre"]);
+    expect(JSON.stringify(p)).not.toMatch(/12300|123|€|Cents/);
+  });
+
+  it("du premier départ au dernier jour d'entrée, jours de Paris, bornes comprises", async () => {
+    expect(await lire("2027-01-31T22:59:00Z")).toBeNull();
+    expect(await lire("2027-01-31T23:00:00Z")).not.toBeNull();
+    expect(await lire("2027-06-30T21:59:00Z")).not.toBeNull();
+    expect(await lire("2027-06-30T22:00:00Z")).toBeNull();
+  });
+
+  it.each([
+    ["suspendu", { suspenduLe: jour("2027-03-01") }],
+    ["brouillon", { statut: "brouillon" }],
+    ["archivé", { statut: "archive" }],
+    ["d'un autre niveau", { niveau: "mensuel" }],
+    ["fini", { finLe: jour("2027-03-09") }],
+    ["sans durée", { dureeIndividuelleJours: null }],
+    ["sans date de départ", { departAuPlusTotLe: null }],
+    ["sans dernier jour d'entrée", { entrantsJusquAu: null }],
+    ["sans règlement", { reglement: " " }],
+    ["au titre refusé", { titre: "Prime garantie" }],
+    ["au titre pressant", { titre: "Dernière chance" }],
+    ["au règlement pressant", { reglement: "Dépêchez-vous." }],
+  ])("%s : rien", async (_n, plus) => {
+    base.lignes = [premiersPas(plus)];
+    expect(await lire()).toBeNull();
+  });
+
+  it.each(["APPORTEUR_CHALLENGES_PAGE_PUBLIQUE_ENABLED", "APPORTEUR_CHALLENGES_PALIERS_ENABLED"])(
+    "réglage %s éteint : rien, sans requête",
+    async (reglage) => {
+      vi.stubEnv(reglage, "");
+      expect(await lire()).toBeNull();
+      expect(base.appels).toBe(0);
+    },
+  );
+
+  it("base en panne : rien, aucune erreur", async () => {
+    base.panne = true;
+    await expect(lire()).resolves.toBeNull();
+  });
 });

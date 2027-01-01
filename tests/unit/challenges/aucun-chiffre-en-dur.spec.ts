@@ -34,6 +34,16 @@ const EXCEPTIONS: ReadonlyArray<{ fichier: string; texte: RegExp; motif: string 
     texte: /30 jours après la remise du rapport/,
     motif: "message du lot 5-A2 ; même délai que la constante du contrôle avant validation",
   },
+  {
+    fichier: "_v10/annuaire/textes.ts",
+    texte: /Pendant 30 jours, Axion-IA\.com ne démarche pas/,
+    motif: "délai de l'article 3.5 du contrat, hors challenge, écrit avant ce lot",
+  },
+  {
+    fichier: "_v10/textes-v10/commissions.ts",
+    texte: /dans les 30 jours qui suivent la remise de son rapport/,
+    motif: "même délai que la constante du contrôle avant validation, écrit avant ce lot",
+  },
 ];
 
 function fichiers(dossier: string, garde: (nom: string) => boolean): string[] {
@@ -72,6 +82,7 @@ const CIBLES = [
   ...fichiers("src/features/apporteurs-reseau", (nom) =>
     /^(challenge-|actions-challenges-)/.test(nom),
   ),
+  ...fichiers("src/app/apporteur/dossier/[id]/[jeton]/_v10", () => true),
 ];
 
 describe("aucun chiffre en dur", () => {
