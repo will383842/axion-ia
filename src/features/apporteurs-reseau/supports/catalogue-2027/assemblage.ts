@@ -4,9 +4,6 @@ import "server-only";
  * Pose le nom, le téléphone et le QR sur la page 48 du fond. Les pages 1 à 47 ne sont ni redessinées ni
  * recompressées : leurs flux sont recopiés tels quels. Chargé par la route PDF seulement (pdf-lib).
  */
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
@@ -18,7 +15,7 @@ import {
   type ModeleCatalogue,
   type SortieCatalogue,
 } from "./modele";
-import { MANROPE_EXTRABOLD_COMPLETE_BASE64 } from "./police-complete";
+import { choisirPoliceNom } from "../police-nom/choisir";
 
 const MM = 72 / 25.4;
 /** Hauteur des capitales de Manrope (part du corps) : la ligne est centrée sur elles dans sa zone. */
@@ -28,37 +25,6 @@ const couleur = (hex: string): RGB => {
   const n = Number.parseInt(hex.slice(1), 16);
   return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
-
-/** Les signes d'un texte que la police ne sait pas dessiner. */
-function manquants(police: Buffer, texte: string): string[] {
-  const connus = new Set(fontkit.create(police).characterSet);
-  return Array.from(texte).filter((signe) => !connus.has(signe.codePointAt(0)!));
-}
-
-/**
- * La police et le nom à écrire, sans jamais de carré : la police du dépôt si elle a tous les signes, sinon
- * la complète. Un symbole inconnu (émoji) est ôté ; une LETTRE inconnue (autre écriture) : pas de nom, plutôt
- * qu'un nom faux.
- */
-async function choisirPolice(
-  nom: string,
-  telephone: string,
-): Promise<{ police: Buffer; nom: string }> {
-  const duDepot = await readFile(join(process.cwd(), "public", "fonts", "Manrope-ExtraBold.ttf"));
-  if (manquants(duDepot, nom + telephone).length === 0) return { police: duDepot, nom };
-  const complete = Buffer.from(MANROPE_EXTRABOLD_COMPLETE_BASE64, "base64");
-  const absents = new Set(manquants(complete, nom));
-  if ([...absents].some((signe) => /\p{L}/u.test(signe))) {
-    console.warn("[catalogue-pdf] nom non écrit : la police ne couvre pas son écriture");
-    return { police: complete, nom: "" };
-  }
-  const ecrivable = Array.from(nom)
-    .filter((signe) => !absents.has(signe))
-    .join("")
-    .replace(/\s+/g, " ")
-    .trim();
-  return { police: complete, nom: ecrivable };
-}
 
 /** Le coin haut gauche de la page (points) : la boîte ne commence pas toujours en (0, 0). */
 function origine(page: PDFPage): { x: number; haut: number } {
@@ -126,7 +92,7 @@ export async function assemblerCatalogue(
   doc.registerFontkit(fontkit);
   // NFC : un accent saisi à part (« e » puis U+0301) redevient une seule lettre.
   const telephone = (modele.telephone ?? "").normalize("NFC");
-  const choix = await choisirPolice(modele.nom.normalize("NFC"), telephone);
+  const choix = await choisirPoliceNom(modele.nom, 800, telephone);
   // Police entière (pas de découpage à l'intégration) : le découpage de fontkit peut perdre des signes.
   const police = await doc.embedFont(choix.police);
   const page = doc.getPage(PAGES_CATALOGUE - 1);
