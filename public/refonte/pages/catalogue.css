@@ -262,3 +262,18 @@
     grid-row: span 2;
   }
 }
+/* Intertitres et rythme des paragraphes (la base du site les remet à zéro). */
+.p27[data-page="catalogue"] h3:not(.p27-h),
+.p27[data-page="catalogue"] h4 {
+  margin: var(--s-2) 0 var(--s-1);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27[data-page="catalogue"] .p27-sec p {
+  margin-block: 0 var(--s-2);
+}
+.p27[data-page="catalogue"] .cat-hero p {
+  margin-block: 0 var(--s-1);
+}
