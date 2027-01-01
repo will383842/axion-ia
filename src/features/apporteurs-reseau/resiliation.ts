@@ -320,7 +320,8 @@ export function planNotificationResiliation(e: {
   return { ok: true, effetLe: e.maintenant, immediat: true };
 }
 
-const jourLong = (d: Date) =>
+/** « 1er février 2027 » : lu par la fiche et par les e-mails de résiliation. */
+export const jourLong = (d: Date) =>
   d
     .toLocaleDateString("fr-FR", {
       timeZone: "Europe/Paris",
