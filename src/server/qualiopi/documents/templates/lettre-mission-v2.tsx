@@ -16,9 +16,10 @@
  * dans le contrat-cadre de sous-traitance, qui l'emporte en cas de
  * contradiction. Une lettre couvre 1 à N jours, consécutifs ou non.
  *
- * Réservée aux formateurs INDÉPENDANTS et aux ORGANISMES sous-traitants. La v1
- * (`lettre-mission.tsx`) reste la version émise par défaut et celle de toute
- * pièce déjà émise ; cette v2 est une version ARRÊTÉE (`versions-arretees.ts`).
+ * Réservée aux formateurs INDÉPENDANTS et aux ORGANISMES sous-traitants. La lettre
+ * émise par défaut est la lettre longue v4 (`lettre-mission.tsx`), dont la v1 est
+ * archivée (`archives/lettre-mission.v1.tsx`) ; cette lettre d'une page est une
+ * version ARRÊTÉE (`versions-arretees.ts`).
  *
  * Données entièrement CALCULÉES avant le rendu (`lettre-mission-v2-calcul.ts`) :
  * le gabarit n'additionne rien, il imprime. Montants en centimes entiers.

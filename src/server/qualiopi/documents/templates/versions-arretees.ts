@@ -1,7 +1,8 @@
 /**
- * Versions de gabarit ARRÊTÉES par la direction, en avance sur la version
- * émise par défaut (chantier formateurs indépendants) : contrat-cadre v3
- * (lot L7a) et lettre de mission v2 (lot S5).
+ * Versions de gabarit ARRÊTÉES par la direction, à part de la version émise par
+ * défaut (chantier formateurs indépendants) : contrat-cadre v3 et v4 (lot L7a),
+ * au-dessus d'elle ; lettre de mission d'une page v2 et v3 (lot S5), numérotées
+ * sous la lettre longue émise par défaut (v4).
  *
  * ## Pourquoi un registre à part
  *
@@ -43,6 +44,10 @@ export interface VersionArretee {
   readonly resumePourLeFormateur?: string;
 }
 
+/**
+ * Numérotation, lettre de mission : 1 = archive, 2 et 3 = lettre d'une page (versions arrêtées),
+ * 4 = lettre longue au nouveau dessin ; la prochaine lettre d'une page portera le numéro 5.
+ */
 export const VERSIONS_ARRETEES: Readonly<
   Partial<Record<TypeGabaritSignable, Readonly<Record<number, VersionArretee>>>>
 > = {
