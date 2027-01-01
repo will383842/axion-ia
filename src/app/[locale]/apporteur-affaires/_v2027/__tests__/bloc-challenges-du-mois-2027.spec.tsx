@@ -15,7 +15,11 @@ import { atteints, estClient } from "../../../../../../tests/unit/refonte/outils
 import type { ChallengePublic } from "@/features/apporteurs-reseau/challenge-public";
 
 const lire = vi.hoisted(() => vi.fn());
-vi.mock("@/features/apporteurs-reseau/challenge-public", () => ({ lireChallengesPublics: lire }));
+const pas = vi.hoisted(() => vi.fn());
+vi.mock("@/features/apporteurs-reseau/challenge-public", () => ({
+  lireChallengesPublics: lire,
+  lirePremiersPasPublic: pas,
+}));
 vi.mock("next-intl/server", () => ({ setRequestLocale: () => undefined }));
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
@@ -54,7 +58,38 @@ const rendre = async () => renderToStaticMarkup(await BlocChallengesDuMois());
 const docDe = (html: string) => new DOMParser().parseFromString(html, "text/html");
 const texte = (n: Element) => (n.textContent ?? "").replace(/[\u00a0\u202f]/g, " ");
 
-beforeEach(() => lire.mockReset());
+beforeEach(() => {
+  lire.mockReset();
+  pas.mockReset();
+  pas.mockResolvedValue(null);
+});
+
+const PREMIERS_PAS = { titre: "Premiers pas", dureeJours: 100 };
+const PHRASE =
+  "Pendant vos 100 premiers jours : Premiers pas, pour vos premières Journées IA payées. Ensuite : des challenges différents dans l’année, chacun avec son règlement.";
+
+describe("« Premiers pas » dans le bloc", () => {
+  it("ouvert, aucun challenge du mois : le bloc, la phrase, aucun « € »", async () => {
+    lire.mockResolvedValue([]);
+    pas.mockResolvedValue(PREMIERS_PAS);
+    const doc = docDe(await rendre());
+    expect(doc.querySelector("h2")?.textContent).toBe("Des primes en plus");
+    expect(texte(doc.body)).toContain(PHRASE);
+    expect(texte(doc.body)).not.toContain("€");
+    expect(doc.querySelectorAll("article")).toHaveLength(1);
+  });
+
+  it("les deux ouverts : les deux, montants du mois avec leurs conditions", async () => {
+    lire.mockResolvedValue([MARS]);
+    pas.mockResolvedValue(PREMIERS_PAS);
+    const cartes = [...docDe(await rendre()).querySelectorAll("article")].map(texte);
+    expect(cartes).toHaveLength(2);
+    expect(cartes[0]).toContain(PHRASE);
+    expect(cartes[0]).not.toContain("€");
+    expect(cartes[1]).toContain("300 € HT");
+    for (const c of MARS.conditions) expect(cartes[1]).toContain(c);
+  });
+});
 
 describe("bloc « Challenges du mois »", () => {
   it("liste vide : rien du tout, pas même un titre", async () => {
@@ -66,7 +101,7 @@ describe("bloc « Challenges du mois »", () => {
   it("chaque carte porte son titre, ses dates, ses paliers et toutes ses conditions, sans mélange", async () => {
     lire.mockResolvedValue([MARS, HIVER]);
     const doc = docDe(await rendre());
-    expect(doc.querySelector("h2")?.textContent).toBe("Challenges du mois");
+    expect(doc.querySelector("h2")?.textContent).toBe("Des primes en plus");
     const cartes = [...doc.querySelectorAll("article")];
     expect(cartes).toHaveLength(2);
     const [mars, hiver] = cartes.map(texte) as [string, string];

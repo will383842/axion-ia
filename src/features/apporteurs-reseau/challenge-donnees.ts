@@ -27,6 +27,7 @@ import {
   regleProprePourChacun,
   type NiveauMontre,
 } from "./challenge-niveaux";
+import { lirePremiersPasOuverts, type PremiersPasPublic } from "./challenge-public";
 import { lirePaliers, niveauDe, niveauPubliable, type Palier } from "./challenge-paliers";
 import { colonnesPropres, refusDePublier } from "./challenge-regles-propres";
 import type { ReglesPropres } from "./challenge-reglement-genere";
@@ -263,25 +264,37 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
   return c ? versEncart(c) : null;
 }
 
-/** Ce que l'e-mail du contrat dit du challenge du mois : titre, période et règlement PUBLIÉS. */
-export interface VueChallengeDuMois {
-  titre: string;
-  periode: string;
-  reglement: string;
-}
+/**
+ * Ce que l'e-mail du contrat dit des challenges : le challenge du mois (titre, période et règlement
+ * PUBLIÉS) s'il y en a un, et « Premiers pas » s'il est ouvert. `premiersPas` est un champ facultatif
+ * de la charge de l'e-mail : un worker plus ancien l'ignore.
+ */
+export type VueChallengeDuMois = { premiersPas: PremiersPasPublic | null } & (
+  | { titre: string; periode: string; reglement: string }
+  | { titre?: never; periode?: never; reglement?: never }
+);
 
 /**
  * Le challenge du mois à montrer dans l'e-mail du contrat : le challenge PUBLIÉ dont la période
  * couvre `aujourdhui` (jour de Paris par défaut), s'il passe le filtre des formules de pression.
  * Un titre ou un règlement refusé par le filtre : AUCUN bloc (un e-mail ne porte jamais de
- * pression ni de rareté — contrat anti-requalification). Aucun challenge publié, table illisible
- * ou absente : `null`, jamais d'erreur : l'e-mail part sans le bloc.
+ * pression ni de rareté — contrat anti-requalification). S'y ajoute « Premiers pas » ouvert
+ * (`lirePremiersPasOuverts`). Ni l'un ni l'autre, table illisible ou absente : `null`, jamais
+ * d'erreur : l'e-mail part sans les blocs.
  */
 export async function lireChallengeDuMois(
   aujourdhui: string = jourDeParis(new Date()),
 ): Promise<VueChallengeDuMois | null> {
   // Interrupteur de l'espace éteint : l'e-mail ne montre pas un challenge que l'espace cache.
   if (!challengesEspaceActifs()) return null;
+  const premiersPas = await lirePremiersPasOuverts(aujourdhui);
+  const duMois = await lireLeMois(aujourdhui);
+  if (duMois) return { ...duMois, premiersPas };
+  return premiersPas ? { premiersPas } : null;
+}
+
+/** Le seul challenge du mois de `lireChallengeDuMois`, ou `null`. */
+async function lireLeMois(aujourdhui: string) {
   try {
     const c = await prisma.challengeApporteur.findFirst({
       where: {

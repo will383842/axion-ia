@@ -736,6 +736,7 @@ describe("archivage et lectures", () => {
       titre: "T",
       periode: "entre le 1er et le 31 décembre 2026",
       reglement: "R",
+      premiersPas: null,
     });
     const w = h.findFirst.mock.calls[0]![0].where;
     expect(w.statut).toBe("publie");

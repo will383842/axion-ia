@@ -39,7 +39,7 @@ export const AVANTAGES: Readonly<Record<string, Avantage>> = {
         : "Deux commissions prévues au contrat, détaillées avant de signer.",
   },
   challenges: {
-    titre: "Des challenges chaque mois",
+    titre: "Des challenges dans l'année",
     texte: fixe(
       "Chaque challenge a son règlement et porte sur des commandes payées en entier. Participer est libre : aucun objectif n'est imposé.",
     ),
