@@ -1,5 +1,5 @@
 /**
- * Catalogue 2027 en ligne (/fr/catalogue), PR 1 : page éteinte. Rendu serveur du corps, textes, liens, données
+ * Catalogue 2027 en ligne (/fr/catalogue), ordre du catalogue v3. Rendu serveur du corps, textes, liens, données
  * structurées, images, feuille, et redirection publique inchangée tant que la clé vaut « ancienne ».
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -7,8 +7,7 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
-import { CONDITION_GARANTIE } from "@/content/journee-ia-commun";
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { REFONTE } from "@/lib/refonte/pages";
 import { HUB } from "../../../formations/_v2027/contenu-2027";
 import { resoudre } from "../../../_v2027/contenu-2027";
@@ -99,6 +98,8 @@ describe("textes et montants", () => {
   it("la règle de remboursement est écrite une seule fois, avec sa condition et l'article 47", () => {
     expect(visible.match(/gains identifiés par an/g)).toHaveLength(1);
     expect(visible).toContain(CONDITION_GARANTIE);
+    // Le code fait foi : la phrase officielle, mot pour mot.
+    expect(visible).toContain(GARANTIE_PHRASE);
     expect(hrefs).toContain("/fr/conditions-generales#article-47");
     const i = visible.indexOf("gains identifiés par an");
     expect(visible.slice(i - 200, i)).toContain(resoudre("{{SEUIL}}"));
@@ -138,21 +139,38 @@ describe("textes et montants", () => {
     expect(visible).not.toMatch(/Axion-IA(?!\.com)/);
   });
 
-  it("les mentions d'exemples et les deux rappels sont présents", () => {
+  it("la mention des situations types et les deux rappels sont présents", () => {
     const t = visible.replace(/\s/g, " ");
-    expect(t).toContain("Exemples types, non tirés de clients réels.");
+    expect(t).toContain("Situations types, pas des paroles de clients.");
     expect(t).toContain("Des dettes que vous ne pouvez plus payer");
     expect(t).toContain("comité social et économique");
   });
 });
 
 describe("liens", () => {
-  it("les liens de formations sont ceux des fiches du code, les sept offres sont là", () => {
-    const fiches = hrefs.filter((h) => /^\/fr\/formations\/[a-z0-9-]+$/.test(h));
-    expect(new Set(fiches)).toEqual(
-      new Set(FORMATIONS_V2.map((f) => `/fr/formations/${f.slugFr}`)),
-    );
-    expect(contenu.NB_FORMATIONS).toBe(FORMATIONS_V2.length);
+  it("le sommaire suit l'ordre du catalogue v3 : les offres, La Journée IA en premier, puis les situations", () => {
+    const ancres = [...contenu.ENTREES_OFFRES, ...contenu.ENTREES_SITUATIONS].map((e) => e.ancre);
+    expect(ancres).toEqual([
+      "journee-ia",
+      "formations",
+      "automatisations",
+      "audit",
+      "mise-en-place",
+      "dirigeant",
+      "argent",
+      "travail",
+      "travailler-plus",
+    ]);
+    const blocs = ["sommaire", "pour-qui", ...ancres, "comment", "questions", "appel-final"];
+    const positions = blocs.map((a) => sansScripts.search(new RegExp(`<section[^>]*\\sid="${a}"`)));
+    expect(positions.every((p) => p >= 0)).toBe(true);
+    expect([...positions].sort((x, y) => x - y)).toEqual(positions);
+  });
+
+  it("chaque ancre interne a sa cible, chaque offre mène à sa page du site", () => {
+    for (const h of hrefs.filter((x) => x.startsWith("#"))) {
+      expect(sansScripts, h).toContain(`id="${h.slice(1)}"`);
+    }
     for (const h of [
       "/fr/journee-ia",
       "/fr/audit",
@@ -160,7 +178,7 @@ describe("liens", () => {
       "/fr/implementation/par-fonction",
       "/fr/formations",
       "/fr/un-a-un",
-      "/fr/sites-web-augmentes",
+      "/fr/appel",
     ]) {
       expect(hrefs, h).toContain(h);
     }
@@ -174,7 +192,7 @@ describe("liens", () => {
 });
 
 describe("données structurées", () => {
-  it("les sept questions visibles sont celles du FAQPage, réponses identiques", () => {
+  it("les six questions visibles sont celles du FAQPage, réponses identiques", () => {
     const faq = deType("FAQPage");
     expect(faq).toHaveLength(1);
     const questions = faq[0]!["mainEntity"] as Array<{
@@ -182,7 +200,7 @@ describe("données structurées", () => {
       acceptedAnswer: { text: string };
     }>;
     expect(questions.map((q) => q.name)).toEqual(contenu.QUESTIONS.liste.map((x) => x.q));
-    expect(questions).toHaveLength(7);
+    expect(questions).toHaveLength(6);
     for (const q of questions) {
       expect(visible).toContain(q.name);
       expect(visible).toContain(q.acceptedAnswer.text);
@@ -192,7 +210,7 @@ describe("données structurées", () => {
   it("types attendus, @id distincts, aucun Offer ni price", () => {
     expect(deType("CollectionPage")).toHaveLength(1);
     expect(deType("BreadcrumbList")).toHaveLength(1);
-    expect(deType("ItemList").map((n) => n["numberOfItems"])).toEqual([7, FORMATIONS_V2.length]);
+    expect(deType("ItemList").map((n) => n["numberOfItems"])).toEqual([6]);
     const ids = noeuds.map((n) => n["@id"]).filter(Boolean);
     expect(new Set(ids).size).toBe(ids.length);
     const brut = blocsJson.join(" ");
@@ -212,6 +230,7 @@ describe("images, feuille et JavaScript", () => {
       const src = /\ssrc="([^"?]+)/.exec(img)?.[1] ?? "";
       expect(existsSync(resolve(RACINE, `public${src}`)), src).toBe(true);
     }
+    expect(html).not.toMatch(/\.pdf|Télécharger/i);
     const prioritaires = images.filter((i) => !i.includes('loading="lazy"'));
     // Le bandeau de fin porte son image dans `<picture>` : elle est différée, comme les autres.
     expect(prioritaires).toHaveLength(1);
