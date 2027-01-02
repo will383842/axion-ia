@@ -33,7 +33,7 @@ import { TEXTES_CONTRAT } from "./textes-contrat";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Votre dossier de formateur — Axion-IA",
+  title: "Votre dossier de formateur — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -70,32 +70,31 @@ export default async function DossierFormateurPage({ params }: PageProps) {
   const contrat =
     etatContrat.mode === "a_signer" ? { ...etatContrat, textes: TEXTES_CONTRAT } : etatContrat;
 
+  // Le cadre est posé par le parcours : lui seul sait quelle étape est affichée.
   return (
-    <Coquille titre={titre}>
-      <DossierFormateur
-        dossier={{
-          id: dossier.id,
-          jeton,
-          prenom: dossier.prenom,
-          nom: dossier.nom,
-          email: dossier.email,
-          telephone: dossier.telephone,
-          codePostalPro: dossier.codePostalPro ?? dossier.suggestions.codePostal,
-          siret: dossier.siret ?? dossier.suggestions.siret,
-          siretEnregistre: dossier.siret !== null,
-          adressePro: dossier.adressePro ?? null,
-          nda: dossier.nda ?? dossier.suggestions.nda,
-          regimeTva: dossier.regimeTva,
-          ibanSaisi: dossier.ibanSaisi,
-          ibanFige: dossier.ibanFige,
-          ibanParDemande: dossier.ibanParDemande === true,
-          codeUrssafSaisi: dossier.codeUrssafSaisi,
-          pieces: dossier.pieces,
-          piecesDemandees: piecesDemandees(dossier.nda),
-        }}
-        etapeInitiale={etapeInitiale(etat)}
-        contrat={contrat}
-      />
-    </Coquille>
+    <DossierFormateur
+      dossier={{
+        id: dossier.id,
+        jeton,
+        prenom: dossier.prenom,
+        nom: dossier.nom,
+        email: dossier.email,
+        telephone: dossier.telephone,
+        codePostalPro: dossier.codePostalPro ?? dossier.suggestions.codePostal,
+        siret: dossier.siret ?? dossier.suggestions.siret,
+        siretEnregistre: dossier.siret !== null,
+        adressePro: dossier.adressePro ?? null,
+        nda: dossier.nda ?? dossier.suggestions.nda,
+        regimeTva: dossier.regimeTva,
+        ibanSaisi: dossier.ibanSaisi,
+        ibanFige: dossier.ibanFige,
+        ibanParDemande: dossier.ibanParDemande === true,
+        codeUrssafSaisi: dossier.codeUrssafSaisi,
+        pieces: dossier.pieces,
+        piecesDemandees: piecesDemandees(dossier.nda),
+      }}
+      etapeInitiale={etapeInitiale(etat)}
+      contrat={contrat}
+    />
   );
 }

@@ -26,6 +26,7 @@ import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/inte
 import { flyersPrixActifs } from "@/features/apporteurs-reseau/supports/interrupteur-flyers-prix";
 import { kitImprimerActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-imprimer";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
+import { tiroirsSupportsActifs } from "@/features/apporteurs-reseau/supports/interrupteur-tiroirs";
 import { lireKitPourVue } from "@/features/apporteurs-reseau/supports/kit-pour-vue";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
@@ -70,6 +71,19 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 /** Le code du QR, créé ici aussi quand la carte de visite est éteinte. */
 async function codeFlyers(id: string, code: string | null): Promise<string | null> {
   return code ?? (await assurerCodeCarte(id).catch(() => null));
+}
+
+/** Ce que l'adresse dit aux quatre tiroirs : `?tiroir=`, `?support=`, `?public=`, `?voir=`. */
+async function tiroirsDe(searchParams: PageProps["searchParams"]) {
+  const p = await searchParams;
+  const un = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  return {
+    tiroir: un(p.tiroir),
+    support: un(p.support),
+    public: un(p.public),
+    voir: un(p.voir),
+    accord: un(p.accord),
+  };
 }
 
 /** Les guides « Pour moi » : le nom des textes types, et le guide ouvert par `?guide=`. */
@@ -160,6 +174,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
           ...(guidesActifs() ? { guides: await guidesDe(dossier, searchParams) } : {}),
+          ...(tiroirsSupportsActifs() ? { tiroirs: await tiroirsDe(searchParams) } : {}),
           // Flyers 2027 : le QR est le lien de la carte ; sans code (table absente), pas de flyers.
           flyers: await codeFlyers(dossier.id, code).then((c) =>
             c ? lireFlyersPourVue(dossier, c) : null,

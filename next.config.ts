@@ -442,6 +442,14 @@ const nextConfig: NextConfig = {
         has: [{ type: "query", key: "v", value: "[0-9a-f]{12}" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Affiches et flyers : une seule adresse par fichier, remplacé sur place quand l'affiche est corrigée. Un jour de
+      // cache, puis revalidation ; jamais `immutable`.
+      {
+        source: "/images/affiches/:fichier([^/]+\\.(?:jpg|webp))",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait
       // prend un nouveau nom. Sans cette règle, Cloudflare revalide chaque lecture.

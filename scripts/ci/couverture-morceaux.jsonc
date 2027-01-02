@@ -3384,7 +3384,7 @@
         "src/app/[locale]/avis/__tests__/pages-eteintes-hors-google.spec.ts": 2.33,
         "src/app/[locale]/carrieres/_v2027/__tests__/carrieres-2027.spec.tsx": 1.3,
         "src/app/[locale]/cas-concrets/_v2027/__tests__/date-source.spec.ts": 1.55,
-        "src/app/[locale]/catalogue/__tests__/le-catalogue-attend-la-certification.spec.tsx": 1.2,
+        "src/app/[locale]/catalogue/__tests__/le-catalogue-est-en-ligne.spec.tsx": 1.2,
         "src/app/[locale]/charte-editoriale/_v2027/__tests__/charte-editoriale-2027.spec.tsx": 1.12,
         "src/app/[locale]/connaissances/page/[num]/_v2027/__tests__/corps.spec.tsx": 1.19,
         "src/app/[locale]/corrections/_v2027/__tests__/corrections-2027.spec.tsx": 1.38,

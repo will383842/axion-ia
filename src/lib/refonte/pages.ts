@@ -116,6 +116,8 @@ export const REFONTE = {
     "sous-processeurs": "nouvelle",
     // « Retrouvez Axion-IA.com » (/fr/retrouvez) : la page répond 404 et sort du plan sans cette clé à « nouvelle ».
     retrouvez: "nouvelle",
+    // Affiches et flyers (/fr/affiches-ia) ; contenu : `src/content/affiches.ts`.
+    affiches: "nouvelle",
     // Landings d'annonce (/fr/indeed et /fr/leboncoin, allumées ensemble), du Tour (éteinte) et page d'un QR inactif
     // ou inconnu (lot 12, statut 404 gardé) ; portes des espaces formateur (lot 10) et apporteur (lot 11) :
     "landing-annonce": "nouvelle",
@@ -180,6 +182,8 @@ export const REFONTE = {
     livres: "nouvelle",
     "livre-fiche": "nouvelle",
     departement: "nouvelle",
+    // Catalogue 2027 en ligne (/fr/catalogue). Retour arrière : « ancienne » renvoie vers /fr/formations.
+    catalogue: "nouvelle",
   },
 } as const;
 

@@ -20,6 +20,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { hacherToken } from "@/server/qualiopi/tokens/hacher-token";
+import { clePortail, PREFIXE_SESSION, SANS_SESSIONS } from "./session-portail";
 import { decryptPii } from "@/lib/pii-crypto";
 import { signedDocumentPdfUrl, TTL_LECTURE_NOMINATIVE_S } from "@/lib/r2-storage";
 import { enqueueEmail } from "@/server/queue/queues";
@@ -392,7 +393,7 @@ export async function verifierToken(token: string): Promise<{ traineeId: string 
   // La recherche se fait par le HASH : la base ne contient plus le secret, et
   // un porteur de dump n'y trouve rien de rejouable.
   const acces = await prisma.portailAcces.findUnique({
-    where: { tokenHash: hacherToken(token) },
+    where: { tokenHash: clePortail(token) },
     select: { id: true, traineeId: true, expiresAt: true, revoked: true, lastUsedAt: true },
   });
 
@@ -458,9 +459,11 @@ export async function verifierToken(token: string): Promise<{ traineeId: string 
  * Stub-aware : lève si DATABASE_URL contient "stub.invalid".
  *
  * @param id Accès visé — sert à retrouver le stagiaire concerné.
- * @returns Le nombre d'accès effectivement révoqués.
+ * Le passage est fait deux fois : le second reprend ce qui a été créé pendant le premier.
+ *
+ * @returns Les liens et les sessions effectivement révoqués, comptés séparément.
  */
-export async function revoquerAcces(id: string): Promise<number> {
+export async function revoquerAcces(id: string): Promise<{ liens: number; sessions: number }> {
   if (process.env["DATABASE_URL"]?.includes("stub.invalid")) {
     throw new Error("revoquerAcces: stub DB — non disponible au build");
   }
@@ -471,13 +474,28 @@ export async function revoquerAcces(id: string): Promise<number> {
   });
   // Accès déjà supprimé, ou id inconnu : rien à couper, et surtout pas de quoi
   // lever — le geste est idempotent côté écran.
-  if (acces === null) return 0;
+  if (acces === null) return { liens: 0, sessions: 0 };
 
-  const { count } = await prisma.portailAcces.updateMany({
-    where: { traineeId: acces.traineeId, revoked: false },
-    data: { revoked: true },
-  });
-  return count;
+  const vivants = { traineeId: acces.traineeId, revoked: false };
+  // Les liens d'abord : ils sont ce qui ouvre de nouvelles sessions.
+  const passage = async () => {
+    const liens = await prisma.portailAcces.updateMany({
+      where: { ...vivants, ...SANS_SESSIONS },
+      data: { revoked: true },
+    });
+    const sessions = await prisma.portailAcces.updateMany({
+      where: { ...vivants, tokenHash: { startsWith: PREFIXE_SESSION } },
+      data: { revoked: true },
+    });
+    return { liens: liens.count, sessions: sessions.count };
+  };
+
+  const premier = await passage();
+  const second = await passage();
+  return {
+    liens: premier.liens + second.liens,
+    sessions: premier.sessions + second.sessions,
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -3,6 +3,7 @@
 // d'accès est dans `qualiopi/parcours/06-stagiaire-mobile.spec.ts` : ici, les liens REFUSÉS et les actions.
 import { expect, test } from "@playwright/test";
 
+import { PORTAIL_COOKIE_NAME } from "../../../src/server/portail/routes";
 import { attendreInteractif, exigerBaseLocale, ipDeDocumentation } from "../fixtures/equipe-jeton";
 import {
   connecterStagiaire,
@@ -77,6 +78,44 @@ test.describe("portail stagiaire par lien personnel", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ce lien ne fonctionne plus");
     await page.getByRole("link", { name: "Recevoir un nouveau lien" }).click();
     await expect(page).toHaveURL(/\/fr\/portail\/demander-acces$/);
+  });
+
+  test("« Quitter » ferme la session : la copie du cookie est refusée, le lien ouvre toujours", async ({
+    page,
+    context,
+  }) => {
+    const lien = await semis.acces(personne.traineeId);
+    const cookie = async () =>
+      (await context.cookies()).find((c) => c.name === PORTAIL_COOKIE_NAME);
+    // La redirection vise l'adresse canonique du site (`SITE_URL`), qui est la production en CI : la suivre
+    // ferait quitter le serveur mesuré. On la lit sans la suivre ; `page.request` partage les cookies de la page.
+    const ouvrirLeLien = async () => {
+      const r = await page.request.get(`/fr/portail/acces/${lien}`, { maxRedirects: 0 });
+      expect(r.status()).toBe(302);
+      expect(new URL(r.headers()["location"] ?? "").pathname).toBe(ESPACE);
+      await page.goto(ESPACE, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        `Bonjour ${personne.prenom}`,
+      );
+    };
+
+    await ouvrirLeLien();
+    const copie = await cookie();
+    expect(copie?.value, "le cookie porte une session, pas le lien").toMatch(/^s\./);
+
+    const quitter = page.getByRole("button", { name: "Se déconnecter" }).first();
+    await attendreInteractif(quitter);
+    await quitter.click();
+    await expect.poll(cookie).toBeUndefined();
+    // Le bouton mène ensuite à l'accueil : attendre la fin de ce trajet avant d'en lancer un autre.
+    await expect(page).toHaveURL(/\/fr\/?$/);
+
+    await context.addCookies([copie!]);
+    await page.goto(ESPACE, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("body")).toContainText(/expiré/);
+    await expect(page.locator("body")).not.toContainText(personne.nom);
+
+    await ouvrirLeLien();
   });
 
   test("les cinq pages de l'espace s'ouvrent avec un accès valable, et se ferment avec un accès périmé", async ({

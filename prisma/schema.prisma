@@ -19913,6 +19913,8 @@ model ChallengeApporteur {
   annonceTermineeAt DateTime? @map("annonce_terminee_at") @db.Timestamptz(3)
   /// Cartes « propres à ce challenge » de l'affiche : `{ cartes: [{ cle, params }] }` ; vide = aucune carte.
   affiche           Json?
+  /// Challenge réservé à ceux qui ont fini le challenge désigné ; vide = rien ne change. Sans clé étrangère.
+  reserveApresId    String?   @map("reserve_apres_id") @db.Uuid
 
   // M-CH1 (challenges 2027) : ajout seul, tout est nullable et sans défaut ; personne ne le lit encore.
   /// Nul = `mensuel` (tout challenge déjà en base). Liste fermée (CHECK).

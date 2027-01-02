@@ -6,6 +6,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -441,6 +442,8 @@ export function CorpsAiAct2027() {
             <BoutonAppel depuis="ai-act-axion" classe="fq-btn" fleche={<Fleche />} />
           </div>
         </Bande>
+
+        <AffichesDeLaPage chemin="/faq/ai-act-2026" />
 
         <section
           className="fq-band fq-band--ivoire"
