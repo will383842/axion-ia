@@ -56,6 +56,23 @@ import {
 } from "./natures-sensibles";
 import { marquerBlocsExemple } from "./chiffres-admis";
 import { avecReperes } from "./reperes-droit";
+import {
+  LIBELLE_CONDITION,
+  MOTIF_CONDITION_ABSENTE,
+  MOTIF_CONTRADICTION,
+  MOTIF_REGLE_NON_CONFIRMEE,
+  affinite,
+  conditionsAbsentes,
+  contredit,
+  estMotifDeRegle,
+  estPerimee,
+  estRegle,
+  ligneEstRegle,
+  estSourceOfficielle,
+  porteeConnue,
+  prouveUneRegle,
+} from "../../fact-check/regles-en-vigueur";
+import { porteUnPrixMaison } from "./natures-sensibles";
 
 import {
   ENGAGEANT,
@@ -106,6 +123,8 @@ export interface EntreeVerification {
    * `hotePublic` faux ou une adresse résolue privée (127/8, 10/8, 172.16/12, 192.168/16, 169.254/16).
    */
   readonly testerLien: (url: string) => Promise<ResultatLien>;
+  /** Date de publication visée : une règle de droit doit valoir ce jour-là. */
+  readonly maintenant?: Date;
   /** C44 : absent ou faux, un lien non testable reste un lien mort (voie dépôt inchangée). */
   readonly accepterLiensNonTestables?: boolean;
 }
@@ -125,7 +144,12 @@ export function statutNonTestable(statut: number): boolean {
 
 export type VerdictAffirmation = "confirme" | "a_retirer" | "a_nuancer";
 export type MotifVerif =
-  "non_examinee" | "source_non_reconnue" | "extrait_introuvable" | "jugement_modele";
+  | "non_examinee"
+  | "source_non_reconnue"
+  | "extrait_introuvable"
+  | "jugement_modele"
+  | typeof MOTIF_REGLE_NON_CONFIRMEE
+  | typeof MOTIF_CONDITION_ABSENTE;
 
 export interface LigneVerification {
   readonly affirmation: string;
@@ -193,6 +217,19 @@ const sortieSchema = z
           .strict(),
       )
       .max(80),
+    /** Deux phrases de l'article qui se contredisent ; mal formé : ignoré, sans perdre le reste. */
+    contradictions: z
+      .array(
+        z.object({
+          passageA: z.string().trim().min(1),
+          passageB: z.string().trim().min(1),
+          fait: z.string().trim().max(200).nullish(),
+          fautif: z.enum(["A", "B"]).nullish().catch(null),
+        }),
+      )
+      .max(10)
+      .nullish()
+      .catch(undefined),
   })
   .strict();
 
@@ -209,11 +246,13 @@ export const SYSTEM_VERIFICATEUR = [
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
   "Une généralité sur des tiers (« Les éditeurs oublient… », « Les guides s'arrêtent… ») ou une phrase sur « nos cas » est une affirmation à prouver : sans source qui la porte, a_retirer.",
+  "RÈGLE DE DROIT, fiscale, sociale ou tarif réglementé : ne la confirme que sur un site OFFICIEL (service-public.fr, impots.gouv.fr, legifrance.gouv.fr, urssaf.fr, cnil.fr, cre.fr, energie-mediateur.fr, autre .gouv.fr, europa.eu), ouvert si le dossier ne l'a pas, et seulement si elle vaut à la date de publication. Une page d'éditeur ou de cabinet ne suffit jamais. Un droit ou une obligation que la source réserve (taille, chiffre d'affaires, option à demander) sans que la phrase le dise : a_retirer, et nomme la condition dans remarque.",
+  "COHÉRENCE : compare aussi les phrases de l'article ENTRE ELLES, FAQ et tableaux compris. Deux phrases qui ne peuvent pas être vraies ensemble (un poste dit fixe ici, compté au volume là ; deux seuils, deux dates pour la même chose) vont dans contradictions : passageA et passageB (copies EXACTES de deux phrases de l'article), fait (le point en cause), fautif (A ou B si le dossier ou une source lue contredit cette phrase, sinon absent). Une nuance ou une exception annoncée n'est pas une contradiction. Aucune : liste vide.",
   "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   "Le bloc faits-maison donne des faits établis sur l'offre de la maison : une affirmation qui les redit sans les changer n'est pas sans preuve, ne la relève pas. Toute autre affirmation sur l'offre reste à vérifier.",
   CONSIGNE_DONNEES,
-  'Réponds uniquement par un objet JSON : {"affirmations":[...]} (80 affirmations au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
+  'Réponds uniquement par un objet JSON : {"affirmations":[...],"contradictions":[...]} (80 affirmations au plus, 10 contradictions au plus). Exemple : {"affirmations":[{"affirmation":"Le délai maximal est de 60 jours.","section":1,"verdict":"confirme","sourceUrl":"https://exemple.gouv.fr/page","extrait":"…phrase exacte de la source…","remarque":"La source précise une exception."}]}.',
 ].join("\n\n");
 
 /**
@@ -248,17 +287,11 @@ const intertitresDe = (html: string): string[] =>
     .map((m) => sansBalises(m[1] ?? ""))
     .filter((t) => t !== "");
 
-/**
- * Phrases sensibles SANS chiffre ni texte de loi (organisme, financement, résultat, promesse, santé…),
- * hors blocs d'exemple : si le modèle ne les a pas examinées, elles sont signalées, jamais retirées.
- */
-function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
+/** Phrases du texte affiché, hors titres et blocs d'exemple, retenues par `garder`. */
+function phrasesHorsExemple(e: EntreeVerification, garder: (p: string) => boolean): Phrase[] {
   const sortie: Phrase[] = [];
   const ajouter = (t: string, s: Correction["section"]) => {
-    for (const p of phrases(t)) {
-      if (!estVerifiable(p) && naturesSensibles(p).length > 0)
-        sortie.push({ texte: p, section: s });
-    }
+    for (const p of phrases(t)) if (garder(p)) sortie.push({ texte: p, section: s });
   };
   const ajouterHtml = (html: string, s: Correction["section"]) => {
     const segs = segmenterHtml(html);
@@ -277,6 +310,38 @@ function phrasesSensiblesNonVerifiables(e: EntreeVerification): Phrase[] {
   for (const f of e.faq) ajouter(texteAffiche(f.answer), "faq");
   return sortie;
 }
+
+/** Règles affirmées hors des phrases : intertitres, et lignes de tableau lues avec leurs en-têtes. */
+function reglesEnTitreOuTableau(e: EntreeVerification): Phrase[] {
+  const sortie: Phrase[] = [];
+  const debuts = [0, ...[...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0)];
+  debuts.forEach((d, i) => {
+    const zone = e.bodyHtml.slice(d, debuts[i + 1] ?? e.bodyHtml.length);
+    const section: Correction["section"] = i === 0 ? "global" : i - 1;
+    for (const texte of intertitresDe(zone)) if (estRegle(texte)) sortie.push({ texte, section });
+    for (const [table] of zone.matchAll(/<table(?=[\s>])[\s\S]*?<\/table>/gi)) {
+      const [entete = [], ...lignes] = [
+        ...table.matchAll(/<tr(?=[\s>])[^>]*>([\s\S]*?)<\/tr>/gi),
+      ].map((l) =>
+        [...(l[1] ?? "").matchAll(/<(t[hd])(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)].map((c) =>
+          sansBalises(c[2] ?? ""),
+        ),
+      );
+      for (const cases of lignes) {
+        const texte = cases.map((c, k) => (entete[k] ? `${entete[k]} : ${c}` : c)).join(" ; ");
+        if (ligneEstRegle(texte)) sortie.push({ texte, section });
+      }
+    }
+  });
+  return sortie;
+}
+
+/**
+ * Phrases sensibles SANS chiffre ni texte de loi (organisme, financement, résultat, promesse, santé…),
+ * hors blocs d'exemple : si le modèle ne les a pas examinées, elles sont signalées, jamais retirées.
+ */
+const phrasesSensiblesNonVerifiables = (e: EntreeVerification): Phrase[] =>
+  phrasesHorsExemple(e, (p) => !estVerifiable(p) && naturesSensibles(p).length > 0);
 
 const phrasesVerifiables = (e: EntreeVerification): Phrase[] => lirePhrases(e).verifiables;
 
@@ -630,6 +695,110 @@ export async function verifierFaits(
     }
   }
 
+  // Règle de droit : confirmée par une source OFFICIELLE valable ce jour-là, et dite avec ses conditions.
+  // Le modèle ne suffit pas : un « confirme » sur une page d'éditeur ne prouve aucune règle.
+  const manques = new Map<LigneVerification, string>();
+  const lueIci = (url: string) =>
+    (reponse.sources ?? []).some((s) => s.url === url && (s.texte ?? "").trim() !== "");
+  const prouvees = e.faits.filter((f) => prouveUneRegle(f, e.maintenant));
+  /** Ce que les sources officielles disent de la règle, et si le modèle l'a confirmée sur l'une d'elles. */
+  const preuvesDeRegle = (p: string): { portees: string[]; confirmee: boolean } => {
+    // Un fait officiel au moins aussi proche dit le contraire : rien ne prouve plus la phrase.
+    const contraire = Math.max(
+      0,
+      ...prouvees.filter((f) => contredit(p, f.extrait, e.maintenant)).map((f) => affinite(p, f)),
+    );
+    const duModele = tableau.flatMap((l) => {
+      const url = l.sourceUrl ?? "";
+      const extrait = dites.get(l)?.extrait ?? "";
+      const bonne =
+        l.verdict === "confirme" &&
+        couvreLigne(p, l, titres) &&
+        estSourceOfficielle(url) &&
+        !(e.maintenant && estPerimee(extrait, e.maintenant)) &&
+        !contredit(p, extrait, e.maintenant) &&
+        (contraire === 0 || affinite(p, { enonce: "", extrait }) > contraire) &&
+        (lueIci(url) || prouvees.some((f) => f.url === url));
+      return bonne ? [porteeConnue(extrait, url, e.faits)] : [];
+    });
+    if (duModele.length > 0) return { portees: duModele, confirmee: true };
+    const proches = prouvees
+      .map((f) => ({ f, n: affinite(p, f) }))
+      .filter(
+        ({ f, n }) =>
+          n > contraire &&
+          !contredit(p, f.extrait, e.maintenant) &&
+          nombresSansEquivalent(
+            sansNumeroDActeProuve(p, e.faits, [f.url]),
+            [f.extrait],
+            anneesDePublication([f.url]),
+            textesDe(f.url),
+          ).length === 0,
+      )
+      .sort((a, b) => b.n - a.n);
+    return {
+      portees: proches.slice(0, 1).map(({ f }) => porteeConnue(f.extrait, f.url, e.faits)),
+      confirmee: false,
+    };
+  };
+  /** Règles que le dossier officiel soutient sans que le modèle l'ait dit : au moins un doute. */
+  const sansConfirmation: Phrase[] = [];
+  const regles = phrasesHorsExemple(
+    e,
+    (p) => estRegle(p) && !estOffre(p) && !estIdentite(p) && !porteUnPrixMaison(p),
+  );
+  for (const p of regles) {
+    const { portees: preuvesLues, confirmee } = preuvesDeRegle(p.texte);
+    const absentes =
+      preuvesLues.length === 0
+        ? []
+        : preuvesLues
+            .map((source) => conditionsAbsentes(p.texte, source))
+            .reduce((a, b) => (b.length < a.length ? b : a));
+    if (preuvesLues.length > 0 && absentes.length === 0) {
+      if (!confirmee) sansConfirmation.push(p);
+      continue;
+    }
+    // Déjà « à nuancer », sensible : la correction ciblée puis la dernière vérification la traitent.
+    if (
+      tableau.some(
+        (l) => l.verdict === "a_nuancer" && !tolerees.has(l) && couvreLigne(p.texte, l, titres),
+      )
+    )
+      continue;
+    const ligne: LigneVerification = {
+      affirmation: p.texte,
+      section: p.section,
+      verdict: "a_retirer",
+      sourceUrl: null,
+      motif: preuvesLues.length === 0 ? MOTIF_REGLE_NON_CONFIRMEE : MOTIF_CONDITION_ABSENTE,
+    };
+    manques.set(ligne, absentes.map((f) => LIBELLE_CONDITION[f]).join(", "));
+    // La phrase déjà refusée ou non examinée garde UNE ligne, avec le motif le plus précis.
+    // (La première phrase d'une section est lue avec son intertitre.)
+    const cle = normaliserTitre(p.texte);
+    const deja = tableau.findIndex(
+      (l) =>
+        l.verdict === "a_retirer" &&
+        !tolerees.has(l) &&
+        !estMotifDeRegle(l.motif ?? undefined) &&
+        l.section === p.section &&
+        titres
+          .map((t) => `${normaliserTitre(t)} ${cle}`)
+          .concat(cle)
+          .includes(normaliserTitre(l.affirmation)),
+    );
+    if (deja >= 0) tableau[deja] = ligne;
+    else tableau.push(ligne);
+  }
+
+  // Intertitre ou ligne de tableau : rien ne se retire sans casser la page, donc un doute qui les nomme.
+  for (const p of reglesEnTitreOuTableau(e)) {
+    const { portees, confirmee } = preuvesDeRegle(p.texte);
+    if (!confirmee || portees.every((s) => conditionsAbsentes(p.texte, s).length > 0))
+      sansConfirmation.push(p);
+  }
+
   // Seul « à retirer » par jugement ou par contrôle de la source bloque ; « à nuancer » et « non
   // examinée » sont des notes : elles n'arrêtent rien mais imposent qu'une personne relise.
   const bloquantes = tableau.filter(
@@ -638,9 +807,53 @@ export async function verifierFaits(
   const corrections: Correction[] = bloquantes.map((l) => ({
     section: l.section,
     probleme: `affirmation non confirmée : « ${l.affirmation} »`,
-    attendu: "Retirer l'affirmation, ou la réécrire avec une source du dossier",
+    attendu:
+      l.motif === MOTIF_REGLE_NON_CONFIRMEE
+        ? "Règle de droit sans source officielle valable aujourd'hui : la retirer, ou la remplacer par un conseil de vérification sans chiffre (« Vérifiez la règle en vigueur auprès de… »), dans le corps ET la FAQ"
+        : l.motif === MOTIF_CONDITION_ABSENTE
+          ? `Dire dans la même phrase à qui la règle s'applique, avec les chiffres de la source (il manque : ${manques.get(l) ?? "la condition"}) ; sinon retirer la phrase`
+          : "Retirer l'affirmation, ou la réécrire avec une source du dossier",
     verification: { affirmation: l.affirmation, motif: l.motif ?? "jugement_modele" },
   }));
+
+  // Deux phrases de l'article qui se contredisent : les deux doivent exister, mot pour mot.
+  const contradictions: Correction[] = [];
+  const textesSitues = phrasesHorsExemple(e, () => true);
+  const passage = (dit: string) => {
+    const texte = sansBalisesRecopiees(dit);
+    const porteuse = phrasesPorteuses(e, texte)[0];
+    if (normaliserTitre(texte).length < LONGUEUR_MIN_AFFIRMATION || porteuse === undefined)
+      return null;
+    const situe = textesSitues.find((p) => normaliserTitre(p.texte) === normaliserTitre(porteuse));
+    return { texte: porteuse, section: situe?.section ?? null };
+  };
+  for (const c of lu.valeur.contradictions ?? []) {
+    const a = passage(c.passageA);
+    const b = passage(c.passageB);
+    if (!a || !b || normaliserTitre(a.texte) === normaliserTitre(b.texte)) continue;
+    const point = c.fait ? ` sur « ${c.fait} »` : "";
+    const [fautif, autre] = c.fautif === "B" ? [b, a] : [a, b];
+    const cible = {
+      motif: MOTIF_CONTRADICTION,
+      affirmation: fautif.texte,
+      autrePassage: autre.texte,
+    };
+    if (c.fautif && fautif.section !== null) {
+      corrections.push({
+        section: fautif.section,
+        probleme: `affirmation non confirmée : « ${fautif.texte} »`,
+        attendu: `Les sources la contredisent, et l'article dit ailleurs${point} : « ${autre.texte} ». La corriger ou la retirer`,
+        verification: cible,
+      });
+      continue;
+    }
+    contradictions.push({
+      section: fautif.section ?? "global",
+      probleme: `${MOTIF_CONTRADICTION} : deux passages se contredisent${point}`,
+      attendu: `À trancher avant publication : « ${a.texte} » / « ${b.texte} »`,
+      verification: cible,
+    });
+  }
 
   // Liens sortants.
   const liensMorts: string[] = [];
@@ -738,7 +951,7 @@ export async function verifierFaits(
     attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
     verification: { url, statut, motif: "lien_non_testable" },
   }));
-  const nonExaminees: Correction[] = [
+  const aExaminer: Phrase[] = [
     ...tableau
       .filter((l) => l.motif === "non_examinee")
       .map((l) => ({ texte: l.affirmation, section: l.section })),
@@ -749,19 +962,33 @@ export async function verifierFaits(
           tolerees.has(l) ? correspond(p.texte, l.affirmation) : couvreLigne(p.texte, l, titres),
         ),
     ),
-  ].map((q) => {
-    // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
-    const titre = titres.find((t) => q.texte.startsWith(`${t} `));
-    const p = titre === undefined ? q : { ...q, texte: q.texte.slice(titre.length + 1) };
-    const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
-    return {
-      section: p.section,
-      probleme: `${CODE_NON_EXAMINEE} : « ${p.texte} »`,
-      attendu: `Phrase non vérifiée${natures.length > 0 ? ` (elle porte ${natures.join(", ")})` : ""} : à contrôler avant publication`,
-      verification: { affirmation: p.texte, motif: "non_examinee" },
-    };
-  });
-  const avertissements = [...liens, ...nuances, ...nonExaminees];
+  ];
+  // Déjà refusée, à nuancer ou non examinée : la phrase porte déjà son avis.
+  const dejaDite = (p: Phrase) =>
+    aExaminer.some((x) => couvre(x.texte, p.texte, titres)) ||
+    tableau.some((l) => l.verdict !== "confirme" && couvreLigne(p.texte, l, titres));
+  const doutes: Correction[] = [...aExaminer, ...sansConfirmation.filter((p) => !dejaDite(p))].map(
+    (q) => {
+      // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
+      const titre = titres.find((t) => q.texte.startsWith(`${t} `));
+      const suite = titre === undefined ? q.texte : q.texte.slice(titre.length + 1);
+      // … sauf si c'est le titre qui porte ce qui est à vérifier, et pas la phrase.
+      const duTitre =
+        titre !== undefined && estRegle(titre) && !estVerifiable(suite) && !estRegle(suite);
+      const p = { ...q, texte: duTitre ? titre : suite };
+      const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
+      return {
+        section: p.section,
+        probleme: `${CODE_NON_EXAMINEE} : « ${p.texte} »`,
+        attendu: `Phrase non vérifiée${natures.length > 0 ? ` (elle porte ${natures.join(", ")})` : ""} : à contrôler avant publication`,
+        verification: { affirmation: p.texte, motif: "non_examinee" },
+      };
+    },
+  );
+  const nonExaminees = doutes.filter(
+    (c, i) => doutes.findIndex((x) => x.probleme === c.probleme && x.section === c.section) === i,
+  );
+  const avertissements = [...liens, ...nuances, ...contradictions, ...nonExaminees];
 
   const chiffreRetire = tableau.some(
     (l) =>
@@ -772,7 +999,8 @@ export async function verifierFaits(
   const codeRefus: CodeRefusVerif | null =
     corrections.length === 0
       ? null
-      : bloquantes.length > 0
+      : bloquantes.length > 0 ||
+          corrections.some((c) => c.verification?.motif === MOTIF_CONTRADICTION)
         ? chiffreRetire
           ? "chiffre_retire"
           : "fait_non_source"

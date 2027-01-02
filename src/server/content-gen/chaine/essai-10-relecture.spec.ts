@@ -85,6 +85,11 @@ const CHIFFREES = [
   "La pénalité de retard atteint 420 €.",
 ];
 
+/** Train 18 : la seule règle de droit de la liste, refusée sans attendre le modèle. */
+const REFUSEES_D_EMBLEE: ReadonlySet<string> = new Set([
+  "Vous devez conserver vos factures pendant 10 ans.",
+]);
+
 const SANS_CHIFFRE = [
   // Citées par la relecture.
   "L'employeur est tenu d'informer ses équipes avant tout nouvel outil.",
@@ -118,7 +123,10 @@ describe("chiffre de l'exemple employé pour dire autre chose", () => {
     const a = ajouter(5, `<p>${phrase}</p>`);
     expect(horsDossier(a)).toBeGreaterThan(horsDossier(ARTICLE));
     // Non examinée par le modèle : le doute reste.
-    expect(vises((await verifier(a)).avertissements)).toContain(phrase);
+    const nue = await verifier(a);
+    const refusee = REFUSEES_D_EMBLEE.has(phrase);
+    expect(vises(nue.avertissements).includes(phrase)).toBe(!refusee);
+    expect(vises(nue.corrections).includes(phrase)).toBe(refusee);
     // Confirmée sans source : retirée.
     expect(vises((await verifier(a, confirmeeSansSource(phrase, 5))).corrections)).toContain(
       phrase,

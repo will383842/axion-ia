@@ -84,11 +84,13 @@ describe("E1 : une ligne groupée couvre chacune de ses phrases entières", () =
     "Le règlement impose une mention au contrat.",
   ];
   const extrait = P.join(" ");
+  /** Train 18 : une règle de droit ne se confirme que sur un site officiel. */
+  const URL_LOI = "https://www.legifrance.gouv.fr/codes/article_lc/L3222-1";
   const entree = (phrases: string[]): EntreeVerification => ({
     directAnswer: "Une réponse courte et simple.",
     bodyHtml: `<h2>Le prix</h2><p>${phrases.join(" ")}</p>`,
     faq: [],
-    faits: [{ ...fait, extrait }],
+    faits: [{ ...fait, url: URL_LOI, extrait }],
     testerLien: async (url) => ({ statut: 200, urlFinale: url }),
   });
   const lancer = async (phrases: string[], lignes: unknown[]) => {
@@ -105,12 +107,15 @@ describe("E1 : une ligne groupée couvre chacune de ses phrases entières", () =
     affirmation: P.join(" "),
     section: 0,
     verdict: "confirme",
-    sourceUrl: URL_SOURCE,
+    sourceUrl: URL_LOI,
     extrait,
     ...o,
   });
   const nonExaminees = (r: Awaited<ReturnType<typeof lancer>>) =>
-    r.tableau.filter((l) => l.motif === "non_examinee").map((l) => l.affirmation);
+    r.tableau
+      // Train 18 : une règle de droit non examinée et sans source porte un motif plus sévère.
+      .filter((l) => l.motif === "non_examinee" || l.motif === "regle_non_confirmee")
+      .map((l) => l.affirmation);
 
   it("trois phrases en une ligne : aucune « non examinée »", async () => {
     const trois = P.slice(0, 3);

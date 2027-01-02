@@ -46,7 +46,7 @@ describe("adresses PDF", () => {
 });
 
 describe("collecteur : appel déjà payé au-dessus du plafond du rôle", () => {
-  const phrase = "Le délai maximal de paiement est de 60 jours.";
+  const phrase = "Le client règle sa facture en 60 jours.";
   const hotes = ["a", "b", "c"].map((h) => `https://${h}.example/page`);
   const faits = (urls: string[]) =>
     JSON.stringify({

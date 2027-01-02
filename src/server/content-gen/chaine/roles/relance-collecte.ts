@@ -130,3 +130,20 @@ export function consignesRelance(e: EtatPremierePasse): string[] {
   );
   return blocs;
 }
+
+/** Règles de droit sorties du dossier : ce qu'il faut chercher, et où. Vide : rien à demander. */
+export function consigneConfirmation(
+  regles: ReadonlyArray<EcartFait>,
+  aujourdHui: string,
+): string[] {
+  if (regles.length === 0) return [];
+  return [
+    encadrerDonnees(
+      "regles-a-confirmer",
+      choisirExemples(regles)
+        .map((x) => `- ${couper(x.enonce, ENONCE_MAX)}`)
+        .join("\n"),
+    ),
+    `Ces règles de droit n'ont pas de source officielle valable aujourd'hui. Pour chacune, ouvre la page officielle (service-public.fr, impots.gouv.fr, bofip.impots.gouv.fr, legifrance.gouv.fr, urssaf.fr, cnil.fr, cre.fr, energie-mediateur.fr) et réponds : cette règle a-t-elle changé au ${aujourdHui} ? Donne la règle en vigueur, avec enVigueur et portee ; sinon, pas de fait.`,
+  ];
+}

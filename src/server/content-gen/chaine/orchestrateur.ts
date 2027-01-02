@@ -58,7 +58,18 @@ import {
 } from "./roles/commun";
 import { MARQUE_DESACCORD } from "./desaccord";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
+import { controlerAnnonces } from "./roles/annonces-tenues";
+import { completerFaqManquante } from "./roles/faq-manquante";
 import { avecReperes } from "./roles/reperes-droit";
+import {
+  MOTIF_CONTRADICTION,
+  affinite,
+  estMotifDeRegle,
+  CONSEILS_MAX,
+  estRegle,
+  nombreDeConseils,
+  prouveUneRegle,
+} from "./roles/regles-de-droit";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
 import {
   ligneJournalConnaissances,
@@ -86,6 +97,7 @@ import {
   type ConstatSeo,
 } from "./roles/seo-article";
 import {
+  FAQ_MINIMUM,
   creerControleChiffres,
   sujetDe,
   texteDeLArticle,
@@ -126,6 +138,7 @@ import {
   aSignaler,
   ciblesApresEdition,
   douteCible,
+  situer,
   verifierPhrasesCiblees,
 } from "./roles/verification-ciblee";
 import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
@@ -629,6 +642,7 @@ const DITE_FAUSSE =
  */
 export const nuanceAGarder = (phrase: string, remarque: string | undefined): boolean =>
   !/\p{N}|%|€/u.test(phrase) &&
+  !estRegle(phrase) &&
   !OBLIGATION_AFFIRMEE.test(phrase) &&
   !DITE_FAUSSE.test(remarque ?? "");
 
@@ -636,8 +650,39 @@ export const nuanceAGarder = (phrase: string, remarque: string | undefined): boo
 function noterAvis(liste: CorrectionARelire[], c: Correction): void {
   const doute =
     c.probleme.startsWith(`${CODE_NON_EXAMINEE} :`) ||
+    c.verification?.motif === MOTIF_CONTRADICTION ||
     c.verification?.motif === MOTIF_NUANCE_SENSIBLE;
   noter(liste, c, "verificateur", doute);
+}
+
+/**
+ * Reprise d'un article déjà écrit : des règles sont sorties du dossier relu, mais le texte les dit
+ * peut-être encore. Chaque phrase de droit proche devient un doute ; à défaut, la règle sortie.
+ */
+function noterReglesSorties(
+  liste: CorrectionARelire[],
+  article: ArticleRedige,
+  sorties: ReadonlyArray<FaitSource>,
+): void {
+  const phrases = situer(article, []).filter((p) => estRegle(p.phrase));
+  for (const f of sorties) {
+    const proches = phrases.filter((p) => affinite(p.phrase, f) > 0);
+    const cibles =
+      proches.length > 0 ? proches : [{ phrase: f.enonce, section: "global" as const }];
+    for (const c of cibles)
+      noter(
+        liste,
+        {
+          section: c.section,
+          probleme: `${CODE_NON_EXAMINEE} : « ${c.phrase} »`,
+          attendu:
+            "Règle de droit dont la source n'est plus confirmée à la date du jour : à vérifier sur le site officiel avant publication",
+          verification: { affirmation: c.phrase, motif: "non_examinee" },
+        },
+        "orchestrateur",
+        true,
+      );
+  }
 }
 
 /** Motif, phrase exacte et code de critère sur tout doute et tout avis, au moment du dépôt. */
@@ -1080,6 +1125,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       if (a.probleme === "lien_non_testable" && perime(a.verification?.url ?? "")) {
         avertissements.splice(i, 1);
       }
+    }
+  };
+  /** Contradictions internes : `perimee` dit si l'un des deux passages a disparu du texte. */
+  const retirerContradictions = (perimee: (passages: ReadonlyArray<string>) => boolean) => {
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const v = avertissements[i]!.verification;
+      if (v?.motif === MOTIF_CONTRADICTION && perimee([v.affirmation ?? "", v.autrePassage ?? ""]))
+        avertissements.splice(i, 1);
     }
   };
   /** C44 : un défaut de FOND n'a pas pu être corrigé (plafond de coût) : relecture humaine obligatoire. */
@@ -1790,6 +1843,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     noterLiensMorts(avertissements, sansMorts.liens);
     // Issue qui ne passe plus par la porte : rien n'est retiré ici, la question est signalée.
     for (const q of questionsVidees(article)) noterSansReponse(q);
+    retirerContradictions((passages) => !passages.every((p) => porteLaPhrase(article, p)));
     noterManqueDeSources(avertissements, manqueSources);
     const prouvees = champSourcesProuvees(article, preuves, liensMortsVus);
     noterSourcesInsuffisantes(avertissements, { article, faits: c.faits, ...prouvees });
@@ -2015,12 +2069,25 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ? await ecrire(() => ports.relireFaits!(besoin.contenuId))
         : null;
     let faits: ReadonlyArray<FaitSource>;
+    /** Règles du dossier relu qui ne prouvent plus rien : un article déjà écrit peut encore les dire. */
+    let reglesSorties: ReadonlyArray<FaitSource> = [];
     /** Avertissement de sources du dossier (`null` : objectif tenu). */
     let manque: string | null = null;
     if (faitsRelus !== null) {
       etat = "faits";
       await journal("faits", "faits relus (reprise)");
-      faits = faitsRelus;
+      // Une règle relue trop tard, ou d'une autre année, ne prouve plus rien : elle sort, le reste demeure.
+      faits = faitsRelus.filter(
+        (f) =>
+          !(estRegle(f.enonce) || estRegle(f.extrait)) || prouveUneRegle(f, ports.maintenant()),
+      );
+      const gardes = new Set(faits);
+      reglesSorties = faitsRelus.filter((f) => !gardes.has(f));
+      if (reglesSorties.length > 0)
+        await journal(
+          "faits",
+          `${reglesSorties.length} règle(s) de droit non confirmée(s) retirée(s)`,
+        );
       manque = avertissementSources(faits, besoin.sujetSensible, ports.maintenant());
     } else {
       await aller("faits");
@@ -2132,6 +2199,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       preuves = reprise.preuves ?? [];
       if (reprise.autreMotif) fondNonCorrige = true;
+      if (reglesSorties.length > 0) {
+        noterReglesSorties(avertissements, article, reglesSorties);
+        fondNonCorrige = true;
+        await journal(
+          "redige",
+          "règle sortie du dossier après l'écriture : relecture humaine obligatoire",
+        );
+      }
       auPorte = true;
       etat = "redige";
       await journal("redige", "article relu (reprise)");
@@ -2167,8 +2242,42 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         const f = premiere.bilanFaq;
         await journal(
           "redige",
-          `FAQ vide : ${f.prevues} question(s) prévue(s) au brief, ${f.rendues} rendue(s) par le rédacteur, ${f.reconnues} reconnue(s) (4 au moins exigées)`,
+          `FAQ vide : ${f.prevues} question(s) prévue(s) au brief, ${f.rendues} rendue(s) par le rédacteur, ${f.reconnues} reconnue(s) (3 au moins exigées)`,
         );
+        // Le brief avait de quoi faire une FAQ : un appel court redemande les réponses manquantes.
+        if (f.prevues >= FAQ_MINIMUM) {
+          let motif: string;
+          try {
+            const r = await completerFaqManquante(
+              entreeRedaction,
+              article,
+              premiere.faqReconnue ?? [],
+              ports.appel,
+              compteur,
+            );
+            article = r.article;
+            motif = r.motif;
+          } catch (e) {
+            if (estAnnulationJob(e) || e instanceof ChaineEteinteError) throw e;
+            motif = e instanceof Error ? e.message.slice(0, 160) : "erreur";
+          }
+          articleCourant = article;
+          await journal(
+            "redige",
+            article.faq.length > 0 ? `FAQ complétée : ${motif}` : `FAQ non complétée : ${motif}`,
+          );
+        }
+        if (article.faq.length === 0)
+          noter(
+            avertissements,
+            {
+              section: "faq",
+              probleme: "faq_absente",
+              attendu: `Aucune question en fin d'article (${f.prevues} prévue(s) au brief) : à compléter à la relecture`,
+            },
+            "redacteur",
+            false,
+          );
       }
     }
     demandeur = "redacteur";
@@ -2351,11 +2460,21 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         // aucune réécriture comptée) avant l'abandon. Une fois pour le rédacteur, une fois pour le
         // vérificateur ; la borne de mots retirés est commune.
         const parVerificateur = demandeur === "verificateur";
+        // Règle de droit ou contradiction seules : correction ciblée puis retrait, sans payer une
+        // réécriture complète, sa critique et sa vérification.
+        const sansReecriture =
+          parVerificateur &&
+          !reparationVerificateurTentee &&
+          aCorriger.every(
+            (c) =>
+              estMotifDeRegle(c.verification?.motif) ||
+              c.verification?.motif === MOTIF_CONTRADICTION,
+          );
         if (
           (parVerificateur
             ? !reparationVerificateurTentee
             : demandeur === "redacteur" && !reparationTentee) &&
-          reecritures >= MAX_REECRITURES &&
+          (reecritures >= MAX_REECRITURES || sansReecriture) &&
           aCorriger.some(correctionDeFond)
         ) {
           if (parVerificateur) reparationVerificateurTentee = true;
@@ -2400,6 +2519,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           }
           if (!reparation.ok) {
             await journal(etat, `réparation sans appel impossible : ${reparation.raison}`);
+            if (sansReecriture) {
+              // Déjà notées comme doutes ci-dessus : une personne tranche.
+              aCorriger = [];
+              sautVerification = true;
+              continue;
+            }
           } else {
             noterAmputations(amputations, article, reparation.article);
             article = reparation.article;
@@ -2657,6 +2782,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
               faits,
               intertitresDuPlan: structure.planHn.map((p) => p.intitule),
               testerLien: ports.testerLien,
+              maintenant: ports.maintenant(),
               accepterLiensNonTestables: true,
             },
             ports.appel,
@@ -2682,6 +2808,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
             retirerAvisDeLiens(() => true);
             retirerNuances(() => true);
+            retirerContradictions(() => true);
             liensMortsVus = verif.liensMorts ?? [];
             for (const c of verif.avertissements ?? []) {
               noterAvis(avertissements, c);
@@ -2892,6 +3019,29 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           nuancesDe.set(article, avertissements.filter(estAvisANuancer));
         }
       }
+
+      // « Trois cas » suivis de quatre éléments : compté après les retraits, qui changent les listes.
+      // Jamais corrigé par le code : un point à lire.
+      for (const c of controlerAnnonces(article)) {
+        noter(avertissements, c, "orchestrateur", false);
+        await journal("edite", `avertissement : ${c.attendu}`);
+      }
+
+      // Le même conseil de vérification partout : l'article ne dit plus rien, une personne tranche.
+      const conseils = nombreDeConseils(
+        [article.directAnswer, article.bodyHtml, ...article.faq.map((f) => f.answer)].join(" "),
+      );
+      if (conseils > CONSEILS_MAX)
+        noter(
+          avertissements,
+          {
+            section: "global",
+            probleme: "conseils_de_verification_repetes",
+            attendu: `${conseils} règles de droit remplacées par « Vérifiez la règle en vigueur » : à compléter ou à couper avant publication`,
+          },
+          "orchestrateur",
+          true,
+        );
 
       // Liens morts retirés AVANT la mémorisation : une reprise ne les connaîtrait plus.
       const sansMorts = retirerLiensMorts(article, new Set(liensMortsVus));
@@ -3857,6 +4007,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
             faq: article.faq,
             faits,
             testerLien: ports.testerLien,
+            maintenant: ports.maintenant(),
           },
           ports.appel,
           compteur,

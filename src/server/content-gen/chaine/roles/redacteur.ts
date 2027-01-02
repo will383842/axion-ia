@@ -71,6 +71,7 @@ import { blocsExemplesRecents, type ExemplesRecents } from "./exemples-recents";
 import { blocsConnaissances, systemeAvecFiche, type ConnaissancesInternes } from "./connaissances";
 import { consigneDossierMince } from "./peu-de-sources";
 import { avecReperes, blocsReperes } from "./reperes-droit";
+import { estRegle } from "../../fact-check/regles-en-vigueur";
 import { sujetIndustriel } from "./sujet-industriel";
 import { PARAGRAPHE_JOURNEE_IA, sansPhraseRemboursement } from "./offre-maison";
 
@@ -125,6 +126,8 @@ export type ResultatRedaction =
       }>;
       /** C44 : première rédaction seulement ; dit pourquoi une FAQ est vide. */
       readonly bilanFaq?: BilanFaq;
+      /** Réponses reconnues mais trop peu nombreuses pour une FAQ : gardées pour la compléter. */
+      readonly faqReconnue?: ArticleRedige["faq"];
     }
   | { readonly verdict: "illisible"; readonly raison: string; readonly diagnostic?: string };
 
@@ -583,26 +586,89 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   return pb;
 }
 
+/** Sous ce nombre de questions réelles, la FAQ est omise (sauf gabarit Questions-réponses). */
+export const FAQ_MINIMUM = 3;
+
+/** Questions du brief marquées pour la FAQ, dans l'ordre, sans doublon. */
+export const questionsPrevues = (e: EntreeRedaction): string[] => [
+  ...new Set(
+    e.structure.faqPrevue
+      .map((i) => e.brief.questions[i]?.question)
+      .filter((q): q is string => typeof q === "string"),
+  ),
+];
+
+/** Mots qui ne changent pas le sens d'une question (« Quel est le… qu'il faut… »). */
+const SANS_POIDS: ReadonlySet<string> = new Set(
+  "a au aux c ce d de des du elle en est et il l la le les qu que s se sont t un une y".split(" "),
+);
+const motsDeQuestion = (q: string): Set<string> =>
+  new Set(
+    normaliserTitre(q)
+      .split(/[\s-]+/)
+      .filter((m) => m !== "" && !SANS_POIDS.has(m)),
+  );
+/** Part de mots communs à partir de laquelle deux questions n'en font qu'une. */
+const PART_MEME_QUESTION = 0.8;
+const NEGATION = /(?<!\p{L})(?:ne|n|pas|jamais|sans)(?!\p{L})/iu;
+
+/**
+ * La question du brief que le rédacteur a recopiée, à un petit mot près ; son texte EXACT est rendu.
+ * `null` : question nouvelle, ou deux du brief lui ressemblent autant. Un nombre ou une négation en plus
+ * en font une autre question.
+ */
+export function reconnaitreQuestion(rendue: string, prevues: ReadonlyArray<string>): string | null {
+  const cle = normaliserTitre(rendue);
+  const exacte = prevues.find((q) => normaliserTitre(q) === cle);
+  if (exacte !== undefined) return exacte;
+  const mots = motsDeQuestion(rendue);
+  const nombres = (q: string) => (q.match(/\p{Nd}+/gu) ?? []).sort().join(" ");
+  const proches = prevues.filter((q) => {
+    const autres = motsDeQuestion(q);
+    const communs = [...mots].filter((m) => autres.has(m)).length;
+    return (
+      communs >= 2 &&
+      communs / new Set([...mots, ...autres]).size >= PART_MEME_QUESTION &&
+      nombres(q) === nombres(rendue) &&
+      NEGATION.test(q) === NEGATION.test(rendue)
+    );
+  });
+  return proches.length === 1 ? proches[0]! : null;
+}
+
 function filtrerFaq(
   e: EntreeRedaction,
   brute: ReadonlyArray<{ question: string; answer: string }>,
-): { faq: Array<{ question: string; answer: string }>; inventee: boolean; bilan: BilanFaq } {
-  const permises = new Set(
-    e.structure.faqPrevue
-      .map((i) => e.brief.questions[i]?.question)
-      .filter((q): q is string => typeof q === "string")
-      .map((q) => normaliserTitre(q)),
-  );
-  const gardees = brute.filter((f) => permises.has(normaliserTitre(f.question)));
-  const inventee = gardees.length < brute.length;
+): {
+  faq: Array<{ question: string; answer: string }>;
+  inventee: boolean;
+  bilan: BilanFaq;
+  reconnues: Array<{ question: string; answer: string }>;
+} {
+  const prevues = questionsPrevues(e);
+  const gardees: Array<{ question: string; answer: string }> = [];
+  for (const f of brute) {
+    const question = reconnaitreQuestion(f.question, prevues);
+    if (question === null || gardees.some((g) => g.question === question)) continue;
+    gardees.push({ ...f, question });
+  }
+  const inventee = brute.some((f) => reconnaitreQuestion(f.question, prevues) === null);
   // Sous 3 questions réelles, la FAQ est omise (sauf gabarit Questions-réponses) : jamais comblée.
-  const bilan = { prevues: permises.size, rendues: brute.length, reconnues: gardees.length };
-  if (gardees.length < 3 && e.structure.gabaritCible !== "faq") return { faq: [], inventee, bilan };
-  return { faq: gardees, inventee, bilan };
+  const bilan = {
+    prevues: new Set(prevues.map(normaliserTitre)).size,
+    rendues: brute.length,
+    reconnues: gardees.length,
+  };
+  const omise = gardees.length < FAQ_MINIMUM && e.structure.gabaritCible !== "faq";
+  return { faq: omise ? [] : gardees, inventee, bilan, reconnues: gardees };
 }
 
 const faqNormalisee = (faq: ReadonlyArray<{ question: string; answer: string }>) =>
   faq.map((f) => ({ ...f, answer: normaliserGuillemetsAttributs(f.answer) }));
+
+/** Rappel placé à côté du dossier, avec les faits : règles de droit, conditions, annonces. */
+const CONSIGNE_REGLES =
+  "RÈGLES DE DROIT, fiscales, sociales et tarifs réglementés : n'écris que celles du dossier de preuves, et dis DANS LA MÊME PHRASE pour qui elles valent, à partir de quand et à quelles conditions (taille, chiffre d'affaires, option à demander). Absente du dossier : aucun chiffre, aucune échéance, aucun droit affirmé, même attribués à une source privée ; écris seulement ce que le lecteur doit vérifier et auprès de qui. Même règle dans la FAQ. Un nombre annoncé (« trois cas ») est suivi d'exactement ce nombre d'éléments ; un « calendrier » donne des délais.";
 
 function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): string {
   const plan = e.structure.planHn
@@ -612,7 +678,11 @@ function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): s
     )
     .join("\n");
   const faits = e.faits
-    .map((f) => `- ${f.enonce} [${f.editeur ?? "?"}, ${f.datePublication}, ${f.url}]`)
+    .map((f) => {
+      // D'une règle, l'énoncé perd souvent la condition : son extrait exact est donné aussi.
+      const extrait = estRegle(f.enonce) || estRegle(f.extrait) ? ` « ${f.extrait} »` : "";
+      return `- ${f.enonce} [${f.editeur ?? "?"}, ${f.datePublication}, ${f.url}]${extrait}`;
+    })
     .join("\n");
   const faq = e.structure.faqPrevue
     .map((i) => e.brief.questions[i]?.question)
@@ -631,6 +701,7 @@ function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): s
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),
     ...(mince ? [mince] : []),
+    CONSIGNE_REGLES,
     ...blocsReperes([...sujetDe(e), ...texte]),
     ...(sujetIndustriel([e.structure.h1, e.brief.motCle, e.structure.angleUnique])
       ? [
@@ -689,7 +760,7 @@ export async function redigerArticle(
   const bodyHtml = normaliserGuillemetsAttributs(
     lu.valeur.bodyHtml.replace(/<h1[^>]*>([\s\S]*?)<\/h1>/gi, "<p>$1</p>"),
   );
-  const { faq, inventee, bilan } = filtrerFaq(e, faqNormalisee(lu.valeur.faq ?? []));
+  const { faq, inventee, bilan, reconnues } = filtrerFaq(e, faqNormalisee(lu.valeur.faq ?? []));
   const article: ArticleRedige = {
     directAnswer: normaliserGuillemetsAttributs(lu.valeur.directAnswer.trim()),
     bodyHtml,
@@ -704,7 +775,13 @@ export async function redigerArticle(
       attendu: "N'utiliser que les questions du brief",
     });
   }
-  return { verdict: "redige", article, problemes, bilanFaq: bilan };
+  return {
+    verdict: "redige",
+    article,
+    problemes,
+    bilanFaq: bilan,
+    ...(faq.length === 0 && reconnues.length > 0 ? { faqReconnue: reconnues } : {}),
+  };
 }
 
 /**

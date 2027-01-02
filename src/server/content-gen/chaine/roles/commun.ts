@@ -349,6 +349,8 @@ export interface CibleVerification {
   readonly motif: string;
   /** Affirmation telle que citée (copie de la phrase, ou d'une partie). */
   readonly affirmation?: string;
+  /** Contradiction interne : l'autre phrase de l'article. */
+  readonly autrePassage?: string;
   /** Adresse du lien mort (ou non testable, pour un avertissement). */
   readonly url?: string;
   /** Statut HTTP obtenu ; `null` = aucune réponse. */

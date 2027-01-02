@@ -57,7 +57,19 @@ import {
   valeurEcriteEnAnglais,
   valeurEstClauseDeNorme,
 } from "./ecritures-anglaises";
-import { consignesRelance } from "./relance-collecte";
+import { consigneConfirmation, consignesRelance } from "./relance-collecte";
+import {
+  PREFIXE_CONDITIONS,
+  changementAnnonce,
+  estPerimee,
+  estRegle,
+  estSourceOfficielle,
+  phraseDePortee,
+  prouveeCetteAnnee,
+  sansDatesDEffet,
+  seDitPublieeEn,
+  taitLaFin,
+} from "../../fact-check/regles-en-vigueur";
 import { MARQUE_DESACCORD } from "../desaccord";
 
 export { DOMAINES_TEXTE_REFERENCE };
@@ -73,6 +85,8 @@ export { SOURCES_DISTINCTES_MIN, AGE_MAX_SOURCE_SENSIBLE_MOIS };
 /** Pages d'hôtes différents que la consigne demande d'ouvrir : une de plus que le minimum exigé. */
 export const PAGES_A_OUVRIR_MIN = SOURCES_DISTINCTES_MIN + 1;
 export const AGE_MAX_SOURCE_MOIS = 36;
+/** Recherche de la source officielle d'une règle écartée : bornée à part (environ 0,14 $ au plus). */
+export const LIMITES_CONFIRMATION = { maxRecherches: 3, maxLectures: 2, maxTokens: 3000 } as const;
 const EXTRAIT_MIN_CARACTERES = 15;
 const MAX_FAITS = 30;
 const ENONCE_MAX = 1000;
@@ -93,6 +107,9 @@ export const RAISONS_ECART_FAIT = [
   "date_future",
   "annee_absente_de_la_page",
   "reference_non_admise",
+  "regle_sans_source_officielle",
+  "regle_non_confirmee",
+  "regle_non_en_vigueur",
 ] as const;
 export type RaisonEcartFait = (typeof RAISONS_ECART_FAIT)[number];
 
@@ -118,6 +135,17 @@ const faitBrutSchema = z
     texteReference: z.boolean().optional(),
     // Mal typé ou trop long : traité comme absent, sans rendre toute la réponse hors schéma.
     contreditUrl: z.string().trim().max(1000).nullish().catch(undefined),
+    /** Règle de droit seulement : vraie à la date du jour ? Absent : rien n'a été vérifié. */
+    enVigueur: z.boolean().nullish().catch(undefined),
+    /** Règle de droit seulement : pour qui, à partir de quand, à quelles conditions. */
+    portee: z
+      .object({
+        pourQui: z.string().trim().max(300).nullish(),
+        depuis: z.string().trim().max(100).nullish(),
+        conditions: z.string().trim().max(300).nullish(),
+      })
+      .nullish()
+      .catch(undefined),
   })
   .strict();
 
@@ -136,6 +164,8 @@ export interface FaitSource {
   readonly datePublication: string;
   readonly confiance: "haute" | "moyenne";
   readonly texteReference: boolean;
+  /** Jour de lecture, posé quand le dossier est relu après une coupure ; absent : lu dans ce passage. */
+  readonly lueLe?: string;
 }
 
 export interface EntreeCollecte {
@@ -181,6 +211,7 @@ export const SYSTEM_COLLECTEUR = [
   "Chiffre local demandé (emploi, établissements d'une zone, INSEE) : ouvre la page et garde le fait s'il y est, avec l'année de la donnée dans l'enonce et l'extrait ; non lu, pas de fait.",
   "Pour chaque fait, donne : enonce (une phrase), valeur (le chiffre tel qu'écrit, sinon null), extrait (copie EXACTE, mot pour mot, d'une phrase de la page lue), url (la page lue), editeur, datePublication (AAAA-MM-JJ, date de la source), confiance (haute, moyenne ou basse), texteReference (true seulement pour un texte de loi ou une norme de référence).",
   `RÈGLES DE RECEVABILITÉ (le code refuse tout fait qui y déroge) : au moins ${SOURCES_DISTINCTES_MIN} sources d'hôtes (noms de domaine) DIFFÉRENTS dans l'ensemble des faits ; datePublication COMPLÈTE au format AAAA-MM-JJ (jamais l'année seule) ; source de moins de ${AGE_MAX_SOURCE_MOIS} mois (18 mois sur un sujet d'IA ou de réglementation), sauf texte de loi ou norme de référence ; l'année de publication doit figurer sur la page lue.`,
+  "RÈGLE DE DROIT, fiscale, sociale ou tarif réglementé (TVA, impôt, taxe, cotisation, obligation, seuil, délai légal, recours, droit d'un client) : elle n'est gardée que lue sur un site OFFICIEL (service-public.fr, impots.gouv.fr, bofip.impots.gouv.fr, legifrance.gouv.fr, urssaf.fr, cnil.fr, cre.fr, energie-mediateur.fr, autre site en .gouv.fr ou europa.eu). Une page d'éditeur, de cabinet ou de presse ne suffit jamais. Pour chacune, cherche « cette règle a-t-elle changé au <date du jour> ? » et donne : enVigueur (true si la page officielle montre qu'elle vaut à la date du jour, false si elle a changé ou pris fin) et portee = {pourQui, depuis, conditions} : taille, chiffre d'affaires, option à demander, avec les mots et les chiffres de la page ; null si la page n'en dit rien.",
   "L'enonce dit ce que dit l'extrait, sans commentaire sur la date, l'ancienneté ou la source ; la date va dans datePublication.",
   "Le chiffre de valeur et TOUS les chiffres de l'enonce doivent figurer dans l'extrait exact ; sinon, choisis la phrase de la page qui les porte ou retire le chiffre.",
   "Deux sources officielles se contredisent-elles sur un même point ? Garde les deux faits et mets dans contreditUrl l'URL de l'autre.",
@@ -196,7 +227,7 @@ function construireUser(e: EntreeCollecte): string {
   return [
     encadrerDonnees("sujet", e.sujet),
     encadrerDonnees("questions", questions),
-    `Date du jour : ${e.maintenant.toISOString().slice(0, 10)}.`,
+    `Date du jour : ${e.maintenant.toISOString().slice(0, 10)}. Pour toute règle de droit, fiscale, sociale ou tout tarif réglementé, cherche : cette règle a-t-elle changé au ${e.maintenant.toISOString().slice(0, 10)} ?`,
     e.sujetSensible
       ? "Sujet d'IA ou de réglementation : privilégie les sources de moins de 18 mois."
       : "Privilégie les sources de moins de 3 ans.",
@@ -315,6 +346,7 @@ export async function collecterFaits(
       if (raison && complet !== brut.extrait) {
         ({ fait, raison } = juger(brut, page, entree.maintenant));
       }
+      raison ??= page ? raisonDeRegle(fait, page, entree.maintenant) : null;
       if (raison || !page) {
         const ecart: EcartFait<RaisonEcartFait> = {
           enonce: brut.enonce,
@@ -326,8 +358,9 @@ export async function collecterFaits(
         examines.set(cle, ecart);
         continue;
       }
+      const portee = porteeLue(fait, page);
       const retenu: FaitSource = {
-        enonce: fait.enonce,
+        enonce: couperTexte(`${fait.enonce}${portee.texte}`, ENONCE_MAX),
         valeur: brut.valeur ?? null,
         extrait: fait.extrait,
         // L'adresse RÉELLEMENT lue : deux adresses redirigées vers un même hôte ne font qu'une source.
@@ -338,6 +371,14 @@ export async function collecterFaits(
         texteReference: estReferenceAdmise(brut, page),
       };
       faits.push(retenu);
+      for (const phrase of portee.phrases) {
+        faits.push({
+          ...retenu,
+          enonce: couperTexte(`${PREFIXE_CONDITIONS}${phrase}`, ENONCE_MAX),
+          valeur: null,
+          extrait: phrase,
+        });
+      }
       examines.set(cle, null);
       if (brut.contreditUrl) contradictions.push({ fait: retenu, url: brut.contreditUrl });
     }
@@ -354,6 +395,15 @@ export async function collecterFaits(
   noterRetires(reponse);
 
   let raisonDossier = verifierDossier(faits, entree);
+  /** Règles écartées faute de source officielle valable : une recherche bornée tente de les confirmer. */
+  const reglesEcartees = ecartes.filter((x) => x.raison.startsWith("regle_"));
+  const aujourdHui = entree.maintenant.toISOString().slice(0, 10);
+  // Le dossier ne manque de sources QUE parce que des règles sont sorties : relance bornée elle aussi.
+  const fauteDeRegles =
+    raisonDossier !== null &&
+    reglesEcartees.length > 0 &&
+    new Set([...faits, ...reglesEcartees].flatMap((x) => (x.url ? [sourceDe(x.url)] : []))).size >=
+      SOURCES_DISTINCTES_MIN;
   // UNE relance bornée si les règles ne sont pas tenues : on rappelle ce qui manque et les faits déjà
   // retenus ; les nouveaux faits passent par exactement les mêmes contrôles du code.
   let etatRelance: EtatRelance = raisonDossier === null ? "sans_objet" : "deja_corrigee";
@@ -384,12 +434,17 @@ export async function collecterFaits(
             hoteDe: sourceDe,
           }),
           `${sansReponse ? "Ta première passe s'est arrêtée sans rendre l'objet JSON." : `Le dossier ne tient pas les règles : ${raisonDossier}`} Trouve d'autres faits, d'autres hôtes, avec une date AAAA-MM-JJ complète. Ne répète pas les faits déjà retenus.`,
+          ...consigneConfirmation(reglesEcartees, aujourdHui),
           "Une source contredit un fait déjà retenu ? Ajoute le nouveau fait et mets dans contreditUrl l'une de ces adresses, copiée en entier.",
         ].join("\n\n"),
-        maxTokens: MAX_TOKENS_COLLECTEUR,
         outils: ["web_search", "web_fetch"],
-        maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
-        maxLectures: MAX_LECTURES_COLLECTE,
+        ...(fauteDeRegles
+          ? LIMITES_CONFIRMATION
+          : {
+              maxTokens: MAX_TOKENS_COLLECTEUR,
+              maxRecherches: PLAFOND_RECHERCHES_COLLECTE,
+              maxLectures: MAX_LECTURES_COLLECTE,
+            }),
         schemaJson: schemaJsonDe(sortieSchema),
       });
       reponses.push(relance);
@@ -416,6 +471,30 @@ export async function collecterFaits(
       }
     }
     raisonDossier = verifierDossier(faits, entree);
+  }
+  // Dossier suffisant sans ses règles : UN appel borné cherche leur source officielle. Un échec ne coûte
+  // jamais le dossier : la règle reste dehors, le reste demeure.
+  if (raisonDossier === null && reglesEcartees.length > 0 && appelsFaits < 2) {
+    try {
+      const confirmation = await appelerRole(appel, compteur, "collecteur", {
+        system: SYSTEM_COLLECTEUR,
+        user: [
+          construireUser(entree),
+          ...consigneConfirmation(reglesEcartees, aujourdHui),
+          'Ne cherche que ces règles, sur un site officiel ; rends seulement leurs faits. Introuvable : {"faits":[]}.',
+        ].join("\n\n"),
+        outils: ["web_search", "web_fetch"],
+        ...LIMITES_CONFIRMATION,
+        schemaJson: schemaJsonDe(sortieSchema),
+      });
+      reponses.push(confirmation);
+      noterPages(confirmation);
+      noterRetires(confirmation);
+      const lue = lireJson(confirmation.texte, sortieSchema);
+      if (lue.ok) retenir(lue.valeur.faits);
+    } catch (e) {
+      if (!(e instanceof PlafondAtteintError) && causePanne(e) === null) throw e;
+    }
   }
   // Aucune des passes n'a rendu de JSON : même verdict qu'avant, avec l'extrait brut de la première.
   if (!lu.ok && etatRelance !== "lue" && panne === null) {
@@ -520,6 +599,51 @@ function estReferenceAdmise(f: FaitBrut, page: PageLue): boolean {
     f.texteReference === true &&
     DOMAINES_TEXTE_REFERENCE.some((d) => hote === d || hote.endsWith(`.${d}`))
   );
+}
+
+/**
+ * Une règle de droit n'entre au dossier que lue sur un site officiel ET valable aujourd'hui : dite en
+ * vigueur, ou page relue cette année. `null` : ce n'est pas une règle, ou elle tient.
+ */
+function raisonDeRegle(f: FaitBrut, page: PageLue, maintenant: Date): RaisonEcartFait | null {
+  if (!estRegle(f.enonce) && !estRegle(f.extrait)) return null;
+  if (!estSourceOfficielle(page.url)) return "regle_sans_source_officielle";
+  const texte = page.texte ?? "";
+  if (
+    f.enVigueur === false ||
+    estPerimee(f.extrait, maintenant) ||
+    taitLaFin(f.enonce, f.extrait, maintenant) ||
+    changementAnnonce(f.extrait, texte, new Date(f.datePublication as string), maintenant)
+  )
+    return "regle_non_en_vigueur";
+  // Une année dans la page (« © 2027 », « supprimé le 1er janvier 2027 ») ne prouve rien.
+  const annee = maintenant.getUTCFullYear();
+  const publieeCetteAnnee =
+    seDitPublieeEn(texte, annee) ||
+    (f.datePublication?.startsWith(String(annee)) === true &&
+      dateCompleteDansPage(f.datePublication, sansDatesDEffet(texte)));
+  return f.enVigueur === true ||
+    publieeCetteAnnee ||
+    prouveeCetteAnnee(f.extrait, texte, maintenant)
+    ? null
+    : "regle_non_confirmee";
+}
+
+/** La portée que la page porte vraiment : texte ajouté à l'énoncé, phrases de la page à joindre. */
+function porteeLue(f: FaitBrut, page: PageLue): { texte: string; phrases: string[] } {
+  const phrases = new Set<string>();
+  const parties: string[] = [];
+  for (const [libelle, dit] of [
+    ["Pour qui", f.portee?.pourQui],
+    ["À partir de", f.portee?.depuis],
+    ["Conditions", f.portee?.conditions],
+  ] as const) {
+    const phrase = dit ? phraseDePortee(dit, page.texte ?? "") : null;
+    if (!dit || phrase === null) continue;
+    parties.push(`${libelle} : ${dit.replace(/[.\s]+$/, "")}.`);
+    if (!normaliser(f.extrait).includes(normaliser(phrase))) phrases.add(phrase);
+  }
+  return { texte: parties.length > 0 ? ` ${parties.join(" ")}` : "", phrases: [...phrases] };
 }
 
 /** `motifDEcart`, avec l'énoncé raccourci quand c'est son seul défaut. */
