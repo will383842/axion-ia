@@ -131,7 +131,7 @@ async function apresLEnvoi(maintenant: Date): Promise<void> {
       message: [
         `« ${b.titre} »`,
         `Parti à ${b.partis === null ? "inconnu" : `${b.partis} ${b.partis > 1 ? "personnes" : "personne"}`}. Refusé pour ${dit(b.refuses)}. Reste ${dit(b.reste)}.${trace}`,
-        "Le détail des personnes est en console.",
+        "Aucun nom dans ce message : la suite se lit en console, sur la fiche du challenge.",
       ].join("\n"),
       cibleType: "ChallengeApporteur",
       cibleId: b.id,
