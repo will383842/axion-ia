@@ -9,7 +9,7 @@
 
 import { messagesAppelAllumes } from "@/server/equipe/demandes/messages-gestes-appel";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
@@ -40,6 +40,7 @@ import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +81,8 @@ export default async function DemandesPage({
   if (dossier?.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "entreprises");
   const fenetreAllumee = await fenetreRappelAllumee();
   const gardeEstAllumee = await gardeAllumee();
 
@@ -97,7 +99,8 @@ export default async function DemandesPage({
     // Les deux éteints : la page n'existe que pour les demandes du régime de l'offre (décision A), et ne montre qu'elles.
     const duRegime = demandes?.filter((d) => d.garde || d.appel) ?? [];
     // Une demande du régime « appel » garde la rubrique ouverte, même si la lecture a échoué (état d'erreur, jamais un 404).
-    if (duRegime.length === 0 && !(await existeDemandeAppel(dossier.id))) notFound();
+    if (duRegime.length === 0 && !(await existeDemandeAppel(dossier.id)))
+      return pageFermee(jeton, dossier, "entreprises");
     demandes = demandes === null ? null : duRegime;
   }
 

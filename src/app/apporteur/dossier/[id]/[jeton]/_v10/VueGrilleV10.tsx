@@ -10,11 +10,11 @@ import {
   grilleDeReference,
   type TableauGrille,
 } from "@/features/apporteurs-reseau/grille-reference";
-import { renvoiJourneeIa } from "@/features/apporteurs-reseau/renvoi-journee-ia";
+import type { JourneeIaDuContrat } from "@/features/apporteurs-reseau/commission-journee-ia-contrat";
 import historique from "@/features/apporteurs-reseau/grille-reference-historique.json";
 
 import { Coquille } from "../Coquille";
-import { lienDocument, type ContexteEspace } from "../_vues/contexte";
+import { lienDocument, lienOnglet, type ContexteEspace } from "../_vues/contexte";
 import { LienInerte } from "../_vues/LienInerte";
 import { CadreV10 } from "./CadreV10";
 import { Carte } from "./blocs/Carte";
@@ -22,7 +22,11 @@ import { Pieces } from "./blocs/dessins";
 import { Repli } from "./commissions/Repli";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
 import { Icone } from "./icones";
-import { TEXTES_GRILLE_V10 as T, TEXTES_VERSEMENT_AU_DIX as D } from "./textes-v10/commissions";
+import {
+  euros,
+  TEXTES_GRILLE_V10 as T,
+  TEXTES_VERSEMENT_AU_DIX as D,
+} from "./textes-v10/commissions";
 
 /** « 05/10/2026 » depuis « 2026-10-05 ». */
 const dateFr = (iso: string): string => {
@@ -169,11 +173,60 @@ function resume(grille: readonly TableauGrille[]) {
   return { formation, durees, taux, sans };
 }
 
+/** « La Journée IA » : le montant du contrat de la personne, ou le renvoi à son contrat. */
+function CarteJourneeIa({
+  journee,
+  documents,
+}: {
+  journee: JourneeIaDuContrat;
+  /** « Mes documents », où le contrat se lit ; `null` : aucun lien (console, contrat terminé). */
+  documents: string | null;
+}) {
+  const J = T.journeeIa;
+  const montant = typeof journee === "object" ? journee : null;
+  return (
+    <section
+      data-journee-ia=""
+      aria-labelledby="journee-ia"
+      className="sb-bloc mt-4 min-w-0"
+      data-fond="jaune"
+    >
+      <h2 id="journee-ia" className="font-extrabold">
+        {J.titre}
+      </h2>
+      {montant ? (
+        <>
+          <p className="text-[28px] font-extrabold">
+            <span className="whitespace-nowrap">{euros(montant.cents)}</span> HT
+          </p>
+          <p>
+            {J.parJournee} {J.remise}
+          </p>
+          {montant.parAvenant ? <p>{J.avenant}</p> : null}
+        </>
+      ) : (
+        <>
+          <p className="font-bold">{journee === "hors_grille" ? J.horsGrille : J.illisible}</p>
+          {documents ? (
+            <a
+              href={documents}
+              className="inline-flex min-h-[48px] items-center self-start text-[18px] font-bold underline underline-offset-4"
+            >
+              {J.ouvrir}
+            </a>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function VueGrilleV10({
   dossier,
   contexte,
   sousContrat,
   auDix = false,
+  journeeIa = null,
 }: {
   dossier: {
     id: string;
@@ -187,6 +240,8 @@ export function VueGrilleV10({
   sousContrat: boolean;
   /** Versement mensuel allumé et contrat 2.13. */
   auDix?: boolean;
+  /** La Journée IA selon le contrat en vigueur ; `null` : contrat illisible, aucun montant. */
+  journeeIa?: JourneeIaDuContrat | undefined;
 }): React.JSX.Element {
   // La phrase des conférences de la règle commune est remplacée ici : vraie pour toutes les versions signées.
   const grille = grilleDeReference().map((t) => {
@@ -200,7 +255,7 @@ export function VueGrilleV10({
     <>
       <p className="mt-3 text-[18px]">{T.sousContrat}</p>
       <p className="text-fg-soft mt-2 text-[18px]">
-        {renvoiJourneeIa(dossier)} {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
+        {T.hors} {T.publiee(dateFr(DATE_PUBLICATION_GRILLE))}
       </p>
     </>
   );
@@ -208,6 +263,12 @@ export function VueGrilleV10({
     <>
       {sousContrat ? <SousOngletsCommissions contexte={contexte} actif="grille" /> : null}
       <p className="text-fg-soft mt-3 text-[18px]">{T.intro}</p>
+      <CarteJourneeIa
+        journee={journeeIa}
+        documents={
+          sousContrat && contexte.mode === "apporteur" ? lienOnglet(contexte, "/documents") : null
+        }
+      />
       {habille ? null : conditions}
 
       {habille ? (

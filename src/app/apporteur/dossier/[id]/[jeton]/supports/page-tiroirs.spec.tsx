@@ -255,10 +255,11 @@ describe("la liste", () => {
 });
 
 describe("la page d'un support", () => {
-  it("devant, dos, « Vous pouvez dire », le suivant, puis Voir, Imprimer, Faire imprimer", async () => {
+  it("Voir, Imprimer, Faire imprimer sous le titre, puis devant, dos, « Vous pouvez dire », le suivant", async () => {
     const h = await rendre({ support: "formations" });
     const t = texte(h);
-    const ordre = ["Devant", "Dos", "Vous pouvez dire", "Support suivant", "Voir", "Imprimer"].map(
+    // Les gestes juste sous le titre, puis les deux faces (lot C, I11).
+    const ordre = ["Voir", "Imprimer", "Devant", "Dos", "Vous pouvez dire", "Support suivant"].map(
       (m) => t.indexOf(m),
     );
     expect(ordre.every((n) => n >= 0)).toBe(true);
@@ -398,5 +399,78 @@ describe("lisible et utilisable au clavier", () => {
         expect(texte(dedans!).trim().length, dedans).toBeGreaterThan(0);
       for (const [img] of h.matchAll(/<img[^>]*>/g)) expect(img).toMatch(/\salt="/);
     }
+  });
+});
+
+describe("l'accueil court : trois blocs repliés (lot C, I11)", () => {
+  const blocs = (h: string) => [...h.matchAll(/<details[^>]*data-bloc="([^"]+)"[^>]*>/g)];
+  /** Le contenu d'un bloc : de son ouverture au bloc suivant (ou à la fin). */
+  const contenu = (h: string, nom: string) => {
+    const tous = blocs(h);
+    const i = tous.findIndex((m) => m[1] === nom);
+    return h.slice(tous[i]!.index, tous[i + 1]?.index);
+  };
+  const kit = () => {
+    process.env.APPORTEUR_KIT_IMPRIMER_ENABLED = "true";
+    process.env.APPORTEUR_FLYERS_PRIX_ENABLED = "true";
+  };
+
+  it("« Faire imprimer », « Pour vous seul » et les guides, fermés au départ", async () => {
+    for (const avecKit of [false, true]) {
+      if (avecKit) kit();
+      const h = await rendre();
+      expect(blocs(h).map((m) => m[1])).toEqual(["imprimer", "pour-vous", "guides"]);
+      for (const [balise] of blocs(h)) expect(balise).not.toMatch(/\sopen(=|\s|>)/);
+      expect(h.indexOf("data-toujours-carte")).toBeLessThan(blocs(h)[0]!.index);
+      for (const nom of ["imprimer", "pour-vous", "guides"])
+        expect(contenu(h, nom)).toMatch(/^<details[^>]*><summary/);
+    }
+  });
+
+  it("rien n'a disparu : chaque partie est dans son bloc", async () => {
+    kit();
+    const h = await rendre();
+    const imprimer = texte(contenu(h, "imprimer"));
+    for (const t of ["Faire imprimer", "Mon kit à imprimer", "Combien en commander", "Je commande"])
+      expect(imprimer, t).toContain(t);
+    expect(contenu(h, "imprimer")).toContain("data-kit-document");
+    const vous = contenu(h, "pour-vous");
+    expect(texte(vous)).toContain("Pour vous seul");
+    for (const href of [
+      `${BASE}/supports/fiche/aide-memoire/pdf`,
+      `${BASE}/supports/fiche/paiement/pdf`,
+      `${BASE}/supports/kit-reseaux`,
+      `${BASE}/outils`,
+    ])
+      expect(liens(vous), href).toContain(href);
+    expect(contenu(h, "guides")).toContain("data-guides");
+  });
+
+  it("chaque ancienne ancre est DANS son bloc (le navigateur l'ouvre), jamais sur le bloc", async () => {
+    for (const avecKit of [false, true]) {
+      if (avecKit) kit();
+      const h = await rendre();
+      for (const [ancre, nom] of [
+        ["bien-imprimer", "imprimer"],
+        ["commander-mes-fiches", "imprimer"],
+        ["pour-moi", "pour-vous"],
+        ["kit-reseaux", "pour-vous"],
+      ] as const) {
+        expect(contenu(h, nom), ancre).toContain(`id="${ancre}"`);
+        for (const [balise] of blocs(h)) expect(balise).not.toContain(`id="${ancre}"`);
+      }
+    }
+  });
+
+  it("le dossier du kit a échoué : « Faire imprimer » s'ouvre, l'erreur se voit", async () => {
+    kit();
+    const h = await rendre({ kit: "erreur" });
+    expect(blocs(h)[0]![0]).toMatch(/\sopen=""/);
+    expect(h).toContain("data-kit-erreur");
+  });
+
+  it("page d'un flyer à l'ordinateur : devant et dos côte à côte", async () => {
+    const h = await rendre({ support: "formations" });
+    expect(h).toMatch(/data-pages="" class="[^"]*sm:grid-cols-2/);
   });
 });

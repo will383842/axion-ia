@@ -87,6 +87,8 @@ const D = "/apporteur/dossier/[id]/[jeton]";
 export const MODELES_DECRAN: readonly string[] = [
   ...[
     "",
+    // Adresse inconnue sous un lien personnel : « Cette page n'existe pas ».
+    "/[...reste]",
     "/aide",
     "/avenant",
     "/avenant-appel",

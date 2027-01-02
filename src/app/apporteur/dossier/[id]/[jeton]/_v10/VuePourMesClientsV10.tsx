@@ -189,6 +189,7 @@ export async function VuePourMesClientsV10({
         catalogue={catalogue2027}
         pourMoi={fichesAffichables().filter((f) => f.audience === "apporteur")}
         guides={guides !== undefined}
+        imprimerOuvert={kitErreur}
         kit={
           kitImprimer && carte && flyers
             ? KitImprimer({ ctx, carte, flyers, erreur: kitErreur, sansQuoi: true })

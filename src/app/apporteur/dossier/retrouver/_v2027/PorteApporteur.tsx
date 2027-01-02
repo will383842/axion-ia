@@ -6,6 +6,7 @@ import { CartePorte2027 } from "@/components/pages-2027/portes/CartePorte2027";
 
 import { LienEnvoye } from "../../[id]/[jeton]/_communs/LienEnvoye";
 import { FormulaireRetrouver } from "../FormulaireRetrouver";
+import "../retrouver.css";
 
 import { AIDE, COURRIEL, DECONNECTE, H1, H1_DECONNECTE, KICK, PHRASE } from "./contenu-2027";
 
@@ -18,12 +19,14 @@ export function PorteApporteur2027({ deconnecte }: { deconnecte: boolean }) {
       phrase={PHRASE}
       alerte={deconnecte ? DECONNECTE : null}
       aide={
-        <>
+        <span data-retrouver="">
           {AIDE} <a href={`mailto:${COURRIEL}`}>{COURRIEL}</a>
-        </>
+        </span>
       }
     >
-      <FormulaireRetrouver apresEnvoi={<LienEnvoye />} />
+      <div data-retrouver="">
+        <FormulaireRetrouver apresEnvoi={<LienEnvoye />} />
+      </div>
     </CartePorte2027>
   );
 }

@@ -10,7 +10,10 @@ import { notFound } from "next/navigation";
 
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
-import { annuaireOuvertPour } from "@/features/apporteurs-reseau/annuaire/ouverture";
+import {
+  annuaireOuvert,
+  annuaireOuvertPour,
+} from "@/features/apporteurs-reseau/annuaire/ouverture";
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -25,4 +28,18 @@ export async function accesAnnuaire(dossier: DossierVue | null): Promise<Dossier
 export async function accesParLien(id: string, jeton: string): Promise<DossierVue> {
   if (!annuaireActif()) notFound();
   return accesAnnuaire(await lireDossierParLien(id, jeton));
+}
+
+/**
+ * L'entrée « Trouver » du menu : les conditions de `accesAnnuaire`, sans 404. Au moindre doute, fermé :
+ * le menu reste alors celui d'avant.
+ */
+export async function entreeTrouverOuverte(id: string, jeton: string): Promise<boolean> {
+  if (!annuaireActif() || !espaceV10Pour(id)) return false;
+  try {
+    const dossier = await lireDossierParLien(id, jeton);
+    return !!dossier && (await annuaireOuvert(dossier));
+  } catch {
+    return false;
+  }
 }

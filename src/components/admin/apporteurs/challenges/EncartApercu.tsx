@@ -172,7 +172,7 @@ function EcranDebutant({ jours }: { jours: number | null }) {
         Il voit Premiers pas seul{jours ? `, pendant ses ${jours} jours` : ""}. Une fois ce
         challenge publié, s&apos;il y a droit, il lit seulement :
       </p>
-      <p className="mt-2 font-semibold">« Votre prochain challenge s&apos;ouvre le … »</p>
+      <p className="mt-2 font-semibold">« Le challenge suivant commence le … »</p>
       <p className="mt-2">
         La date est la sienne : le lendemain de son dernier jour de Premiers pas.
       </p>

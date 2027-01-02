@@ -14,7 +14,7 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { OUTILS_RESERVES } from "@/features/apporteurs-reseau/outils-communication";
 
-import Page, { metadata } from "./page";
+import Page, { generateMetadata } from "./page";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const params = (id = ID) => ({ params: Promise.resolve({ id, jeton: "jeton-valide" }) });
@@ -31,7 +31,8 @@ beforeEach(() => {
 });
 
 describe("accès", () => {
-  it("noindex, nofollow", () => {
+  it("noindex, nofollow", async () => {
+    const metadata = await generateMetadata(params());
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 

@@ -31,6 +31,14 @@ export const TEXTES_COMPTE_V10 = {
     descriptionAutre: (v: string) =>
       `La version ${v} de votre contrat, avec la preuve de votre acceptation.`,
   },
+  /** Les raccourcis en haut de « Mes documents » : la page contient plus que des documents. */
+  reperes: {
+    titre: "Dans cette page",
+    contrat: "Mon contrat",
+    banque: "Ma banque",
+    photo: "Ma photo",
+    email: "Mon e-mail",
+  },
   pieces: {
     titre: "Mes pièces",
     phrase: "Déposez ici les documents qui vous sont demandés.",

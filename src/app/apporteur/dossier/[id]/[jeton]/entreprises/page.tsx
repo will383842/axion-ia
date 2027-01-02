@@ -8,7 +8,6 @@
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
@@ -28,6 +27,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { DeclarationEntreprise } from "../DeclarationEntreprise";
 import { TEXTES } from "../textes";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +67,8 @@ export default async function EntreprisesPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "entreprises");
 
   // Lien personnel : interrupteur éteint = aucun appel, aucun code écrit. Allumé : seulement les déclarations
   // de CET apporteur (la liste vient de `lireDeclarationsDe(dossier.id)`) encore réservées.
@@ -115,6 +116,11 @@ export default async function EntreprisesPage({
       declarer: (await searchParams)?.declarer,
       declaration: (l, depuisCarnet, prerempli) => (
         <DeclarationEntreprise
+          // Un autre préremplissage = un autre formulaire : ses champs gardent leur première valeur.
+          key={
+            prerempli?.demandeId ??
+            (depuisCarnet ? `${depuisCarnet.siret}-${depuisCarnet.denomination}` : "vide")
+          }
           id={dossier.id}
           jeton={jeton}
           lignesComment={l}

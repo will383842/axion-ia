@@ -18,7 +18,9 @@ const texte = (s: string) =>
     .replace(/\s+/g, " ");
 /** Sans les détails repliés : la page doit tout montrer sans déplier. */
 const visible = (html: string) => html.replace(/<details[\s\S]*?<\/details>/g, " ");
-const ecrans = Object.entries(TROIS_ECRANS);
+// Lot D (G2) : la carte de l'Accueil est courte (une seule ligne de montant). Le détail complet se vérifie
+// sur les deux autres écrans ; l'Accueil a ses essais plus bas.
+const ecrans = Object.entries(TROIS_ECRANS).filter(([nom]) => nom !== "accueil");
 const rendu = (rendre: (c: ChallengeVu) => React.ReactNode, c: ChallengeVu) =>
   visible(renderToStaticMarkup(<>{rendre(c)}</>));
 
@@ -154,6 +156,63 @@ describe.each(ecrans)("%s", (_nom, rendre) => {
       },
     });
     expect(texte(rendu(rendre, donne))).not.toContain("Votre accord est demandé");
+  });
+});
+
+describe("accueil : la carte courte", () => {
+  const court = (p: Parameters<typeof premiersPas>[0] = {}) => {
+    const html = rendu(TROIS_ECRANS.accueil, premiersPas(p));
+    return { html, t: texte(html) };
+  };
+
+  it("ses dates, une ligne (le premier niveau), « Voir le challenge »", () => {
+    const { t } = court();
+    expect(t).toContain("Vos 100 premiers jours : du 12 mars au 20 juin 2031");
+    expect(t.match(/€/g)).toHaveLength(1);
+    expect(t).toContain(LIGNES[0]);
+    expect(t).toContain("Voir le challenge");
+  });
+
+  it("une autre durée : rien n'est écrit en dur", () => {
+    const { t } = court({ dureeJours: 90, finLe: "2031-06-10" });
+    expect(t).toContain("Vos 90 premiers jours : du 12 mars au 10 juin 2031");
+    expect(t).not.toMatch(/100 (premiers )?jours/);
+  });
+
+  it("trois ventes validées : la ligne passe au quatrième niveau", () => {
+    const { t } = court({ atteints: 3, prime: "validee" });
+    expect(t).toContain(LIGNES[3]);
+    expect(t).not.toContain(LIGNES[0]);
+    expect(t.match(/€/g)).toHaveLength(1);
+  });
+
+  it("source illisible : aucune date, aucune prime « en tout »", () => {
+    const { t } = court({ surVu: { avancement: "indisponible" } });
+    expect(t).not.toMatch(/premiers jours :|Votre période|du 12 mars|31 décembre 2031/);
+    expect(t).not.toContain("Prime en tout");
+  });
+
+  it("suspendu : dit, plus aucun montant", () => {
+    const { t } = court({ surVue: { suspendu: true }, surVu: { suspenduLe: "2031-04-01" } });
+    expect(t).toContain("Challenge suspendu");
+    expect(t).not.toContain("€");
+  });
+
+  it("arrêté ou refusé : l'état est dit, aucun montant à gagner", () => {
+    const arrete = court({ atteints: 0, surVu: { arreteLe: "2031-04-01", moment: "fini" } }).t;
+    expect(arrete).toContain("Challenge arrêté le 1ᵉʳ avril 2031");
+    expect(arrete).not.toContain("€");
+    const refuse = court({ atteints: 0, prime: "non_retenue" }).t;
+    expect(refuse).toContain("Prime non retenue");
+    expect(refuse).not.toContain("€");
+  });
+
+  it("jamais « prime enregistrée », jamais un mot interdit", () => {
+    for (const p of [{}, { atteints: 2, prime: "enregistree" }]) {
+      const { t } = court(p as Parameters<typeof premiersPas>[0]);
+      expect(t).not.toContain("Prime enregistrée");
+      for (const [nom, re] of INTERDITS_V10_TEXTES) expect(t, nom).not.toMatch(re);
+    }
   });
 });
 

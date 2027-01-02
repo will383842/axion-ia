@@ -426,6 +426,13 @@ li[aria-busy] p.truncate {
     gap: 0.5rem;
     justify-content: space-between;
   }
+  /* Une phrase (et non une date en feuille) passe sous le montant, jamais à côté. */
+  [data-cadre-v10] [data-activite] .sb-tete-bas:has(> p) {
+    flex-wrap: wrap;
+  }
+  [data-cadre-v10] [data-activite] .sb-tete-bas > p {
+    flex-basis: 100%;
+  }
   [data-cadre-v10] [data-activite] .sb-montant[data-taille="geant"] {
     font-size: 8.4vw;
   }
@@ -479,6 +486,8 @@ li[aria-busy] p.truncate {
   font-size: min(var(--sb-montant), 13vw);
   letter-spacing: -0.05em;
   color: var(--sb-montant-couleur, inherit);
+  /* « 500,00 € HT » ne se coupe jamais. */
+  white-space: nowrap;
 }
 [data-cadre-v10] .sb-montant small {
   font-size: var(--sb-texte);
@@ -699,6 +708,13 @@ li[aria-busy] p.truncate {
 [data-cadre-v10] .sb-decor-vitrine {
   width: min(60%, 14rem);
   bottom: 0;
+}
+/* Accueil à l'ordinateur : la vitrine grandit avec la tuile « Déclarer », qui suit la hauteur de la tête. */
+@media (min-width: 1100px) {
+  [data-cadre-v10] .sb-tuile-declarer .sb-decor-vitrine {
+    width: 100%;
+    height: max(7rem, min(calc(100% - 12.5rem), 14rem));
+  }
 }
 [data-cadre-v10] .sb-decor-trophee {
   width: 7rem;

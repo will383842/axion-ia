@@ -47,6 +47,7 @@ import {
   TEXTES_VERSEMENT_AU_DIX as D,
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_PART_PARRAINAGE_V10 as P,
+  TEXTES_SANS_DATE as S,
   euros,
 } from "./textes-v10/commissions";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
@@ -449,6 +450,12 @@ export function VueMesCommissionsV10({
                   <p className="text-fg text-[18px] font-bold">{e.denomination}</p>
                   <p className="text-fg-soft">{A.presentee(dateLongue(e.presenteeLe))}</p>
                   <p>{texteDeLEntreprise(e)}</p>
+                  {/* Entreprise protégée sans commission : le client n'a encore rien payé. */}
+                  {e.etat === "validee" && !vue.tronque ? (
+                    <p data-sans-date="" className="mt-1 font-bold">
+                      {S.client}
+                    </p>
+                  ) : null}
                 </li>
               ))}
             </ul>,

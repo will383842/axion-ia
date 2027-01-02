@@ -105,12 +105,14 @@ export function CeQueVousTouchez({
           {gains.exemples.map((l) => (
             <li key={l.journees} className="py-3" data-exemple={l.journees}>
               <p className="text-fg text-[19px] font-bold">
-                {l.journees} {l.journees > 1 ? "Journées payées" : "Journée payée"} :{" "}
-                {euros(l.totalCents)} HT
+                {l.journees} {l.journees > 1 ? "Journées payées" : "Journée payée"} : sa commission{" "}
+                {euros(l.commissionCents)} HT
               </p>
               <p className="text-fg-soft text-[18px]">
-                Part de {taux} : {euros(l.partCents)} HT
-                {l.primeCents > 0 ? ` · prime : ${euros(l.primeCents)} HT` : ""}
+                votre part de {taux} : {euros(l.partCents)} HT
+                {l.primeCents > 0
+                  ? ` · prime : ${euros(l.primeCents)} HT · en tout : ${euros(l.totalCents)} HT`
+                  : ""}
               </p>
             </li>
           ))}

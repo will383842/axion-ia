@@ -42,7 +42,16 @@ function Titre({ texte, id }: { texte: string; id?: string }) {
 }
 
 /** Le bloc sombre de tête : l'état de la page, ses 4 étapes, puis le contenu propre à l'état. */
-function Tete({ etat, children }: { etat: EtatMaPage; children?: ReactNode }) {
+function Tete({
+  etat,
+  sansEtapes = false,
+  children,
+}: {
+  etat: EtatMaPage;
+  /** Le formulaire compte déjà ses propres étapes : pas un second décompte au-dessus. */
+  sansEtapes?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <Bloc fond="encre" className="sb-tete">
       <h1 className="sb-titre-page">
@@ -52,7 +61,7 @@ function Tete({ etat, children }: { etat: EtatMaPage; children?: ReactNode }) {
       <div data-etat-page="">
         <Titre texte={T.etats[etat]} />
       </div>
-      <EtapesV10 etat={etat} />
+      {sansEtapes ? null : <EtapesV10 etat={etat} />}
       {children}
     </Bloc>
   );
@@ -116,7 +125,7 @@ function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
 
 const ANCRE_FORMULAIRE = "remplir-ma-page";
 
-const PILE = "mt-5 flex max-w-[860px] flex-col gap-4";
+const PILE = "mt-5 flex flex-col gap-4";
 
 export function VueMaPageV10({
   avenantPage = false,
@@ -401,7 +410,7 @@ export function VueMaPageV10({
     <EspaceCadre actif="mapage" {...commun} titreDansLaVue>
       <div className={PILE}>
         {lienAvenant}
-        <Tete etat="a-faire">
+        <Tete etat="a-faire" sansEtapes>
           <p className="w-full leading-relaxed">{T.intro}</p>
           {/* Le bandeau des autres écrans mène ici : son bouton descend au formulaire, au lieu de recharger la page. */}
           {vue.slug === null ? (

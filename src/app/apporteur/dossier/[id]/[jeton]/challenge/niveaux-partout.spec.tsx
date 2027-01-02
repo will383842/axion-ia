@@ -101,7 +101,10 @@ const rendus = (vue: Awaited<ReturnType<typeof lire>>) => {
 describe("trois niveaux", () => {
   it("les trois sont lus, « en tout », aux mêmes endroits", async () => {
     for (const [nom, html] of Object.entries(rendus(await lire()))) {
-      for (const morceau of ["111 € HT en tout", "444 € HT en tout", "999 € HT en tout"])
+      // Lot D (G2) : la carte courte de l'Accueil ne dit que le premier niveau pas encore atteint.
+      for (const morceau of nom === "v10"
+        ? ["111 € HT en tout"]
+        : ["111 € HT en tout", "444 € HT en tout", "999 € HT en tout"])
         expect(html.replace(/\u00a0|&nbsp;/g, " "), nom).toContain(morceau);
     }
   });
@@ -243,8 +246,9 @@ describe("rendu identique", () => {
   it("M5 : premier jour et annonce, l'accord demandé est dit", async () => {
     const vue = { ...(await lire()), acceptationRequise: true };
     const contexte = { mode: "apporteur" as const, id: "a", jeton: "j", base: "/b" };
+    // Lot D (G2) : sur l'Accueil, la carte courte ne le dit plus ; la phrase est écrite une fois sous les
+    // challenges (`accueil-sans-trou.spec.tsx`).
     for (const html of [
-      renderToStaticMarkup(<ChallengeCourt vue={vue} contexte={contexte} />),
       renderToStaticMarkup(<AnnonceEtReglements annonce={vue} contexte={contexte} />),
     ]) {
       expect(html).toContain("Votre accord est demandé avant tout versement.");
@@ -268,5 +272,14 @@ describe("rendu identique", () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
     expect(rendus(await lire())).toEqual(eteint.html);
     expect(modeleAffiche(await lire())).toEqual(modeleAffiche(eteint.vue));
+  });
+});
+
+describe("lot D : le cumul est lu au règlement", () => {
+  it("la vue ne le porte que si le règlement le dit", async () => {
+    h.lignes = [ligne("c1", "Janvier fictif", "Les primes de challenges différents se cumulent.")];
+    expect((await lire()).cumulAuReglement).toBe(true);
+    h.lignes = [ligne("c1", "Janvier fictif")];
+    expect((await lire()).cumulAuReglement).toBeUndefined();
   });
 });

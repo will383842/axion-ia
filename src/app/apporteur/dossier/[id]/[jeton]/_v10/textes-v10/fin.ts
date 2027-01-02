@@ -68,3 +68,9 @@ export const TEXTES_BANQUE_V10 = {
     "Vos versements repartent",
   ],
 } as const;
+
+/** La demande en cours, dite côté serveur : `TEXTES_BANQUE_V10` part au navigateur, sans fonction. */
+export const TEXTES_DEMANDE_V10 = {
+  nouveauCompte: (fin4: string) => `Nouveau compte demandé : se termine par ${fin4}.`,
+  messageEnvoye: (adresse: string) => `Message envoyé à ${adresse}.`,
+} as const;

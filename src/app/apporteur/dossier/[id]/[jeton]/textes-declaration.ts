@@ -11,6 +11,8 @@ export const TEXTES_DECLARATION = {
   ligne: "Tous les champs sont nécessaires, sauf le téléphone.",
   entreprise: "L'entreprise",
   personne: "La personne rencontrée",
+  personneCarnet: "Quelle personne de votre carnet ?",
+  choisir: "Choisissez",
   // Contrat 2.6 : l'attribution porte sur l'établissement visité.
   siret: "Numéro SIRET de l'établissement visité (14 chiffres)",
   denomination: "Nom de l'entreprise",
@@ -42,6 +44,7 @@ export const TEXTES_DECLARATION = {
   contactAuto: (prenom: string) =>
     `Nous écrirons à ${prenom} dans les prochaines heures, de votre part.`,
   autre: "Déclarer une autre entreprise",
+  voirEntreprises: "Voir mes entreprises",
   listeTitre: "Vos déclarations",
   droitGarde: "Droit gardé jusqu'à la fin du contrat",
   listeVide: "Aucune déclaration pour le moment.",

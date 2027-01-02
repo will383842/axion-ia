@@ -27,6 +27,7 @@ import { TEXTES_MONTANTS_PIECES as M } from "./factures/textes";
 import { versementsParMois, type MoisVerse } from "./factures/versements-par-mois";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import type {
+  EtatPiece,
   MontantPiece,
   MontantsPieces,
 } from "@/features/apporteurs-reseau/design-v10/montants-pieces";
@@ -82,10 +83,12 @@ function Telecharger({ href, aria, texte }: { href: string | null; aria: string;
 
 function CartePiece({
   contexte,
+  etat,
   montant,
   p,
 }: {
   contexte: ContexteEspace;
+  etat: EtatPiece | undefined;
   montant: MontantPiece | undefined;
   p: PieceVue;
 }) {
@@ -98,6 +101,14 @@ function CartePiece({
           >
             {p.genre === "facture" ? T.facture : T.avoir}
           </span>
+          {etat ? (
+            <span
+              data-etat-facture={p.numero}
+              className={`${PASTILLE} ml-2 ${etat === "payee" ? "bg-[var(--color-pep-vert-soft)] text-[var(--color-pep-vert)]" : "text-ink bg-[var(--color-pep-safran)]"}`}
+            >
+              {etat === "payee" ? T.payee : T.aVenir}
+            </span>
+          ) : null}
           <p className="mt-2 text-[20px] font-extrabold break-words">{p.numero}</p>
           {/* Un avoir peut ne pas porter de date : seul son numéro paraît alors. */}
           {p.le ? <p className="text-fg-soft text-[18px]">{dateLongue(p.le)}</p> : null}
@@ -195,6 +206,7 @@ export function VueFacturesV10({
   vue,
   releves,
   montants,
+  etats,
   maintenant = new Date(),
 }: {
   dossier: { id: string; prenom: string; signeParSocieteAt?: Date | null };
@@ -203,6 +215,8 @@ export function VueFacturesV10({
   releves: readonly ReleveDeLEspace[];
   /** Montants par numéro de pièce, lus dans les totaux figés. Absent d'un numéro : rien. */
   montants: MontantsPieces;
+  /** « Payée » ou « À venir » par numéro de facture, lu en base. Absent d'un numéro : rien. */
+  etats?: ReadonlyMap<string, EtatPiece> | undefined;
   maintenant?: Date;
 }): React.JSX.Element {
   const { mois, autresReleves } = versementsParMois(vue, releves);
@@ -258,6 +272,7 @@ export function VueFacturesV10({
               <CartePiece
                 key={p.numero}
                 contexte={contexte}
+                etat={etats?.get(p.numero)}
                 montant={montants.get(p.numero)}
                 p={p}
               />

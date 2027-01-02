@@ -9,7 +9,6 @@
 // Formulaires HTML sans JavaScript (actions serveur) : aucun composant client.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { lireAvenantPage } from "@/features/apporteurs-reseau/avenant-page/depot";
@@ -39,6 +38,7 @@ import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantPageAction, declinerAvenantPageAction } from "./actions";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
@@ -90,7 +90,8 @@ export default async function AvenantPagePage({ params, searchParams }: PageProp
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "documents");
 
   const ligne = await lireAvenantPage(dossier.id);
   const titre = TEXTES.bonjour(dossier.prenom);

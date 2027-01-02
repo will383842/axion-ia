@@ -70,10 +70,10 @@ describe("tant que l'équipe n'a pas répondu", () => {
     expect(etatAvantReponse("confirmee", null, false)).toBe("confirmee");
   });
 
-  it("la date et les jours du contrat restent dits, au conditionnel", () => {
+  it("la date du contrat reste dite, au conditionnel", () => {
     const t = texteEtatAvecResteV10("a_l_etude", terme, 59, jour);
     expect(t).toBe(
-      "Reçue, en vérification · si la réservation vous revient, il reste 59 jours (jusqu'au 2027-02-25)",
+      "Reçue. Nous vérifions. Si elle est libre, elle vous est réservée jusqu'au 2027-02-25.",
     );
     expect(t).not.toContain("Réservée");
   });

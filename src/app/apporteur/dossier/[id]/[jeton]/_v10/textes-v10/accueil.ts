@@ -28,6 +28,7 @@ export const TEXTES_ACCUEIL_V10 = {
   raccourcisTitre: "Raccourcis",
   imprimerFiche: "Imprimer une fiche",
   partagerPage: "Partager ma page",
+  voirChallenge: "Voir le challenge",
   lireReglement: "Lire le règlement",
   reglementFaitFoi: "Le règlement fait foi.",
   supportsTitre: "Mes supports",
