@@ -141,14 +141,14 @@ export const RANGEMENT: readonly Rangement[] = [
   situation(
     7,
     "rentabilite",
-    "entreprises",
+    "tous",
     "À la fin, il ne reste rien.",
     "Qu’est-ce qui vous coûte sans rien rapporter\u00a0?",
   ),
   situation(
     8,
     "clients-perdus",
-    "tous",
+    "entreprises",
     "Des clients partent sans rien dire.",
     "Quand un client ne répond plus, qui le rappelle\u00a0?",
   ),

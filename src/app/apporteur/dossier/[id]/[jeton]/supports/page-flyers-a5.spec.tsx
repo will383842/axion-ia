@@ -263,7 +263,7 @@ describe("les 18 déposés", () => {
     expect(lignes(await rendre({ ...PROBLEME, public: "association" }))).toEqual([
       "tresorerie",
       "organisation",
-      "clients-perdus",
+      "rentabilite",
     ]);
   });
 

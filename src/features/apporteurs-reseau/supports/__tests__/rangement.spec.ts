@@ -50,7 +50,7 @@ describe("la seule liste", () => {
       "chiffre-affaires",
       "marges",
       "recrutement",
-      "rentabilite",
+      "clients-perdus",
     ]);
   });
 
