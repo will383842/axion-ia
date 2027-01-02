@@ -270,7 +270,10 @@ describe("pages rendues", () => {
   });
 
   it("hub : un ImageObject par photo de vignette, avec la licence et le crédit Unsplash", () => {
-    const images = jsonLd(hub).filter((n) => n["@type"] === "ImageObject");
+    // L'image de page (fichier de la galerie, origine non prouvée) est jugée par ses propres essais.
+    const images = jsonLd(hub)
+      .filter((n) => n["@type"] === "ImageObject")
+      .filter((n) => !String(n["contentUrl"]).includes("/images/"));
     const attendues = contenu.SECTEURS_2027.map(
       (s) => `/refonte/secteurs/${s.slug}-1200.webp`,
     ).sort();

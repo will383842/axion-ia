@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -289,6 +290,7 @@ export function CorpsCatalogue2027() {
             <Ancre key={s.ancre} ancre={s.ancre} nom={s.nom} />
           ))}
         </p>
+        <ImageDeLaPage chemin="/catalogue" />
       </Section>
 
       <Section id="pour-qui" etiquette="t-qui">

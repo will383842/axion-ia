@@ -8,6 +8,7 @@
  *   4. « Williams et son équipe » ne revient pas sur les secteurs ni sur /implementation.
  */
 import { AFFICHES, CHEMIN_AFFICHES } from "@/content/affiches";
+import { IMAGES_DE_PAGE } from "@/content/images-de-page-2027";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +38,8 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
           "/fr/guide-ia",
           "/fr/presse/kit-media",
           "/fr/secteurs",
+          // Une image par page d'offre (`images-de-page-2027.ts`).
+          ...IMAGES_DE_PAGE.map((i) => `/fr${i.chemin}`),
           // Affiches : leur galerie et chaque page qui en montre une.
           `/fr${CHEMIN_AFFICHES}`,
           ...AFFICHES.map((a) => `/fr${a.lien.chemin}`),
@@ -53,9 +56,11 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     }
   });
 
-  it("/cas-concrets ne déclare aucune image : aucune ligne dans le plan", async () => {
+  it("/cas-concrets ne déclare que son image de page", async () => {
     const xml = await GET().text();
-    expect(xml).not.toContain("/fr/cas-concrets</loc>");
+    const bloc = xml.split("/fr/cas-concrets</loc>")[1]?.split("</url>")[0] ?? "";
+    expect(bloc.match(/<image:loc>/g)).toHaveLength(1);
+    expect(bloc).toContain("/images/axion-ia-exemples-types-devis-comptes-rendus-relances.webp");
   });
 
   describe("/cas-concrets suit la clé de refonte", () => {

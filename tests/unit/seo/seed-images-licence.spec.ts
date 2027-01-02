@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { estPhotoDuFondateur } from "@/content/galerie/photos-fondateur";
 import {
   LICENCE_DROITS_RESERVES_PRESSE,
+  LICENCE_NON_ANNONCEE,
   LICENCE_TOUS_DROITS_RESERVES,
 } from "@/server/image-bank/droits-reserves";
 import { DEFAULT_LICENSE_TYPE, DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
@@ -122,7 +123,11 @@ describe("licence écrite par le semis", () => {
               : LICENCE_DROITS_RESERVES_PRESSE),
       ),
     ).toEqual([]);
-    const autres = db.creees.filter((i) => !reservee(i));
+    // Origine non prouvée (lot banque-2027-01) : aucune licence, aucune adresse.
+    const sans = db.creees.filter((i) => i.licenseType === LICENCE_NON_ANNONCEE);
+    expect(sans).toHaveLength(12);
+    expect(sans.filter((i) => i.licenseUrl !== null)).toEqual([]);
+    const autres = db.creees.filter((i) => !reservee(i) && i.licenseType !== LICENCE_NON_ANNONCEE);
     expect(
       autres.filter(
         (i) => i.licenseType !== DEFAULT_LICENSE_TYPE || i.licenseUrl !== DEFAULT_LICENSE_URL,
@@ -135,6 +140,7 @@ describe("licence écrite par le semis", () => {
       [DEFAULT_LICENSE_TYPE]: DEFAULT_LICENSE_URL,
       [LICENCE_TOUS_DROITS_RESERVES]: null,
       [LICENCE_DROITS_RESERVES_PRESSE]: null,
+      [LICENCE_NON_ANNONCEE]: null,
     });
     for (const l of Object.keys(seed.LICENCES)) expect(libelleLicence(l)).not.toBe(l);
   });

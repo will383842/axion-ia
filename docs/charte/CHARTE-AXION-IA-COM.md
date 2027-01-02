@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.12, 02/01/2027.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.13, 02/01/2027.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -4181,12 +4181,12 @@ Espace apporteur : le bouton principal reste safran à texte encre (maquettes va
 - **Photos du fondateur, Williams Jullin** : uniquement les photos de sa banque officielle, fournies par lui (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
 - **Ajouter une photo à la banque du fondateur** : la direction fournit l’image ; on retire logo, bandes et titres par rognage (la photo seule) ; nom `williams-jullin-NN-description-courte.jpg`, avec le numéro suivant de la banque et jamais de nom d’outil dans le nom ; largeur de 1 200 px au moins ; rangée dans la banque ; importée sur le site par la banque d’images (jamais par git) au moment où elle est placée sur une page.
 - **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
-- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier) — **seule exception : les photos Unsplash créditées des articles** (blog, guides, actualités), jamais sur les autres pages ni dans les cartes générées —, 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
+- **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier) — **seule exception : les photos Unsplash créditées des articles** (blog, guides, actualités), jamais sur les autres pages ni dans les cartes générées —, 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image (hors titre des images de partage, § 10.5), visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide (cartes et pages ; pas les scènes des flyers, § 13.11.5). Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
 - **Formats** : AVIF puis WebP par `next/image` ; 16:9 (héros), 1:1, 4:5 (portrait), 1200 × 630 (partage). Texte alternatif qui dit ce qu'on voit, ou `alt=""` si décoratif.
 - **Articles (v3.7)** : les **nouveaux** articles (blog, guides, actualités) reprennent des **photos Unsplash** (décision de la direction du 19/12/2026, elle remplace la règle v3.4 « fin des photos Unsplash »), dans le respect des conditions de l'API Unsplash : image servie depuis l'URL Unsplash, crédit « Photo : Nom sur Unsplash » avec liens sur chaque article (en-tête et corps), texte simple sur une carte déjà cliquable, lien de téléchargement signalé à Unsplash. **L'illustration de rubrique reste le repli** quand aucune photo ne convient, et reste l'image de partage (OG). Choisir des photos sobres et pertinentes : **éviter les photos clichés** (poignée de main, réunion souriante, mains sur clavier) et **les personnes reconnaissables mises en avant** ; au plus 2 photos dans le corps, jamais celle de l'en-tête, jamais la même photo dans deux articles. Texte alternatif **en français**, 125 signes au plus.
-- **Style unique des cartes (v3.4, décision de la direction)** : toutes les cartes illustrées (articles, rubriques, partage) suivent la même recette, pour qu'on reconnaisse Axion-IA.com d'un coup d'œil.
+- **Style unique des cartes (v3.4, décision de la direction)** : toutes les cartes illustrées (articles, rubriques) suivent la même recette, pour qu'on reconnaisse Axion-IA.com d'un coup d'œil. Les images de partage des pages suivent les quatre familles du § 10.5, dont cette recette est la famille « encre et aplats ».
   - **Fond** encre `#14100e`, avec la **trame de points** (D20) et **deux lueurs** (D14) ;
   - **deux étoiles à 4 branches**, pas une de plus ;
   - **logo** (version rectangle) posé sur une **pilule blanche**, jamais directement sur le fond ;
@@ -4233,6 +4233,29 @@ Pour une série de cartes sur un même sujet, on peut se limiter à brique, mand
 #### 10.4 La pastille inclinée
 
 Une pastille SOUS le titre (jamais au-dessus) : un mot, le libellé de la rubrique (« Audit », « Formation », « Conseil », « Métiers », « Ressources », « Actualité »). Fond : l'aplat de la touche. Texte : encre ou ivoire, le meilleur des deux pour un contraste de 4,5:1 au moins. Manrope 800, 27 px, rayon de 999 px, rembourrage de 0,42 fois la taille en hauteur et 0,8 fois en largeur, **inclinaison de −2,5°** (D12). Une seule pastille par carte.
+
+#### 10.5 Les quatre familles d'images (validées par Will le 02/01/2027)
+
+Pour les images de partage et les images de page. Les cartes d'articles gardent la recette ci-dessus (§ 10.1 à 10.4).
+
+| Famille              | Quand (pages)                                                 | Fond et motif                                                                                                                                                                             | Titre et logo                                                                                                                                                                                       | Formats                | Exemple en ligne                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Arches claires**   | audit, formations, catalogue, cas concrets, blog              | crème rosé ; à droite, grande forme orange brique à bord courbe, arches superposées (framboise, orangé, safran) portant le dessin du sujet, pièce dorée, traits ondulés, pointillés dorés | logo rectangle clair en haut à gauche ; titre très gros et sombre à gauche, mot d'accent en Fraunces italique brique ; `Axion-IA.com` en bas à gauche (en portrait, titre en haut et arches en bas) | large, portrait, 3:2   | `public/images/axion-ia-audit-ia-gains-productivite-rentabilite.webp`                                                                                   |
+| **Encre et aplats**  | accueil, équipe, carrières, à propos, presse, tarifs, contact | encre, lueurs, étoiles à 4 branches ; colonnes arrondies, bandes, disques ou aplat de couleur à droite (en carré et portrait, en bas)                                                     | logo rectangle pour fond sombre en haut à gauche ; titre ivoire, un mot coloré et souligné ; pastille possible ; `Axion-IA.com` en bas à gauche                                                     | large, carré, portrait | `/api/og/carte/page/equipe`                                                                                                                             |
+| **Carte inclinée**   | La Journée IA, apporteur d'affaires, mise en place, secteurs  | dégradé prune, brun et brique à trame de points ; carte ivoire penchée portant un dessin simple, sur une seconde carte colorée                                                            | logo en haut à gauche ; étiquette jaune inclinée, titre ivoire avec mot en Fraunces italique, trait, phrase courte ; `Axion-IA.com`. En large, carte à droite ou à gauche ; en carré, carte en bas  | large, carré           | `public/images/axion-ia-devenir-apporteur-affaires-banniere.webp`                                                                                       |
+| **Photo et bandeau** | automatisations, coaching                                     | scène de travail en photo, pleine image, sans autre motif                                                                                                                                 | titre court sur un bandeau ou un cartouche ivoire à filet brique, un mot en brique ; logo rectangle sur pastille claire en haut à gauche ; `Axion-IA.com`                                           | large                  | `public/images/axion-ia-compte-rendu-reunion-ecrit-automatiquement-equipe-bureau-banniere.webp` (gabarit antérieur : logo au centre et en bas à gauche) |
+
+Les pages d'affiches montrent les vraies affiches (§ 13.11 et 13.12), hors de ces quatre familles.
+
+**Règles communes**
+
+- Éviter deux fois la même famille côte à côte.
+- Harmonie : Manrope (et Fraunces italique pour le mot d'accent), couleurs de la charte, logo rectangle, orange brique présent partout, signature `Axion-IA.com`.
+- Image large : 1200 × 630, zone sûre 1100 × 560 ; JPEG ou PNG de moins de 300 Ko.
+- **On ajoute seulement** : aucune image déjà en ligne n'est remplacée, renommée ni retirée.
+- Chaque image a son texte alternatif et sa légende propres.
+- Pour `og:image`, préférer une image sans texte ; la version avec titre sert aux réseaux et aux messageries.
+- Image faite avec une IA : crédit « Axion-IA.com », sans licence ni titulaire.
 
 ---
 
@@ -4337,13 +4360,13 @@ Règles communes : fond ivoire ou mocha + **un** aplat d'appoint au plus ; logo 
 | **YouTube**           | miniature 1280 × 720 ; Shorts 1080 × 1920 ; bannière 2560 × 1440 (zone sûre 1546 × 423) | aplat orange brique **uni** ou mocha                             | titre ivoire chaud 800, 4 mots au plus                                         | logo en coin ; photo détourée                                              |
 | **Facebook**          | post 1200 × 630 ou 1080 × 1350 ; couverture 1640 × 624 (zone sûre centrale)             | ivoire ou mocha                                                  | idem LinkedIn                                                                  | logo rond en avatar ; jamais sur la couverture si l'avatar le montre déjà  |
 | Avatar de profil      | 400 × 400 au moins                                                                      | —                                                                | —                                                                              | `axion-ia-logo-format-cercle-avatar-profil-linkedin-reseaux`               |
-| Image de partage (OG) | 1200 × 630                                                                              | ivoire ou mocha                                                  | titre 800                                                                      | logo, et « Axion-IA.com » écrit                                            |
+| Image de partage (OG) | 1200 × 630                                                                              | selon la famille (§ 10.5)                                        | selon la famille (§ 10.5)                                                      | selon la famille (§ 10.5)                                                  |
 
 Les formats des plateformes changent : les revérifier au moment de créer un gabarit.
 
 **Deux familles de visuels (18/12/2026, lève la contradiction avec le § 10)** :
 
-1. **Les cartes illustrées du système d'images** (articles, rubriques, images de partage, actualités des annuaires) : toujours sur **encre**, recette du § 10 (« plaquette validée »).
+1. **Les cartes illustrées du système d'images** (articles, rubriques, actualités des annuaires) : toujours sur **encre**, recette du § 10 (« plaquette validée »). Les **images de partage des pages** suivent les quatre familles du § 10.5, claires ou sombres.
 2. **Les visuels éditoriaux faits à la main** (carrousels, épingles, posts, couvertures) : fond **ivoire ou mocha** et un aplat d'appoint, selon le tableau ci-dessus.
    Les deux familles ne se mélangent pas dans un même visuel. [Résolution proposée le 18/12/2026, à valider par la direction.]
 
@@ -4732,7 +4755,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.12 du 02/01/2027.
+- **Version en vigueur** : 3.13 du 02/01/2027.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4755,7 +4778,8 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
 | 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10 et 13.10 ; rien pour les challenges (§ 13.7).                                                 |
-| 3.12    | 02/01/2027 | § 9 : dans l’espace apporteur, le bouton principal reste safran à texte encre (décision du propriétaire, maquettes validées le 02/01/2027).                                                                                                                                                                                                                                                                                    |
+| 3.12    | 02/01/2027 | § 10.5 : les quatre familles d'images (arches claires, encre et aplats, carte inclinée, photo et bandeau), formats variés et règles communes (Will, 02/01/2027) ; § 10 et § 13.5 : fin de la contradiction sur le fond des images de partage. Cartes d'articles inchangées.                                                                                                                                                    |
+| 3.13    | 02/01/2027 | § 9 : dans l’espace apporteur, le bouton principal reste safran à texte encre (décision du propriétaire, maquettes validées le 02/01/2027).                                                                                                                                                                                                                                                                                    |
 
 ---
 

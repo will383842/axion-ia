@@ -1,0 +1,542 @@
+[
+  {
+    "slug": "axion-ia-puzzle-valide-relier-ia-aux-outils",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "L’IA reliée à vos outils",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Relier l'IA à vos outils : la dernière pièce du puzzle",
+      "alt": "Bannière sombre « L’IA reliée à vos outils » : quatre pièces de puzzle sur une carte claire, la dernière cochée",
+      "caption": "Quand la pièce cochée se pose, le travail circule d'un logiciel à l'autre.",
+      "description": "Une étiquette jaune « Mise en place » surmonte le titre « L’IA reliée à vos outils », écrit en blanc puis en italique saumon sur un fond prune et brun. À droite, une carte claire posée de biais montre un puzzle : trois pièces sont assemblées, la quatrième, brique, arrive avec une coche blanche. Une petite ligne sous le titre réserve la validation à votre équipe. Une mise en place dans votre entreprise part de logiciels déjà présents : la messagerie, le tableur, l'outil de facturation. Un menuisier, par exemple, peut vouloir que ses demandes de devis arrivent préremplies dans le logiciel qu'il connaît, puis les relire avant envoi.",
+      "aiSummary": "Avec Axion-IA.com, la mise en place relie l'IA aux logiciels déjà utilisés, et une personne de l'équipe valide ce qui est préparé.",
+      "metaTitle": "Mise en place : l'IA reliée à vos outils",
+      "metaDescription": "Un puzzle dont la dernière pièce est cochée : relier l'IA aux logiciels de votre entreprise, avec la validation laissée à votre équipe.",
+      "ogTitle": "L’IA reliée à vos outils",
+      "ogDescription": "La pièce qui manquait entre vos logiciels.",
+      "embedTitle": "Puzzle Axion-IA.com : l'IA raccordée à vos logiciels",
+      "keywordsPrimary": "relier l'IA à ses logiciels",
+      "keywordsSecondary": [
+        "mise en place de l'IA",
+        "intégration aux outils métier",
+        "validation par l'équipe"
+      ],
+      "liens": ["/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que veut dire relier l'IA à vos outils ?",
+          "reponse": "L'IA travaille à partir des logiciels que vous employez déjà et prépare des éléments que vous retrouvez au même endroit."
+        },
+        {
+          "question": "Qui contrôle ce que l'IA prépare avant envoi ?",
+          "reponse": "Une personne de votre équipe relit et valide. La bannière l'écrit sous le titre."
+        },
+        {
+          "question": "Pourquoi la quatrième pièce du puzzle porte-t-elle une coche ?",
+          "reponse": "Elle figure le raccordement qui vient d'être fait puis vérifié, à côté de ce qui était déjà en place."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "mise-en-place"
+  },
+  {
+    "slug": "axion-ia-livre-ouvert-catalogue-des-offres",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Le catalogue de nos offres",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Catalogue Axion-IA.com : un livre ouvert sur les offres",
+      "alt": "Bannière crème « Le catalogue de nos offres » : un livre ouvert à marque-page rose sous des arches orange et jaunes",
+      "caption": "Feuilleter avant de choisir : le catalogue des offres se lit comme un livre.",
+      "description": "À gauche, le titre « Le catalogue de nos offres » tient sur trois lignes, le mot « catalogue » en italique brique. À droite, un livre est ouvert au milieu de trois arches, rose, saumon et safran : des vignettes illustrées et des lignes de texte occupent ses pages, un ruban rose marque la place. Un grand jeton doré complète le dessin, sur une vague orange. Un catalogue sert à comparer à tête reposée : une association sportive peut y voir ce qui concerne ses bénévoles, une boutique ce qui touche ses commandes, avant de demander un échange.",
+      "aiSummary": "Axion-IA.com rassemble ses offres dans un catalogue à lire en ligne, pour situer son besoin avant de prendre contact.",
+      "metaTitle": "Le catalogue des offres d'Axion-IA.com",
+      "metaDescription": "Un livre ouvert à marque-page rose annonce le catalogue d'Axion-IA.com : de quoi situer votre besoin avant d'en parler avec nous.",
+      "ogTitle": "Le catalogue de nos offres",
+      "ogDescription": "Feuilletez, puis parlons de votre situation.",
+      "embedTitle": "Livre ouvert : le catalogue d'Axion-IA.com",
+      "keywordsPrimary": "catalogue des offres IA",
+      "keywordsSecondary": ["offres pour PME", "choisir une offre IA", "catalogue en ligne"],
+      "liens": ["/fr/journee-ia", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "À quoi sert le catalogue des offres ?",
+          "reponse": "À repérer l'offre proche de votre situation avant un premier échange."
+        },
+        {
+          "question": "Les offres du catalogue se prennent-elles ensemble ?",
+          "reponse": "Chacune peut être choisie seule, selon ce que vous cherchez à améliorer."
+        },
+        {
+          "question": "Que représente le livre au ruban rose ?",
+          "reponse": "Le catalogue lui-même, que l'on feuillette et où l'on marque la page qui vous concerne."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "catalogue"
+  },
+  {
+    "slug": "axion-ia-usine-commerce-sante-ia-par-metier",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "L’IA, métier par métier",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "L'IA métier par métier : atelier, commerce et santé",
+      "alt": "Bannière prune « L’IA, métier par métier » : une usine, une boutique à store et un bâtiment à croix sur une carte claire",
+      "caption": "Une usine, une boutique, une pharmacie : trois quotidiens qui ne se ressemblent pas.",
+      "description": "Sur la gauche, une carte claire aligne trois bâtiments dessinés à plat sous un soleil jaune : une usine prune à toit en dents de scie, une échoppe à store rayé, une maison saumon marquée d'une croix. Sur la droite, sous l'étiquette « Secteurs », le titre « L’IA, métier par métier » est suivi de la phrase « Partir de votre quotidien. ». Les tâches diffèrent d'un lieu à l'autre : suivre des bons de fabrication à l'atelier, préparer une commande au comptoir, ranger des documents dans un cabinet. Les exemples utiles sont donc ceux de votre activité.",
+      "aiSummary": "Pour Axion-IA.com, les usages de l'IA se choisissent d'après le métier exercé, qu'il s'agisse d'industrie, de commerce ou de santé.",
+      "metaTitle": "L'IA métier par métier : trois quotidiens",
+      "metaDescription": "Usine, boutique et officine dessinées côte à côte : chez Axion-IA.com, l'IA se travaille à partir des tâches propres à votre secteur.",
+      "ogTitle": "L’IA, métier par métier",
+      "ogDescription": "Partir de ce que vous faites chaque jour.",
+      "embedTitle": "Trois bâtiments, trois métiers : l'IA selon votre secteur",
+      "keywordsPrimary": "IA par secteur d'activité",
+      "keywordsSecondary": ["IA pour l'industrie", "IA pour le commerce", "IA pour la santé"],
+      "liens": ["/fr/formations", "/fr/audit", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Pourquoi aborder l'IA secteur par secteur ?",
+          "reponse": "Parce qu'un atelier et un comptoir n'ont ni les mêmes documents ni les mêmes échanges à traiter."
+        },
+        {
+          "question": "Quels métiers sont dessinés sur la carte claire ?",
+          "reponse": "Une usine, un commerce à store et un lieu de soin marqué d'une croix, pris comme exemples."
+        },
+        {
+          "question": "Mon activité n'est pas dessinée : suis-je concerné ?",
+          "reponse": "Oui. La démarche part de vos tâches, quelle que soit votre activité."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "secteurs"
+  },
+  {
+    "slug": "axion-ia-page-article-blog-ia-en-entreprise",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Le blog de l’IA en entreprise",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Le blog de l'IA en entreprise : des articles à lire",
+      "alt": "Bannière crème « Le blog de l’IA en entreprise » : une pile de pages illustrées à signet devant une arche jaune",
+      "caption": "Un article à ouvrir entre deux rendez-vous, sur l'IA au travail.",
+      "description": "Le titre « Le blog de l’IA en entreprise » descend sur trois lignes, avec « blog » en italique brique, sous le logo Axion-IA.com. Une arche jaune occupe la droite : elle porte un paquet de feuillets, dont le premier montre un paysage au soleil couchant, des intertitres et des paragraphes, ainsi qu'un signet rose. Deux arches roses l'encadrent. La lecture vient avant l'essai : un responsable administratif peut y chercher des repères sur la rédaction de courriers ou le classement de pièces, puis en discuter avec ses collègues.",
+      "aiSummary": "Le blog d'Axion-IA.com publie des articles sur l'intelligence artificielle appliquée au travail des entreprises.",
+      "metaTitle": "Blog sur l'IA en entreprise, par Axion-IA.com",
+      "metaDescription": "Des feuillets à signet rose devant une arche jaune : le blog d'Axion-IA.com, pour lire sur l'IA au travail avant de l'essayer.",
+      "ogTitle": "Le blog de l’IA en entreprise",
+      "ogDescription": "Lire d'abord, essayer ensuite.",
+      "embedTitle": "Feuillets et signet : le blog Axion-IA.com",
+      "keywordsPrimary": "blog IA entreprise",
+      "keywordsSecondary": [
+        "articles sur l'intelligence artificielle",
+        "IA au travail",
+        "repères pour les équipes"
+      ],
+      "liens": ["/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "De quoi parle le blog d'Axion-IA.com ?",
+          "reponse": "De l'intelligence artificielle dans le travail quotidien des entreprises."
+        },
+        {
+          "question": "À qui s'adressent ces articles ?",
+          "reponse": "Aux dirigeants et aux équipes qui veulent se repérer avant d'agir."
+        },
+        {
+          "question": "Que montre le dessin à droite du titre ?",
+          "reponse": "Des pages d'article empilées, avec une illustration en tête et un signet rose."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "blog"
+  },
+  {
+    "slug": "axion-ia-echange-a-table-coaching-ia",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Un coaching IA en tête-à-tête",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Coaching IA : l'échange autour de la table",
+      "alt": "Photo « Un coaching IA en tête-à-tête » : un homme à lunettes explique, une femme l'écoute, ordinateur ouvert sur la table",
+      "caption": "Les mains parlent, l'écran attend : le coaching commence par vos questions.",
+      "description": "La photographie montre un bureau clair. Un homme en veste sombre, barbe courte et lunettes, explique en ouvrant les mains ; face à lui, une femme aux cheveux attachés l'écoute. Un ordinateur portable est ouvert devant eux. Un cartouche crème porte « Un coaching IA en tête-à-tête ». Ce format laisse le temps de reprendre un point mal compris : la gérante d'une agence peut apporter un compte rendu, un tableau ou un message délicat, et travailler dessus à son rythme.",
+      "aiSummary": "En face à face, autour de la table, Axion-IA.com fait avancer le coaching IA à partir des questions et des pièces apportées.",
+      "metaTitle": "Coaching IA en tête-à-tête à votre bureau",
+      "metaDescription": "Un échange à la table, ordinateur ouvert : le coaching IA d'Axion-IA.com avance sur vos questions et vos propres documents.",
+      "ogTitle": "Un coaching IA en tête-à-tête",
+      "ogDescription": "Vos questions, à votre rythme.",
+      "embedTitle": "Autour de la table : le coaching IA en tête-à-tête",
+      "keywordsPrimary": "coaching IA individuel",
+      "keywordsSecondary": [
+        "accompagnement du dirigeant",
+        "apprendre l'IA à son rythme",
+        "travail sur ses documents"
+      ],
+      "liens": ["/fr/un-a-un", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Sur quoi travaille-t-on pendant un coaching IA ?",
+          "reponse": "Sur vos questions et sur des documents tirés de votre activité."
+        },
+        {
+          "question": "Faut-il déjà connaître l'IA pour commencer ?",
+          "reponse": "Non. Le rythme suit votre point de départ."
+        },
+        {
+          "question": "Que voit-on sur la photographie du coaching ?",
+          "reponse": "Un homme qui explique avec les mains, une femme attentive et un ordinateur ouvert."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "coaching"
+  },
+  {
+    "slug": "axion-ia-documents-classes-cas-concrets-ia",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "L’IA en cas concrets",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "L'IA en cas concrets : du tas de papiers au dossier coché",
+      "alt": "Bannière « L’IA en cas concrets » : des feuilles éparpillées sous une arche, un document coché sous une arche rose",
+      "caption": "À gauche le vrac, à droite la pièce prête : l'idée d'un cas concret.",
+      "description": "Deux scènes se répondent sous des arches. La première, saumon, rassemble des feuilles jetées en éventail ; la seconde, rose, présente une seule page nette, frappée d'un rond doré à coche. Le titre « L’IA en cas concrets » occupe la moitié gauche, « concrets » en italique. Un cas concret décrit une situation, la tâche confiée à l'IA et ce qu'une personne vérifie ensuite : par exemple des justificatifs reçus en désordre, regroupés puis contrôlés avant la comptabilité.",
+      "aiSummary": "Axion-IA.com présente des exemples de situations de travail où l'IA prépare et ordonne, sous le contrôle d'une personne.",
+      "metaTitle": "L'IA en cas concrets : du vrac au dossier",
+      "metaDescription": "Des feuilles en désordre, puis une page cochée : les cas concrets d'Axion-IA.com montrent ce que l'IA prépare dans un travail réel.",
+      "ogTitle": "L’IA en cas concrets",
+      "ogDescription": "Une situation, une tâche, une vérification.",
+      "embedTitle": "Du désordre au document coché : l'IA en exemples",
+      "keywordsPrimary": "cas concrets d'IA",
+      "keywordsSecondary": [
+        "exemples d'usage de l'IA",
+        "classement de documents",
+        "tâches administratives"
+      ],
+      "liens": ["/fr/audit", "/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Qu'appelle-t-on un cas concret ?",
+          "reponse": "La description d'une situation de travail, de ce que l'IA y prépare et de ce qui reste à vérifier."
+        },
+        {
+          "question": "Ces exemples sont-ils des clients réels ?",
+          "reponse": "Ce visuel illustre une idée générale : il ne montre aucun client."
+        },
+        {
+          "question": "Pourquoi deux arches côte à côte ?",
+          "reponse": "Pour opposer les papiers épars au document mis au net et coché."
+        }
+      ]
+    },
+    "width": 1200,
+    "height": 630,
+    "subModule": "cas-concrets"
+  },
+  {
+    "slug": "axion-ia-question-article-liste-idees-ia-au-travail",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Des idées à essayer au travail",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Des idées à essayer au travail : question, article, liste",
+      "alt": "Visuel « Des idées à essayer au travail » : une bulle à point d'interrogation, une page d'article et un carnet à cocher",
+      "caption": "Une question, une lecture, une liste : de quoi tenter une première idée.",
+      "description": "Trois arches se tiennent sur une vague orange. Celle de gauche, rose, porte une bulle avec un point d'interrogation ; celle du centre, la plus haute, un article avec image et paragraphes ; celle de droite, jaune, un calepin dont deux cases sur trois sont cochées. Au-dessus, le titre « Des idées à essayer au travail », « essayer » en italique. Le dessin raconte un ordre simple : se demander ce qui pèse dans la semaine, lire un exemple, puis noter l'essai à mener dans votre entreprise, comme résumer un long courriel avant d'y répondre.",
+      "aiSummary": "Sur son blog, Axion-IA.com propose des idées d'usage de l'IA qu'une équipe peut essayer dans son travail.",
+      "metaTitle": "Idées d'IA à essayer dans votre entreprise",
+      "metaDescription": "Bulle interrogative, article et carnet coché : des idées à tester dans votre entreprise, tirées du blog d'Axion-IA.com.",
+      "ogTitle": "Des idées à essayer au travail",
+      "ogDescription": "Se questionner, lire, cocher.",
+      "embedTitle": "Question, article, carnet : des essais avec l'IA",
+      "keywordsPrimary": "idées d'usage de l'IA",
+      "keywordsSecondary": [
+        "premiers essais avec l'IA",
+        "liste de tâches à tester",
+        "blog pour les équipes"
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Comment choisir une première idée à essayer ?",
+          "reponse": "Partez d'une tâche qui revient souvent et dont vous savez juger le résultat."
+        },
+        {
+          "question": "À quoi sert le carnet aux cases cochées ?",
+          "reponse": "Il figure les essais déjà menés et celui qui reste à faire."
+        },
+        {
+          "question": "Où trouver d'autres idées d'essais ?",
+          "reponse": "Dans les articles du blog d'Axion-IA.com."
+        }
+      ]
+    },
+    "width": 1536,
+    "height": 1024,
+    "subModule": "blog"
+  },
+  {
+    "slug": "axion-ia-trois-fiches-offres-point-de-depart",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Choisissez votre point de départ",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Point de départ : trois fiches d'offre en éventail",
+      "alt": "Affiche « Choisissez votre point de départ » : trois fiches en éventail ornées d'un soleil, d'une loupe et d'une toque",
+      "caption": "Soleil, loupe ou toque : trois portes d'entrée, une seule à pousser d'abord.",
+      "description": "Le titre « Choisissez votre point de départ », « point de départ » en italique brique, domine un dessin vertical. Trois fiches se déploient comme des cartes à jouer : la fiche prune porte un soleil, la fiche saumon une loupe, la fiche brique une toque de diplômé. Des arches colorées les soutiennent. Le soleil évoque une journée, la loupe un examen de l'existant, la toque un apprentissage. Une collectivité peut vouloir commencer par regarder ses démarches, un cabinet par former son secrétariat : l'ordre dépend de la situation.",
+      "aiSummary": "Chez Axion-IA.com, on entre par l'offre qui correspond à sa situation : journée, audit ou formation.",
+      "metaTitle": "Par où commencer avec l'IA ? Trois entrées",
+      "metaDescription": "Trois fiches en éventail, soleil, loupe et toque : choisissez par quelle offre d'Axion-IA.com commencer dans votre entreprise.",
+      "ogTitle": "Choisissez votre point de départ",
+      "ogDescription": "Journée, audit ou formation.",
+      "embedTitle": "Éventail de fiches : choisir par où commencer",
+      "keywordsPrimary": "par où commencer avec l'IA",
+      "keywordsSecondary": ["Journée IA", "audit IA", "formation IA"],
+      "liens": ["/fr/journee-ia", "/fr/audit", "/fr/formations"],
+      "faq": [
+        {
+          "question": "Faut-il commencer par un audit ?",
+          "reponse": "Pas forcément. Chaque offre peut se prendre seule."
+        },
+        {
+          "question": "Que signifient le soleil, la loupe et la toque ?",
+          "reponse": "La journée, l'examen de vos tâches et l'apprentissage des équipes."
+        },
+        {
+          "question": "Comment choisir son point de départ ?",
+          "reponse": "En disant ce que vous cherchez à améliorer lors d'un échange avec nous."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1350,
+    "subModule": "catalogue"
+  },
+  {
+    "slug": "axion-ia-exemples-types-devis-comptes-rendus-relances",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Devis, comptes rendus, relances",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Exemples types : devis, comptes rendus et relances",
+      "alt": "Carré noir « Devis, comptes rendus, relances » : trois disques avec un document, une bulle de texte et une enveloppe",
+      "caption": "Document, bulle, enveloppe : trois écrits qui reviennent dans les bureaux.",
+      "description": "Sur fond presque noir, une pastille orange annonce « Exemples types ». Le titre « Devis, comptes rendus, relances » souligne son dernier mot. En bas, trois disques reliés par des pointillés : brique avec une feuille, orange avec une bulle de dialogue, pêche avec une enveloppe fermée. Ces trois écrits se préparent souvent à partir d'éléments déjà connus : un métré pour le devis, des notes pour le compte rendu, une échéance pour le rappel. La personne qui signe relit toujours avant que le message parte.",
+      "aiSummary": "Devis, comptes rendus et relances sont des exemples types d'écrits que l'IA peut préparer, selon Axion-IA.com.",
+      "metaTitle": "Devis, comptes rendus, relances avec l'IA",
+      "metaDescription": "Trois disques pour trois écrits de bureau : des exemples types de ce que l'IA prépare avant relecture, par Axion-IA.com.",
+      "ogTitle": "Devis, comptes rendus, relances",
+      "ogDescription": "Des exemples types à relire avant envoi.",
+      "embedTitle": "Trois écrits de bureau en disques : exemples types",
+      "keywordsPrimary": "préparer des écrits avec l'IA",
+      "keywordsSecondary": [
+        "devis préparés avec l'IA",
+        "comptes rendus de réunion",
+        "relances de paiement"
+      ],
+      "liens": ["/fr/implementation", "/fr/formations", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Pourquoi parler d'exemples types ?",
+          "reponse": "Ce sont des situations courantes données en illustration, et non des cas de clients."
+        },
+        {
+          "question": "L'IA envoie-t-elle seule les relances ?",
+          "reponse": "Elle prépare le texte. Une personne le relit avant l'envoi."
+        },
+        {
+          "question": "D'où vient la matière d'un compte rendu ?",
+          "reponse": "Des notes ou de l'enregistrement autorisé de la réunion, que l'IA met en forme."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "subModule": "cas-concrets"
+  },
+  {
+    "slug": "axion-ia-prise-coche-bulle-branche-teste-explique",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Branché, testé, expliqué",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Branché, testé, expliqué : la mise en place en colonnes",
+      "alt": "Affiche noire « Branché, testé, expliqué » : trois colonnes montantes avec une prise, une coche et une bulle",
+      "caption": "Trois marches pour qu'un outil serve : le raccorder, l'éprouver, le montrer.",
+      "description": "La pastille « Mise en place » précède le titre « Branché, testé, expliqué », dont le dernier mot est souligné d'orange. Trois colonnes arrondies montent de gauche à droite sur le fond noir. La plus basse, brique, porte une prise électrique ; la moyenne, orange, une coche ; la plus haute, pêche, une bulle de conversation. La hauteur croissante suggère qu'un outil raccordé ne suffit pas : il faut l'essayer sur de vrais exemples, puis montrer à ceux qui s'en servent comment corriger une erreur.",
+      "aiSummary": "La mise en place menée par Axion-IA.com comprend le raccordement, les essais et l'explication aux utilisateurs.",
+      "metaTitle": "Branché, testé, expliqué : la mise en place",
+      "metaDescription": "Prise, coche et bulle sur trois colonnes : raccorder l'outil, l'essayer, puis l'expliquer à ceux qui l'utilisent chaque jour.",
+      "ogTitle": "Branché, testé, expliqué",
+      "ogDescription": "Trois temps avant de s'y fier.",
+      "embedTitle": "Trois colonnes : raccorder, essayer, expliquer",
+      "keywordsPrimary": "mise en place accompagnée de l'IA",
+      "keywordsSecondary": [
+        "tests avant usage",
+        "prise en main par l'équipe",
+        "raccordement aux logiciels"
+      ],
+      "liens": ["/fr/implementation", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Que signifie « testé » avant la mise en service ?",
+          "reponse": "L'outil est essayé sur des exemples de votre activité et ses réponses sont vérifiées."
+        },
+        {
+          "question": "Pourquoi expliquer après avoir testé ?",
+          "reponse": "Pour que les utilisateurs sachent quoi contrôler et comment signaler une erreur."
+        },
+        {
+          "question": "Que représentent les trois colonnes ?",
+          "reponse": "Le branchement, la vérification et la transmission à l'équipe."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1350,
+    "subModule": "mise-en-place"
+  },
+  {
+    "slug": "axion-ia-grue-cloche-mairie-camion-votre-metier",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Partons de votre métier",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Partons de votre métier : chantier, table, mairie, route",
+      "alt": "Carré « Partons de votre métier » : quatre tuiles avec une grue, une cloche de service, un fronton à colonnes et un camion",
+      "caption": "Chantier, cuisine, mairie ou tournée : la première question porte sur vos journées.",
+      "description": "Quatre tuiles de couleur composent une mosaïque sur une carte claire : une grue sur fond brique, une cloche de restaurant sur jaune, un bâtiment à colonnes sur prune, un camion de livraison sur saumon. Sous la mosaïque, l'étiquette « L’IA par secteur » puis « Partons de votre métier ». Un conducteur de travaux cherche à suivre ses comptes rendus, un restaurateur ses commandes, un service municipal son courrier, un transporteur ses plannings. Les outils se choisissent après avoir écouté ces différences.",
+      "aiSummary": "Bâtiment, restauration, collectivités, transport : Axion-IA.com part du métier avant de proposer un usage de l'IA.",
+      "metaTitle": "IA par secteur : partons de votre métier",
+      "metaDescription": "Grue, cloche, mairie et camion en mosaïque : Axion-IA.com commence par votre métier avant de parler d'outils d'IA.",
+      "ogTitle": "Partons de votre métier",
+      "ogDescription": "Quatre univers, quatre façons de travailler.",
+      "embedTitle": "Mosaïque de métiers : partir du vôtre avec l'IA",
+      "keywordsPrimary": "IA adaptée à votre métier",
+      "keywordsSecondary": [
+        "IA dans le bâtiment",
+        "IA en restauration",
+        "IA pour les collectivités"
+      ],
+      "liens": ["/fr/formations", "/fr/journee-ia", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Quels univers évoquent les quatre tuiles ?",
+          "reponse": "Le bâtiment, la restauration, les services publics et le transport."
+        },
+        {
+          "question": "L'IA s'adresse-t-elle aussi à une mairie ?",
+          "reponse": "Oui. Les collectivités et les administrations font partie des publics accompagnés."
+        },
+        {
+          "question": "Que préparer avant d'en parler avec nous ?",
+          "reponse": "La liste des tâches qui reviennent le plus souvent dans vos semaines."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "subModule": "secteurs"
+  },
+  {
+    "slug": "axion-ia-table-vue-de-dessus-vos-propres-dossiers",
+    "lot": "banque-2027-01",
+    "module": "proposition",
+    "villeSlug": null,
+    "texteImage": "Avancez sur vos propres dossiers",
+    "credit": "Axion IA SAS",
+    "copyright": "Axion IA SAS",
+    "licence": "no-license-announced",
+    "fiche": {
+      "title": "Vos propres dossiers sur la table : le coaching IA",
+      "alt": "Carré « Avancez sur vos propres dossiers » : une table ovale vue de dessus, un carnet coché, des tasses et des fauteuils",
+      "caption": "Un carnet ouvert, un crayon, du café : on travaille sur vos pièces à vous.",
+      "description": "Vue d'en haut, une table ovale réunit un carnet ouvert dont une page porte une large coche, un crayon saumon et des tasses de café ; un fauteuil brique et un fauteuil prune se font face. Au-dessus, l'étiquette « Coaching IA », le titre « Avancez sur vos propres dossiers » et la mention « Le dirigeant et nous, en tête-à-tête ». Plutôt qu'un exercice inventé, la séance prend ce qui attend une décision : une réponse à un fournisseur, une note pour l'équipe, un tableau de suivi à remettre d'aplomb.",
+      "aiSummary": "Le coaching IA d'Axion-IA.com fait travailler le dirigeant sur les dossiers qu'il a réellement à traiter.",
+      "metaTitle": "Coaching IA du dirigeant sur ses dossiers",
+      "metaDescription": "Une table vue de dessus, carnet coché et café : le coaching IA d'Axion-IA.com porte sur les dossiers réels du dirigeant.",
+      "ogTitle": "Avancez sur vos propres dossiers",
+      "ogDescription": "Le coaching IA part de ce qui vous attend.",
+      "embedTitle": "Carnet et café sur la table : vos dossiers avec l'IA",
+      "keywordsPrimary": "coaching IA pour dirigeant",
+      "keywordsSecondary": [
+        "travailler sur ses propres dossiers",
+        "accompagnement individuel",
+        "IA pour chef d'entreprise"
+      ],
+      "liens": ["/fr/un-a-un", "/fr/contact"],
+      "faq": [
+        {
+          "question": "Peut-on apporter un dossier confidentiel au coaching ?",
+          "reponse": "Parlez-en avant la séance : on convient ensemble de ce qui peut être montré."
+        },
+        {
+          "question": "Pourquoi travailler sur ses propres dossiers ?",
+          "reponse": "Le progrès se voit sur un travail que vous deviez faire de toute façon."
+        },
+        {
+          "question": "Que montre le dessin de la table ?",
+          "reponse": "Un carnet coché, un crayon, des tasses et des fauteuils face à face."
+        }
+      ]
+    },
+    "width": 1080,
+    "height": 1080,
+    "subModule": "coaching"
+  }
+]
