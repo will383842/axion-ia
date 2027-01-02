@@ -20,7 +20,7 @@ export const TEXTES_TROUVER = {
   voirFiche: "Voir la fiche",
   /** Sous « Disponible », sur la fiche ouverte seulement : rien de plus que l'article 3.5. */
   ficheOuverte: [
-    "Vérification enregistrée. Pendant 30 jours, Axion-IA.com ne démarche pas cette entreprise, dans les conditions de l'article 3.5 de votre contrat. Si elle nous contacte, nous lui répondons.",
+    "Vérification enregistrée. Pendant 30 jours, Axion-IA.com ne démarche pas cette entreprise, comme le prévoit votre contrat. Si elle nous contacte, nous lui répondons.",
     "Rien n'est réservé : seule votre déclaration réserve l'entreprise.",
   ],
   retour: "Revenir aux résultats",

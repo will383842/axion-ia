@@ -226,12 +226,18 @@ describe("écran", () => {
       expect(texte).toContain(t);
   });
 
-  it("fiche « Disponible » : ce que l'ouverture donne, sans promettre plus que l'article 3.5", async () => {
+  it("fiche « Disponible » : ce que l'ouverture donne, sans promettre plus que le contrat", async () => {
     h.cookies.set(COOKIE_FICHE, "90000000100012");
     const texte = texteVisible(await page("a1", "jeton-a", "fiche"));
-    for (const t of ["30 jours", "article 3.5", "Rien n&#x27;est réservé", "nous lui répondons"])
+    for (const t of [
+      "30 jours",
+      "comme le prévoit votre contrat",
+      "Rien n&#x27;est réservé",
+      "nous lui répondons",
+    ])
       expect(texte).toContain(t);
     expect(texte).not.toMatch(/garanti|exclusi|protég/i);
+    expect(texte).not.toContain("article");
   });
 
   it.each(["non_disponible", "deja_a_vous", null])(
