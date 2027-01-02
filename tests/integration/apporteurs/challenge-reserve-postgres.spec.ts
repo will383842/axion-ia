@@ -550,6 +550,25 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
     ]);
   });
 
+  it("une vente facturée avant le départ de « Premiers pas » reste « hors période »", async () => {
+    const pourquoi = await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    const p = await personne(AVANT);
+    await commande(p, 1, "2031-06-12", "2031-06-13");
+    await passage("2031-06-21");
+    const prime = (await primeDe(p, a))!;
+    // Contresignature corrigée après coup : ses jours partent du 15/06, après les ventes du 06/06.
+    await prisma.apporteurReseau.update({
+      where: { id: p.id },
+      data: { signeParSocieteAt: D("2031-06-15") },
+    });
+    await commande(p, 1, "2031-06-06", "2031-06-07");
+    const x = await pourquoi.expliquerPrime(prime.id);
+    if (!x.ok) throw new Error(x.code);
+    expect(x.explication.comparaison!.ecartees.map((e) => [e.jourFacture, e.motif])).toEqual([
+      ["2031-06-06", "hors_periode"],
+    ]);
+  });
+
   it("« État du programme » ne dit pas modifiés les niveaux d'un réservé publié", async () => {
     const etat = await import("@/features/apporteurs-reseau/challenge-etat-programme");
     const lu = await etat.lireEtatProgramme(D("2031-06-22"));

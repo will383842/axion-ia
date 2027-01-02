@@ -97,12 +97,17 @@ export async function reservationDe(apresId: string): Promise<Reservation | null
 }
 
 /**
- * Le jour où une personne entre sur un challenge réservé (le lendemain de son dernier jour de « Premiers
- * pas »), même après la fin de CE challenge. Le même calcul que sa période, sans les bornes du challenge.
- * `null` : pas réservé, ou aucun droit connu.
+ * Les jours de « Premiers pas » d'une personne vus d'un challenge réservé : `departLe` (son départ) et
+ * `entreeLe` (le lendemain de son dernier jour, où elle entre), même après la fin de CE challenge. Le même
+ * calcul que ses périodes, sans les bornes du challenge réservé. `null` : pas réservé, ou aucun droit connu.
  */
-export function entreeDeLaPersonne(c: ReglesFenetre, signeLe: string | null): string | null {
-  if (!c.reserveApresId) return null;
+export function premiersJoursDeLaPersonne(
+  c: ReglesFenetre,
+  signeLe: string | null,
+): { departLe: string; entreeLe: string } | null {
+  if (!c.reserveApresId || !c.reserveApres) return null;
   const sansBornes = { ...c, debutLe: "0000-01-01", finLe: "9999-12-31" };
-  return fenetreIndividuelle(sansBornes, signeLe)?.debutLe ?? null;
+  const entreeLe = fenetreIndividuelle(sansBornes, signeLe)?.debutLe;
+  const departLe = fenetreIndividuelle(c.reserveApres, signeLe)?.debutLe;
+  return entreeLe && departLe ? { departLe, entreeLe } : null;
 }

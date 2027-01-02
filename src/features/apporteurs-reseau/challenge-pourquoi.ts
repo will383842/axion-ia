@@ -23,7 +23,7 @@ import {
   type PreuveJournee,
 } from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
-import { chargerReferences, entreeDeLaPersonne } from "./challenge-periode-personne";
+import { chargerReferences, premiersJoursDeLaPersonne } from "./challenge-periode-personne";
 import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import {
   estPrimeRetablie,
@@ -376,7 +376,10 @@ async function periodeDeLaPersonne(
   c: ChallengeLu,
   prime: { apporteurId: string } & Parameters<typeof fenetreDeLaPrime>[0],
   commune: Periode,
-): Promise<{ periode: Periode | "aucune"; entreeLe: string | null }> {
+): Promise<{
+  periode: Periode | "aucune";
+  premiersJours: ReturnType<typeof premiersJoursDeLaPersonne>;
+}> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: prime.apporteurId },
     select: { signeParSocieteAt: true },
@@ -387,11 +390,11 @@ async function periodeDeLaPersonne(
     fenetreDeLaPrime(prime),
     fenetreIndividuelle(reglesFenetreDe(avecReference!), signeLe),
   );
-  const entreeLe = entreeDeLaPersonne(reglesFenetreDe(avecReference!), signeLe);
-  if (!f) return { periode: "aucune", entreeLe };
+  const premiersJours = premiersJoursDeLaPersonne(reglesFenetreDe(avecReference!), signeLe);
+  if (!f) return { periode: "aucune", premiersJours };
   const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
   const finLe = arret !== null && arret < f.finLe ? arret : f.finLe;
-  return { periode: { ...commune, ...f, finLe }, entreeLe };
+  return { periode: { ...commune, ...f, finLe }, premiersJours };
 }
 
 async function comparer(
@@ -410,7 +413,7 @@ async function comparer(
   if (!commune) return null;
   let periode: Periode;
   let droit = true;
-  let entreeLe: string | null = null;
+  let premiersJours: ReturnType<typeof premiersJoursDeLaPersonne> = null;
   let tenues: ReadonlyMap<string, number>;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   let aujourdhui: Awaited<ReturnType<typeof recompterPrime>>;
@@ -437,7 +440,7 @@ async function comparer(
     const laSienne = await periodeDeLaPersonne(c, prime, commune);
     droit = laSienne.periode !== "aucune";
     periode = laSienne.periode === "aucune" ? commune : laSienne.periode;
-    entreeLe = laSienne.entreeLe;
+    premiersJours = laSienne.premiersJours;
     tenues = await journeesTenuesAilleurs(prisma, c, apporteurId);
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
@@ -518,9 +521,14 @@ async function comparer(
       )
     ).map((l) => ({ ...l, etaitComptee: photographiees.has(l.factureId) })),
   );
-  // Réservé : « hors période » avant son entrée veut dire facturée pendant « Premiers pas ».
+  // Réservé : « hors période » entre son départ et son entrée veut dire facturée pendant « Premiers pas ».
   for (const [i, e] of ecartees.entries())
-    if (e.motif === "hors_periode" && entreeLe !== null && e.jourFacture < entreeLe)
+    if (
+      e.motif === "hors_periode" &&
+      premiersJours !== null &&
+      e.jourFacture >= premiersJours.departLe &&
+      e.jourFacture < premiersJours.entreeLe
+    )
       ecartees[i] = { ...e, motif: "pendant_premiers_pas" };
   ecartees.sort(
     (a, b) => a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
