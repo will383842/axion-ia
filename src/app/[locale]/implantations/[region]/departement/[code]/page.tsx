@@ -48,6 +48,7 @@ import {
 } from "@/lib/equipe/zone-departement";
 import { avecApercuACreer, pageACreerNouvelle } from "@/lib/refonte/cles-a-creer";
 import { SITE_URL, buildBreadcrumbJsonLd, buildProductMetadata } from "@/lib/seo";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 interface Props {
   params: Promise<{ locale: string; region: string; code: string }>;
@@ -89,7 +90,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
   });
   const horsIndex = (await departementsHorsIndex()).has(r.code);
-  const indexable: Metadata = { ...meta, robots: { index: !horsIndex, follow: true } };
+  const indexable: Metadata = {
+    ...meta,
+    robots: horsIndex ? { index: false, follow: true } : ROBOTS_INDEXABLE,
+  };
   // Refonte 2027 (clé « departement », à créer dans `pages.ts`) : mêmes balises ; en aperçu admin seulement, `noindex`.
   if (await pageACreerNouvelle("departement", locale)) {
     return avecApercuACreer("departement", indexable);

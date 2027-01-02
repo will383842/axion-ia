@@ -74,6 +74,7 @@ import DepartementPage, {
   generateMetadata,
   generateStaticParams,
 } from "../../../app/[locale]/implantations/[region]/departement/[code]/page";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 const LONG = "x".repeat(320);
 const membre = (slug: string, dep: string, sur: Partial<MembrePublic> = {}): MembrePublic => ({
@@ -238,7 +239,7 @@ describe("page département", () => {
     const m = await generateMetadata({
       params: Promise.resolve({ locale: "fr", region: "bretagne", code: "35" }),
     });
-    expect(m.robots).toEqual({ index: true, follow: true });
+    expect(m.robots).toEqual(ROBOTS_INDEXABLE);
     expect(String(m.alternates?.canonical)).toMatch(
       /\/fr\/implantations\/bretagne\/departement\/35$/,
     );
@@ -272,7 +273,7 @@ describe("L10 : département sans collaborateur ni contenu propre", () => {
 
   it("reste servie, en noindex,follow, canonique inchangée", async () => {
     const avant = await generateMetadata(params);
-    expect(avant.robots).toEqual({ index: true, follow: true });
+    expect(avant.robots).toEqual(ROBOTS_INDEXABLE);
     lecture.horsIndex = new Set(["35"]);
     const apres = await generateMetadata(params);
     expect(apres.robots).toEqual({ index: false, follow: true });
@@ -282,6 +283,6 @@ describe("L10 : département sans collaborateur ni contenu propre", () => {
 
   it("un autre département vide ne change rien à cette page", async () => {
     lecture.horsIndex = new Set(["23"]);
-    expect((await generateMetadata(params)).robots).toEqual({ index: true, follow: true });
+    expect((await generateMetadata(params)).robots).toEqual(ROBOTS_INDEXABLE);
   });
 });

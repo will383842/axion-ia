@@ -55,6 +55,7 @@ import type { Module } from "@/server/image-bank/taxonomy";
 import { isEnLocaleDisabled } from "@/lib/i18n/en-to-fr-redirect";
 import { avecApercu, pageNouvelle } from "@/lib/refonte/choix";
 import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
+import { APERCUS_LARGES } from "@/lib/seo/apercus-larges";
 
 export const revalidate = 3600;
 
@@ -204,21 +205,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: tr.ogDescription ?? tr.caption ?? tr.alt,
       images: [partage.url],
     },
-    // Garde-fou anti-doorway / anti-thin : on n'expose à l'index Google QUE les
-    // pages qui portent un contenu unique et substantiel (description OU résumé
-    // IA enrichi par Claude Vision). Une image au stade « seed » (alt = caption =
-    // titre, sans description ni aiSummary) reste `follow` mais `noindex` tant que
-    // l'enrichissement ne l'a pas remplie — évite que Google classe la galerie en
-    // pages dupliquées / doorway. Après enrichissement, la page repasse `index`.
     robots: {
+      // Garde-fou anti-doorway / anti-thin : on n'expose à l'index Google QUE les
+      // pages qui portent un contenu unique et substantiel (description OU résumé
+      // IA enrichi par Claude Vision). Une image au stade « seed » (alt = caption =
+      // titre, sans description ni aiSummary) reste `follow` mais `noindex` tant que
+      // l'enrichissement ne l'a pas remplie — évite que Google classe la galerie en
+      // pages dupliquées / doorway. Après enrichissement, la page repasse `index`.
       // RÈGLE STRICTE : seul le FR est indexable. EN est désactivé (301→FR) ; on
       // force `noindex` sur toute locale ≠ fr en filet de sécurité (au cas où un
       // /en/* échapperait au 301 proxy). + garde anti-thin/doorway côté FR.
       // Jugé sur le texte d'origine : même verdict que le plan du site.
       index: isGalleryPageIndexable(locale, lue ?? tr, tr.image),
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      // Grands aperçus complets pour les seules vues indexables ; en `noindex`, rien de plus qu'avant.
+      ...(isGalleryPageIndexable(locale, lue ?? tr, tr.image)
+        ? APERCUS_LARGES
+        : { "max-image-preview": "large", "max-snippet": -1 }),
     },
   };
   // Refonte 2027 : métadonnées de la fiche inchangées ; clé encore « ancienne » = aperçu admin, noindex.
