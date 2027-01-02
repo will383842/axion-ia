@@ -227,6 +227,8 @@ export const env = createEnv({
     APPORTEUR_KIT_IMPRIMER_ENABLED: z.string().optional(),
     // APPORTEUR_GUIDES_ENABLED : site, éteint par défaut (guides « Pour moi » et dossier média du nouvel espace).
     APPORTEUR_GUIDES_ENABLED: z.string().optional(),
+    // APPORTEUR_SUPPORTS_TIROIRS_ENABLED : site, éteint par défaut (supports rangés en quatre tiroirs).
+    APPORTEUR_SUPPORTS_TIROIRS_ENABLED: z.string().optional(),
     // APPORTEUR_ONGLET_JOURNEE_IA_ENABLED : site, éteint par défaut (onglet « La Journée IA » du nouvel espace).
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: z.string().optional(),
     // Réglages apporteurs posables, ÉTEINTS par défaut (chacun lu par son module `interrupteur-*.ts`) ;
@@ -1068,6 +1070,7 @@ export const env = createEnv({
     APPORTEUR_EFFACEMENT_CONSOLE_ENABLED: process.env.APPORTEUR_EFFACEMENT_CONSOLE_ENABLED,
     APPORTEUR_KIT_IMPRIMER_ENABLED: process.env.APPORTEUR_KIT_IMPRIMER_ENABLED,
     APPORTEUR_GUIDES_ENABLED: process.env.APPORTEUR_GUIDES_ENABLED,
+    APPORTEUR_SUPPORTS_TIROIRS_ENABLED: process.env.APPORTEUR_SUPPORTS_TIROIRS_ENABLED,
     APPORTEUR_ONGLET_JOURNEE_IA_ENABLED: process.env.APPORTEUR_ONGLET_JOURNEE_IA_ENABLED,
     APPORTEUR_VERSEMENT_MENSUEL_ENABLED: process.env.APPORTEUR_VERSEMENT_MENSUEL_ENABLED,
     APPORTEUR_SUITE_ACCUEIL_ENABLED: process.env.APPORTEUR_SUITE_ACCUEIL_ENABLED,

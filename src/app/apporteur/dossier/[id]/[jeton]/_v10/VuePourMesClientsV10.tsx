@@ -12,6 +12,7 @@ import {
 import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import type { CleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
+import { ranger } from "@/features/apporteurs-reseau/supports/rangement";
 import type { KitPersonne } from "@/features/apporteurs-reseau/supports/reseaux";
 
 import { lienDocument, lienOnglet, estConsole, type ContexteEspace } from "../_vues/contexte";
@@ -27,6 +28,8 @@ import { CarteFlyer, CarteFlyerVedette } from "./supports/CarteFlyer";
 import { BlocGuides, VueGuide } from "./supports/Guides";
 import { CarteSupport } from "./supports/CarteSupport";
 import { KitImprimer } from "./supports/KitImprimer";
+import { PageSupport, type SupportDispo } from "./supports/PageSupport";
+import { TiroirOuvert, Tiroirs } from "./supports/Tiroirs";
 import { TEXTES_KIT } from "./textes-v10/kit-imprimer";
 import { TEXTES_SUPPORTS as T } from "./textes-v10/supports";
 
@@ -54,6 +57,17 @@ export interface PropsVuePourMesClientsV10 {
   readonly kitErreur?: boolean;
   /** Les guides « Pour moi » (`APPORTEUR_GUIDES_ENABLED`) ; absents : éteint. */
   readonly guides?: { readonly nom: string; readonly ouvert: CleGuide | null };
+  /**
+   * Les quatre tiroirs (`APPORTEUR_SUPPORTS_TIROIRS_ENABLED`), avec ce que dit l'adresse ; absent : éteint, la
+   * page est celle d'avant. Allumé, la recherche `q` n'existe plus.
+   */
+  readonly tiroirs?: {
+    readonly tiroir?: string | undefined;
+    readonly support?: string | undefined;
+    readonly public?: string | undefined;
+    readonly voir?: string | undefined;
+    readonly accord?: string | undefined;
+  };
 }
 
 const PILULE = "sb-onglet text-[18px] font-bold";
@@ -72,6 +86,7 @@ export async function VuePourMesClientsV10({
   kitImprimer = false,
   kitErreur = false,
   guides,
+  tiroirs,
 }: PropsVuePourMesClientsV10): Promise<React.JSX.Element> {
   if (guides?.ouvert) {
     return VueGuide({ ctx, cle: guides.ouvert, nom: guides.nom, kitReseaux });
@@ -84,6 +99,86 @@ export async function VuePourMesClientsV10({
     flyerPropose(f.cle, personne !== null, afficheJourneeIa),
   );
   const affiche = afficheJourneeIa && !proposes.some((f) => f.cle === CLE_AFFICHE_JOURNEE_IA);
+  if (tiroirs) {
+    const catalogue2027 = await CarteCatalogue({ ctx });
+    const ficheAffiche = affiche
+      ? fichesAffichables().find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA)
+      : undefined;
+    const disponibles: SupportDispo[] = [
+      ...(catalogue2027
+        ? [{ cle: "catalogue", titre: T.catalogue.titre, genre: "catalogue" as const }]
+        : []),
+      ...(carte ? [{ cle: "carte", titre: T.carte.titre, genre: "carte" as const, carte }] : []),
+      ...(ficheAffiche
+        ? [
+            {
+              cle: ficheAffiche.cle,
+              titre: ficheAffiche.titre,
+              genre: "affiche" as const,
+              fiche: ficheAffiche,
+            },
+          ]
+        : []),
+      ...proposes.map((flyer) => ({
+        cle: flyer.cle,
+        titre: flyer.titre,
+        genre: "flyer" as const,
+        flyer,
+        personne,
+      })),
+    ];
+    const choix = tiroirs.public === "association" ? "association" : "entreprise";
+    const ranges = ranger(disponibles, choix);
+    const ouvrables = ranges.flatMap((t) => t.supports).filter((s) => s.genre !== "catalogue");
+    const ouvert = ranges.find((t) => t.cle === tiroirs.tiroir);
+    // Le choix d'accord de la carte revient sans `?support=` : il rouvre la carte. « Après la Journée IA »
+    // ouvre tout de suite son support.
+    const demande =
+      tiroirs.support ??
+      (ouvert?.cle === "apres"
+        ? ouvert.supports[0]?.cle
+        : !tiroirs.tiroir && tiroirs.accord
+          ? "carte"
+          : undefined);
+    const rang = ouvrables.findIndex((s) => s.cle === demande);
+    const support = ouvrables[rang];
+    const etat = {
+      choix,
+      voir: tiroirs.voir === "1",
+      accord: carte?.accord ?? null,
+    } as const;
+    if (support) {
+      return (
+        <div data-supports-v10="">
+          {await PageSupport({
+            ctx,
+            support,
+            suivant: ouvrables.length > 1 ? ouvrables[(rang + 1) % ouvrables.length]! : null,
+            etat,
+          })}
+        </div>
+      );
+    }
+    if (ouvert && !tiroirs.support) {
+      return <TiroirOuvert ctx={ctx} tiroir={ouvert} etat={etat} catalogue={catalogue2027} />;
+    }
+    return (
+      <Tiroirs
+        ctx={ctx}
+        tiroirs={ranges}
+        etat={etat}
+        catalogue={catalogue2027}
+        pourMoi={fichesAffichables().filter((f) => f.audience === "apporteur")}
+        guides={guides !== undefined}
+        kit={
+          kitImprimer && carte && flyers
+            ? KitImprimer({ ctx, carte, flyers, erreur: kitErreur, sansQuoi: true })
+            : null
+        }
+        kitReseaux={kitReseaux ? { raison: kit ? null : KIT_RESEAUX.pasDeKit[kitRaison] } : null}
+      />
+    );
+  }
   const toutes = fichesAffichables().filter(
     (f) => f.audience === "apporteur" || (f.cle === CLE_AFFICHE_JOURNEE_IA && affiche),
   );
