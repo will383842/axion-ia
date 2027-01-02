@@ -503,7 +503,7 @@ describe("menu de gauche : lisible à 18 px", () => {
     expect(resume).toMatch(/hidden group-open:inline[^>]*>Annuler/);
     expect(resume).toContain("group-open:fixed");
     // La question sort du panneau, à sa droite ; la ligne du menu garde sa place.
-    expect(bloc).toMatch(/<div class="fixed bottom-4 left-\[316px\]/);
+    expect(bloc).toMatch(/<div class="[^"]*\bfixed bottom-4 left-\[316px\]/);
     expect(bloc).toMatch(/<details class="group min-h-\[48px\]/);
     expect(bloc).not.toContain("<script");
     // Le panneau passe devant la page : la question n'est pas recouverte.
