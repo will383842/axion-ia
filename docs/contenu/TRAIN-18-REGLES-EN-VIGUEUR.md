@@ -23,10 +23,19 @@
 - **Règle en vigueur** (`fact-check/regles-en-vigueur.ts`). Une règle de droit, fiscale, sociale ou un tarif réglementé n'entre au dossier que lue sur un site officiel et valable à la date du jour. Sinon elle est écartée, et un seul appel borné (3 recherches, 2 pages) cherche la page officielle.
 - **Champ d'application.** Le collecteur rend « pour qui, à partir de quand, à quelles conditions », vérifié dans la page lue. Le rédacteur reçoit l'extrait exact de chaque règle.
 - **Vérificateur.** Le code refuse une règle sans source officielle, ou dont la condition (taille, chiffre d'affaires, option, public) manque à la phrase, que le modèle l'ait confirmée ou non.
-- **Réparation.** La règle refusée sort du corps et de la FAQ ensemble. Si le retrait est impossible, un conseil de vérification sans chiffre prend sa place. Dans un intertitre, elle est seulement signalée.
+- **Réparation.** La règle refusée sort du corps et de la FAQ ensemble. Si le retrait est impossible, un conseil de vérification sans chiffre prend sa place. Dans un intertitre ou une ligne de tableau (lue avec ses en-têtes), elle est signalée par un doute qui la nomme.
 - **Cohérence.** Le vérificateur cite deux phrases qui se contredisent. Le passage que les sources contredisent est corrigé ; sinon, c'est un doute, donc une relecture humaine.
-- **Annonces.** « Trois cas » suivis de quatre éléments : le nombre est corrigé si une seule liste peut le porter, sinon signalé. Un intertitre « calendrier » sans délai est signalé.
+- **Annonces.** « Trois cas » suivis de quatre éléments : le nombre n'est jamais corrigé ; il est signalé comme un point à lire, et seulement si la liste suit immédiatement la phrase qui l'annonce. Un intertitre « calendrier » sans délai est signalé.
 - **FAQ.** Une question du brief retouchée d'un petit mot est reconnue. Sous trois réponses, un appel court redemande les questions manquantes du brief, et elles seules.
+
+## Corrections après la relecture du 2 janvier 2027
+
+- **Fin d'une règle (D1).** Une année dans la page (« © 2027 ») ne prouve rien. Il faut : « en vigueur » dit par la collecte, une page qui se dit publiée, vérifiée ou mise à jour cette année, ou une règle datée de cette année dans l'extrait. Une fin annoncée (supprimé, disparaît, remplacé, prend fin, fixé à) sur le même domaine écarte la règle, même dite en vigueur.
+- **Contraire au fait officiel (D2).** Rythme, négation, côté du seuil ou règle supprimée : refus. Sans « confirme » du modèle sur une source officielle : toujours un doute.
+- **Condition (D4).** Elle se dit avec son seuil ; « quel que soit », « sans condition » ou « toutes les entreprises » ne la disent pas.
+- **Reprise (D6).** Une règle sortie du dossier relu pose un doute sur chaque phrase proche de l'article déjà écrit, et impose la relecture.
+- **Contrôle humain (D7).** « Le comptable doit valider la TVA proposée par l'outil » n'est pas une règle, sauf chiffre, délai ou mot de loi.
+- **Conseils répétés.** Au-delà de deux « Vérifiez la règle en vigueur », un doute est posé.
 
 ## Coût et latence
 
@@ -35,7 +44,7 @@ Deux appels au plus s'ajoutent, et seulement si le cas se présente : confirmati
 ## Limites
 
 - La liste de mots qui reconnaît une règle est fermée : une règle sans aucun de ces mots passe encore.
-- Une lecture officielle est crue si le modèle dit « en vigueur » : le code ne détecte un changement que si la page l'annonce avec sa date.
+- Une lecture officielle est crue si le modèle dit « en vigueur » : le code ne détecte un changement que si la page l'annonce.
 - La règle vaut à la date d'écriture. Un article publié des semaines plus tard n'est pas revérifié.
 - Les repères de `reperes-droit.ts` (AI Act, ISO 9001) restent admis : ils sont contrôlés à la main, pas relus à chaque article.
 - La cause de l'article sans FAQ est déduite du code. Le journal de cet article (« FAQ vide : … ») dira laquelle des deux a joué.

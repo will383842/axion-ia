@@ -34,6 +34,7 @@ import { critiquerArticle } from "./roles/expert-critique";
 import { verifierFaits } from "./roles/verificateur-faits";
 import { editerForme } from "./roles/editeur-forme";
 import { CRITERES_BLOQUANTS } from "./codes-refus";
+import { CONSEIL_DE_VERIFICATION } from "../fact-check/regles-en-vigueur";
 import type { ResultatAppelPorte } from "./contrat-porte";
 
 const URL_FAIT = "https://www.insee.fr/fr/statistiques/1";
@@ -295,5 +296,59 @@ describe("train 18 dans l'orchestrateur", () => {
     });
     const transmis = vi.mocked(redigerArticle).mock.calls[0]![0].faits;
     expect(transmis.map((f) => f.url)).toEqual([URL_FAIT]);
+  });
+
+  it("article déjà écrit, repris après le 1er janvier : la règle sortie du dossier impose la relecture (D6)", async () => {
+    const regle = {
+      ...faits[0]!,
+      enonce: TVA,
+      extrait: TVA,
+      url: "https://www.impots.gouv.fr/tva",
+      lueLe: "2026-12-31",
+    };
+    const reprendre = (relus: unknown[]) =>
+      lancer({
+        relireBrief: async () =>
+          ({
+            verdict: "brief_pret",
+            brief,
+            structure,
+            relectureHumaineObligatoire: false,
+          }) as never,
+        relireFaits: async () => relus as never,
+        relireReprise: async () => ({ article: article(), reecritures: 0 }) as never,
+      });
+    const { contenu } = await reprendre([...faits, regle]);
+    expect(redigerArticle).not.toHaveBeenCalled();
+    expect(contenu.relectureObligatoire).toBe(true);
+    const doutes = (contenu.correctionsARelire ?? []).filter((c) => c.nature === "doute");
+    // La phrase exacte de l'article est nommée, dans le corps et dans la FAQ.
+    expect(doutes.filter((c) => c.verification?.affirmation === TVA).map((c) => c.section)).toEqual(
+      [2, "faq"],
+    );
+    // Aucune règle sortie : la reprise reste ce qu'elle était.
+    const sans = (await reprendre([...faits])).contenu.correctionsARelire ?? [];
+    expect(sans.filter((c) => c.verification?.affirmation === TVA)).toEqual([]);
+  });
+
+  it.each([
+    [2, false],
+    [3, true],
+  ])("%i règles remplacées par le même conseil : doute = %s", async (n, attendu) => {
+    const conseil = CONSEIL_DE_VERIFICATION.fiscal;
+    const a = article();
+    let reste = n;
+    const bodyHtml = a.bodyHtml
+      .replace(` ${TVA}`, "")
+      .replace(/<\/p>/g, (x) => (reste-- > 0 ? ` ${conseil}</p>` : x));
+    vi.mocked(redigerArticle).mockResolvedValue(
+      jet({ ...a, bodyHtml, faq: [{ question: "Quand payer ?", answer: pleine }] }),
+    );
+    const { contenu } = await lancer();
+    const doute = contenu.correctionsARelire?.find(
+      (c) => c.probleme === "conseils_de_verification_repetes",
+    );
+    expect(doute?.nature === "doute").toBe(attendu);
+    if (attendu) expect(contenu.relectureObligatoire).toBe(true);
   });
 });

@@ -1,6 +1,12 @@
 /** Corrections du train 18 après la relecture indépendante du 2 janvier 2027 (défauts D1 à D7). */
 import { describe, expect, it } from "vitest";
-import { changementAnnonce, estRegle } from "../fact-check/regles-en-vigueur";
+import {
+  changementAnnonce,
+  conditionsAbsentes,
+  contredit,
+  estRegle,
+  estSourceOfficielle,
+} from "../fact-check/regles-en-vigueur";
 import { controlerAnnonces } from "./roles/annonces-tenues";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { CompteurCout, type AppelModele, type RequeteModele, type SourceLue } from "./roles/commun";
@@ -120,6 +126,12 @@ describe("D1. l'annonce de la fin d'une règle ne la valide jamais", () => {
     ],
   ])("gardée : %s", async (_n, suite, o) => {
     expect((await collecter(suite, o)).gardee).toBe(true);
+  });
+
+  it("page datée de 2027 par le modèle : « © 2027 » ne suffit pas, « Publié en janvier 2027 » oui", async () => {
+    const o = { datePublication: "2027-01-01" };
+    expect((await collecter("© 2027 Ministère.", o)).gardee).toBe(false);
+    expect((await collecter("Publié en janvier 2027.", o)).gardee).toBe(true);
   });
 
   it("la nouvelle règle, datée dans l'extrait, prouve qu'elle vaut aujourd'hui", async () => {
@@ -268,6 +280,39 @@ describe("D2. une règle contraire au fait officiel n'est jamais tenue pour prou
     expect(dit.doutes).toEqual([]);
   });
 
+  it.each([
+    [
+      "Le délai de paiement ne peut pas dépasser 60 jours.",
+      "Le délai de paiement convenu ne peut dépasser 60 jours après la date de la facture.",
+    ],
+    [
+      "Le délai de paiement est de 60 jours au maximum.",
+      "Le délai de paiement ne peut pas dépasser 60 jours.",
+    ],
+    [
+      "Il ne faut pas saisir de données personnelles dans un service grand public.",
+      "Il est recommandé de ne pas saisir de données personnelles dans les services grand public.",
+    ],
+    [
+      "La déclaration de TVA est mensuelle.",
+      "La déclaration trimestrielle de TVA est supprimée ; elle devient mensuelle.",
+    ],
+    [
+      "Au-delà de 10 salariés, le médiateur ne peut pas être saisi.",
+      "Le médiateur peut être saisi par les entreprises de moins de 10 salariés.",
+    ],
+    [
+      "L'employeur informe le salarié avant toute collecte de données.",
+      "Aucune information sur un salarié ne peut être collectée par un dispositif qui n'a pas été porté préalablement à sa connaissance.",
+    ],
+    [
+      "Une entreprise qui utilise un outil d'IA relève de l'article 4 de l'AI Act et non des obligations des fournisseurs.",
+      "Une entreprise qui utilise ces outils d'IA n'est pas soumise à ces obligations : elle relève de l'article 4.",
+    ],
+  ])("même règle dite autrement, pas une contradiction : %s", (phrase, source) => {
+    expect(contredit(phrase, source, LE)).toBe(false);
+  });
+
   it("une vieille page relue par le modèle ne l'emporte pas sur le fait du dossier", async () => {
     const phrase = "La déclaration de TVA est trimestrielle pour les entreprises au régime réel.";
     const vieille = { url: "https://bofip.impots.gouv.fr/x", titre: "x", texte: phrase };
@@ -371,4 +416,100 @@ describe("D7. le contrôle humain et le travail de l'outil ne sont pas des règl
     ["outil soumis au droit", "L'outil doit respecter le RGPD."],
     ["données à conserver", "Le logiciel doit conserver les données personnelles."],
   ])("toujours une règle (%s) : %s", (_n, phrase) => expect(estRegle(phrase)).toBe(true));
+});
+
+describe("D4. la condition se dit avec son seuil, et ne se nie pas", () => {
+  const MEDIATEUR = fait({
+    extrait:
+      "Le médiateur de l'énergie peut être saisi par les entreprises de moins de 10 salariés dont le chiffre d'affaires n'excède pas 2 M€.",
+    url: "https://www.energie-mediateur.fr/saisir",
+    editeur: "Médiateur national de l'énergie",
+  });
+  const NIEES = [
+    "Le médiateur de l'énergie peut être saisi par toutes les entreprises, sans condition de chiffre d'affaires ni de salariés.",
+    "Le médiateur de l'énergie peut être saisi quel que soit votre chiffre d'affaires et votre nombre de salariés.",
+    "Le médiateur de l'énergie peut être saisi par une entreprise, peu importe ses salariés ou son chiffre d'affaires.",
+    "Le médiateur de l'énergie peut être saisi par une entreprise selon ses salariés et son chiffre d'affaires.",
+    "Le médiateur de l'énergie peut être saisi par une entreprise de moins de 10 salariés, quel que soit son chiffre d'affaires.",
+    "Le médiateur de l'énergie peut être saisi par toutes les entreprises, même une microentreprise.",
+  ];
+  it.each(NIEES)("modèle muet ou qui confirme, refusée : %s", async (phrase) => {
+    expect((await juger(phrase, MEDIATEUR)).motifs).toEqual(["condition_absente"]);
+    expect((await juger(phrase, MEDIATEUR, true)).motifs).toEqual(["condition_absente"]);
+  });
+
+  it.each([
+    MEDIATEUR.extrait,
+    "Une microentreprise peut saisir le médiateur de l'énergie.",
+    "Toutes les entreprises de moins de 10 salariés, avec un chiffre d'affaires de 2 M€ au plus, peuvent saisir le médiateur de l'énergie.",
+    "Sous 10 salariés et 2 M€ de chiffre d'affaires, vous pouvez saisir le médiateur de l'énergie.",
+  ])("condition dite avec son seuil : %s", (phrase) => {
+    expect(conditionsAbsentes(phrase, MEDIATEUR.extrait)).toEqual([]);
+  });
+
+  it("option à demander : « automatiquement » la nie", () => {
+    const source = "Le paiement trimestriel de la TVA est accordé sur option.";
+    expect(
+      conditionsAbsentes("Le paiement trimestriel de la TVA s'obtient sur option.", source),
+    ).toEqual([]);
+    expect(
+      conditionsAbsentes("Le paiement trimestriel de la TVA est accordé sans demande.", source),
+    ).toEqual(["option"]);
+  });
+});
+
+describe("D5. intertitres et lignes de tableau : un doute qui les nomme", () => {
+  it("H3 qui affirme une règle", async () => {
+    const h3 = "Le médiateur de l'énergie peut être saisi par toute entreprise";
+    const r = await verifier({
+      bodyHtml: `<h2>Un litige ?</h2><p>Gardez vos courriers.</p><h3>${h3}</h3><p>Écrivez d'abord au fournisseur.</p>`,
+    });
+    expect(r.doutes).toContain(h3);
+  });
+
+  it("H2 qui affirme une règle : le doute cite le titre, pas la phrase suivante", async () => {
+    const h2 = "Sous 4 000 € de TVA, le paiement est trimestriel";
+    const r = await verifier({ bodyHtml: `<h2>${h2}</h2><p>Notez vos dates dans un agenda.</p>` });
+    expect(r.doutes).toContain(h2);
+  });
+
+  it("question ou titre sans règle : rien", async () => {
+    const r = await verifier({
+      bodyHtml:
+        "<h2>Quel taux de TVA appliquer ?</h2><p>Gardez vos courriers.</p><h3>La TVA sans stress</h3><p>Rangez.</p>",
+    });
+    expect(r.doutes).toEqual([]);
+  });
+
+  it("ligne de tableau jugée avec ses en-têtes", async () => {
+    const r = await verifier({
+      bodyHtml:
+        "<h2>Quand payer ?</h2><table><thead><tr><th>TVA due</th><th>Paiement</th></tr></thead><tbody><tr><td>Moins de 4 000 €</td><td>Trimestriel</td></tr><tr><td>Plus</td><td>Mensuel</td></tr></tbody></table>",
+    });
+    expect(r.doutes).toContain("TVA due : Moins de 4 000 € ; Paiement : Trimestriel");
+    expect(r.doutes).toContain("TVA due : Plus ; Paiement : Mensuel");
+  });
+
+  it("tableau de travail ou de prix : aucune ligne prise pour une règle", async () => {
+    const r = await verifier({
+      bodyHtml:
+        "<h2>Que noter ?</h2><table><tr><th>Étape</th><th>Avant</th></tr><tr><td>Relire la TVA</td><td>À la main</td></tr></table>",
+    });
+    expect(r.doutes).toEqual([]);
+  });
+});
+
+describe("mineurs : sites officiels", () => {
+  it.each([
+    "https://www.senat.fr/leg/x.html",
+    "https://www.assemblee-nationale.fr/dyn/17/textes",
+    "https://www.msa.fr/lfp/cotisations",
+    "https://www.francetravail.fr/employeur",
+  ])("admis : %s", (u) => expect(estSourceOfficielle(u)).toBe(true));
+  it.each([
+    "https://data.gouv.fr/datasets/x",
+    "https://www.data.gouv.fr/fr/datasets/tva/",
+    "https://moncompte-msa.fr/x",
+    "https://senat.fr.exemple.com/x",
+  ])("refusé : %s", (u) => expect(estSourceOfficielle(u)).toBe(false));
 });

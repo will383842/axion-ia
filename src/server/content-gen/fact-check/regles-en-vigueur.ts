@@ -10,7 +10,7 @@ const mot = (source: string) => new RegExp(`${D}(?:${source})${F}`, "iu");
 
 // ── Sources officielles ────────────────────────────────────────────────────────────────────────
 
-/** En plus de tout `*.gouv.fr` (nom réservé à l'État) et des sites de l'Union européenne. */
+/** En plus de tout `*.gouv.fr` (nom réservé à l'État, sauf data.gouv.fr) et des sites de l'Union européenne. */
 const DOMAINES_OFFICIELS = [
   "service-public.fr",
   "urssaf.fr",
@@ -26,6 +26,10 @@ const DOMAINES_OFFICIELS = [
   "conseil-constitutionnel.fr",
   "banque-france.fr",
   "insee.fr",
+  "senat.fr",
+  "assemblee-nationale.fr",
+  "msa.fr",
+  "francetravail.fr",
   "inpi.fr",
   "europa.eu",
 ];
@@ -37,6 +41,8 @@ export function estSourceOfficielle(url: string | null | undefined): boolean {
   } catch {
     return false;
   }
+  // Des tiers y déposent leurs propres jeux de données : l'adresse ne dit pas qui parle.
+  if (hote === "data.gouv.fr" || hote.endsWith(".data.gouv.fr")) return false;
   return (
     hote.endsWith(".gouv.fr") ||
     DOMAINES_OFFICIELS.some((d) => hote === d || hote.endsWith(`.${d}`))
@@ -172,6 +178,16 @@ export function estRegle(phrase: string): boolean {
   if (STATISTIQUE.test(t) && !OBLIGE.test(t)) return false;
   return chiffree || CONSERVATION.test(t) || NORME.test(sansGesteInterne(t));
 }
+
+const COMPARE =
+  "moins de|plus de|jusqu['’]à|au plus|au moins|inférieure?s?|supérieure?s?|n['’]exc[éè]d\\p{L}*|ne dépass\\p{L}*|dépass\\p{L}*|maximum|minimum|à partir de|sous";
+
+/**
+ * Une ligne de tableau, lue avec ses en-têtes (« TVA due : Moins de 4 000 € ; Paiement : Trimestriel »).
+ * Un simple prix à côté d'une taxe n'est pas une règle : il faut une norme ou un seuil.
+ */
+export const ligneEstRegle = (ligne: string): boolean =>
+  estRegle(ligne) && (NORME.test(sansGesteInterne(ligne)) || mot(COMPARE).test(ligne));
 
 // ── Valable à cette date ? ─────────────────────────────────────────────────────────────────────
 
@@ -325,6 +341,14 @@ export function prouveeCetteAnnee(extrait: string, page: string, le: Date): bool
   );
 }
 
+const PUBLIEE_EN = new RegExp(
+  `${D}(?:publiée?s?|parue?s?|mise?s? à jour|à jour|vérifiée?s?|actualisée?s?)(?:\\s*(?:en|:|le))*\\s+(?:\\d{1,2}(?:er)?\\s+)?(?:(?:${MOIS.join("|")})\\s+)?(20\\d{2})${F}`,
+  "giu",
+);
+/** La page se dit elle-même publiée ou mise à jour cette année (« Publié en mars 2027 »). */
+export const seDitPublieeEn = (page: string, annee: number): boolean =>
+  [...page.matchAll(PUBLIEE_EN)].some((m) => Number(m[1]) === annee);
+
 /** La page sans ses dates d'effet : ce qui reste peut dater la page elle-même. */
 export const sansDatesDEffet = (page: string): string => page.replace(JOUR_D_EFFET, " ");
 
@@ -332,8 +356,6 @@ export const sansDatesDEffet = (page: string): string => page.replace(JOUR_D_EFF
 
 export type FamilleCondition = "taille" | "chiffre_d_affaires" | "option" | "public";
 
-const COMPARE =
-  "moins de|plus de|jusqu['’]à|au plus|au moins|inférieure?s?|supérieure?s?|n['’]exc[éè]d\\p{L}*|ne dépass\\p{L}*|dépass\\p{L}*|maximum|minimum|à partir de|sous";
 const CONDITIONS: ReadonlyArray<readonly [FamilleCondition, RegExp]> = [
   [
     "taille",
@@ -364,24 +386,57 @@ const CONDITIONS: ReadonlyArray<readonly [FamilleCondition, RegExp]> = [
 ];
 /** La phrase dit la condition autrement : « microentreprise » vaut moins de 10 salariés et 2 M€. */
 const MICRO = mot("micro-?entreprises?|très petites? entreprises?|TPE");
-const DITE: Readonly<Record<FamilleCondition, RegExp>> = {
-  taille: mot("salariés?|effectifs?|employés?|agents"),
-  chiffre_d_affaires: mot("chiffre d['’]affaires|CA"),
+/** « Toutes les entreprises, même une microentreprise » : le mot est là, la condition non. */
+const MICRO_EN_PLUS = mot(
+  "(?:toutes les|toute) entreprises?(?! de (?:moins|plus))|(?:même|y compris|aussi bien|comme) (?:\\p{L}+['’\\s]\\s*){0,2}(?:micro-?entreprises?|très petites?|TPE)",
+);
+const CA = String.raw`(?:chiffre d['’]affaires|CA)`;
+const AVEC_SEUIL: Readonly<Record<"taille" | "chiffre_d_affaires", RegExp>> = {
+  taille: new RegExp(
+    `${CONDITIONS[0]![1].source}|(?:\\p{Nd}+|dix|onze|vingt|cinquante)\\s+(?:salariés?|personnes|employés?|agents)\\s+(?:au (?:plus|maximum)|maximum|ou moins|au moins|ou plus)`,
+    "iu",
+  ),
+  chiffre_d_affaires: new RegExp(
+    `${D}${CA}${F}(?=[^.;!?]{0,80}?${D}(?:${COMPARE})${F})[^.;!?]{0,60}?\\p{Nd}|${D}(?:${COMPARE})${F}[^.;!?]{0,40}?\\p{Nd}[^.;!?]{0,30}?${D}${CA}${F}`,
+    "iu",
+  ),
+};
+const DITE: Readonly<Record<"option" | "public", RegExp>> = {
   option: mot("option\\p{L}*|optez|opter|demand\\p{L}*"),
   public: mot("réservée?s?|ouverte?s?|limitée?s?|uniquement|seulement|seule?s?"),
+};
+/** Formules qui écartent la condition au lieu de la poser. */
+const SANS_CONDITION = mot("sans (?:aucune? )?(?:condition|critère|distinction|restriction)s?");
+const NIE_LA_TAILLE = new RegExp(
+  `${D}(?:quel(?:le)?s? que soi(?:t|ent)|peu importe|n['’]importe quel(?:le)?s?|sans (?:aucune? )?(?:limite|seuil|plafond)s?|indépendamment)${F}[^.;!?]{0,60}?${D}(?:tailles?|effectifs?|salariés?|${CA})${F}`,
+  "iu",
+);
+const NIEE: Readonly<Record<FamilleCondition, RegExp>> = {
+  taille: NIE_LA_TAILLE,
+  chiffre_d_affaires: NIE_LA_TAILLE,
+  option: mot(
+    "(?:sans|aucune?) (?:\\p{L}+ )?(?:demande|option|démarche)s?|sans (?:avoir à )?(?:(?:le|la) )?(?:demander|opter)|automatiquement|d['’]office",
+  ),
+  public: mot("à tous|(?:toutes les|toute) entreprises?|tous les professionnels"),
 };
 
 export const conditionsDe = (source: string): FamilleCondition[] =>
   CONDITIONS.filter(([, re]) => re.test(source)).map(([f]) => f);
 
-/** Conditions que porte la source et que la phrase ne dit pas. */
+/**
+ * Conditions que porte la source et que la phrase ne dit pas. Un seuil se dit avec son chiffre ; le mot
+ * seul (« selon vos salariés ») ou sa négation (« quel que soit votre effectif ») ne dit rien.
+ */
 export function conditionsAbsentes(phrase: string, source: string): FamilleCondition[] {
   const micro =
     MICRO.test(phrase) &&
+    !MICRO_EN_PLUS.test(phrase) &&
     /(?<!\p{Nd})10\s+(?:salariés|personnes)|(?<!\p{L})dix salariés/iu.test(source);
-  return conditionsDe(source).filter(
-    (f) => !DITE[f].test(phrase) && !(micro && (f === "taille" || f === "chiffre_d_affaires")),
-  );
+  return conditionsDe(source).filter((f) => {
+    if (SANS_CONDITION.test(phrase) || NIEE[f].test(phrase)) return true;
+    if (f === "option" || f === "public") return !DITE[f].test(phrase);
+    return !micro && !AVEC_SEUIL[f].test(phrase);
+  });
 }
 
 export const LIBELLE_CONDITION: Readonly<Record<FamilleCondition, string>> = {
@@ -437,11 +492,11 @@ const rythmes = (t: string): string[] => {
 
 /** « n'excède pas 2 M€ », « n'est pas interdit » : la forme nie, le sens affirme. */
 const FAUSSE_NEGATION = new RegExp(
-  `${D}(?:n['’]|ne )(?:(?:excèd|excéd|dépass)\\p{L}*(?: pas)?|\\p{L}+ pas (?:seulement|interdi\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|facultati\\p{L}*))`,
+  `${D}(?:n['’]|ne )(?:(?:\\p{L}+ )?(?:pas )?(?:excèd|excéd|dépass)\\p{L}*(?: pas)?|\\p{L}+ pas (?:seulement|interdi\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|facultati\\p{L}*))`,
   "giu",
 );
 const NIE = mot(
-  "(?:n['’]|ne )\\p{L}+(?:['’ -]\\p{L}+){0,3} (?:pas|jamais|aucune?|nullement)|aucune?|nul(?:le)? ne|sans obligation|facultati\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|exempt\\p{L}*|échapp\\p{L}*|interdi\\p{L}*|non (?:obligatoires?|applicables?|concernée?s?|soumis\\p{L}*)|pas (?:besoin|obligé|obligatoire)",
+  "(?:n['’]|ne )\\p{L}+(?:['’ -]\\p{L}+){0,3} (?:pas|jamais|aucune?|nullement)|ne (?:pas|jamais)|aucune?|nul(?:le)? ne|sans obligation|et non (?:des?|du|aux?|les?|la|l['’])|facultati\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|exempt\\p{L}*|échapp\\p{L}*|interdi\\p{L}*|non (?:obligatoires?|applicables?|concernée?s?|soumis\\p{L}*)|pas (?:besoin|obligé|obligatoire)",
 );
 /** « Aucune collecte sans information préalable » vaut « informez avant » : sens non comparable. */
 const SOUS_RESERVE = mot("sans|sauf|préalable\\p{L}*|n['’]a(?:it)? pas été|à défaut|à moins");
@@ -459,7 +514,7 @@ const EN_LETTRES = new Map([
   ["cinquante", "50"],
 ]);
 const SEUIL = new RegExp(
-  String.raw`(?:${D}(moins de|inférieure?s?(?: ou égale?s?)? à|jusqu['’]à|(?:n['’]|ne )(?:excèd|excéd|dépass)\p{L}*(?: pas)?|au plus|maximum|sous|(?:en|au-)\s?dessous de)|${D}(plus de|supérieure?s?(?: ou égale?s?)? à|au-delà de|au-dessus de|excèd\p{L}*|dépass\p{L}*|à partir de|au moins|minimum))${F}[^.;!?\d]{0,20}?(\d[\d\s.,]*|${[...EN_LETTRES.keys()].join("|")})(?!\p{L})(?:[^.;,!?\d]{0,12}?${D}(?:(au plus|au maximum|ou moins)|(au moins|au minimum|ou plus))${F})?`,
+  String.raw`(?:${D}(moins de|inférieure?s?(?: ou égale?s?)? à|jusqu['’]à|(?:n['’]|ne )(?:\p{L}+ )?(?:pas )?(?:excèd|excéd|dépass)\p{L}*(?: pas)?|au plus|maximum|sous|(?:en|au-)\s?dessous de)|${D}(plus de|supérieure?s?(?: ou égale?s?)? à|au-delà de|au-dessus de|excèd\p{L}*|dépass\p{L}*|à partir de|au moins|minimum))${F}[^.;!?\d]{0,20}?(\d[\d\s.,]*|${[...EN_LETTRES.keys()].join("|")})(?!\p{L})(?:[^.;,!?\d]{0,12}?${D}(?:(au plus|au maximum|ou moins)|(au moins|au minimum|ou plus))${F})?`,
   "giu",
 );
 /** Chaque nombre comparé, et le côté du seuil où se tient la règle. */
@@ -486,15 +541,22 @@ export function contredit(phrase: string, source: string, le?: Date): boolean {
     .filter((v) => v.n > 0)
     .sort((a, b) => b.n - a.n);
   const jour = le ?? new Date(8.64e15);
-  if (voisines.some((v) => taitLaFin(phrase, v.texte, jour))) return true;
   const [ici, la] = [rythmes(phrase), rythmes(source)];
+  // « La déclaration trimestrielle est supprimée » ne contredit pas « la déclaration est mensuelle ».
+  const autreRythme = (texte: string) => {
+    const r = rythmes(texte);
+    return r.length > 0 && ici.length > 0 && !ici.some((x) => r.includes(x));
+  };
+  if (voisines.some((v) => !autreRythme(v.texte) && taitLaFin(phrase, v.texte, jour))) return true;
   if (ici.length > 0 && la.length > 0 && !ici.some((r) => la.includes(r))) return true;
   const seuils = seuilsDe(source);
   const inverse = [...seuilsDe(phrase)].some(([nombre, cotes]) => {
     const dits = seuils.get(nombre);
     return dits !== undefined && ![...cotes].some((c) => dits.has(c));
   });
-  const [a, b] = [sensDe(phrase), sensDe(voisines[0]?.texte ?? source)];
+  const proche = voisines.find((v) => !autreRythme(v.texte));
+  const a = sensDe(phrase);
+  const b = proche ? sensDe(proche.texte) : "indecis";
   const oppose = a !== "indecis" && b !== "indecis" && a !== b;
   // « Au-delà de 10 salariés, il ne peut pas être saisi » redit « sous 10 salariés, il peut l'être ».
   return inverse !== oppose;
@@ -565,3 +627,8 @@ export const CONSEIL_DE_VERIFICATION: Readonly<Record<DomaineRegle, string>> = {
     "Vérifiez sur le site officiel de l'administration si ce recours est ouvert à votre entreprise.",
   droit: "Vérifiez la règle en vigueur sur le site officiel de l'administration avant de décider.",
 };
+
+/** Au-delà, l'article renvoie le lecteur ailleurs au lieu de lui répondre : un doute est posé. */
+export const CONSEILS_MAX = 2;
+export const nombreDeConseils = (texte: string): number =>
+  Object.values(CONSEIL_DE_VERIFICATION).reduce((n, c) => n + texte.split(c).length - 1, 0);

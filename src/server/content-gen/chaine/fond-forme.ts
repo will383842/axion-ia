@@ -51,6 +51,7 @@
  * question_sans_reponse  : FORME intertitre ou question vidés par les réparations ; doute, relecture humaine
  * sources_insuffisantes  : FOND  trop peu de sources liées, nommées ou utiles ; doute, l'approbation refuserait
  * contradiction_interne  : FOND  deux passages de l'article se contredisent ; doute, relecture humaine
+ * conseils_de_verification_repetes : FOND plus de deux règles remplacées par un conseil ; doute, relecture humaine
  * annonce_non_tenue      : FORME « trois cas » suivis d'un autre nombre d'éléments, calendrier sans délai
  * faq_absente            : FORME article sans aucune question en fin de page
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
@@ -91,6 +92,7 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
   // Dossier fourni, mais trop peu de sources liées ou utilisées : B11 refusera à l'approbation.
   "sources_insuffisantes",
   "contradiction_interne",
+  "conseils_de_verification_repetes",
   "dossier_sans_source",
   // Codes de problème des rôles
   "texte_cache",

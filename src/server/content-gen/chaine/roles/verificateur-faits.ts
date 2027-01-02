@@ -67,6 +67,7 @@ import {
   estMotifDeRegle,
   estPerimee,
   estRegle,
+  ligneEstRegle,
   estSourceOfficielle,
   porteeConnue,
   prouveUneRegle,
@@ -307,6 +308,31 @@ function phrasesHorsExemple(e: EntreeVerification, garder: (p: string) => boolea
   ajouterHtml(e.bodyHtml.slice(0, debuts[0] ?? e.bodyHtml.length), "global");
   debuts.forEach((d, i) => ajouterHtml(e.bodyHtml.slice(d, debuts[i + 1] ?? e.bodyHtml.length), i));
   for (const f of e.faq) ajouter(texteAffiche(f.answer), "faq");
+  return sortie;
+}
+
+/** Règles affirmées hors des phrases : intertitres, et lignes de tableau lues avec leurs en-têtes. */
+function reglesEnTitreOuTableau(e: EntreeVerification): Phrase[] {
+  const sortie: Phrase[] = [];
+  const debuts = [0, ...[...e.bodyHtml.matchAll(/<h2[\s>]/gi)].map((m) => m.index ?? 0)];
+  debuts.forEach((d, i) => {
+    const zone = e.bodyHtml.slice(d, debuts[i + 1] ?? e.bodyHtml.length);
+    const section: Correction["section"] = i === 0 ? "global" : i - 1;
+    for (const texte of intertitresDe(zone)) if (estRegle(texte)) sortie.push({ texte, section });
+    for (const [table] of zone.matchAll(/<table(?=[\s>])[\s\S]*?<\/table>/gi)) {
+      const [entete = [], ...lignes] = [
+        ...table.matchAll(/<tr(?=[\s>])[^>]*>([\s\S]*?)<\/tr>/gi),
+      ].map((l) =>
+        [...(l[1] ?? "").matchAll(/<(t[hd])(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)].map((c) =>
+          sansBalises(c[2] ?? ""),
+        ),
+      );
+      for (const cases of lignes) {
+        const texte = cases.map((c, k) => (entete[k] ? `${entete[k]} : ${c}` : c)).join(" ; ");
+        if (ligneEstRegle(texte)) sortie.push({ texte, section });
+      }
+    }
+  });
   return sortie;
 }
 
@@ -766,6 +792,13 @@ export async function verifierFaits(
     else tableau.push(ligne);
   }
 
+  // Intertitre ou ligne de tableau : rien ne se retire sans casser la page, donc un doute qui les nomme.
+  for (const p of reglesEnTitreOuTableau(e)) {
+    const { portees, confirmee } = preuvesDeRegle(p.texte);
+    if (!confirmee || portees.every((s) => conditionsAbsentes(p.texte, s).length > 0))
+      sansConfirmation.push(p);
+  }
+
   // Seul « à retirer » par jugement ou par contrôle de la source bloque ; « à nuancer » et « non
   // examinée » sont des notes : elles n'arrêtent rien mais imposent qu'une personne relise.
   const bloquantes = tableau.filter(
@@ -934,21 +967,27 @@ export async function verifierFaits(
   const dejaDite = (p: Phrase) =>
     aExaminer.some((x) => couvre(x.texte, p.texte, titres)) ||
     tableau.some((l) => l.verdict !== "confirme" && couvreLigne(p.texte, l, titres));
-  const nonExaminees: Correction[] = [
-    ...aExaminer,
-    ...sansConfirmation.filter((p) => !dejaDite(p)),
-  ].map((q) => {
-    // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
-    const titre = titres.find((t) => q.texte.startsWith(`${t} `));
-    const p = titre === undefined ? q : { ...q, texte: q.texte.slice(titre.length + 1) };
-    const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
-    return {
-      section: p.section,
-      probleme: `${CODE_NON_EXAMINEE} : « ${p.texte} »`,
-      attendu: `Phrase non vérifiée${natures.length > 0 ? ` (elle porte ${natures.join(", ")})` : ""} : à contrôler avant publication`,
-      verification: { affirmation: p.texte, motif: "non_examinee" },
-    };
-  });
+  const doutes: Correction[] = [...aExaminer, ...sansConfirmation.filter((p) => !dejaDite(p))].map(
+    (q) => {
+      // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
+      const titre = titres.find((t) => q.texte.startsWith(`${t} `));
+      const suite = titre === undefined ? q.texte : q.texte.slice(titre.length + 1);
+      // … sauf si c'est le titre qui porte ce qui est à vérifier, et pas la phrase.
+      const duTitre =
+        titre !== undefined && estRegle(titre) && !estVerifiable(suite) && !estRegle(suite);
+      const p = { ...q, texte: duTitre ? titre : suite };
+      const natures = naturesSensibles(p.texte).map((n) => LIBELLE_NATURE[n]);
+      return {
+        section: p.section,
+        probleme: `${CODE_NON_EXAMINEE} : « ${p.texte} »`,
+        attendu: `Phrase non vérifiée${natures.length > 0 ? ` (elle porte ${natures.join(", ")})` : ""} : à contrôler avant publication`,
+        verification: { affirmation: p.texte, motif: "non_examinee" },
+      };
+    },
+  );
+  const nonExaminees = doutes.filter(
+    (c, i) => doutes.findIndex((x) => x.probleme === c.probleme && x.section === c.section) === i,
+  );
   const avertissements = [...liens, ...nuances, ...contradictions, ...nonExaminees];
 
   const chiffreRetire = tableau.some(

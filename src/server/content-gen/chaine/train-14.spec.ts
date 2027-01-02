@@ -103,7 +103,10 @@ describe("b. numéro d'un acte prouvé par son adresse officielle", () => {
     ["numéro et montant", `${phrase("2026/1744").slice(0, -1)} pour 1744 €.`],
   ])("refusé : %s", async (_n, p) => {
     // Train 18 : sur une règle de droit, le refus dit qu'aucune source officielle ne la confirme.
-    expect(motifs(await verifier(p)).join()).toMatch(/extrait_introuvable|regle_non_confirmee/);
+    const regle = p.startsWith("Le règlement (UE)");
+    expect(motifs(await verifier(p))).toEqual([
+      regle ? "regle_non_confirmee" : "extrait_introuvable",
+    ]);
   });
   it("sans texte de référence à cette adresse, ou hors de l'adresse officielle : rien n'est prouvé", () => {
     const p = "Règlement (UE) 2026/1744.";

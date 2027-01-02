@@ -159,7 +159,7 @@ interface PhraseSituee extends CiblePhrase {
 }
 
 /** Toutes les phrases du texte, bloc par bloc, avec leur section et leur paragraphe. */
-function situer(a: TexteCible, editeurs: ReadonlyArray<string | null>): PhraseSituee[] {
+export function situer(a: TexteCible, editeurs: ReadonlyArray<string | null>): PhraseSituee[] {
   const sortie: PhraseSituee[] = [];
   const ajouter = (bloc: string, section: Correction["section"], exemple = false) => {
     const paragraphe = sansBalises(bloc);

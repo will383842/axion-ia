@@ -67,6 +67,7 @@ import {
   phraseDePortee,
   prouveeCetteAnnee,
   sansDatesDEffet,
+  seDitPublieeEn,
   taitLaFin,
 } from "../../fact-check/regles-en-vigueur";
 import { MARQUE_DESACCORD } from "../desaccord";
@@ -616,9 +617,11 @@ function raisonDeRegle(f: FaitBrut, page: PageLue, maintenant: Date): RaisonEcar
   )
     return "regle_non_en_vigueur";
   // Une année dans la page (« © 2027 », « supprimé le 1er janvier 2027 ») ne prouve rien.
+  const annee = maintenant.getUTCFullYear();
   const publieeCetteAnnee =
-    f.datePublication?.startsWith(String(maintenant.getUTCFullYear())) === true &&
-    dateCompleteDansPage(f.datePublication, sansDatesDEffet(texte));
+    seDitPublieeEn(texte, annee) ||
+    (f.datePublication?.startsWith(String(annee)) === true &&
+      dateCompleteDansPage(f.datePublication, sansDatesDEffet(texte)));
   return f.enVigueur === true ||
     publieeCetteAnnee ||
     prouveeCetteAnnee(f.extrait, texte, maintenant)

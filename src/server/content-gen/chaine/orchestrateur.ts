@@ -63,8 +63,11 @@ import { completerFaqManquante } from "./roles/faq-manquante";
 import { avecReperes } from "./roles/reperes-droit";
 import {
   MOTIF_CONTRADICTION,
+  affinite,
   estMotifDeRegle,
+  CONSEILS_MAX,
   estRegle,
+  nombreDeConseils,
   prouveUneRegle,
 } from "./roles/regles-de-droit";
 import type { ConsignesRedaction } from "./roles/consignes-editoriales";
@@ -135,6 +138,7 @@ import {
   aSignaler,
   ciblesApresEdition,
   douteCible,
+  situer,
   verifierPhrasesCiblees,
 } from "./roles/verification-ciblee";
 import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensibles";
@@ -649,6 +653,36 @@ function noterAvis(liste: CorrectionARelire[], c: Correction): void {
     c.verification?.motif === MOTIF_CONTRADICTION ||
     c.verification?.motif === MOTIF_NUANCE_SENSIBLE;
   noter(liste, c, "verificateur", doute);
+}
+
+/**
+ * Reprise d'un article déjà écrit : des règles sont sorties du dossier relu, mais le texte les dit
+ * peut-être encore. Chaque phrase de droit proche devient un doute ; à défaut, la règle sortie.
+ */
+function noterReglesSorties(
+  liste: CorrectionARelire[],
+  article: ArticleRedige,
+  sorties: ReadonlyArray<FaitSource>,
+): void {
+  const phrases = situer(article, []).filter((p) => estRegle(p.phrase));
+  for (const f of sorties) {
+    const proches = phrases.filter((p) => affinite(p.phrase, f) > 0);
+    const cibles =
+      proches.length > 0 ? proches : [{ phrase: f.enonce, section: "global" as const }];
+    for (const c of cibles)
+      noter(
+        liste,
+        {
+          section: c.section,
+          probleme: `${CODE_NON_EXAMINEE} : « ${c.phrase} »`,
+          attendu:
+            "Règle de droit dont la source n'est plus confirmée à la date du jour : à vérifier sur le site officiel avant publication",
+          verification: { affirmation: c.phrase, motif: "non_examinee" },
+        },
+        "orchestrateur",
+        true,
+      );
+  }
 }
 
 /** Motif, phrase exacte et code de critère sur tout doute et tout avis, au moment du dépôt. */
@@ -2035,6 +2069,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ? await ecrire(() => ports.relireFaits!(besoin.contenuId))
         : null;
     let faits: ReadonlyArray<FaitSource>;
+    /** Règles du dossier relu qui ne prouvent plus rien : un article déjà écrit peut encore les dire. */
+    let reglesSorties: ReadonlyArray<FaitSource> = [];
     /** Avertissement de sources du dossier (`null` : objectif tenu). */
     let manque: string | null = null;
     if (faitsRelus !== null) {
@@ -2045,10 +2081,12 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         (f) =>
           !(estRegle(f.enonce) || estRegle(f.extrait)) || prouveUneRegle(f, ports.maintenant()),
       );
-      if (faits.length < faitsRelus.length)
+      const gardes = new Set(faits);
+      reglesSorties = faitsRelus.filter((f) => !gardes.has(f));
+      if (reglesSorties.length > 0)
         await journal(
           "faits",
-          `${faitsRelus.length - faits.length} règle(s) de droit non confirmée(s) retirée(s)`,
+          `${reglesSorties.length} règle(s) de droit non confirmée(s) retirée(s)`,
         );
       manque = avertissementSources(faits, besoin.sujetSensible, ports.maintenant());
     } else {
@@ -2161,6 +2199,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
       preuves = reprise.preuves ?? [];
       if (reprise.autreMotif) fondNonCorrige = true;
+      if (reglesSorties.length > 0) {
+        noterReglesSorties(avertissements, article, reglesSorties);
+        fondNonCorrige = true;
+        await journal(
+          "redige",
+          "règle sortie du dossier après l'écriture : relecture humaine obligatoire",
+        );
+      }
       auPorte = true;
       etat = "redige";
       await journal("redige", "article relu (reprise)");
@@ -2980,6 +3026,22 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         noter(avertissements, c, "orchestrateur", false);
         await journal("edite", `avertissement : ${c.attendu}`);
       }
+
+      // Le même conseil de vérification partout : l'article ne dit plus rien, une personne tranche.
+      const conseils = nombreDeConseils(
+        [article.directAnswer, article.bodyHtml, ...article.faq.map((f) => f.answer)].join(" "),
+      );
+      if (conseils > CONSEILS_MAX)
+        noter(
+          avertissements,
+          {
+            section: "global",
+            probleme: "conseils_de_verification_repetes",
+            attendu: `${conseils} règles de droit remplacées par « Vérifiez la règle en vigueur » : à compléter ou à couper avant publication`,
+          },
+          "orchestrateur",
+          true,
+        );
 
       // Liens morts retirés AVANT la mémorisation : une reprise ne les connaîtrait plus.
       const sansMorts = retirerLiensMorts(article, new Set(liensMortsVus));
