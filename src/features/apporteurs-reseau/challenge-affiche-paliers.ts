@@ -29,6 +29,8 @@ export interface FaitsReglement {
   /** Le règlement s'accepte dans l'espace avant le versement. */
   accordDemande: boolean;
   prixMinimumCents: number | null;
+  /** Le règlement réserve le challenge à qui a fini « Premiers pas ». Absent sinon. */
+  reservee?: true;
   /** Jours d'attente après le rapport, avant la vérification. */
   attenteJours: number | null;
   /** Dernier jour de versement ; null = illisible ou absent : aucune date n'est promise. */
@@ -96,10 +98,16 @@ export function lireFaitsAffiche(reglement: string): FaitsReglement {
     avenantRefuse: /si vous avez refusé[^.]* l'avenant/.test(t),
     accordDemande: /vous acceptez ce règlement dans votre espace/.test(t),
     prixMinimumCents: prix.etat === "minimum" ? prix.cents : null,
+    ...(/dont les \d+ jours de premiers pas sont terminés/.test(t)
+      ? { reservee: true as const }
+      : {}),
     attenteJours: attenteApresRapport(reglement),
     versement: lireVersement(t),
   };
 }
+
+/** La mention d'un challenge réservé : UNE source pour l'écran, la page à imprimer et le PDF. */
+export const MENTION_RESERVE = "Réservé aux apporteurs qui ont fini Premiers pas.";
 
 /** Un bout de phrase ; `gras` = mis en valeur. */
 export type Segment = { texte: string; gras?: boolean };
@@ -126,6 +134,8 @@ export interface ReglePaliers {
   paiementJusquAu: string | null;
   niveaux: ReadonlyArray<{ seuil: number; montantHtCents: number }>;
   faits?: FaitsReglement;
+  /** Réservé à ceux qui ont fini « Premiers pas ». */
+  reserve?: true;
 }
 
 /** « Mars 2031 : trois niveaux… » → « Trois niveaux… » : la période est écrite juste à côté. */
@@ -224,6 +234,14 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
     );
   if (faits?.piecesDuContrat) notes.push("Il faut aussi les pièces prévues par votre contrat.");
 
+  const libre = {
+    titre: faits?.sansInscription
+      ? "Participation libre, sans inscription."
+      : "En plus de vos commissions.",
+    texte:
+      "La prime s'ajoute à vos commissions. Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
+  };
+
   return {
     periode,
     titre: titreCourt(regle.titre),
@@ -239,13 +257,11 @@ export function modelePaliers(regle: ReglePaliers): PaliersAffiche {
     conditions,
     calendrier,
     note: notes.length ? notes.join(" ") : null,
-    libre: {
-      titre: faits?.sansInscription
-        ? "Participation libre, sans inscription."
-        : "En plus de vos commissions.",
-      texte:
-        "La prime s'ajoute à vos commissions. Ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
-    },
+    // Réservé : la mention prend le titre du cadre, ce qu'il disait passe au début de son texte.
+    libre:
+      regle.reserve || faits?.reservee
+        ? { titre: MENTION_RESERVE, texte: `${libre.titre} ${libre.texte}` }
+        : libre,
     cachet: "En plus de vos commissions",
   };
 }

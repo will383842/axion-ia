@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   envois: [] as Ligne[],
   alertes: [] as Ligne[],
   lectures: 0,
+  veilles: 0,
   resultat: new Map<string, string>(),
   opposes: [] as string[],
   erreur: null as null | { code: string },
@@ -80,6 +81,17 @@ vi.mock("../envois", () => ({
 vi.mock("../alerte-interne", () => ({
   alerteInterne: async (a: Ligne) => void h.alertes.push(a),
 }));
+// Éteinte, l'étape ne fait qu'appeler la veille : elle est simulée, pour compter les lectures de l'ENVOI.
+vi.mock("../challenge-alerte-annonce", async (importOriginal) => {
+  const reel = await importOriginal<typeof import("../challenge-alerte-annonce")>();
+  return {
+    etapeVeilleAnnonce: async (maintenant: Date) => {
+      h.veilles++;
+      if (process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED === "true")
+        await reel.etapeVeilleAnnonce(maintenant);
+    },
+  };
+});
 vi.mock("../signaler", () => ({ signalerErreurReseau: vi.fn() }));
 vi.mock("../jeton", () => ({ urlDossier: (id: string) => `https://exemple.test/dossier/${id}` }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -141,6 +153,7 @@ beforeEach(() => {
   h.envois = [];
   h.alertes = [];
   h.lectures = 0;
+  h.veilles = 0;
   h.resultat = new Map();
   h.erreur = null;
   h.erreurOpposition = null;
@@ -232,13 +245,14 @@ describe("lecture de l'opposition « réseau » en échec", () => {
 
 describe("l'interrupteur", () => {
   it.each([undefined, "", "TRUE", "1", " true", "false"])(
-    "valeur %j : aucun appel à la base, aucun envoi",
+    "valeur %j : aucun appel à la base par l'envoi, aucun envoi, la veille une fois",
     async (valeur) => {
       if (valeur === undefined) delete process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED;
       else process.env.APPORTEUR_CHALLENGES_ANNONCE_ENABLED = valeur;
       challenge();
       h.apporteurs.push(apporteur(1));
       await etapeAnnonceChallenge(JOUR_J);
+      expect(h.veilles).toBe(1);
       expect(h.lectures).toBe(0);
       expect(h.envois).toEqual([]);
       expect(h.lignes).toEqual([]);

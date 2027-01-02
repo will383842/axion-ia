@@ -11,6 +11,16 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 const h = vi.hoisted(() => ({
   alertes: [] as Array<{ code: string; jobId: string; cibleId: string }>,
   admin: "7a1c2e90-4a4a-4b7e-9c31-0f6a1b2c3d4e",
+  envois: [] as Array<{ entityId?: string; payload: Record<string, unknown> }>,
+  /** Avenant refusé : ces personnes ne sont pas couvertes par les primes. */
+  sansAvenant: new Set<string>(),
+}));
+vi.mock("@/features/apporteurs-reseau/envois", async (original) => ({
+  ...(await original<typeof import("@/features/apporteurs-reseau/envois")>()),
+  envoyer: async (e: (typeof h.envois)[number]) => {
+    h.envois.push(e);
+    return "envoye";
+  },
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: h.admin, role: "super_admin" } }) }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -36,7 +46,8 @@ vi.mock("@/features/apporteurs-reseau/annuaire", async (original) => ({
 }));
 vi.mock("@/features/apporteurs-reseau/primes-contrat-en-vigueur", () => ({
   voiesDesPrimes: async (a: Array<{ id: string }>) => new Map(a.map((x) => [x.id, "autofacture"])),
-  apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) => new Set(l.map((a) => a.id)),
+  apporteursCouvertsParLesPrimes: async (l: Array<{ id: string }>) =>
+    new Set(l.map((a) => a.id).filter((id) => !h.sansAvenant.has(id))),
 }));
 
 const url = process.env["DATABASE_URL"];
@@ -792,5 +803,258 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
       where: { id: r.nouveauId },
     });
     expect(neuf.reserveApresId).toBe(demarrage);
+  });
+
+  // ── Lot 7 : chacun ne voit et ne reçoit que les challenges où il a une période, avec SES dates. ──
+  describe("espace, annonce et accord de cinq personnes", () => {
+    type Cinq = Record<"ancienne" | "mars" | "avril" | "avenant" | "fini", string>;
+    let qui: Cinq;
+    const lire = () =>
+      Promise.all([
+        import("@/app/apporteur/dossier/[id]/[jeton]/_v10/challenge/lecture"),
+        import("@/features/apporteurs-reseau/acceptation-reglement"),
+        import("@/features/apporteurs-reseau/etape-annonce-challenge"),
+      ]);
+    let espace: typeof import("@/app/apporteur/dossier/[id]/[jeton]/_vues/VueChallenge");
+    const annonceDeA = async () => {
+      const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: a } });
+      return { ...c, annonceDecideeAt: null };
+    };
+
+    beforeAll(async () => {
+      espace = await import("@/app/apporteur/dossier/[id]/[jeton]/_vues/VueChallenge");
+      // Les personnes des essais d'avant sortent de l'annonce : seules les cinq comptent ici.
+      await prisma.apporteurReseau.updateMany({ data: { resilieAt: D("2031-01-01") } });
+      qui = {
+        ancienne: (await personne("2030-11-15")).id,
+        mars: (await personne("2031-03-12")).id,
+        avril: (await personne("2031-04-20")).id,
+        avenant: (await personne("2030-11-16")).id,
+        fini: (await personne("2030-11-17")).id,
+      };
+      h.sansAvenant.add(qui.avenant);
+      // Le règlement de A demande un accord (seul ce texte compte ici).
+      const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id: a } });
+      await prisma.challengeApporteur.update({
+        where: { id: a },
+        data: {
+          acceptationRequise: true,
+          accrocheEmail: "Un mot d'accroche.",
+          reglement: `${c.reglement.replace(/(sans|aucune) inscription/gi, "sans formalité")}\n\nVous acceptez ce règlement dans votre espace avant le versement.`,
+        },
+      });
+      vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "true");
+    });
+
+    const encart = async (id: string | null) => {
+      const e = await donnees.lireEncartChallenge("2031-06-15", id);
+      return e ? [e, ...(e.autres ?? [])].map((v) => [v.id, v.debutLe, v.finLe]) : [];
+    };
+    const aVenir = async (id: string | null) => {
+      const e = await donnees.lireAnnonceChallenge("2031-06-15", id);
+      return e ? [e, ...(e.suivants ?? [])].map((v) => [v.id, v.debutLe]) : [];
+    };
+
+    it("le 15/06 : encart, « à venir », accueil et suite de Premiers pas, chacun ses dates", async () => {
+      ilEst("2031-06-15");
+      const [lecture] = await lire();
+      expect(await encart(qui.ancienne)).toEqual([[a, "2031-06-10", "2031-06-30"]]);
+      expect(await aVenir(qui.ancienne)).toEqual([]);
+      expect(await encart(qui.mars)).toEqual([]);
+      expect(await aVenir(qui.mars)).toEqual([[a, "2031-06-21"]]);
+      expect(await encart(qui.avril)).toEqual([]);
+      expect(await aVenir(qui.avril)).toEqual([]);
+      expect(await encart(qui.avenant)).toEqual([[a, "2031-06-10", "2031-06-30"]]);
+      // Sans identifiant : aucun réservé.
+      expect(await encart(null)).toEqual([]);
+      expect(await aVenir(null)).toEqual([]);
+
+      const cartes = async (id: string) =>
+        (await lecture.lireVosChallenges(id, D("2031-06-15")))!.map((c) => [
+          c.genre === "premiers_pas" ? "premiers pas" : c.vue.id,
+          c.moment,
+          c.genre === "premiers_pas" ? null : c.vue.debutLe,
+        ]);
+      expect(await cartes(qui.mars)).toEqual([
+        ["premiers pas", "en_cours", null],
+        [a, "a_venir", "2031-06-21"],
+      ]);
+      expect(await cartes(qui.avril)).toEqual([["premiers pas", "en_cours", null]]);
+      expect((await cartes(qui.ancienne)).filter((c) => c[0] === a)).toEqual([
+        [a, "en_cours", "2031-06-10"],
+      ]);
+
+      const suite = (id: string) => espace.lireSuiteDePremiersPas(id, D("2031-06-15"));
+      expect(await suite(qui.ancienne)).toMatchObject({
+        phrases: ["Premiers pas est terminé. Vous gardez les primes déjà gagnées."],
+        nouveaux: [{ id: a, debutLe: "2031-06-10", finLe: "2031-06-30" }],
+      });
+      expect(await suite(qui.mars)).toEqual({
+        phrases: [
+          "Votre prochain challenge s'ouvre le 21 juin 2031.",
+          "Les autres challenges commencent après vos 100 jours.",
+        ],
+        nouveaux: [],
+      });
+      expect((await suite(qui.avril))!.phrases[0]).toBe(
+        "Votre prochain challenge s'ouvre le 30 juillet 2031.",
+      );
+      // Entre deux : Premiers pas fini, rien d'ouvert.
+      expect(await espace.lireSuiteDePremiersPas(qui.ancienne, D("2031-09-15"))).toMatchObject({
+        aucun: true,
+        nouveaux: [],
+      });
+    });
+
+    it("débutant : aucun montant d'un réservé, dans l'espace, l'e-mail de contrat ni les pièces", async () => {
+      ilEst("2031-06-15");
+      const [lecture, accord] = await lire();
+      const vu = JSON.stringify([
+        await donnees.lireEncartChallenge("2031-06-15", qui.avril),
+        await donnees.lireAnnonceChallenge("2031-06-15", qui.avril),
+        await lecture.lireVosChallenges(qui.avril, D("2031-06-15")),
+        await espace.lireSuiteDePremiersPas(qui.avril, D("2031-06-15")),
+        await accord.reglementsAAccepter(qui.avril, "2031-06-15"),
+        await donnees.listerReglementsPasses("2031-07-05", qui.avril),
+        await donnees.lireChallengeDuMois("2031-06-15"),
+        // La pièce jointe après l'échange lit ceci.
+        await donnees.lireEncartChallenge("2031-06-15", null),
+      ]);
+      expect(vu).not.toContain(a);
+      expect(vu).not.toContain(b);
+      expect(vu).not.toMatch(/"montantHtCents":(29000|61000|65000)\b/);
+      expect(
+        await donnees.lireAfficheChallenge(a, "2031-06-15", false, false, qui.avril),
+      ).toBeNull();
+      expect(await donnees.lireAfficheChallenge(a, "2031-06-15")).toBeNull();
+      expect(
+        await donnees.lireAfficheChallenge(a, "2031-06-15", false, false, qui.mars),
+      ).toMatchObject({ debutLe: "2031-06-21", reserve: true });
+      // Le règlement par son adresse reste lisible par tous.
+      expect(await donnees.lireReglementChallenge(a, "2031-06-15")).toMatchObject({
+        reserve: true,
+      });
+    });
+
+    it("accord et règlements passés : jamais un réservé sans période", async () => {
+      const [, accord] = await lire();
+      const ids = async (id: string) =>
+        (await accord.reglementsAAccepter(id, "2031-06-15")).map((c) => c.id);
+      expect(await ids(qui.ancienne)).toContain(a);
+      expect(await ids(qui.mars)).toContain(a);
+      expect(await ids(qui.avril)).not.toContain(a);
+      const passes = async (id: string) =>
+        (await donnees.listerReglementsPasses("2031-07-05", id)).map((c) => c.id);
+      expect(await passes(qui.mars)).toContain(a);
+      expect(await passes(qui.avril)).not.toContain(a);
+    });
+
+    it("une période illisible : la lecture échoue, jamais « aucun » ni le challenge", async () => {
+      const [lecture] = await lire();
+      const panne = vi
+        .spyOn(prisma.apporteurReseau, "findUnique")
+        .mockRejectedValue(new Error("base") as never);
+      try {
+        await expect(donnees.lireEncartChallenge("2031-06-15", qui.mars)).rejects.toMatchObject({
+          name: "PeriodeIllisible",
+        });
+        await expect(donnees.lireAnnonceChallenge("2031-06-15", qui.mars)).rejects.toMatchObject({
+          name: "PeriodeIllisible",
+        });
+        expect(await lecture.lireVosChallenges(qui.mars, D("2031-06-15"))).toBeNull();
+      } finally {
+        panne.mockRestore();
+      }
+    });
+
+    it("l'annonce du 20/05 : qui a une période, avec ses dates, une seule fois", async () => {
+      const [, , etape] = await lire();
+      // Quatre : une personne dont le contrat finira plus tard reçoit encore l'annonce (limite connue, décidée).
+      expect(await etape.compterDestinataires(await annonceDeA(), D("2031-05-20"))).toBe(4);
+      await prisma.challengeApporteur.update({
+        where: { id: a },
+        data: { annonceDecision: "a_envoyer", annonceDecideeAt: D("2031-05-01") },
+      });
+      vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "false");
+      await etape.etapeAnnonceChallenge(D("2031-05-20", "07:00"));
+      expect(h.envois).toEqual([]);
+      vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "true");
+      const tard = (await personne("2031-05-25")).id;
+      await etape.etapeAnnonceChallenge(D("2031-05-20", "07:00"));
+      await etape.etapeAnnonceChallenge(D("2031-05-21", "07:00"));
+      const recus = h.envois
+        .map((e) => e.entityId)
+        .filter((id) => id !== qui.fini)
+        .sort();
+      expect(recus).toEqual([qui.ancienne, qui.mars, qui.avenant].sort());
+      for (const absent of [qui.avril, tard]) expect(recus).not.toContain(absent);
+      const pour = (id: string) => h.envois.find((e) => e.entityId === id)!.payload;
+      expect(pour(qui.ancienne)).toMatchObject({
+        periode: "Il s'ouvre pour vous le 10 juin 2031.",
+        reserve: "Il est réservé aux apporteurs qui ont fini Premiers pas.",
+        accroche: "Un mot d'accroche.",
+        gabaritRepli: "apporteur-lien-espace",
+      });
+      expect(pour(qui.mars)["periode"]).toBe("Il s'ouvre pour vous le 21 juin 2031.");
+      expect(String(pour(qui.mars)["regle"])).toContain("entre le 21 et le 30 juin 2031");
+      expect(String(pour(qui.ancienne)["regle"])).toContain("entre le 10 et le 30 juin 2031");
+    });
+
+    it("publication programmée : l'annonce seulement si l'accord le dit", async () => {
+      const programmee =
+        await import("@/features/apporteurs-reseau/challenge-publication-programmee");
+      vi.stubEnv("APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED", "true");
+      ilEst("2031-06-22");
+      const programmer = async (debut: string, fin: string, paiement: string) => {
+        const id = await brouillon({
+          niveau: "mensuel",
+          debut,
+          fin,
+          paiement,
+          niveaux: NIVEAUX_A,
+        });
+        const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } });
+        expect(
+          await programmee.programmerPublication({
+            id,
+            jour: "2031-07-01",
+            version: c.majAt.toISOString(),
+            empreinte: await programmee.empreinteProgrammee(c),
+            accord: "accord d'essai",
+            auteur: h.admin,
+            aujourdhui: "2031-06-22",
+            confirmeDejaCommence: false,
+            confirmeAffiche: false,
+          }),
+        ).toEqual({ ok: true });
+        return id;
+      };
+      const avec = await programmer("2031-10-01", "2031-10-31", "2031-12-14");
+      const sans = await programmer("2031-11-01", "2031-11-30", "2032-01-14");
+      const ancien = await programmer("2031-12-01", "2031-12-31", "2032-02-14");
+      expect(await programmee.choisirAnnonceProgrammee(avec, true, h.admin)).toEqual({ ok: true });
+      // Un accord d'avant ce champ.
+      const h0 = await prisma.challengeHistorique.findFirstOrThrow({ where: { objetId: ancien } });
+      const apres = { ...(h0.apres as Record<string, string | boolean>) };
+      delete apres["annoncer"];
+      await prisma.challengeHistorique.create({
+        data: {
+          objetType: "challenge",
+          objetId: ancien,
+          apres,
+          auteur: h.admin,
+          motif: "accord ancien",
+        },
+      });
+      ilEst("2031-07-01");
+      await programmee.etapePublicationProgrammee(D("2031-07-01", "09:00"));
+      const decision = async (id: string) => {
+        const c = await prisma.challengeApporteur.findUniqueOrThrow({ where: { id } });
+        return [c.statut, c.annonceDecision];
+      };
+      expect(await decision(avec)).toEqual(["publie", "a_envoyer"]);
+      expect(await decision(sans)).toEqual(["publie", null]);
+      expect(await decision(ancien)).toEqual(["publie", null]);
+    });
   });
 });
