@@ -130,7 +130,7 @@ const SOURCE_OU_TEXTE =
   /(?<![\p{L}])(?:sources?|études?|enquêtes?|sondages?|rapports?|baromètres?|publications?|publié\p{L}*\s+par|recommandations?|guides?|textes?|règlements?|règles?|lois?|décrets?|directives?|normes?|articles?|observatoires?|instituts?|organismes?|cabinets?|autorités?|commissions?|selon|d['’]après)(?![\p{L}])/iu;
 /** « la même CNIL », « le même organisme » : renvoie à une mention précédente. */
 const MEME =
-  /(?<![\p{L}])(?:[Ll]a|[Ll]e|[Ll]es|[Cc]ette|[Cc]e|[Cc]es)\s+mêmes?\s+(source|organisme|étude|enquête|rapport|institut|observatoire|texte|guide|autorité|commission|baromètre|publication|document|règlement|recommandation|\p{Lu}[\p{L}-]*)(?![\p{L}])/u;
+  /(?<![\p{L}])(?:[Ll]a|[Ll]e|[Ll]es|[Cc]ette|[Cc]e|[Cc]es)\s+mêmes?\s+(source|organisme|étude|enquête|rapport|institut|observatoire|texte|guide|autorité|commission|baromètre|publication|document|règlement|recommandation|cabinet|\p{Lu}[\p{L}-]*)(?![\p{L}])/u;
 /** « Condition : … » : ne vaut que pour la phrase qui la précède. */
 const CONDITION = /^[«"“(\s]*conditions?(?:\s|&nbsp;|&#160;)*:/iu;
 /** Sigle d'organisme (INSEE, CNIL, OCDE…). */
