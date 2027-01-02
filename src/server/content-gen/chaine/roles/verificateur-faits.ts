@@ -63,6 +63,7 @@ import {
   MOTIF_REGLE_NON_CONFIRMEE,
   affinite,
   conditionsAbsentes,
+  contredit,
   estMotifDeRegle,
   estPerimee,
   estRegle,
@@ -674,7 +675,13 @@ export async function verifierFaits(
   const lueIci = (url: string) =>
     (reponse.sources ?? []).some((s) => s.url === url && (s.texte ?? "").trim() !== "");
   const prouvees = e.faits.filter((f) => prouveUneRegle(f, e.maintenant));
-  const preuvesDeRegle = (p: string): string[] => {
+  /** Ce que les sources officielles disent de la règle, et si le modèle l'a confirmée sur l'une d'elles. */
+  const preuvesDeRegle = (p: string): { portees: string[]; confirmee: boolean } => {
+    // Un fait officiel au moins aussi proche dit le contraire : rien ne prouve plus la phrase.
+    const contraire = Math.max(
+      0,
+      ...prouvees.filter((f) => contredit(p, f.extrait, e.maintenant)).map((f) => affinite(p, f)),
+    );
     const duModele = tableau.flatMap((l) => {
       const url = l.sourceUrl ?? "";
       const extrait = dites.get(l)?.extrait ?? "";
@@ -683,15 +690,18 @@ export async function verifierFaits(
         couvreLigne(p, l, titres) &&
         estSourceOfficielle(url) &&
         !(e.maintenant && estPerimee(extrait, e.maintenant)) &&
+        !contredit(p, extrait, e.maintenant) &&
+        (contraire === 0 || affinite(p, { enonce: "", extrait }) > contraire) &&
         (lueIci(url) || prouvees.some((f) => f.url === url));
       return bonne ? [porteeConnue(extrait, url, e.faits)] : [];
     });
-    if (duModele.length > 0) return duModele;
+    if (duModele.length > 0) return { portees: duModele, confirmee: true };
     const proches = prouvees
       .map((f) => ({ f, n: affinite(p, f) }))
       .filter(
         ({ f, n }) =>
-          n > 0 &&
+          n > contraire &&
+          !contredit(p, f.extrait, e.maintenant) &&
           nombresSansEquivalent(
             sansNumeroDActeProuve(p, e.faits, [f.url]),
             [f.extrait],
@@ -700,21 +710,29 @@ export async function verifierFaits(
           ).length === 0,
       )
       .sort((a, b) => b.n - a.n);
-    return proches.slice(0, 1).map(({ f }) => porteeConnue(f.extrait, f.url, e.faits));
+    return {
+      portees: proches.slice(0, 1).map(({ f }) => porteeConnue(f.extrait, f.url, e.faits)),
+      confirmee: false,
+    };
   };
+  /** Règles que le dossier officiel soutient sans que le modèle l'ait dit : au moins un doute. */
+  const sansConfirmation: Phrase[] = [];
   const regles = phrasesHorsExemple(
     e,
     (p) => estRegle(p) && !estOffre(p) && !estIdentite(p) && !porteUnPrixMaison(p),
   );
   for (const p of regles) {
-    const preuvesLues = preuvesDeRegle(p.texte);
+    const { portees: preuvesLues, confirmee } = preuvesDeRegle(p.texte);
     const absentes =
       preuvesLues.length === 0
         ? []
         : preuvesLues
             .map((source) => conditionsAbsentes(p.texte, source))
             .reduce((a, b) => (b.length < a.length ? b : a));
-    if (preuvesLues.length > 0 && absentes.length === 0) continue;
+    if (preuvesLues.length > 0 && absentes.length === 0) {
+      if (!confirmee) sansConfirmation.push(p);
+      continue;
+    }
     // Déjà « à nuancer », sensible : la correction ciblée puis la dernière vérification la traitent.
     if (
       tableau.some(
@@ -900,7 +918,7 @@ export async function verifierFaits(
     attendu: `Le site refuse les robots (HTTP ${statut}) ; page lue pendant la ${lueAlaCollecte(url) ? "collecte" : "vérification"}. À ouvrir à la main : ${url}`,
     verification: { url, statut, motif: "lien_non_testable" },
   }));
-  const nonExaminees: Correction[] = [
+  const aExaminer: Phrase[] = [
     ...tableau
       .filter((l) => l.motif === "non_examinee")
       .map((l) => ({ texte: l.affirmation, section: l.section })),
@@ -911,6 +929,14 @@ export async function verifierFaits(
           tolerees.has(l) ? correspond(p.texte, l.affirmation) : couvreLigne(p.texte, l, titres),
         ),
     ),
+  ];
+  // Déjà refusée, à nuancer ou non examinée : la phrase porte déjà son avis.
+  const dejaDite = (p: Phrase) =>
+    aExaminer.some((x) => couvre(x.texte, p.texte, titres)) ||
+    tableau.some((l) => l.verdict !== "confirme" && couvreLigne(p.texte, l, titres));
+  const nonExaminees: Correction[] = [
+    ...aExaminer,
+    ...sansConfirmation.filter((p) => !dejaDite(p)),
   ].map((q) => {
     // La phrase EXACTE : sans le titre qui la précède quand le code les a lus d'une traite.
     const titre = titres.find((t) => q.texte.startsWith(`${t} `));

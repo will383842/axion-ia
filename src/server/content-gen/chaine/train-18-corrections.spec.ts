@@ -1,8 +1,9 @@
 /** Corrections du train 18 après la relecture indépendante du 2 janvier 2027 (défauts D1 à D7). */
 import { describe, expect, it } from "vitest";
 import { changementAnnonce } from "../fact-check/regles-en-vigueur";
-import { collecterFaits } from "./roles/collecteur-faits";
+import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { CompteurCout, type AppelModele, type RequeteModele, type SourceLue } from "./roles/commun";
+import { verifierFaits, type EntreeVerification } from "./roles/verificateur-faits";
 
 const LE = new Date("2027-01-02T09:00:00Z");
 const TVA =
@@ -132,5 +133,155 @@ describe("D1. l'annonce de la fin d'une règle ne la valide jamais", () => {
         LE,
       ),
     ).toBe(false);
+  });
+});
+
+const fait = (o: Partial<FaitSource>): FaitSource => ({
+  enonce: o.extrait ?? "x",
+  valeur: null,
+  extrait: "x",
+  url: IMPOTS,
+  editeur: "Impôts",
+  datePublication: "2026-12-20",
+  confiance: "haute",
+  texteReference: false,
+  ...o,
+});
+
+/** Le verdict du code sur un article dont le modèle ne dit que `lignes`. */
+async function verifier(
+  o: Partial<EntreeVerification>,
+  lignes: unknown[] = [],
+  sources: SourceLue[] = [],
+) {
+  const r = await verifierFaits(
+    {
+      directAnswer: "Un conseil simple.",
+      bodyHtml: "",
+      faq: [],
+      faits: [],
+      testerLien: async (u) => ({ statut: 200, urlFinale: u }),
+      maintenant: LE,
+      ...o,
+    },
+    async () => ({ texte: JSON.stringify({ affirmations: lignes }), coutUsd: 0, sources }),
+    new CompteurCout(),
+  );
+  if (r.verdict === "illisible") throw new Error(r.raison);
+  const dits = (l: typeof r.corrections | undefined) =>
+    (l ?? []).map((c) => c.verification?.affirmation);
+  return {
+    refus: dits(r.corrections),
+    motifs: r.corrections.map((c) => c.verification?.motif),
+    doutes: dits(r.avertissements?.filter((c) => c.verification?.motif === "non_examinee")),
+  };
+}
+const juger = (phrase: string, f: FaitSource, confirme = false) =>
+  verifier(
+    { bodyHtml: `<h2>Que faire ?</h2><p>${phrase}</p>`, faits: [f] },
+    confirme
+      ? [
+          {
+            affirmation: phrase,
+            section: 0,
+            verdict: "confirme",
+            sourceUrl: f.url,
+            extrait: f.extrait,
+          },
+        ]
+      : [],
+  );
+
+describe("D2. une règle contraire au fait officiel n'est jamais tenue pour prouvée", () => {
+  const MENSUELLE = fait({
+    extrait:
+      "À compter du 1er janvier 2027, la déclaration de TVA est mensuelle pour les entreprises au régime réel.",
+  });
+  const OBLIGATOIRE = fait({
+    extrait: "La déclaration de TVA est obligatoire pour les entreprises au régime réel.",
+  });
+  const SEUIL = fait({
+    extrait:
+      "La déclaration de TVA est trimestrielle si la TVA due est inférieure à 4 000 € par an.",
+  });
+  const CAS: Array<[string, string, FaitSource]> = [
+    [
+      "périodicité",
+      "La déclaration de TVA est trimestrielle pour les entreprises au régime réel.",
+      MENSUELLE,
+    ],
+    [
+      "périodicité dite autrement",
+      "Les entreprises au régime réel font une déclaration de TVA par trimestre.",
+      MENSUELLE,
+    ],
+    [
+      "périodicité annuelle",
+      "La déclaration de TVA est annuelle pour les entreprises au régime réel.",
+      MENSUELLE,
+    ],
+    [
+      "négation",
+      "La déclaration de TVA n'est jamais obligatoire pour les entreprises au régime réel.",
+      OBLIGATOIRE,
+    ],
+    [
+      "dispense",
+      "Les entreprises au régime réel sont dispensées de déclaration de TVA.",
+      OBLIGATOIRE,
+    ],
+    [
+      "sens du seuil",
+      "La déclaration de TVA est trimestrielle si la TVA due est supérieure à 4 000 € par an.",
+      SEUIL,
+    ],
+    [
+      "autre seuil",
+      "La déclaration de TVA est trimestrielle si la TVA due est inférieure à 9 000 € par an.",
+      SEUIL,
+    ],
+    [
+      "règle supprimée",
+      "Le régime simplifié de TVA permet une déclaration par an.",
+      fait({ extrait: "Le régime simplifié de TVA et sa déclaration sont supprimés." }),
+    ],
+  ];
+  it.each(CAS)("%s contraire, modèle muet : refusée", async (_n, phrase, f) => {
+    expect((await juger(phrase, f)).refus).toEqual([phrase]);
+  });
+  it.each(CAS)("%s contraire, modèle qui confirme : refusée aussi", async (_n, phrase, f) => {
+    expect((await juger(phrase, f, true)).refus).toContain(phrase);
+  });
+
+  it.each([
+    ["La déclaration de TVA est mensuelle pour les entreprises au régime réel.", MENSUELLE],
+    ["Les entreprises au régime réel font une déclaration de TVA chaque mois.", MENSUELLE],
+    ["La déclaration de TVA est obligatoire au régime réel.", OBLIGATOIRE],
+    ["Si la TVA due n'excède pas 4 000 € par an, la déclaration de TVA est trimestrielle.", SEUIL],
+  ])("conforme : jamais refusée ; muet, un doute ; confirmée, rien : %s", async (phrase, f) => {
+    const muet = await juger(phrase, f);
+    expect(muet.refus).toEqual([]);
+    expect(muet.doutes).toEqual([phrase]);
+    const dit = await juger(phrase, f, true);
+    expect(dit.refus).toEqual([]);
+    expect(dit.doutes).toEqual([]);
+  });
+
+  it("une vieille page relue par le modèle ne l'emporte pas sur le fait du dossier", async () => {
+    const phrase = "La déclaration de TVA est trimestrielle pour les entreprises au régime réel.";
+    const vieille = { url: "https://bofip.impots.gouv.fr/x", titre: "x", texte: phrase };
+    const ligne = {
+      affirmation: phrase,
+      section: 0,
+      verdict: "confirme",
+      sourceUrl: vieille.url,
+      extrait: phrase,
+    };
+    const r = await verifier(
+      { bodyHtml: `<h2>Que faire ?</h2><p>${phrase}</p>`, faits: [MENSUELLE] },
+      [ligne],
+      [vieille],
+    );
+    expect(r.motifs).toEqual(["regle_non_confirmee"]);
   });
 });

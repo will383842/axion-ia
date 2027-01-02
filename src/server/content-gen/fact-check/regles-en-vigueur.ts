@@ -88,6 +88,7 @@ const NORME = mot(
     "(?:saisir|saisissez|saisine) (?:du |de la |le |la |l['’]|un )(?:médiateur|conciliateur|tribunal|juge|CNIL)|durée légale|droit (?:à|de|au)|exonér\\p{L}*|dispens\\p{L}*|éligib\\p{L}*|déductibles?|remboursables?",
     "seuils?|plafonds?|sanction\\p{L}*|amendes?|passibles?|pénalités?",
     "trimestriel\\p{L}*|mensuel\\p{L}*|annuel\\p{L}*|chaque (?:mois|trimestre|année)|échéances?",
+    "par trimestre|tous les trois mois|(?:fois|déclarations?|paiements?|versements?|acomptes?) (?:de TVA )?par (?:mois|an)",
     "(?:est|sont|sera|seront) (?:due?s?|payées?|payés?|fixée?s?|perçue?s?|applicables?|ouverte?s?|gratuite?s?)",
     "se (?:paie|paye|calcule|déclare)(?:nt)?|s['’]appliqu\\p{L}*|s['’]élèv\\p{L}*|concerne(?:nt)?",
     "taux (?:de|du|réduit|normal|plein)|prévoi(?:t|ent)|en vigueur|à compter du|à partir du|dans un délai",
@@ -371,6 +372,93 @@ export function phraseDePortee(portee: string, page: string): string | null {
   return meilleure?.phrase ?? null;
 }
 
+// ── Contraire à la source ? ────────────────────────────────────────────────────────────────────
+
+const PERIODES: ReadonlyArray<readonly [string, RegExp]> = [
+  ["semaine", mot("hebdomadaires?|(?:chaque|par) semaine|toutes les semaines")],
+  ["mois", mot("mensuel\\p{L}*|(?:chaque|par) mois|tous les mois")],
+  [
+    "trimestre",
+    mot("trimestriel\\p{L}*|(?:chaque|par) trimestre|tous les (?:trimestres|trois mois)"),
+  ],
+  ["semestre", mot("semestriel\\p{L}*|(?:chaque|par) semestre|tous les (?:semestres|six mois)")],
+  ["an", mot("annuel\\p{L}*|(?:chaque|par) (?:an|année)|tous les ans")],
+];
+/** « 4 000 € par an » : l'unité d'un montant, pas un rythme. */
+const MONTANT_PAR =
+  /(?<=(?:€|euros?|%|[kM]Wh|heures?|jours?)\s*)(?:par|\/)\s*(?:an|année|mois|trimestre|semestre|semaine)(?!\p{L})/giu;
+const sansPeriodes = (t: string) =>
+  PERIODES.reduce((x, [, re]) => x.replace(new RegExp(re.source, "giu"), " "), t);
+const rythmes = (t: string): string[] => {
+  const nu = t.replace(MONTANT_PAR, " ");
+  return PERIODES.filter(([, re]) => re.test(nu)).map(([p]) => p);
+};
+
+/** « n'excède pas 2 M€ », « n'est pas interdit » : la forme nie, le sens affirme. */
+const FAUSSE_NEGATION = new RegExp(
+  `${D}(?:n['’]|ne )(?:(?:excèd|excéd|dépass)\\p{L}*(?: pas)?|\\p{L}+ pas (?:seulement|interdi\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|facultati\\p{L}*))`,
+  "giu",
+);
+const NIE = mot(
+  "(?:n['’]|ne )\\p{L}+(?:['’ -]\\p{L}+){0,3} (?:pas|jamais|aucune?|nullement)|aucune?|nul(?:le)? ne|sans obligation|facultati\\p{L}*|dispens\\p{L}*|exonér\\p{L}*|exempt\\p{L}*|échapp\\p{L}*|interdi\\p{L}*|non (?:obligatoires?|applicables?|concernée?s?|soumis\\p{L}*)|pas (?:besoin|obligé|obligatoire)",
+);
+/** « Aucune collecte sans information préalable » vaut « informez avant » : sens non comparable. */
+const SOUS_RESERVE = mot("sans|sauf|préalable\\p{L}*|n['’]a(?:it)? pas été|à défaut|à moins");
+type Sens = "affirme" | "nie" | "indecis";
+function sensDe(t: string): Sens {
+  const nu = t.replace(FAUSSE_NEGATION, " ");
+  if (!NIE.test(nu) && !PREND_FIN.test(nu)) return "affirme";
+  return SOUS_RESERVE.test(nu.replace(/sans obligation/giu, " ")) ? "indecis" : "nie";
+}
+
+const EN_LETTRES = new Map([
+  ["dix", "10"],
+  ["onze", "11"],
+  ["vingt", "20"],
+  ["cinquante", "50"],
+]);
+const SEUIL = new RegExp(
+  String.raw`(?:${D}(moins de|inférieure?s?(?: ou égale?s?)? à|jusqu['’]à|(?:n['’]|ne )(?:excèd|excéd|dépass)\p{L}*(?: pas)?|au plus|maximum|sous|(?:en|au-)\s?dessous de)|${D}(plus de|supérieure?s?(?: ou égale?s?)? à|au-delà de|au-dessus de|excèd\p{L}*|dépass\p{L}*|à partir de|au moins|minimum))${F}[^.;!?\d]{0,20}?(\d[\d\s.,]*|${[...EN_LETTRES.keys()].join("|")})(?!\p{L})(?:[^.;,!?\d]{0,12}?${D}(?:(au plus|au maximum|ou moins)|(au moins|au minimum|ou plus))${F})?`,
+  "giu",
+);
+/** Chaque nombre comparé, et le côté du seuil où se tient la règle. */
+function seuilsDe(t: string): Map<string, Set<"sous" | "sur">> {
+  const sortie = new Map<string, Set<"sous" | "sur">>();
+  for (const m of t.matchAll(SEUIL)) {
+    const brut = m[3]!.toLowerCase();
+    const nombre = EN_LETTRES.get(brut) ?? brut.replace(/\D/g, "");
+    const cote = (m[1] ?? m[4]) ? "sous" : "sur";
+    sortie.set(nombre, (sortie.get(nombre) ?? new Set()).add(cote));
+  }
+  return sortie;
+}
+
+/**
+ * La phrase dit le contraire de la source : autre rythme (mensuel, trimestriel, annuel), sens opposé
+ * (obligatoire, jamais obligatoire), autre côté du seuil, ou règle que la source dit supprimée.
+ */
+export function contredit(phrase: string, source: string, le?: Date): boolean {
+  const mots = racines(sansPeriodes(phrase));
+  const voisines = source
+    .split(/(?<=[.!?;])\s+/)
+    .map((texte) => ({ texte, n: communes(mots, racines(texte)) }))
+    .filter((v) => v.n > 0)
+    .sort((a, b) => b.n - a.n);
+  const jour = le ?? new Date(8.64e15);
+  if (voisines.some((v) => taitLaFin(phrase, v.texte, jour))) return true;
+  const [ici, la] = [rythmes(phrase), rythmes(source)];
+  if (ici.length > 0 && la.length > 0 && !ici.some((r) => la.includes(r))) return true;
+  const seuils = seuilsDe(source);
+  const inverse = [...seuilsDe(phrase)].some(([nombre, cotes]) => {
+    const dits = seuils.get(nombre);
+    return dits !== undefined && ![...cotes].some((c) => dits.has(c));
+  });
+  const [a, b] = [sensDe(phrase), sensDe(voisines[0]?.texte ?? source)];
+  const oppose = a !== "indecis" && b !== "indecis" && a !== b;
+  // « Au-delà de 10 salariés, il ne peut pas être saisi » redit « sous 10 salariés, il peut l'être ».
+  return inverse !== oppose;
+}
+
 // ── Confirmée par un fait officiel ? ───────────────────────────────────────────────────────────
 
 export interface SourceDeRegle {
@@ -403,7 +491,7 @@ export const estMotifDeRegle = (motif: string | undefined): boolean =>
 
 /** Mots porteurs que le fait partage avec la phrase ; 0 : il parle d'autre chose. */
 export function affinite(phrase: string, f: Pick<SourceDeRegle, "enonce" | "extrait">): number {
-  const mots = racines(phrase);
+  const mots = racines(sansPeriodes(phrase));
   const n = communes(mots, racines(`${f.enonce} ${f.extrait}`));
   return n >= 2 && n >= mots.size / 3 ? n : 0;
 }

@@ -28,6 +28,7 @@ import { normaliserTitre } from "./structure-hn";
 import { estOffre, estVerifiable, phrases } from "./phrases-verifiables";
 import {
   conditionsAbsentes,
+  contredit,
   estRegle,
   estSourceOfficielle,
   porteeConnue,
@@ -354,6 +355,7 @@ export async function verifierPhrasesCiblees(
     if (
       estRegle(phrase) &&
       (!estSourceOfficielle(url) ||
+        contredit(phrase, extrait) ||
         conditionsAbsentes(phrase, porteeConnue(extrait, url, e.faits)).length > 0)
     )
       return false;
