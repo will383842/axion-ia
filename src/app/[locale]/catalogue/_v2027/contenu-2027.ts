@@ -11,6 +11,7 @@ import {
   GARANTIE_PHRASE,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import type { NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
 import { resoudre } from "../../_v2027/contenu-2027";
@@ -47,7 +48,7 @@ export const META = {
 export const HERO = {
   fil: "Catalogue",
   h1: { avant: t("Catalogue IA 2027 : ce que nous faisons "), accent: "pour vous" },
-  ligne: t("Nous transformons votre entreprise. L’IA est le moyen."),
+  ligne: t(SLOGAN_AXION_COURT),
   court: "Entreprises, associations, collectivités. Partout en France.",
 } as const;
 
