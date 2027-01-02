@@ -35,6 +35,7 @@ import {
   VILLES_INSEE,
   etablissementsInsee,
 } from "@/content/villes/insee-etablissements";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 const DOSSIER = resolve(__dirname, "..");
 const RACINE = resolve(DOSSIER, "../../..");
@@ -313,7 +314,7 @@ describe("prestation × ville v2027 : indexation", () => {
       const m = await metaPrestationVille(sansFait, famille, {
         robots: { index: true, follow: true },
       });
-      expect(m.robots).toEqual({ index: true, follow: true });
+      expect(m.robots).toEqual(ROBOTS_INDEXABLE);
     }
   });
 

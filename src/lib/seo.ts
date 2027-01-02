@@ -57,6 +57,7 @@ import { surchargeOgPour } from "@/server/seo/og-overrides";
 import { VERSION_CARTES_PAGE } from "@/lib/images/cache";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
+import { APERCUS_LARGES } from "@/lib/seo/apercus-larges";
 export { SITE_URL };
 
 /**
@@ -625,6 +626,7 @@ export async function buildProductMetadata({
     robots: {
       index: true,
       follow: true,
+      ...APERCUS_LARGES,
       googleBot: {
         index: true,
         follow: true,
