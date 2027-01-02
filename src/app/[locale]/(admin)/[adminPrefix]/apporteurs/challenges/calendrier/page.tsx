@@ -48,6 +48,8 @@ const RETOURS: Record<string, string> = {
   programme: "Publication programmée. Rien n'est visible avant le jour dit.",
   annule: "Programmation annulée.",
   annonce_choisie: "Choix d'annonce enregistré.",
+  publies: "Challenges publiés, tous ensemble.",
+  deja_publie: "Ces challenges sont publiés (par un autre clic ou une autre personne).",
 };
 const ERREURS: Record<string, string> = {
   refus: "Ce geste est refusé (éteint, ou réservé au super administrateur).",
@@ -206,6 +208,35 @@ export default async function CalendrierPage({
     </section>
   ) : null;
 
+  // Un seul accord pour plusieurs : la sélection mène à la relecture, qui ne publie rien à elle seule.
+  const aPublier = peutAnnuler ? challenges.filter((c) => c.statut === "brouillon") : [];
+  const sectionPlusieurs =
+    aPublier.length > 0 ? (
+      <form
+        action={`${base}/calendrier/relecture`}
+        method="get"
+        className="flex flex-col gap-[var(--space-admin-2)]"
+      >
+        <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
+          Publier plusieurs challenges
+        </h2>
+        <p>Cochez les brouillons, relisez-les, puis donnez un seul accord.</p>
+        <ul className="flex flex-col">
+          {aPublier.map((c) => (
+            <li key={c.id}>
+              <label className="flex min-h-[48px] items-center gap-3">
+                <input type="checkbox" name="id" value={c.id} className="size-6 shrink-0" />
+                <span className="min-w-0 break-words">{libelle(c)}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <button type="submit" className="admin-button min-h-[48px]! self-start">
+          Relire la sélection
+        </button>
+      </form>
+    ) : null;
+
   if (consoleDessinActif()) {
     const aujourdhui = jourParisDe(new Date());
     const barres: BarreCalendrier[] = challenges
@@ -270,6 +301,9 @@ export default async function CalendrierPage({
           adresse={`${base}/calendrier`}
         />
         {sectionProgrammees}
+        {sectionPlusieurs ? (
+          <Repli titre="Publier plusieurs challenges">{sectionPlusieurs}</Repli>
+        ) : null}
         {sectionProgrammer ? (
           <Repli titre="Programmer une publication">{sectionProgrammer}</Repli>
         ) : null}
@@ -307,6 +341,7 @@ export default async function CalendrierPage({
         challenges={challenges.map((c) => ({ id: c.id, libelle: libelle(c) }))}
       />
       {sectionProgrammees}
+      {sectionPlusieurs}
       {sectionProgrammer}
     </div>
   );
