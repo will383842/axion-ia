@@ -52,9 +52,13 @@ const estDemo = (c: string): boolean => /demo/i.test(c);
 const estGraphique = (c: string): boolean => c.includes("/graphiques/");
 
 /** Les fautes de règle trouvées dans un ensemble de sources (liste vide : la garde passe). */
-// « use client » : seul fichier autorisé, nommé (pas de joker). ADR 0084 (PR #3870) borne le JavaScript client du
+// « use client » : seuls fichiers autorisés, nommés un à un (pas de joker). ADR 0084 (PR #3870) borne le JavaScript client du
 // cadre V10 : PlusFeuille.tsx ouvre et ferme la feuille « Plus » (dialog natif), sans donnée de personne.
-const USE_CLIENT_AUTORISES = ["_v10/PlusFeuille.tsx"];
+const USE_CLIENT_AUTORISES = [
+  "_v10/PlusFeuille.tsx",
+  // BoutonEnvoyer : le partage d'un PDF par le téléphone (navigator.share) n'existe que dans le navigateur.
+  "_v10/supports/BoutonEnvoyer.tsx",
+];
 
 export function fautes(sources: Source[]): string[] {
   const f: string[] = [];
