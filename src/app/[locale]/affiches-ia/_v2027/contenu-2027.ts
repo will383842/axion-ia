@@ -1,5 +1,6 @@
 /** Textes de la page `/fr/affiches-ia` (ceux des affiches sont dans `src/content/affiches.ts`). Aucun nombre d'affiches écrit. */
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 
 export const H1 = "Nos affiches et flyers sur l’IA en entreprise";
 export const TITRE_META = "Affiches et flyers IA pour les entreprises | Axion-IA.com";
@@ -36,5 +37,5 @@ export const FAQ = [
 
 export const FIN = {
   titre: "Parlons de votre entreprise",
-  texte: "Nous transformons votre entreprise. L’IA est le moyen.",
+  texte: SLOGAN_AXION_COURT,
 } as const;
