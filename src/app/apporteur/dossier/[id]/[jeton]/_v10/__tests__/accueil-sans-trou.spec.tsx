@@ -463,3 +463,53 @@ describe.runIf(navigateur !== null)(
     }, 60_000);
   },
 );
+
+// I10 : au petit téléphone, « 500,00 € HT » reste sur une ligne, et la phrase passe dessous.
+describe.runIf(navigateur !== null)("le premier montant de l'accueil, au téléphone", () => {
+  it.each([
+    [320, 50000],
+    [390, 50000],
+    [320, 1234500],
+    [390, 1234500],
+  ])(
+    "%i px, %i centimes : montant d'un seul tenant, sans déborder",
+    async (largeur, cents) => {
+      h.htCents = cents;
+      const html = renderToStaticMarkup(await Page({ params }));
+      const racine = process.cwd();
+      const source = ["src/app/globals.css", "src/app/apporteur/espace-apporteur.css"]
+        .map((f) => `@import "${join(racine, f)}";`)
+        .join("\n");
+      const { css } = await postcss([tailwind()]).process(source, {
+        from: join(racine, "src/app/x.css"),
+      });
+      const page = await navigateur!.newPage({ viewport: { width: largeur, height: 800 } });
+      await page.setContent(
+        `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>${css}</style></head><body>${html}</body></html>`,
+      );
+      const m = await page.evaluate(() => {
+        const montant = document.querySelector<HTMLElement>("[data-activite] .sb-montant")!;
+        const plage = document.createRange();
+        plage.selectNodeContents(montant);
+        const lignes = [...plage.getClientRects()].filter((r) => r.width > 1);
+        const hauteur =
+          Math.max(...lignes.map((r) => r.bottom)) - Math.min(...lignes.map((r) => r.top));
+        const phrase = document.querySelector<HTMLElement>("[data-activite] .sb-tete-bas > p");
+        const bloc = montant.closest(".sb-bloc")!.getBoundingClientRect();
+        return {
+          hauteur,
+          taille: parseFloat(getComputedStyle(montant).fontSize),
+          debord: Math.max(...lignes.map((r) => r.right)) - bloc.right,
+          dessous: phrase
+            ? phrase.getBoundingClientRect().top >= montant.getBoundingClientRect().bottom - 1
+            : null,
+        };
+      });
+      await page.close();
+      expect(m.hauteur).toBeLessThan(m.taille * 1.6);
+      expect(m.debord).toBeLessThanOrEqual(0);
+      expect(m.dessous).toBe(true);
+    },
+    60_000,
+  );
+});
