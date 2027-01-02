@@ -585,6 +585,17 @@
   },
   {
     "page": "04-declarer",
+    "etat": "depuis-trouver-sans-formulaire",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/entreprises?declarer=depuis#declarer",
+    "titre": "Mes entreprises",
+    "fichiers": {
+      "pc": "images/04-declarer-depuis-trouver-sans-formulaire-pc.webp",
+      "tel": "images/04-declarer-depuis-trouver-sans-formulaire-tel.webp"
+    },
+    "note": "Anomalie G1 : le formulaire attendu ne s’affiche pas (écran visible seulement, pas la page entière)."
+  },
+  {
+    "page": "04-declarer",
     "etat": "envoyee",
     "chemin": "/apporteur/dossier/[id]/[jeton]/entreprises",
     "titre": "Mes entreprises",
@@ -713,6 +724,55 @@
     }
   },
   {
+    "page": "04-declarer",
+    "etat": "par-le-menu",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/entreprises#declarer",
+    "titre": "Mes entreprises",
+    "fichiers": {
+      "320": "images/04-declarer-par-le-menu-320.webp",
+      "pc": "images/04-declarer-par-le-menu-pc.webp",
+      "tel": "images/04-declarer-par-le-menu-tel.webp"
+    },
+    "mesures": {
+      "320": {
+        "statut": 200,
+        "hauteur": 4955,
+        "deborde": 0,
+        "mots": 209,
+        "ciblesSous48": ["prevenue (24 px)"],
+        "textesSous18": {}
+      },
+      "pc": {
+        "statut": 200,
+        "hauteur": 3215,
+        "deborde": 0,
+        "mots": 209,
+        "ciblesSous48": ["K (22 px)", "Comment ça se passe (44 px)", "prevenue (24 px)"],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
+      },
+      "tel": {
+        "statut": 200,
+        "hauteur": 4227,
+        "deborde": 0,
+        "mots": 209,
+        "ciblesSous48": ["Comment ça se passe (44 px)", "prevenue (24 px)"],
+        "textesSous18": {}
+      }
+    }
+  },
+  {
     "page": "04-verifier",
     "etat": "disponible",
     "chemin": "/apporteur/dossier/[id]/[jeton]/entreprises",
@@ -750,7 +810,8 @@
         "ciblesSous48": [],
         "textesSous18": {}
       }
-    }
+    },
+    "note": "Sur téléphone, la réponse est « Non disponible » : l’entreprise venait d’être déclarée."
   },
   {
     "page": "05-trouver",
@@ -775,6 +836,46 @@
         "hauteur": 844,
         "deborde": 0,
         "mots": 27,
+        "ciblesSous48": [],
+        "textesSous18": {}
+      }
+    }
+  },
+  {
+    "page": "05-trouver",
+    "etat": "annuaire-en-panne",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/entreprises/trouver",
+    "titre": "Trouver des entreprises",
+    "fichiers": {
+      "pc": "images/05-trouver-annuaire-en-panne-pc.webp",
+      "tel": "images/05-trouver-annuaire-en-panne-tel.webp"
+    },
+    "mesures": {
+      "pc": {
+        "statut": 200,
+        "hauteur": 1001,
+        "deborde": 0,
+        "mots": 370,
+        "ciblesSous48": ["K (22 px)"],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
+      },
+      "tel": {
+        "statut": 200,
+        "hauteur": 1353,
+        "deborde": 0,
+        "mots": 370,
         "ciblesSous48": [],
         "textesSous18": {}
       }
@@ -1555,7 +1656,7 @@
         "statut": 200,
         "hauteur": 1783,
         "deborde": 0,
-        "mots": 256,
+        "mots": 248,
         "ciblesSous48": ["K (22 px)"],
         "textesSous18": {
           "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
@@ -1579,7 +1680,8 @@
         "ciblesSous48": [],
         "textesSous18": {}
       }
-    }
+    },
+    "note": "Chiffres de la grille masqués (dépôt public)."
   },
   {
     "page": "10-factures",
@@ -2816,26 +2918,38 @@
     "page": "18-ma-page-demandes",
     "etat": "actif",
     "chemin": "/apporteur/dossier/[id]/[jeton]/ma-page/demandes-contact",
-    "titre": "Ce lien ne fonctionne pas.",
+    "titre": "Mes demandes de contact",
     "fichiers": {
       "pc": "images/18-ma-page-demandes-actif-pc.webp",
       "tel": "images/18-ma-page-demandes-actif-tel.webp"
     },
     "mesures": {
       "pc": {
-        "statut": 404,
-        "hauteur": 900,
+        "statut": 200,
+        "hauteur": 1001,
         "deborde": 0,
-        "mots": 27,
-        "ciblesSous48": [],
-        "textesSous18": {}
+        "mots": 58,
+        "ciblesSous48": ["K (22 px)", "confirme (24 px)"],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
       },
       "tel": {
-        "statut": 404,
-        "hauteur": 844,
+        "statut": 200,
+        "hauteur": 1259,
         "deborde": 0,
-        "mots": 27,
-        "ciblesSous48": [],
+        "mots": 58,
+        "ciblesSous48": ["confirme (24 px)"],
         "textesSous18": {}
       }
     }
@@ -2915,6 +3029,183 @@
         "hauteur": 4578,
         "deborde": 0,
         "mots": 353,
+        "ciblesSous48": [],
+        "textesSous18": {}
+      }
+    }
+  },
+  {
+    "page": "18-ma-page-v2",
+    "etat": "premier-jour",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/ma-page",
+    "titre": "Ma page web",
+    "fichiers": {
+      "320": "images/18-ma-page-v2-premier-jour-320.webp",
+      "pc": "images/18-ma-page-v2-premier-jour-pc.webp",
+      "tel": "images/18-ma-page-v2-premier-jour-tel.webp"
+    },
+    "mesures": {
+      "320": {
+        "statut": 200,
+        "hauteur": 2661,
+        "deborde": 0,
+        "mots": 179,
+        "ciblesSous48": [
+          "Pourquoi une page ? (44 px)",
+          "Photo (44 px)",
+          "Vous (44 px)",
+          "Présentation (44 px)",
+          "Parcours (44 px)",
+          "Secteurs (44 px)",
+          "IA (44 px)",
+          "Région (44 px)",
+          "Terrain (44 px)",
+          "Pour finir (44 px)",
+          "Accord (44 px)"
+        ],
+        "textesSous18": {}
+      },
+      "pc": {
+        "statut": 200,
+        "hauteur": 1978,
+        "deborde": 0,
+        "mots": 179,
+        "ciblesSous48": [
+          "N (22 px)",
+          "Pourquoi une page ? (44 px)",
+          "Photo (44 px)",
+          "Vous (44 px)",
+          "Présentation (44 px)",
+          "Parcours (44 px)",
+          "Secteurs (44 px)",
+          "IA (44 px)",
+          "Région (44 px)",
+          "Terrain (44 px)",
+          "Pour finir (44 px)",
+          "Accord (44 px)",
+          "Trois exemples de bonne photo (44 px)"
+        ],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis janvier 2027", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
+      },
+      "tel": {
+        "statut": 200,
+        "hauteur": 2508,
+        "deborde": 0,
+        "mots": 179,
+        "ciblesSous48": [
+          "Pourquoi une page ? (44 px)",
+          "Photo (44 px)",
+          "Vous (44 px)",
+          "Présentation (44 px)",
+          "Parcours (44 px)",
+          "Secteurs (44 px)",
+          "IA (44 px)",
+          "Région (44 px)",
+          "Terrain (44 px)",
+          "Pour finir (44 px)",
+          "Accord (44 px)",
+          "Trois exemples de bonne photo (44 px)"
+        ],
+        "textesSous18": {}
+      }
+    }
+  },
+  {
+    "page": "18-ma-page-v2",
+    "etat": "publiee",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/ma-page",
+    "titre": "Ma page web",
+    "fichiers": {
+      "320": "images/18-ma-page-v2-publiee-320.webp",
+      "pc": "images/18-ma-page-v2-publiee-pc.webp",
+      "tel": "images/18-ma-page-v2-publiee-tel.webp"
+    },
+    "mesures": {
+      "320": {
+        "statut": 200,
+        "hauteur": 1830,
+        "deborde": 0,
+        "mots": 73,
+        "ciblesSous48": [],
+        "textesSous18": {}
+      },
+      "pc": {
+        "statut": 200,
+        "hauteur": 1129,
+        "deborde": 0,
+        "mots": 73,
+        "ciblesSous48": ["K (22 px)"],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
+      },
+      "tel": {
+        "statut": 200,
+        "hauteur": 1752,
+        "deborde": 0,
+        "mots": 73,
+        "ciblesSous48": [],
+        "textesSous18": {}
+      }
+    }
+  },
+  {
+    "page": "18-ma-page-v2",
+    "etat": "retirer",
+    "chemin": "/apporteur/dossier/[id]/[jeton]/ma-page/retirer",
+    "titre": "Retirer ma page web ?",
+    "fichiers": {
+      "pc": "images/18-ma-page-v2-retirer-pc.webp",
+      "tel": "images/18-ma-page-v2-retirer-tel.webp"
+    },
+    "mesures": {
+      "pc": {
+        "statut": 200,
+        "hauteur": 1001,
+        "deborde": 0,
+        "mots": 72,
+        "ciblesSous48": ["K (22 px)"],
+        "textesSous18": {
+          "14": [3, "avec Axion-IA.com depuis juin 2026", "Mon travail", "Mes ressources"],
+          "15": [1, "Déclarer une entreprise"],
+          "16": [
+            13,
+            "Accueil",
+            "La Journée IA",
+            "Ma page web",
+            "Mes entreprises",
+            "Mes commissions",
+            "Mes supports"
+          ]
+        }
+      },
+      "tel": {
+        "statut": 200,
+        "hauteur": 1071,
+        "deborde": 0,
+        "mots": 72,
         "ciblesSous48": [],
         "textesSous18": {}
       }

@@ -200,6 +200,27 @@ const ouvrirDeclaration = async (p) => {
       .first()
       .click();
 };
+const SUITE = [
+  ["18-ma-page-v2", "premier-jour", "premierjour", "/ma-page", , 1],
+  ["18-ma-page-v2", "publiee", "actif", "/ma-page", , 1],
+  ["18-ma-page-demandes", "actif", "actif", "/ma-page/demandes-contact"],
+  ["18-ma-page-v2", "retirer", "actif", "/ma-page/retirer"],
+  ["04-declarer", "par-le-menu", "actif", "/entreprises#declarer", , 1],
+];
+// La grille réelle est réservée à l'espace : ses chiffres sont masqués sur les photos (dépôt public).
+const masquer = async (p) =>
+  p.evaluate(() => {
+    const w = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode())
+      n.textContent = n.textContent.replace(
+        /\d[\d\s\u00a0\u202f,]*(?=[\s\u00a0\u202f]*(€|%))/g,
+        "•••",
+      );
+  });
+const GRILLE = [["09-grille-commissions", "actif", "actif", "/commissions", masquer]];
+const PANNE = [
+  ["05-trouver", "annuaire-en-panne", "actif", "/entreprises/trouver", chercher("Garage")],
+];
 const GESTES = [
   ["05-trouver", "fiche", "actif", "/entreprises/trouver", suite(chercher("Traiteur"), fiche), 1],
   ["22-aide", "formulaire", "actif", "/aide", ouvrir("Poser une question"), 1],
@@ -289,7 +310,9 @@ const GESTES = [
   ],
   ["03-entreprises", "apres-declaration", "G", "/entreprises"],
 ];
-const liste = (process.env.PASSE === "gestes" ? GESTES : P)
+const liste = (
+  { gestes: GESTES, suite: SUITE, panne: PANNE, grille: GRILLE }[process.env.PASSE] ?? P
+)
   .filter((x) => `${x[0]}-${x[1]}`.match(filtre))
   .filter((_, i) => i % +parts === +part);
 const nav = await chromium.launch({

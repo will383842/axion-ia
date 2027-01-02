@@ -23,9 +23,21 @@ await ctx.addInitScript(() =>
     const s = document.createElement("style");
     s.textContent = "nextjs-portal{display:none!important}";
     document.head.append(s);
-    navigator.share = undefined;
   }),
 );
+// Téléphone : le partage du système existe en vrai, pas ici. On le simule, et l'avis dit ce qui serait parti.
+if (tel)
+  await ctx.addInitScript(() => {
+    const d = (o) =>
+      console.log(
+        "PARTAGE " +
+          [o.title, o.text, o.url, (o.files ?? []).map((f) => f.name).join()]
+            .filter(Boolean)
+            .join(" | "),
+      );
+    Object.defineProperty(navigator, "share", { configurable: true, value: async (o) => d(o) });
+    Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+  });
 // Rien ne sort du bac à sable.
 await ctx.route(
   (u) => !["localhost", "127.0.0.1"].includes(u.hostname),
@@ -41,6 +53,12 @@ const suivre = (q) => {
     avis.push(`question du navigateur : « ${d.message()} » (acceptée)`);
     d.accept();
   });
+  q.on(
+    "console",
+    (m) =>
+      m.text().startsWith("PARTAGE ") &&
+      avis.push(`la feuille de partage du téléphone s'est ouverte avec : ${m.text().slice(8)}`),
+  );
   q.on("download", (d) => avis.push(`fichier téléchargé : ${d.suggestedFilename()}`));
 };
 suivre(p);
@@ -54,7 +72,31 @@ const calme = async () => {
   await p.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
   await p.waitForTimeout(200);
 };
+// Le champ au libellé EXACT d'abord, et celui qui est à l'écran.
+const champDe = async (champ) => {
+  for (const exact of [true, false]) {
+    const l = p.getByLabel(champ, { exact }).filter({ visible: true });
+    const n = await l.count();
+    for (let i = 0; i < n; i++) {
+      const b = await l.nth(i).boundingBox();
+      if (b && b.y >= 0 && b.y < p.viewportSize().height) return l.nth(i);
+    }
+    if (n) return l.first();
+  }
+  return p.getByLabel(champ).first();
+};
 const A = {
+  async joindre({ fichier }) {
+    touchers++;
+    const l = p.locator('input[type="file"]');
+    for (let i = (await l.count()) - 1; i >= 0; i--)
+      if (
+        await l
+          .nth(i)
+          .evaluate((e) => !!e.closest("form,main,dialog,[popover]")?.getClientRects().length)
+      )
+        return l.nth(i).setInputFiles(fichier);
+  },
   async voir() {},
   async mission({ nom }) {
     touchers = 0;
@@ -80,15 +122,11 @@ const A = {
   },
   async ecrire({ champ, texte }) {
     touchers++;
-    await p.getByLabel(champ).filter({ visible: true }).first().fill(texte, { timeout: 5000 });
+    await (await champDe(champ)).fill(texte, { timeout: 5000 });
   },
   async choisir({ champ, valeur }) {
     touchers++;
-    await p
-      .getByLabel(champ)
-      .filter({ visible: true })
-      .first()
-      .selectOption({ label: valeur }, { timeout: 5000 });
+    await (await champDe(champ)).selectOption({ label: valeur }, { timeout: 5000 });
   },
   async defiler({ de = 600 }) {
     await p.mouse.move(200, 400);
