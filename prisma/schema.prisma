@@ -12228,6 +12228,7 @@ enum PressMediaKind {
   boilerplate
   color_charter
   graphic_charter
+  press_dossier
 }
 
 model PressRelease {
@@ -12299,6 +12300,11 @@ model PressMediaAsset {
   createdAt   DateTime       @default(now()) @map("created_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
   deletedAt   DateTime?      @map("deleted_at")
+
+  // Dossier de presse (REFONTE-584) : nombre de pages lu au dépôt, couverture facultative.
+  pageCount        Int?    @map("page_count")
+  coverStoragePath String? @map("cover_storage_path") @db.VarChar(500)
+  coverFormat      String? @map("cover_format") @db.VarChar(20)
 
   translations PressMediaAssetTranslation[]
 
