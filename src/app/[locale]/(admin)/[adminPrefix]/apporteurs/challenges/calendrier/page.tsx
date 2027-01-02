@@ -88,8 +88,10 @@ export default async function CalendrierPage({
           .map(async (c) => ({ c, empreinte: await empreinteProgrammee(c) })),
       )
     : [];
+  const titreDe = (c: (typeof challenges)[number]) =>
+    c.reserveApresId ? `${c.titre} · Réservé` : c.titre;
   const libelle = (c: (typeof challenges)[number]) =>
-    `${c.titre} (${periodeEnLettres(enJour(c.debutLe), enJour(c.finLe))})`;
+    `${titreDe(c)} (${periodeEnLettres(enJour(c.debutLe), enJour(c.finLe))})`;
   const retour = sp.retour && Object.hasOwn(RETOURS, sp.retour) ? RETOURS[sp.retour] : null;
   const erreur = sp.erreur && Object.hasOwn(ERREURS, sp.erreur) ? ERREURS[sp.erreur] : null;
 
@@ -171,7 +173,7 @@ export default async function CalendrierPage({
       .filter((c) => c.statut !== "archive")
       .map((c) => ({
         id: c.id,
-        titre: c.titre,
+        titre: titreDe(c),
         debutLe: enJour(c.debutLe),
         finLe: enJour(c.finLe),
         etat:
