@@ -39,6 +39,7 @@ import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
 import { FiltresTrouver } from "./Filtres";
+import { Insecable } from "./Insecable";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -371,7 +372,8 @@ async function Fiche({
   const f = r.fiche;
   const lignes: [string, string | null][] = [
     [T.activite, activiteDe(f)],
-    [T.codeNaf, f.naf],
+    // Le métier en mots, jamais le code ; rien s'il est inconnu ou déjà dit par l'activité.
+    [T.metierFiche, f.nafLibelle === activiteDe(f) ? null : f.nafLibelle],
     [T.ville, f.commune],
     [T.departementFiche, departementDe(f)],
     [T.effectif, libelleEffectif(f.trancheEffectif)],
@@ -386,7 +388,7 @@ async function Fiche({
       {f.disponibilite === "disponible"
         ? T.ficheOuverte.map((phrase) => (
             <p key={phrase} className="text-fg mt-3 text-[18px]">
-              {phrase}
+              <Insecable texte={phrase} />
             </p>
           ))
         : null}

@@ -53,7 +53,7 @@ export const TEXTES_TROUVER = {
   ],
   retour: "Revenir aux résultats",
   activite: "Activité",
-  codeNaf: "Code NAF",
+  metierFiche: "Métier",
   ville: "Ville",
   departementFiche: "Département",
   effectif: "Effectif",
