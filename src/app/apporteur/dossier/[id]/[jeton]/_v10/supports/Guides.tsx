@@ -69,17 +69,27 @@ function lienGuide(ctx: ContexteEspace, cle: CleGuide): string {
 }
 
 /** Les liens vers les guides, dans la section « Pour moi ». */
-export function BlocGuides({ ctx }: { ctx: ContexteEspace }): React.JSX.Element {
+export function BlocGuides({
+  ctx,
+  sansTitre = false,
+}: {
+  ctx: ContexteEspace;
+  /** Le titre est déjà porté par le bloc replié qui l'entoure. */
+  sansTitre?: boolean;
+}): React.JSX.Element {
+  const Titre = sansTitre ? "h3" : "h4";
   return (
-    <div data-guides="" className="mt-6">
-      <h3 className="text-fg text-[20px] font-extrabold">{TEXTES_GUIDES.titre}</h3>
+    <div data-guides="" className={sansTitre ? undefined : "mt-6"}>
+      {sansTitre ? null : (
+        <h3 className="text-fg text-[20px] font-extrabold">{TEXTES_GUIDES.titre}</h3>
+      )}
       <p className="text-fg-soft mt-1 text-[18px] leading-snug">{TEXTES_GUIDES.phrase}</p>
       <ul className="sb-mur mt-3">
         {CLES_GUIDES.map((cle) => (
           <li key={cle} className="flex min-w-0 flex-col gap-1">
-            <h4 className="text-fg text-[20px] leading-snug font-extrabold">
+            <Titre className="text-fg text-[20px] leading-snug font-extrabold">
               {RESUMES_GUIDES[cle].titre}
-            </h4>
+            </Titre>
             <p className="text-fg-soft text-[18px] leading-snug">{RESUMES_GUIDES[cle].phrase}</p>
             <p className="mt-auto pt-2">
               <a href={lienGuide(ctx, cle)} data-guide={cle} className={PLEIN}>

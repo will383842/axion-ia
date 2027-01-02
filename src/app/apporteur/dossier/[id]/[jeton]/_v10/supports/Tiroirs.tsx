@@ -1,6 +1,7 @@
-// « À QUI PARLEZ-VOUS ? » : le choix du public, les quatre tiroirs, puis « Toujours avec vous », le kit à
-// imprimer et « Pour vous seul ». SERVEUR, aucun JavaScript client : tout passe par l'adresse. Les anciennes
-// ancres (#fiches, #ma-carte, #bien-imprimer, #pour-moi, #kit-reseaux) gardent une cible.
+// « À QUI PARLEZ-VOUS ? » : le choix du public, les quatre tiroirs et « Toujours avec vous », puis trois blocs
+// repliés (« Faire imprimer », « Pour vous seul », les guides). SERVEUR, aucun JavaScript client : tout passe par
+// l'adresse et des <details>. Les anciennes ancres (#fiches, #ma-carte, #bien-imprimer, #pour-moi, #kit-reseaux)
+// gardent une cible : celles d'un bloc replié sont DANS son contenu, le navigateur ouvre alors le bloc.
 
 import { familleDe, type SupportCatalogue } from "@/features/apporteurs-reseau/supports/catalogue";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
@@ -12,12 +13,13 @@ import type {
 
 import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
 import { Bloc, type Fond } from "../blocs/Bloc";
+import { Repli } from "../commissions/Repli";
 import { EnTeteSection } from "../blocs/EnTeteSection";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_KIT } from "../textes-v10/kit-imprimer";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { CarteSupport } from "./CarteSupport";
-import { BlocGuides } from "./Guides";
+import { BlocGuides, TEXTES_GUIDES } from "./Guides";
 import { adresse, apercuA5, LIEN_RETOUR, type Adresse, type SupportDispo } from "./PageSupport";
 
 const HABILLAGE: Readonly<Record<CleTiroir, { fond: Fond; icone: NomIcone }>> = {
@@ -205,6 +207,7 @@ export function Tiroirs({
   guides,
   kit,
   kitReseaux,
+  imprimerOuvert = false,
 }: {
   ctx: ContexteEspace;
   /** Déjà rangés pour le public choisi, tiroirs vides écartés. */
@@ -218,6 +221,8 @@ export function Tiroirs({
   kit: React.ReactNode | null;
   /** « Mon kit réseaux » : `null` éteint ; `raison` : pourquoi il n'y a pas encore de visuels. */
   kitReseaux: { readonly raison: string | null } | null;
+  /** « Faire imprimer » ouvert d'avance (le dossier du kit vient d'échouer : l'erreur doit se voir). */
+  imprimerOuvert?: boolean;
 }): React.JSX.Element {
   const supports = tiroirs.flatMap((t) => t.supports);
   const carte = supports.find((s) => s.genre === "carte");
@@ -331,53 +336,77 @@ export function Tiroirs({
         </section>
       ) : null}
 
-      {kit ? (
-        <section aria-labelledby="titre-mon-kit" className="mt-8">
-          <EnTeteSection
-            id="titre-mon-kit"
-            titre={`${TEXTES_KIT.titre.debut} ${TEXTES_KIT.titre.accent}`}
-          />
-          {kit}
-        </section>
-      ) : (
-        <Impression liens={imprimables} formats={formats} />
-      )}
+      <Repli
+        bloc="imprimer"
+        className="mt-8"
+        ouvert={imprimerOuvert}
+        titre={<h2 className="text-[22px] font-extrabold">{T.tiroirs.faireImprimer}</h2>}
+      >
+        {kit ? (
+          <section aria-labelledby="titre-mon-kit" className="mt-4">
+            <EnTeteSection
+              id="titre-mon-kit"
+              titre={`${TEXTES_KIT.titre.debut} ${TEXTES_KIT.titre.accent}`}
+            />
+            {kit}
+          </section>
+        ) : (
+          <Impression liens={imprimables} formats={formats} />
+        )}
+      </Repli>
 
-      <section id="pour-moi" aria-labelledby="titre-pour-vous" className="sb-ancre mt-8">
-        <Bloc fond="sable">
-          <EnTeteSection
-            id="titre-pour-vous"
-            titre={T.tiroirs.pourVous}
-            phrase={T.pourMoi.phrase}
-          />
-          <ul className="sb-mur mt-3">
-            {pourMoi
-              .filter((f) => familleDe(f) === "pour-moi")
-              .map((f) => (
-                <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
-              ))}
-          </ul>
-          {guides ? <BlocGuides ctx={ctx} /> : null}
-          {kitReseaux ? (
-            <div id="kit-reseaux" className="sb-ancre mt-6">
-              <h3 className="text-fg text-[20px] font-extrabold">{KIT_RESEAUX.famille.titre}</h3>
-              <p className="text-[18px] leading-snug">{T.kit.phrase}</p>
-              {kitReseaux.raison ? (
-                <p className="mt-1 text-[18px] leading-relaxed">{kitReseaux.raison}</p>
-              ) : null}
-              <a href={lienOnglet(ctx, "/supports/kit-reseaux")} className={`${TUILE} mt-3`}>
-                <Icone nom="reseaux" taille={24} />
-                {KIT_RESEAUX.famille.ouvrir}
+      <Repli
+        bloc="pour-vous"
+        className="mt-3"
+        titre={
+          <h2 id="titre-pour-vous" className="text-[22px] font-extrabold">
+            {T.tiroirs.pourVous}
+          </h2>
+        }
+      >
+        <section id="pour-moi" aria-labelledby="titre-pour-vous" className="sb-ancre">
+          <Bloc fond="sable">
+            <p className="text-[18px] leading-snug">{T.pourMoi.phrase}</p>
+            <ul className="sb-mur mt-3">
+              {pourMoi
+                .filter((f) => familleDe(f) === "pour-moi")
+                .map((f) => (
+                  <CarteSupport key={f.cle} fiche={f} ctx={ctx} />
+                ))}
+            </ul>
+            {kitReseaux ? (
+              <div id="kit-reseaux" className="sb-ancre mt-6">
+                <h3 className="text-fg text-[20px] font-extrabold">{KIT_RESEAUX.famille.titre}</h3>
+                <p className="text-[18px] leading-snug">{T.kit.phrase}</p>
+                {kitReseaux.raison ? (
+                  <p className="mt-1 text-[18px] leading-relaxed">{kitReseaux.raison}</p>
+                ) : null}
+                <a href={lienOnglet(ctx, "/supports/kit-reseaux")} className={`${TUILE} mt-3`}>
+                  <Icone nom="reseaux" taille={24} />
+                  {KIT_RESEAUX.famille.ouvrir}
+                </a>
+              </div>
+            ) : null}
+            {outils ? (
+              <a href={outils} data-lien-outils="" className={`${TUILE} mt-3`}>
+                {T.ancres.outils}
               </a>
-            </div>
-          ) : null}
-          {outils ? (
-            <a href={outils} data-lien-outils="" className={`${TUILE} mt-3`}>
-              {T.ancres.outils}
-            </a>
-          ) : null}
-        </Bloc>
-      </section>
+            ) : null}
+          </Bloc>
+        </section>
+      </Repli>
+
+      {guides ? (
+        <Repli
+          bloc="guides"
+          className="mt-3"
+          titre={<h2 className="text-[22px] font-extrabold">{TEXTES_GUIDES.titre}</h2>}
+        >
+          <Bloc fond="sable">
+            <BlocGuides ctx={ctx} sansTitre />
+          </Bloc>
+        </Repli>
+      ) : null}
     </div>
   );
 }

@@ -502,6 +502,53 @@ export async function VueAccueilV10({
     ) : null;
 
   const lienAccord = enConsole ? null : await lienAccordFacture(dossier.id, base);
+  // « Demandes reçues » : seulement s'il y en a. Lecture impossible : le lien reste.
+  const demandesMontrees =
+    !enConsole &&
+    !!(demandes?.lien || demandesAppel?.rubrique) &&
+    (await lireDemandesPourEspace(dossier.id, maintenant).then(
+      (l) => l.length > 0,
+      () => true,
+    ));
+  // Dit une fois sous les challenges ; un accord déjà donné n'est plus réclamé.
+  const accordDu = defis.some(
+    (d) => d.vue.acceptationRequise && !(d.c?.acceptation.demandee && d.c.acceptation.accepteLe),
+  );
+  const blocPage = (
+    <>
+      {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
+      {page === null ? (
+        <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
+      ) : page.eligible && !pageEnLigne ? (
+        <EtatPageWeb
+          etat={page.etat}
+          href={lienDocument(contexte, "/ma-page")}
+          provisoireEnLigne={slugProvisoire !== null}
+        />
+      ) : null}
+      {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}
+    </>
+  );
+  const blocSuite = (
+    <>
+      <SuitePremiersPas suite={suitePremiersPas} />
+      {majEnCours ? (
+        <p className="sb-bloc mt-3.5" data-fond="sable" data-maj-challenges="">
+          {TC.indisponible}
+        </p>
+      ) : null}
+    </>
+  );
+  const blocAnnonce = (
+    <AnnonceEtReglements
+      annonce={
+        challengesMontres && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
+          ? null
+          : annonceChallenge
+      }
+      contexte={contexte}
+    />
+  );
   return (
     <EspaceCadre
       actif="accueil"
@@ -575,7 +622,8 @@ export async function VueAccueilV10({
         {aFaire.length > 0 ? (
           <section className="mt-3.5" data-a-faire="">
             <h2 className="text-[length:var(--sb-carte)] font-extrabold">{ACCUEIL.afaireTitre}</h2>
-            <ul className="mt-3 grid gap-3.5 min-[1100px]:grid-cols-3">
+            {/* Autant de colonnes que de gestes : un seul bouton prend toute la largeur, sans vide à côté. */}
+            <ul className="mt-3 grid gap-3.5 min-[1100px]:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
               {aFaire.map((l, i) => (
                 <li key={l.texte} className="flex">
                   {l.href ? (
@@ -624,6 +672,101 @@ export async function VueAccueilV10({
           />
         ) : null}
 
+        {/* Ordre (à l'ordinateur) : les entreprises, les challenges, « Versé » et « Mes supports », puis le
+            reste. Chaque bloc prend toute la largeur : aucun trou à côté d'une carte plus haute. Au premier
+            jour, la page d'accueil web et la suite restent avant les challenges. */}
+        {premierJour ? (
+          <>
+            {blocPage}
+            {blocSuite}
+          </>
+        ) : sansEntreprise ? (
+          <EntreprisesAVenir contexte={contexte} />
+        ) : (
+          <EntreprisesEnCours
+            aDejaDeclare
+            entreprises={dernieresEnCours(declarations).map((d) => ({
+              id: d.id,
+              nom: d.denomination,
+              etat: texteEtatAvecResteV10(
+                d.etat,
+                d.jusquAu,
+                d.joursRestants,
+                jourParis,
+                d.rendezVousPris,
+              ),
+              etape: d.etape,
+              jours: d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null,
+            }))}
+            hrefToutes={lienOnglet(contexte, "/entreprises")}
+          />
+        )}
+
+        {challengesMontres && defis.length === 0 && !sansEntreprise ? (
+          <div className="sb-bloc mt-3.5" data-fond="sable" data-vos-challenges="">
+            <h2 className="font-extrabold">{TC.titre}</h2>
+            <p>{TC.aucun}</p>
+          </div>
+        ) : null}
+        {defis.length ? (
+          <div
+            className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-2"
+            {...(challengesMontres ? { "data-vos-challenges": "" } : { "data-prime-du-mois": "" })}
+          >
+            {defis.map((d, i) => (
+              <div
+                key={d.vue.id}
+                // Un nombre impair : le dernier prend toute la rangée.
+                className={`min-w-0 ${i === defis.length - 1 && defis.length % 2 === 1 ? "min-[1100px]:col-span-2" : ""}`}
+              >
+                <ChallengeCourt vue={d.vue} contexte={contexte} c={d.c} />
+              </div>
+            ))}
+            <p className="min-[1100px]:col-span-2">
+              {challengesMontres ? TC.libreEtFaitFoi : TC.faitFoi}
+              {accordDu ? ` ${TC.accordDemande}` : null}
+            </p>
+          </div>
+        ) : null}
+        {premierJour ? null : blocSuite}
+        {/* Un challenge déjà en carte n'est pas annoncé une seconde fois. */}
+        {premierJour ? null : blocAnnonce}
+
+        {/* L'une sous l'autre : côte à côte, la plus courte laissait un vide sous son texte. */}
+        {!premierJour && versesMontres ? (
+          <div className="mt-3.5">
+            {sansEntreprise ? (
+              <VerseSansEntreprise montant={verse!} detail={detailVerse} />
+            ) : (
+              <Verses
+                montant={verse}
+                detail={detailVerse}
+                suivies={
+                  fichesActives ? null : declarations.filter((d) => estEnCours(d.etat)).length
+                }
+                declarees={declarations.length}
+                protegees={grouperDeclarations(declarations).protegees.length}
+              />
+            )}
+          </div>
+        ) : null}
+        {premierJour ? null : (
+          <div className="mt-3.5 empty:hidden">
+            <MesSupports
+              entrees={entreesClients}
+              fiche={fiche?.cle ?? null}
+              commander={
+                aCommander
+                  ? {
+                      href: lienOnglet(contexte, "/supports#bien-imprimer") ?? "",
+                      libelle: ACCUEIL.commander,
+                    }
+                  : null
+              }
+            />
+          </div>
+        )}
+
         {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
             (les trois liens restent dans l'Aide). */}
         {!premierJour &&
@@ -631,134 +774,15 @@ export async function VueAccueilV10({
         !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
           <BlocPourDemarrer etapes={pourDemarrer} v10 />
         ) : null}
-
-        {surLeSite && !enConsole ? <PageSurLeSite base={base} /> : null}
-        {page === null ? (
-          <p className="mt-8 text-[18px]">{TEXTES_ETAT_PAGE_WEB.indisponible}</p>
-        ) : page.eligible && !pageEnLigne ? (
-          <EtatPageWeb
-            etat={page.etat}
-            href={lienDocument(contexte, "/ma-page")}
-            provisoireEnLigne={slugProvisoire !== null}
-          />
-        ) : null}
-        {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}
-
-        <SuitePremiersPas suite={suitePremiersPas} />
-        {majEnCours ? (
-          <p className="sb-bloc mt-3.5" data-fond="sable" data-maj-challenges="">
-            {TC.indisponible}
-          </p>
-        ) : null}
-
-        {/* La mosaïque (maquette B 1) : les entreprises et le challenge, puis « Versés » et « Mes supports ». */}
-        <div className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
-          {premierJour ? null : (
-            <div
-              // Plusieurs challenges empilés : la carte garde sa hauteur, sans grand vide dessous.
-              className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
-            >
-              {sansEntreprise ? (
-                <EntreprisesAVenir contexte={contexte} />
-              ) : (
-                <EntreprisesEnCours
-                  aDejaDeclare
-                  entreprises={dernieresEnCours(declarations).map((d) => ({
-                    id: d.id,
-                    nom: d.denomination,
-                    etat: texteEtatAvecResteV10(
-                      d.etat,
-                      d.jusquAu,
-                      d.joursRestants,
-                      jourParis,
-                      d.rendezVousPris,
-                    ),
-                    etape: d.etape,
-                    jours: d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null,
-                  }))}
-                  hrefToutes={lienOnglet(contexte, "/entreprises")}
-                />
-              )}
-            </div>
-          )}
-          {challengesMontres && defis.length === 0 && !sansEntreprise ? (
-            <div
-              className="sb-bloc min-[1100px]:col-span-4"
-              data-fond="sable"
-              data-vos-challenges=""
-            >
-              <h2 className="font-extrabold">{TC.titre}</h2>
-              <p>{TC.aucun}</p>
-            </div>
-          ) : null}
-          {defis.length ? (
-            <div
-              className={`grid min-w-0 content-stretch gap-3.5 ${premierJour ? "min-[1100px]:col-span-12" : "min-[1100px]:col-span-4"}`}
-              {...(challengesMontres
-                ? { "data-vos-challenges": "" }
-                : { "data-prime-du-mois": "" })}
-            >
-              {defis.map((d) => (
-                <ChallengeCourt key={d.vue.id} vue={d.vue} contexte={contexte} c={d.c} />
-              ))}
-              {challengesMontres ? <p>{TC.libre}</p> : null}
-            </div>
-          ) : null}
-          {premierJour ? null : (
-            <>
-              {versesMontres ? (
-                <div className="min-w-0 min-[1100px]:col-span-7">
-                  {sansEntreprise ? (
-                    <VerseSansEntreprise montant={verse!} detail={detailVerse} />
-                  ) : (
-                    <Verses
-                      montant={verse}
-                      detail={detailVerse}
-                      suivies={
-                        fichesActives ? null : declarations.filter((d) => estEnCours(d.etat)).length
-                      }
-                      declarees={declarations.length}
-                      protegees={grouperDeclarations(declarations).protegees.length}
-                    />
-                  )}
-                </div>
-              ) : null}
-              <div
-                className={`min-w-0 ${versesMontres ? "min-[1100px]:col-span-5" : "min-[1100px]:col-span-12"}`}
-              >
-                <MesSupports
-                  entrees={entreesClients}
-                  fiche={fiche?.cle ?? null}
-                  commander={
-                    aCommander
-                      ? {
-                          href: lienOnglet(contexte, "/supports#bien-imprimer") ?? "",
-                          libelle: ACCUEIL.commander,
-                        }
-                      : null
-                  }
-                />
-              </div>
-            </>
-          )}
-        </div>
-        {(demandes?.lien || demandesAppel?.rubrique) && !enConsole ? (
+        {premierJour ? null : blocPage}
+        {demandesMontrees ? (
           <p className="mt-2">
             <a href={`${base}/demandes`} className={LIEN_LIGNE}>
               {TEXTES_DEMANDES.accueilLien}
             </a>
           </p>
         ) : null}
-        {/* Un challenge déjà en carte n'est pas annoncé une seconde fois. */}
-        <AnnonceEtReglements
-          annonce={
-            challengesMontres && vosChallenges?.some((c) => c.vue.id === annonceChallenge?.id)
-              ? null
-              : annonceChallenge
-          }
-          contexte={contexte}
-        />
-        {premierJour ? null : <Raccourcis raccourcis={raccourcis} />}
+        {premierJour ? blocAnnonce : <Raccourcis raccourcis={raccourcis} />}
         {page !== null && page.eligible && pageEnLigne ? (
           <EtatPageWeb
             etat={page.etat}

@@ -112,7 +112,7 @@ describe("rendu", () => {
     vi.unstubAllEnvs();
     expect(h.declarationProps).toHaveProperty(
       "confirmation",
-      "Merci. Elle apparaît dans «\u00a0Mes entreprises\u00a0».",
+      "Merci. Nous vérifions. La réponse s'affiche dans «\u00a0Mes entreprises\u00a0».",
     );
   });
 

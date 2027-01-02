@@ -41,6 +41,8 @@ export interface OffrePresentation {
 
 export interface LigneExemple {
   readonly journees: number;
+  /** La commission de la personne présentée, sur laquelle porte la part. */
+  readonly commissionCents: number;
   readonly partCents: number;
   readonly primeCents: number;
   readonly totalCents: number;
@@ -96,7 +98,13 @@ export function exemplesDeGains(
       commandeSigneeAt: jour,
     });
     const primeCents = offre && journees >= offre.seuil ? offre.primeHtCents : 0;
-    return { journees, partCents, primeCents, totalCents: partCents + primeCents };
+    return {
+      journees,
+      commissionCents: commission,
+      partCents,
+      primeCents,
+      totalCents: partCents + primeCents,
+    };
   });
 }
 

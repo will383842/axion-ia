@@ -109,7 +109,7 @@
 </section>
 </div>
 <div class="sb-case" data-largeur="4">
-<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises#declarer" class="sb-bloc min-h-[132px] max-[599px]:min-h-[88px]" data-fond="safran">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises#declarer" class="sb-bloc sb-tuile-declarer min-h-[132px] max-[599px]:min-h-[88px]" data-fond="safran">
 <svg viewBox="0 0 320 220" class="sb-decor sb-decor-vitrine" aria-hidden="true" focusable="false">
 <path d="M30 92h260v128H30z" fill="var(--color-mocha)">
 </path>
@@ -141,31 +141,6 @@
 </div>
 </div>
 </div>
-<section class="mt-3.5" data-etat-page-web="preparation" data-etat-page="aucune">
-<div class="sb-bloc" data-fond="blanc">
-<h2 class="font-extrabold">L&#x27;état de ma page web</h2>
-<ol class="grid gap-2 sm:grid-cols-3 sm:gap-3">
-<li aria-current="step" data-etat-etape="preparation" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-terracotta bg-sand font-bold">
-<span class="block">Étape 1</span>
-<span class="block">En préparation</span>
-</li>
-<li data-etat-etape="a_valider" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
-<span class="block">Étape 2</span>
-<span class="block">À valider</span>
-</li>
-<li data-etat-etape="en_ligne" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
-<span class="block">Étape 3</span>
-<span class="block">En ligne</span>
-</li>
-</ol>
-<p class="mt-4 text-[18px] leading-relaxed">Votre page sur Axion-IA.com n&#x27;est pas encore prête. Remplissez-la à votre rythme.</p>
-<p class="mt-2">
-<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">Préparer ma page →</a>
-</p>
-</div>
-</section>
-<div class="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
-<div class="min-w-0 [&amp;&gt;div]:mt-0 [&amp;&gt;div]:h-full [&amp;&gt;div&gt;section]:h-full min-[1100px]:col-span-12">
 <div class="mt-3.5">
 <section class="sb-bloc" data-fond="blanc">
 <h2 class="font-extrabold">Mes entreprises en cours</h2>
@@ -179,8 +154,7 @@
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="text-terracotta-deep inline-flex min-h-[48px] items-center self-start font-bold underline underline-offset-4">Voir toutes mes entreprises →</a>
 </section>
 </div>
-</div>
-<div class="min-w-0 min-[1100px]:col-span-7">
+<div class="mt-3.5">
 <section class="sb-bloc h-full" data-fond="vert">
 <div class="flex items-center justify-between gap-4">
 <div class="min-w-0">
@@ -199,10 +173,10 @@
 </div>
 </section>
 </div>
-<div class="min-w-0 min-[1100px]:col-span-5">
+<div class="mt-3.5 empty:hidden">
 <section class="sb-bloc h-full" data-fond="encre">
 <h2 class="font-extrabold">Mes supports</h2>
-<ul class="grid gap-3">
+<ul class="flex flex-wrap gap-x-10 gap-y-3">
 <li class="flex min-w-0 items-center gap-3">
 <img src="/images/apporteurs/supports/miniatures/journee-ia.webp" alt="" width="56" height="80" class="rounded-lg"/>
 <div class="min-w-0">
@@ -228,7 +202,29 @@
 <a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports#bien-imprimer" class="inline-flex min-h-[48px] items-center self-start font-bold underline underline-offset-4">Commander mes cartes et fiches →</a>
 </section>
 </div>
+<section class="mt-3.5" data-etat-page-web="preparation" data-etat-page="aucune">
+<div class="sb-bloc" data-fond="blanc">
+<h2 class="font-extrabold">L&#x27;état de ma page web</h2>
+<ol class="grid gap-2 sm:grid-cols-3 sm:gap-3">
+<li aria-current="step" data-etat-etape="preparation" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-terracotta bg-sand font-bold">
+<span class="block">Étape 1</span>
+<span class="block">En préparation</span>
+</li>
+<li data-etat-etape="a_valider" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
+<span class="block">Étape 2</span>
+<span class="block">À valider</span>
+</li>
+<li data-etat-etape="en_ligne" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
+<span class="block">Étape 3</span>
+<span class="block">En ligne</span>
+</li>
+</ol>
+<p class="mt-4 text-[18px] leading-relaxed">Votre page sur Axion-IA.com n&#x27;est pas encore prête. Remplissez-la à votre rythme.</p>
+<p class="mt-2">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">Préparer ma page →</a>
+</p>
 </div>
+</section>
 <section class="mt-3.5">
 <h2 class="text-[length:var(--sb-carte)] font-extrabold">Raccourcis</h2>
 <ul class="mt-3 grid grid-cols-2 gap-3.5 min-[1100px]:grid-cols-4">

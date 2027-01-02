@@ -261,6 +261,8 @@ export const TEXTES_FACTURES_V10 = {
   relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
   facture: "Facture",
   avoir: "Avoir",
+  payee: "Payée",
+  aVenir: "À venir",
   telecharger: "Télécharger",
   videPhrase: "Aucune pièce pour l'instant",
   videAide: "Vos factures et vos relevés apparaîtront ici.",
@@ -271,6 +273,13 @@ export const TEXTES_FACTURES_V10 = {
   telechargerPieceAria: (genre: "facture" | "avoir", n: string) =>
     `Télécharger ${genre === "facture" ? "la facture" : "l'avoir"} ${n}`,
   telechargerReleveAria: (n: string) => `Télécharger le relevé ${n}`,
+} as const;
+
+/** Aucune date de versement promise : ce qui manque, en mots simples. Jamais une date à côté. */
+export const TEXTES_SANS_DATE = {
+  client: "Pas encore de date de versement : le client n'a pas encore payé.",
+  facture: "Pas encore de date de versement : votre facture est en préparation.",
+  piece: "Pas encore de date de versement : une pièce manque.",
 } as const;
 
 /** « La grille » (E-05c). Aucun chiffre ici : tout vient de `grilleDeReference()`. */
@@ -289,6 +298,17 @@ export const TEXTES_GRILLE_V10 = {
     "Pour un produit créé après la signature de votre contrat, la commission est celle que la grille publiée lui donne à la date de la vente (annexe 1 de votre contrat). Les produits de votre contrat gardent la commission qui y figure.",
   parPrestation: "Commission par prestation",
   sansCommission: "Sans commission",
+  /** La carte « La Journée IA » : le montant vient du contrat en vigueur, jamais écrit ici. */
+  journeeIa: {
+    titre: "La Journée IA",
+    parJournee: "Par Journée IA, au prix public.",
+    remise: "En cas de remise, ce montant est réduit dans la même proportion.",
+    avenant:
+      "Pour les entreprises que vous déclarez et les commandes signées depuis la prise d'effet de votre avenant.",
+    horsGrille: "Elle n'est pas dans la grille de votre contrat : voir votre contrat.",
+    illisible: "Pour son montant, voir votre contrat.",
+    ouvrir: "Voir mes documents",
+  },
   /** Le mot que la grille publiée écrit à la place d'un montant : sert à relire ses lignes. */
   aucune: "Aucune",
   /** La règle commune cite « contrat 2.8 » seul, même à qui a signé une version plus récente. */

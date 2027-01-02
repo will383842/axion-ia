@@ -10,12 +10,10 @@ import {
 
 import { TEXTES_DECLARATION } from "../../textes-declaration";
 
-/** Tant que l'équipe n'a pas répondu : la date et les jours dus par le contrat, au conditionnel. */
 const T = {
-  siAVous: (date: string) => `si la réservation vous revient, elle court jusqu'au ${date}`,
-  reste: (n: number, date: string) =>
-    `si la réservation vous revient, il reste ${n} ${n > 1 ? "jours" : "jour"} (jusqu'au ${date})`,
-  dernierJour: "si la réservation vous revient, c'est le dernier jour",
+  /** Tant que l'équipe n'a pas répondu : la date due par le contrat, au conditionnel. */
+  enVerification: (date: string) =>
+    `Reçue. Nous vérifions. Si elle est libre, elle vous est réservée jusqu'au ${date}.`,
   protegeeDepuis: (date: string) => `depuis le ${date}`,
 } as const;
 
@@ -31,7 +29,7 @@ export function texteEtatV10(
   if (etat === "terminee" || etat === "expiree") return `${base} ${TEXTES_DECLARATION.leDate(d)}`;
   if (etat === "validee")
     return `${valideeLe ? `${base} ${T.protegeeDepuis(formatDate(valideeLe))}` : base}, ${TEXTES_DECLARATION.aVousJusquAu(d)}`;
-  if (etat === "a_l_etude") return `${base} · ${T.siAVous(d)}`;
+  if (etat === "a_l_etude") return T.enVerification(d);
   return `${base} ${TEXTES_DECLARATION.jusquAu(d)}`;
 }
 
@@ -44,15 +42,9 @@ export function texteEtatAvecResteV10(
 ): string {
   if (etat === "reservee" && rendezVousPris)
     return `${L.reservee} · ${TEXTES_DECLARATION.rendezVousPris}`;
-  if (jusquAu && typeof joursRestants === "number") {
-    if (etat === "reservee")
-      return joursRestants === 0
-        ? `${L.reservee} · ${TEXTES_DECLARATION.dernierJour}`
-        : `${L.reservee} · ${TEXTES_DECLARATION.resteJours(joursRestants, formatDate(jusquAu))}`;
-    if (etat === "a_l_etude")
-      return joursRestants === 0
-        ? `${L.a_l_etude} · ${T.dernierJour}`
-        : `${L.a_l_etude} · ${T.reste(joursRestants, formatDate(jusquAu))}`;
-  }
+  if (jusquAu && typeof joursRestants === "number" && etat === "reservee")
+    return joursRestants === 0
+      ? `${L.reservee} · ${TEXTES_DECLARATION.dernierJour}`
+      : `${L.reservee} · ${TEXTES_DECLARATION.resteJours(joursRestants, formatDate(jusquAu))}`;
   return texteEtatV10(etat, jusquAu, formatDate);
 }

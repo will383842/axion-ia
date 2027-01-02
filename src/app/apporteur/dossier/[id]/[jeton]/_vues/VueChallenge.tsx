@@ -38,7 +38,7 @@ const duAu = (debutLe: string, finLe: string): string =>
 /** La suite de « Premiers pas » quand des challenges sont réservés à qui l'a fini. */
 const S = {
   prochain: (le: string) =>
-    premierDit(`Votre prochain challenge s'ouvre le ${jourEnLettres(le, true)}.`),
+    premierDit(`Le challenge suivant commence le ${jourEnLettres(le, true)}.`),
   autresApres: (jours: number) => `Les autres challenges commencent après vos ${jours} jours.`,
   termine: "Premiers pas est terminé. Vous gardez les primes déjà gagnées.",
   unSeul: "Une Journée IA compte dans un seul challenge.",

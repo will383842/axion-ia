@@ -42,12 +42,16 @@ describe("n° 7 : la Journée IA renvoie au contrat, sans ligne dans la grille",
   it("contrat illisible : aucun numéro d'article", () => {
     expect(renvoiJourneeIa({ articleProduitsNouveaux: "annexe 1" })).not.toMatch(/A1\./);
   });
-  it("la fiche « Comment je suis payé » et les deux pages de la grille le disent", () => {
+  it("la fiche « Comment je suis payé » et l'ancienne page de la grille le disent", () => {
     expect(fichePaiement().mise?.gauche).toContain("La Journée IA n'est pas dans cette grille");
-    for (const f of ["_v10/VueGrilleV10.tsx", "commissions/page.tsx"])
-      expect(source(`src/app/apporteur/dossier/[id]/[jeton]/${f}`)).toContain(
-        "renvoiJourneeIa(dossier)",
-      );
+    expect(source("src/app/apporteur/dossier/[id]/[jeton]/commissions/page.tsx")).toContain(
+      "renvoiJourneeIa(dossier)",
+    );
+  });
+  it("la grille du nouvel espace montre la carte avec le montant du contrat, sans renvoi", () => {
+    const vue = source("src/app/apporteur/dossier/[id]/[jeton]/_v10/VueGrilleV10.tsx");
+    expect(vue).not.toContain("renvoiJourneeIa");
+    expect(vue).toContain("<CarteJourneeIa");
   });
 });
 

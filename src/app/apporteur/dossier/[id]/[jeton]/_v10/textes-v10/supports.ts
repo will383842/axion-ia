@@ -197,6 +197,7 @@ export const TEXTES_SUPPORTS = {
     copier: "Copier le message",
     copie: "Message copié.",
     copieRefusee: "Le message est sélectionné : copiez-le.",
+    sansPartage: "1. Téléchargez. 2. Joignez-le à votre e-mail.",
   },
   // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
   impression: {

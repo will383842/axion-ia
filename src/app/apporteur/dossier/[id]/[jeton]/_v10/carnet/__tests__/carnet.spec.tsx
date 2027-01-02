@@ -113,11 +113,18 @@ import {
   retirerEntrepriseAction,
   transmettreContactAction,
 } from "../actions";
+import { lireDepuisCarnet } from "../depuis-carnet";
 import { VueCarnet } from "../VueCarnet";
 
-const rendre = async (id: string, reponse?: string) =>
+const rendre = async (id: string, reponse?: string, ligne?: string) =>
   renderToStaticMarkup(
-    await VueCarnet({ id, jeton: `jeton-${id}`, base: `/x/${id}`, ...(reponse && { reponse }) }),
+    await VueCarnet({
+      id,
+      jeton: `jeton-${id}`,
+      base: `/x/${id}`,
+      ...(reponse && { reponse }),
+      ...(ligne && { ligne }),
+    }),
   );
 const formulaire = (valeurs: Record<string, string>) => {
   const fd = new FormData();
@@ -559,5 +566,101 @@ describe("recherche « Nom ou ville » (C10)", () => {
     const lignes = html.match(/<details data-ligne-repliee="">\s*<summary[^>]*>/g) ?? [];
     expect(lignes).toHaveLength(2);
     for (const l of lignes) expect(l).toContain("svg]:shrink-0");
+  });
+});
+
+// I2 : l'entreprise déjà notée n'est pas ajoutée une seconde fois ; et « Déclarer » reprend les personnes.
+describe("ajouter une entreprise déjà dans le carnet", () => {
+  const ligne = "11111111-2222-4333-8444-555555555555";
+  const notee = (sur: Record<string, unknown> = {}) => ({ ...fiche("A"), id: ligne, ...sur });
+  const saisie = (sur: Record<string, string> = {}) =>
+    formulaire({
+      id: A,
+      jeton: `jeton-${A}`,
+      entreprise: "atelier de  a",
+      ville: "Évry",
+      prenom: "Dominique",
+      nom: "Autre",
+      ...sur,
+    });
+  const url = (fd: FormData) =>
+    ajouterContactAction(fd).then(
+      () => "",
+      (e: Error) => e.message,
+    );
+
+  beforeEach(() => h.carnets.set(A, [notee()]));
+
+  it("même nom : rien n'est écrit, on propose d'ajouter la personne sur la fiche existante", async () => {
+    expect(await url(saisie())).toContain(`carnet=dejaPresente&ligne=${ligne}#ligne-${ligne}`);
+    expect(h.appels).toEqual([]);
+    const html = await rendre(A, "dejaPresente", ligne);
+    expect(html).toContain("Cette entreprise est déjà dans votre carnet : ajouter la personne ?");
+    // La saisie est remise dans « Ajouter une personne » de CETTE fiche ; rien n'est parti sans le geste.
+    expect(html).toMatch(/<details open="">\s*<summary[^>]*>Ajouter une personne/);
+    expect(html).toContain('value="Dominique"');
+    expect(html).not.toMatch(/<details data-ajouter="" open=""/);
+    // Homonyme possible : l'enregistrer à part reste possible.
+    expect(html).toContain('name="quandMeme"');
+  });
+
+  it("même SIRET sous un autre nom : proposé aussi, sans second enregistrement possible", async () => {
+    h.carnets.set(A, [notee({ siret: "73282932000074", siren: "732829320" })]);
+    const fd = saisie({ entreprise: "Autre nom", numero: "732 829 320 00074" });
+    expect(await url(fd)).toContain("carnet=dejaPresente");
+    expect(h.appels).toEqual([]);
+    expect(await rendre(A, "dejaPresente", ligne)).not.toContain('name="quandMeme"');
+  });
+
+  it("autre ville ou autre numéro : c'est une autre entreprise, elle est ajoutée", async () => {
+    expect(await url(saisie({ ville: "Lyon" }))).toContain("carnet=ajoutee");
+    h.carnets.set(A, [notee({ siret: "73282932000074", siren: "732829320" })]);
+    expect(await url(saisie({ numero: "552100554" }))).toContain("carnet=ajoutee");
+  });
+
+  it("« l'enregistrer à part » l'ajoute quand même", async () => {
+    expect(await url(saisie({ quandMeme: "oui" }))).toContain("carnet=ajoutee");
+    expect(h.appels.map((x) => x[0])).toEqual(["entreprise", "personne"]);
+  });
+
+  it("la même personne déjà notée (double envoi) : rien à proposer", async () => {
+    const fd = saisie({ prenom: "Camille", nom: "Exemple A", email: "contact-A@exemple.test" });
+    expect(await url(fd)).toContain("carnet=ajoutee");
+    expect(h.appels).toEqual([]);
+  });
+});
+
+describe("« Déclarer » depuis le carnet", () => {
+  it("les personnes notées suivent l'entreprise, pour SON apporteur seulement", async () => {
+    const lu = await lireDepuisCarnet(A, `jeton-${A}`, "l-A");
+    expect(lu?.personnes).toEqual([
+      {
+        prenom: "Camille",
+        nom: "Exemple A",
+        fonction: "Gérance",
+        email: "contact-A@exemple.test",
+        telephone: "01 00 00 00 00",
+      },
+    ]);
+    expect(await lireDepuisCarnet(B, `jeton-${B}`, "l-A")).toBeNull();
+  });
+});
+
+// C3 : ce qui efface ou retire ne ressemble pas à « Enregistrer ».
+describe("boutons qui effacent", () => {
+  it("contour seul pour effacer et retirer ; « Enregistrer » reste plein", async () => {
+    const html = await rendre(A);
+    const classes = (libelle: string) =>
+      [...html.matchAll(/<button[^>]*class="([^"]*)"[^>]*>([^<]*)<\/button>/g)]
+        .filter((m) => m[2]!.replace(/&#x27;/g, "'") === libelle)
+        .map((m) => m[1]!);
+    for (const libelle of [T.confirmerPersonne, T.confirmerRetrait, T.confirmerTout]) {
+      expect(classes(libelle).length, libelle).toBeGreaterThan(0);
+      for (const c of classes(libelle)) {
+        expect(c).toMatch(/\bborder-2\b/);
+        expect(c).not.toContain("bg-terracotta-deep");
+      }
+    }
+    for (const c of classes(T.enregistrer)) expect(c).toContain("bg-terracotta-deep");
   });
 });

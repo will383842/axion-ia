@@ -10,6 +10,7 @@
 // 🔑 Aucun chiffre écrit ici : tout vient de `grilleDeReference()` (regles.ts + pricing.ts), que
 // la garde `la-grille-de-reference-est-celle-du-contrat.spec.ts` compare au contrat.
 
+import { commissionJourneeIaDuContrat } from "@/features/apporteurs-reseau/commission-journee-ia-contrat";
 import { contratAuDixDe } from "@/features/apporteurs-reseau/espace-commissions";
 import { renvoiJourneeIa } from "@/features/apporteurs-reseau/renvoi-journee-ia";
 import { versementMensuelActif } from "@/features/apporteurs-reseau/interrupteur-versement-mensuel";
@@ -91,6 +92,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
     return (
       <VueGrilleV10
         auDix={auDix}
+        journeeIa={await commissionJourneeIaDuContrat(dossier.id)}
         dossier={dossier}
         contexte={{ mode: "apporteur", id: dossier.id, jeton, base }}
         sousContrat={sousContrat}
