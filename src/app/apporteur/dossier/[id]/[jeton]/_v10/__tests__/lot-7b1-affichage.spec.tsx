@@ -26,7 +26,7 @@ const lire = (f: string) => readFileSync(join(__dirname, "..", f), "utf8");
 describe("lot 7-B1 : affichage", () => {
   it("N3 : le bouton « Déclarer » du menu tient sur une ligne", () => {
     expect(lire("CadreV10.tsx")).toContain(
-      "mt-3 w-full gap-1! px-1! text-[15px]! whitespace-nowrap",
+      "mt-3 w-full gap-1! px-1! text-[18px]! whitespace-nowrap",
     );
   });
 
