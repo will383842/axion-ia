@@ -204,6 +204,7 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "h2_longueur",
   "h2_nombre",
   "motcle_exact_trop_present",
+  "motcle_brut",
   "mot_cle_absent_reponse_directe",
   "mot_cle_absent_h2",
   "mot_cle_bourrage",

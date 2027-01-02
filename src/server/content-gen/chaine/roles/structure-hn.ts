@@ -380,7 +380,8 @@ export type ProblemeTitre =
   | "h2_generique"
   | "h2_doublon"
   | "h2_egal_h1"
-  | "motcle_exact_trop_present";
+  | "motcle_exact_trop_present"
+  | "motcle_brut";
 
 export interface EntreeTitres {
   readonly h1: string;
@@ -391,6 +392,41 @@ export interface EntreeTitres {
 
 const MARQUE = /axion[\s-]?ia|\|/i;
 
+/**
+ * Articles, prépositions, possessifs, démonstratifs, « et », « ou », « chaque » (sans accents) : un
+ * mot-clé qui en porte se lit déjà comme du français.
+ */
+const LIAISONS: ReadonlySet<string> = new Set(
+  (
+    "le la les l un une des du de d au aux a en dans pour par sur sous avec sans chez entre vers contre " +
+    "son sa ses mon ma mes votre vos notre nos leur leurs et ou chaque ce cette ces"
+  ).split(" "),
+);
+
+/**
+ * Le titre recopie tel quel un mot-clé d'au moins trois mots pleins sans article ni préposition.
+ * Admis : l'étiquette avant « : », et les mots séparés par une ponctuation.
+ */
+export function motCleBrut(titre: string, motCle: string): boolean {
+  const cle = normaliserTitre(motCle);
+  const mots = cle.split(" ");
+  if (mots.length < 3 || mots.some((m) => LIAISONS.has(m))) return false;
+  const phrase = titre.slice(titre.indexOf(":") + 1);
+  return phrase
+    .split(/[,;.!?…()«»"“”—–|:]|\s-\s/)
+    .some((part) => ` ${normaliserTitre(part)} `.includes(` ${cle} `));
+}
+
+/**
+ * Un titre qui recopie ce mot-clé peut-il être REMPLACÉ par le code ? `motCleBrut` suffit à signaler,
+ * pas à remplacer : sans dictionnaire, « budget prévisionnel entreprise » ou « audit IA gratuit » ne se
+ * jugent pas sûrement. Règle : seulement un mot-clé qui COMMENCE par « IA » (« IA décolletage devis »),
+ * une requête qui n'est pas une phrase. Dans tous les autres cas : signalé, titre gardé.
+ */
+export function motCleRemplacable(motCle: string): boolean {
+  return normaliserTitre(motCle).startsWith("ia ");
+}
+
 /** Vérifie le H1 et les H2 d'un plan (H-2 à H-4, H-6 à H-8, H-11). Liste vide = conforme. */
 export function verifierTitres(e: EntreeTitres): ProblemeTitre[] {
   const pb = new Set<ProblemeTitre>();
@@ -400,6 +436,7 @@ export function verifierTitres(e: EntreeTitres): ProblemeTitre[] {
   if (MARQUE.test(h1)) pb.add("h1_marque_ou_separateur");
   const cle = new Set(motsSignificatifs(e.motCle));
   if (cle.size > 0 && !motsSignificatifs(h1).some((m) => cle.has(m))) pb.add("h1_sans_mot_cle");
+  if (motCleBrut(h1, e.motCle)) pb.add("motcle_brut");
 
   const r = GABARITS_REGLES[e.gabarit];
   if (e.plan.length < r.h2Min || e.plan.length > r.h2Max) pb.add("h2_nombre");
@@ -414,6 +451,7 @@ export function verifierTitres(e: EntreeTitres): ProblemeTitre[] {
     const mots = t.split(/\s+/).filter(Boolean).length;
     if (mots < 3 || mots > 14 || t.length > 90) pb.add("h2_longueur");
     const avantDeuxPoints = normaliserTitre(t.split(":")[0] ?? t);
+    if (motCleBrut(t, e.motCle)) pb.add("motcle_brut");
     if (TITRES_GENERIQUES.includes(norme) || TITRES_GENERIQUES.includes(avantDeuxPoints)) {
       pb.add("h2_generique");
     }

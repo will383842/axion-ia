@@ -232,7 +232,7 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
                     />
                   </div>
                   <figcaption className={T_PETIT}>
-                    {ESPACE.legende} : exemple fictif, montant à titre indicatif.
+                    {ESPACE.legende} : exemple avec des données fictives, montant à titre indicatif.
                   </figcaption>
                 </figure>
               ) : null}
