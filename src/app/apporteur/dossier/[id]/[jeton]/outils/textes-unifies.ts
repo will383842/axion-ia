@@ -3,10 +3,10 @@
 export const T_UNIFIES = {
   accroche: "Vos images et vos textes, prêts à publier.",
   toutTelecharger: "Tout télécharger",
-  toutContenu: "Les visuels, le logo et les textes, en un seul fichier.",
+  toutContenu: "Les images, le logo et les textes, en un seul fichier.",
   couleurs: "Les couleurs de vos images",
   couleursParDefaut: "Brique et safran",
-  reseaux: "Vos bannières et votre photo",
+  reseaux: "Mes images et ma photo",
   reseauxAide:
     "Elles sont à votre nom, avec le mode d'emploi de chaque réseau : ce sont les images de « Mon kit réseaux ».",
   reseauxLien: "Ouvrir mon kit réseaux",

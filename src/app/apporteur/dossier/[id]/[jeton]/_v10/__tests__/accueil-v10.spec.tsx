@@ -744,9 +744,9 @@ describe("Accueil V10 : le contenu", () => {
     expect(html).toContain(`href="${BASE}/ma-page"`);
   });
 
-  it("« Écrire à l'équipe » mène à l'aide ; Nouveautés absente sans source", async () => {
+  it("« Aide » mène à l'aide ; Nouveautés absente sans source", async () => {
     const html = principal(await rendre());
-    expect(texte(html)).toContain("Écrire à l'équipe");
+    expect(texte(html)).toContain("Aide");
     expect(html).toContain(`href="${BASE}/aide"`);
     expect(texte(html)).not.toContain("Nouveautés");
   });

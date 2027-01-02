@@ -80,7 +80,7 @@ export const TEXTES_PHOTOS_RECENTES_V10 = {
   intro: "Voici vos derniers envois et leur résultat. Les images ne sont pas affichées ici.",
   vide: "Vous n'avez pas encore envoyé de photo. Quand ce sera fait, elle apparaîtra ici.",
   lienMaPhoto: "Retour à Ma photo",
-  listeLibelle: "Vos dernières photos",
+  listeLibelle: "Mes dernières photos",
   le: "le",
   /** Libellé de chaque état d'une photo de l'historique (liste fermée ; tout autre état : `autre`). */
   etats: {

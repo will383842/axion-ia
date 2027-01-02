@@ -191,7 +191,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
         href={`/apporteur/dossier/${dossier.id}/${jeton}`}
         className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4"
       >
-        ← Retour à mon espace
+        ← {espaceV10Pour(dossier.id) ? "Retour à l'accueil" : "Retour à mon espace"}
       </a>
     </>
   );
