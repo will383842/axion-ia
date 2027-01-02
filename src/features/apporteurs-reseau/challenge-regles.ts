@@ -761,6 +761,78 @@ export function reglementDateChaqueNiveau(reglement: string | undefined): boolea
   return /chaque niveau a sa propre date/.test(aPlat(reglement));
 }
 
+// ── Prime du mois comprise dans les niveaux d'un challenge de démarrage ───────────────────────
+
+export type PrimeCompriseLue = {
+  /** Les deux seuils dont le montant comprend la prime du mois, du plus bas au plus haut. */
+  seuilsVises: [number, number];
+  /** Le mois de l'autre challenge, tel qu'écrit : « mars 2031 ». */
+  mois: string;
+  /** « AAAA-MM-JJ » : dernier jour d'attente du paiement des ventes de ce mois. */
+  jusquAu: string;
+};
+export type LecturePrimeComprise = PrimeCompriseLue | { etat: "aucune" } | { etat: "douteuse" };
+
+/** Vrai si la lecture est complète (les deux phrases, sans doute). */
+export const estPrimeCompriseLue = (l: LecturePrimeComprise): l is PrimeCompriseLue =>
+  "seuilsVises" in l;
+
+/** Les bornes d'un mois écrit « mars 2031 » ; `null` si le mois n'est pas reconnu. */
+export function bornesDuMois(mois: string): { debutLe: string; finLe: string } | null {
+  const [nom, annee] = mois.split(" ");
+  const m = MOIS.indexOf(nom ?? "") + 1;
+  if (m < 1 || !/^\d{4}$/.test(annee ?? "")) return null;
+  const a = Number(annee);
+  const base = `${annee}-${deuxChiffres(m)}`;
+  return { debutLe: `${base}-01`, finLe: `${base}-${deuxChiffres(joursDansLeMois(a, m))}` };
+}
+
+function jourEcrit(texte: string): string | null {
+  const [j, nom, annee] = texte.split(" ");
+  const m = MOIS.indexOf(nom ?? "") + 1;
+  if (m < 1) return null;
+  const jour = `${annee}-${deuxChiffres(m)}-${deuxChiffres(Number.parseInt(j ?? "", 10))}`;
+  return jourValide(jour) ? jour : null;
+}
+
+const PHRASE_NIVEAUX_COMPRIS =
+  /les montants des niveaux à (\d+) et à (\d+) journées comprennent la prime du challenge de ([a-zéû]+ \d{4})/g;
+const PHRASE_ATTENTE =
+  /tant qu'une de vos journées facturées en ([a-zéû]+ \d{4}) attend son paiement, et jusqu'au (\d{1,2}(?:er)? [a-zéû]+ \d{4}) au plus tard/g;
+
+/**
+ * Les deux seuils visés, tels qu'écrits, même quand le reste ne se lit pas (mois, date, phrase de l'attente) :
+ * ils disent ce qu'il ne faut pas verser. `null` : aucun, ou des seuils qui se contredisent.
+ */
+export function seuilsVisesEcrits(reglement: string): number[] | null {
+  const lus = [...aPlat(reglement.normalize("NFC")).matchAll(PHRASE_NIVEAUX_COMPRIS)].map((m) =>
+    [Number(m[1]), Number(m[2])].sort((x, y) => x - y),
+  );
+  const [premier] = lus;
+  return premier && lus.every((s) => s.join() === premier.join()) ? premier : null;
+}
+
+/**
+ * Les deux phrases qui disent que des niveaux comprennent la prime d'un challenge du mois. « aucune » : ni
+ * l'une ni l'autre. « douteuse » : une seule, une répétée, deux mois différents ou une date illisible.
+ * Que les seuils visés soient bien des niveaux se vérifie à part (`rangsVisesPar`).
+ */
+export function lirePrimeComprise(reglement: string): LecturePrimeComprise {
+  const t = aPlat(reglement.normalize("NFC"));
+  const a = [...t.matchAll(PHRASE_NIVEAUX_COMPRIS)];
+  const b = [...t.matchAll(PHRASE_ATTENTE)];
+  if (a.length === 0 && b.length === 0) return { etat: "aucune" };
+  const douteuse = { etat: "douteuse" } as const;
+  if (a.length !== 1 || b.length !== 1) return douteuse;
+  const [, s1, s2, mois] = a[0]!;
+  const [, moisAttente, date] = b[0]!;
+  const seuils = [Number(s1), Number(s2)].sort((x, y) => x - y) as [number, number];
+  const jusquAu = jourEcrit(date!);
+  if (mois !== moisAttente || !bornesDuMois(mois!) || !jusquAu || seuils[0] === seuils[1])
+    return douteuse;
+  return { seuilsVises: seuils, mois: mois!, jusquAu };
+}
+
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */
 export function seuilAtteint(n: number, seuil: number): boolean {
   return n >= seuil;
