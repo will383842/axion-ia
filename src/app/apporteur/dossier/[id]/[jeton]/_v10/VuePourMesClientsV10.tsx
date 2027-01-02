@@ -9,6 +9,7 @@ import {
   fichesAffichables,
   fichesCorrespondantes,
 } from "@/features/apporteurs-reseau/supports/catalogue";
+import type { FlyerA5PourVue } from "@/features/apporteurs-reseau/supports/flyers-a5/apercu";
 import type { DonneesFlyers } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
 import type { CleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { KIT_RESEAUX } from "@/features/apporteurs-reseau/supports/kit-reseaux-textes";
@@ -49,6 +50,11 @@ export interface PropsVuePourMesClientsV10 {
   /** Les flyers 2027 au nom de la personne ; absents en console. */
   readonly flyers?: DonneesFlyers | null;
   /**
+   * Les flyers à remplir montrables (`APPORTEUR_FLYERS_A5_ENABLED` et fichiers déposés) : dans les tiroirs, ils
+   * remplacent les anciens du même sujet. Absents ou vides : les anciens.
+   */
+  readonly flyersA5?: readonly FlyerA5PourVue[];
+  /**
    * « Mon kit à imprimer » : remplace « Bien imprimer ». La page ne le demande que si
    * `APPORTEUR_KIT_IMPRIMER_ENABLED` ET les flyers à prix sont allumés ; sans carte ni flyers, ancien onglet.
    */
@@ -83,6 +89,7 @@ export async function VuePourMesClientsV10({
   kitRaison = "indisponible",
   afficheJourneeIa = false,
   flyers = null,
+  flyersA5 = [],
   kitImprimer = false,
   kitErreur = false,
   guides,
@@ -101,9 +108,13 @@ export async function VuePourMesClientsV10({
   const affiche = afficheJourneeIa && !proposes.some((f) => f.cle === CLE_AFFICHE_JOURNEE_IA);
   if (tiroirs) {
     const catalogue2027 = await CarteCatalogue({ ctx });
-    const ficheAffiche = affiche
-      ? fichesAffichables().find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA)
-      : undefined;
+    // En console il n'y a pas de lien personnel, donc pas d'aperçu : les anciens flyers restent.
+    const aRemplir = estConsole(ctx) ? [] : flyersA5;
+    const remplaces = new Set<string>(aRemplir.map((f) => f.cle));
+    const ficheAffiche =
+      affiche && !remplaces.has(CLE_AFFICHE_JOURNEE_IA)
+        ? fichesAffichables().find((f) => f.cle === CLE_AFFICHE_JOURNEE_IA)
+        : undefined;
     const disponibles: SupportDispo[] = [
       ...(catalogue2027
         ? [{ cle: "catalogue", titre: T.catalogue.titre, genre: "catalogue" as const }]
@@ -119,12 +130,20 @@ export async function VuePourMesClientsV10({
             },
           ]
         : []),
-      ...proposes.map((flyer) => ({
+      ...proposes
+        .filter((f) => !remplaces.has(f.cle))
+        .map((flyer) => ({
+          cle: flyer.cle,
+          titre: flyer.titre,
+          genre: "flyer" as const,
+          flyer,
+          personne,
+        })),
+      ...aRemplir.map((flyer) => ({
         cle: flyer.cle,
-        titre: flyer.titre,
-        genre: "flyer" as const,
+        titre: T.a5.noms[flyer.cle],
+        genre: "a5" as const,
         flyer,
-        personne,
       })),
     ];
     const choix = tiroirs.public === "association" ? "association" : "entreprise";
