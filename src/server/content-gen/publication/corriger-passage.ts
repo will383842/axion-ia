@@ -242,6 +242,7 @@ export function corrigerPassage(
           "Tout le texte est dans un bloc masqué : relancez la génération. Rien n'a été modifié.",
       };
     }
+    suivreExemples(s, s["bodyHtml"] as string, (bloc) => retirerElementsCaches(bloc).corps);
     poserCorps(s, corps);
     return { ok: true, sortie: s, endroit: "corps", retires };
   }
@@ -326,21 +327,67 @@ export function corrigerPassage(
   if (cibles.has("faq")) synchroniserFaq(s);
 
   if (cibles.has("corps") || cibles.has("alt")) {
-    let vide = false;
-    if (cibles.has("corps")) {
-      for (const { i, texte } of noeuds) {
-        const brut = morceaux[i]!;
-        const neuf = plat(texte.replace(re, () => remplacement));
-        const debut = /^\s*/.exec(brut)![0];
-        const fin = /\s*$/.exec(brut)![0];
-        morceaux[i] = neuf ? `${debut}${echapper(neuf)}${fin}` : "";
-        vide ||= !neuf;
-      }
-    }
+    const vide = cibles.has("corps") && remplacerTexte(morceaux, cherche, re, remplacement);
+    suivreExemples(s, s["bodyHtml"] as string, (bloc) => {
+      const parts = bloc.split(HORS_TEXTE);
+      if (cibles.has("alt")) remplacerAttributs(parts, re, remplacement);
+      const retire = cibles.has("corps") && remplacerTexte(parts, cherche, re, remplacement);
+      return retire ? sansElementsVides(parts.join("")) : parts.join("");
+    });
     const corps = morceaux.join("");
     poserCorps(s, vide ? sansElementsVides(corps) : corps);
   }
   return { ok: true, sortie: s, endroit: choisis[0]![0] };
+}
+
+/**
+ * La porte ne reconnaît un exemple inventé que si son bloc conservé (`apportsMarques`, type A) se
+ * retrouve à l'identique dans le corps : la même retouche est donc appliquée au bloc. Les bornes de
+ * l'exemple restent rejugées ensuite par la porte. Seuls les blocs reconnus AVANT la retouche suivent.
+ */
+function suivreExemples(
+  s: Record<string, unknown>,
+  corpsAvant: string,
+  retoucher: (bloc: string) => string,
+): void {
+  const apports = s["apportsMarques"];
+  if (!Array.isArray(apports)) return;
+  for (const a of apports.filter(objet)) {
+    const html = a["html"];
+    if (a["type"] !== "A" || typeof html !== "string" || !html.trim()) continue;
+    if (corpsAvant.includes(html)) a["html"] = retoucher(html);
+  }
+}
+
+/** Remplace le passage dans les nœuds de texte ; `vide` : un nœud a été entièrement retiré. */
+function remplacerTexte(
+  morceaux: string[],
+  cherche: string,
+  re: RegExp,
+  remplacement: string,
+): boolean {
+  let vide = false;
+  // Indices pairs = texte ; impairs = balises.
+  for (let i = 0; i < morceaux.length; i += 2) {
+    const brut = morceaux[i]!;
+    const texte = texteDe(brut);
+    if (!texte.includes(cherche)) continue;
+    const neuf = plat(texte.replace(re, () => remplacement));
+    const debut = /^\s*/.exec(brut)![0];
+    const fin = /\s*$/.exec(brut)![0];
+    morceaux[i] = neuf ? `${debut}${echapper(neuf)}${fin}` : "";
+    vide ||= !neuf;
+  }
+  return vide;
+}
+
+/** Les descriptions d'image d'un bloc conservé, corrigées comme celles du corps. */
+function remplacerAttributs(morceaux: string[], re: RegExp, remplacement: string): void {
+  for (const champ of champsAttributs(morceaux)) {
+    if (champ.texte.match(re) === null) continue;
+    const neuf = champ.texte.replace(re, () => remplacement);
+    champ.ecrire((remplacement ? neuf : neuf.replace(/[ \t]{2,}/g, " ")).trim());
+  }
 }
 
 /** Le worker publie `faqJson` avant `faq` : la copie suit, sans perdre le plan d'un guide. */

@@ -9,6 +9,7 @@
 
 import { extraireApports, lireApportsConserves } from "./apports";
 import { LIBELLES_CRITERES } from "./libelles";
+import { prixEnCause } from "./criteres/doctrine";
 import { decider } from "./decision-unique";
 import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
 import { evaluerPorte } from "./porte";
@@ -90,6 +91,11 @@ export function evaluerTexteABlanc(entree: {
   readonly inexploitable: boolean;
   /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
   readonly notesForme?: ReadonlyArray<string>;
+  /** Phrases et montants en cause quand B03 échoue. */
+  readonly prix?: ReadonlyArray<{
+    readonly phrase: string;
+    readonly montants: ReadonlyArray<string>;
+  }>;
 } {
   const { jugee } = preparerSortiePourPorte(
     entree.contentType,
@@ -128,7 +134,28 @@ export function evaluerTexteABlanc(entree: {
     const id = d.criteresFond.find((c) => m.startsWith(`${c} : `)) ?? `F${i}`;
     return { id, raison: m.startsWith(`${id} : `) ? m.slice(id.length + 3) : m };
   });
-  return { echecs, inexploitable: false, notesForme: d.notesForme };
+  const prix = echecs.some((e) => e.id === "B03") ? prixEnCause(contenu) : [];
+  return {
+    echecs,
+    inexploitable: false,
+    notesForme: d.notesForme,
+    ...(prix.length > 0 ? { prix } : {}),
+  };
+}
+
+const court = (t: string): string => (t.length > 300 ? `${t.slice(0, 300)}…` : t);
+
+/** « Montants en cause : 123 € dans « … ». » (3 phrases au plus) ; vide si rien à citer. */
+export function citationPrix(
+  prix: ReadonlyArray<{ phrase: string; montants: ReadonlyArray<string> }>,
+): string {
+  if (prix.length === 0) return "";
+  const cites = prix
+    .slice(0, 3)
+    .map((p) => `${p.montants.join(", ")} dans « ${court(p.phrase)} »`)
+    .join(" ; ");
+  const reste = prix.length > 3 ? ` (et ${prix.length - 3} autre(s) phrase(s))` : "";
+  return ` Montants en cause : ${cites}${reste}.`;
 }
 
 const LIMITE = 600;

@@ -10,7 +10,11 @@
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
-import { evaluerTexteABlanc, messageRetenue } from "@/server/content-gen/porte-qualite/a-blanc";
+import {
+  citationPrix,
+  evaluerTexteABlanc,
+  messageRetenue,
+} from "@/server/content-gen/porte-qualite/a-blanc";
 import {
   CLE_CONFIG_PORTE,
   reglagesDepuisConfig,
@@ -30,6 +34,12 @@ export type IssuePorteABlanc =
       readonly retenue: true;
       readonly ids: ReadonlyArray<string>;
       readonly message: string;
+      /** Détail pour l'affichage (liste « Points à vérifier »). */
+      readonly echecs?: ReadonlyArray<{ readonly id: string; readonly raison: string }>;
+      readonly prix?: ReadonlyArray<{
+        readonly phrase: string;
+        readonly montants: ReadonlyArray<string>;
+      }>;
     };
 
 const MESSAGE_INEXPLOITABLE =
@@ -85,7 +95,12 @@ function juger(
     typeof job.inputPayload === "object" && job.inputPayload !== null
       ? (job.inputPayload as Record<string, unknown>)
       : null;
-  const { echecs, inexploitable, notesForme } = evaluerTexteABlanc({
+  const {
+    echecs,
+    inexploitable,
+    notesForme,
+    prix = [],
+  } = evaluerTexteABlanc({
     contentType: job.contentType,
     sortie,
     entreeJob,
@@ -104,7 +119,9 @@ function juger(
   return {
     retenue: true,
     ids: echecs.map((e) => e.id),
-    message: `${messageRetenue(echecs)} Rien n'est approuvé.`,
+    message: `${messageRetenue(echecs)}${citationPrix(prix)} Rien n'est approuvé.`,
+    echecs,
+    ...(prix.length > 0 ? { prix } : {}),
   };
 }
 

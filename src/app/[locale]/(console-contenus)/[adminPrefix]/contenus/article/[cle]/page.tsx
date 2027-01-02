@@ -244,7 +244,11 @@ export default async function PageFiche({
           </div>
         ) : null}
         {fiche.genre === "j" && fiche.aRelire ? (
-          <PointsEnDoute points={fiche.points ?? []} notes={fiche.notes} />
+          <PointsEnDoute
+            points={fiche.points ?? []}
+            notes={fiche.notes}
+            historique={fiche.historique}
+          />
         ) : null}
         {peutDecider && fiche.genre === "j" ? (
           <Actions adminPrefix={adminPrefix} cle={cleLue} empreinte={fiche.empreinte} />

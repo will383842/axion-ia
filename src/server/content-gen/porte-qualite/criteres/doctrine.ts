@@ -620,6 +620,16 @@ export function evaluerB03(c: ContenuPorte): ResultatBrut {
   };
 }
 
+/** Les phrases qui font échouer B03 et leurs montants, pour les citer. Même lecture que `evaluerB03`. */
+export function prixEnCause(
+  c: ContenuPorte,
+): Array<{ readonly phrase: string; readonly montants: ReadonlyArray<string> }> {
+  return phrasesSituees(c).flatMap((p) => {
+    const montants = prixFautifs(p);
+    return montants.length > 0 ? [{ phrase: p.texte.trim(), montants }] : [];
+  });
+}
+
 export interface MontantsDExemple {
   readonly phrase: string;
   /** Montants absents de la grille des tarifs ; vide si l'un d'eux est illisible. */

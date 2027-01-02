@@ -4,6 +4,7 @@
 
 import type { CodeInterdit } from "@/lib/contenu/interdits-publication";
 import { LIBELLES_CRITERES } from "@/server/content-gen/porte-qualite/libelles";
+import type { IssuePorteABlanc } from "@/server/content-gen/porte-qualite-a-blanc-io";
 import { faitsContredits } from "@/server/content-gen/approbation-forcee";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { controlerSurfacePublication } from "@/server/content-gen/quality/barrieres-publication";
@@ -13,10 +14,25 @@ import {
   pointsNonForcables,
 } from "@/server/content-gen/quality/refus-non-forcables";
 
+import { regrouper, sansCodes } from "./points-lisibles";
+
+/** `bloque` : « Approuver » refuse ; `exemple` et `non_examinee` : lignes repliées. */
+export type GroupePoint = "bloque" | "lire" | "exemple" | "non_examinee" | "inconnu";
+
 export interface PointEnDoute {
   /** Phrase visée ; `null` quand le contrôle n'en désigne pas. */
   readonly phrase: string | null;
   readonly motif: string;
+  readonly groupe?: GroupePoint;
+  /** Nombre de montants (groupe `exemple`). */
+  readonly montants?: number;
+}
+
+/** Ce que la porte et la base ajoutent au texte (`lireBlocages`) ; chaque champ est facultatif. */
+export interface ContexteBlocage {
+  readonly porte?: IssuePorteABlanc | undefined;
+  /** Autres refus d'approbation déjà rédigés (note sous le seuil, fait démenti). */
+  readonly autres?: ReadonlyArray<string> | undefined;
 }
 
 /** Un libellé par interdit de publication : un code neuf sans libellé ne compile pas. */
@@ -88,7 +104,6 @@ const LIBELLES_CODES: Readonly<Record<string, string>> = {
 };
 
 const A_VERIFIER = "Point à vérifier";
-const MAX_POINTS = 30;
 const MAX_TEXTE = 400;
 
 const obj = (v: unknown): Record<string, unknown> =>
@@ -167,31 +182,171 @@ function fautesDures(sortie: Record<string, unknown>): PointEnDoute[] {
   });
 }
 
+const TITRES_NON_FORCABLES: Readonly<Record<string, string>> = {
+  prix: "Prix d'une offre hors de votre grille de tarifs",
+  financement: "Promesse de financement interdite (OPCO, CPF, Qualiopi)",
+  certification: "Certification qu'Axion-IA.com n'a pas",
+  texte_cache: "Texte caché au lecteur",
+};
+
+const TITRES_PORTE: Readonly<Record<string, string>> = {
+  B01: "Formulation interdite",
+  B03: "Prix qui n'est pas dans vos tarifs",
+  B07: "Il manque un apport original",
+  B08: "Réponse directe à revoir",
+  B11: "Page incomplète",
+  B14: "Auteur ou date manquant",
+  B15: "Texte caché au lecteur",
+  REGLAGES: "Réglages de la porte qualité illisibles : rien ne peut être publié",
+  SORTIE_INEXPLOITABLE: "Texte de l'article illisible : rien ne peut être publié",
+};
+
+function pointsBloquants(
+  contentType: string,
+  s: Record<string, unknown>,
+  adresse: string | null | undefined,
+  contexte: ContexteBlocage,
+): PointEnDoute[] {
+  const points: PointEnDoute[] = pointsNonForcables(contentType, s, adresse).map((p) => ({
+    phrase: p.phrase,
+    motif:
+      (p.motif.includes("adresse de la page") ? undefined : TITRES_NON_FORCABLES[p.nature]) ??
+      p.motif,
+  }));
+  for (const fait of faitsContredits(s)) {
+    const resume = /^(?:fact-check|vérification|contredit)|^affirmation non précisée$/i.test(fait);
+    points.push({
+      phrase: resume ? null : fait,
+      motif: "Fait contredit par la vérification",
+    });
+  }
+  for (const autre of contexte.autres ?? []) points.push({ phrase: null, motif: sansCodes(autre) });
+
+  const porte = contexte.porte;
+  if (porte?.retenue) {
+    const echecs = porte.echecs ?? porte.ids.map((id) => ({ id, raison: "" }));
+    for (const { id, raison } of echecs) {
+      const titre = TITRES_PORTE[id.replace(/^(B11)[a-z]$/, "$1")] ?? "Refus de la porte qualité";
+      if (id === "B03" && porte.prix?.length) {
+        for (const p of porte.prix) {
+          points.push({ phrase: p.phrase, motif: `${titre} (${p.montants.join(", ")})` });
+        }
+        continue;
+      }
+      const detail =
+        id === "B03" || id === "B15" ? "" : raison.replace(/^Faute de doctrine : /, "");
+      points.push({ phrase: null, motif: detail ? sansCodes(`${titre} : ${detail}`) : titre });
+    }
+  }
+  return points.map((p) => ({ ...p, groupe: "bloque" }));
+}
+
+function pointsExemple(contentType: string, s: Record<string, unknown>): PointEnDoute[] {
+  return montantsDExempleAVerifier(contentType, s).map(({ phrase, motif }) => ({
+    phrase,
+    motif,
+    groupe: "exemple",
+    montants: motif.includes(" : ") ? motif.split(" : ")[1]!.split(", ").length : 1,
+  }));
+}
+
+/** Les avis de la rédaction : le passage entre « » est cité à part, jamais recopié dans le titre. */
+function avisRedaction(sortie: Record<string, unknown>): PointEnDoute[] {
+  const chaine = obj(sortie.chaine);
+  return [...liste(chaine.corrections), ...liste(chaine.correctionsARelire)].map((c) => {
+    const probleme = texte(c.probleme);
+    const cite = /^([\s\S]*?)«\s*([\s\S]+?)\s*»\s*$/.exec(probleme);
+    const phrase =
+      texte(obj(c.verification).affirmation) || texte(c.phrase) || (cite ? cite[2]! : "") || null;
+    const sansCite = (cite ? cite[1]! : probleme)
+      .replace(/\s*:\s*$/, "")
+      .replace(/^B\d{2}[a-z]?\s*:\s*/, "");
+    const ou = nomSection(c.section);
+    const titre = sansCodes(motifLisible(sansCite, texte(c.motif) || texte(c.attendu)));
+    return {
+      phrase,
+      motif: ou ? `${titre} (${ou})` : titre,
+      groupe: /^phrase_non_examinee\b/.test(probleme) ? "non_examinee" : "lire",
+    };
+  });
+}
+
+function titreBarriere(b: Record<string, unknown>): string {
+  if (b.code === "porte-qualite") return "La porte qualité avait retenu l'article à la rédaction";
+  const libelle = texte(b.libelle);
+  if (/^(?:fact-check|vérification finale) par claude/i.test(libelle)) {
+    const d = obj(b.detail);
+    if (d.erreur) return "La vérification des faits a échoué : rien n'a été contrôlé";
+    if (d.trop_d_affirmations) return "Trop de faits pour être vérifiés automatiquement";
+    if (d.aucun_fait_recoupe) return "Aucun fait n'a pu être recoupé avec une source";
+    return "Fait non confirmé par la vérification";
+  }
+  return libelle && !estCodeBrut(libelle) ? sansCodes(libelle) : A_VERIFIER;
+}
+
+function pointsALire(s: Record<string, unknown>, contexte: ContexteBlocage): PointEnDoute[] {
+  // La porte lue à l'instant remplace celle notée à la rédaction.
+  const porteLue =
+    contexte.porte !== undefined && !(!contexte.porte.retenue && contexte.porte.illisible);
+  const barrieresALire = liste(s.barrieresRelecture)
+    .filter((b) => !(porteLue && b.code === "porte-qualite"))
+    .flatMap((b) => {
+      const motif = titreBarriere(b);
+      return barrieres({ barrieresRelecture: [b] }).map((p) => ({ phrase: p.phrase, motif }));
+    });
+  const points: PointEnDoute[] = [
+    ...barrieresALire,
+    ...fautesDures(s).map((p) => ({ phrase: p.phrase, motif: sansCodes(p.motif) })),
+  ];
+  if (obj(s.chaine).relectureObligatoire === true) {
+    points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
+  }
+  return points.map((p) => ({ ...p, groupe: "lire" }));
+}
+
 /** `adresse` : celle qui sera publiée (`adresseFinale`). */
 export function pointsEnDoute(
   contentType: string,
   sortie: unknown,
   adresse?: string | null,
+  contexte: ContexteBlocage = {},
 ): PointEnDoute[] {
   if (typeof sortie !== "object" || sortie === null || Array.isArray(sortie)) return [];
   const s = sortie as Record<string, unknown>;
-  const points: PointEnDoute[] = [
-    ...pointsNonForcables(contentType, s, adresse).map(({ phrase, motif }) => ({
-      phrase,
-      motif: `À corriger avant d'approuver. ${motif}`,
-    })),
-    ...montantsDExempleAVerifier(contentType, s),
-    ...corrections(s),
-    ...barrieres(s),
-    ...fautesDures(s),
-  ];
-  if (obj(s.chaine).relectureObligatoire === true) {
-    points.push({ phrase: null, motif: "La rédaction demande qu'une personne relise cet article" });
-  }
-  return [...new Map(points.map((p) => [`${p.motif}|${p.phrase}`, p])).values()].slice(
-    0,
-    MAX_POINTS,
-  );
+  const avis = avisRedaction(s);
+  const illisible: PointEnDoute[] =
+    contexte.porte && !contexte.porte.retenue && contexte.porte.illisible
+      ? [
+          {
+            phrase: null,
+            motif: "La porte qualité n'a pas pu être lue : « Approuver » peut encore refuser",
+            groupe: "inconnu",
+          },
+        ]
+      : [];
+  return regrouper([
+    ...pointsBloquants(contentType, s, adresse, contexte),
+    ...illisible,
+    ...pointsExemple(contentType, s),
+    ...avis.filter((p) => p.groupe === "lire"),
+    ...pointsALire(s, contexte),
+    ...avis.filter((p) => p.groupe === "non_examinee"),
+  ]);
+}
+
+/** Corrections faites à la main, séparées du reste des notes : elles vont dans « Historique ». */
+export function separerNotes(notes: string | null | undefined): {
+  note: string;
+  historique: string[];
+} {
+  const historique: string[] = [];
+  const correction =
+    /^\[correction à la main\] ([^\n]*?: (?:« [\s\S]*?» (?:remplacé par « [\s\S]*?»|retiré)|éléments cachés retirés : [^\n]*))$/gm;
+  const note = (typeof notes === "string" ? notes : "").replace(correction, (_, c: string) => {
+    historique.push(c);
+    return "";
+  });
+  return { note: note.trim(), historique };
 }
 
 /** Notes de la fiche sans les étiquettes internes entre crochets (« [C44] », « [auto-pub] »). */

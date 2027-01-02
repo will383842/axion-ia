@@ -89,6 +89,19 @@ describe("porteABlancPourFiche", () => {
     expect(verdictCreate).not.toHaveBeenCalled();
   });
 
+  it("refus B03 : le message cite les montants et la phrase en cause", async () => {
+    reviewFindUnique.mockResolvedValue(
+      fiche({ ...FAUTIVE, bodyHtml: `${FAUTIVE.bodyHtml}<p>Nous facturons 123 € HT.</p>` }),
+    );
+    const r = await porteABlancPourFiche("rev-1");
+    expect(r.retenue).toBe(true);
+    if (r.retenue) {
+      expect(r.ids).toContain("B03");
+      expect(r.message).toContain("123 €");
+      expect(r.message).toContain("« Nous facturons 123 € HT. »");
+    }
+  });
+
   it("réglages illisibles : retenue REGLAGES", async () => {
     configLue.mockResolvedValue({ h2Min: "pas un nombre" });
     const r = await porteABlancPourFiche("rev-1");
