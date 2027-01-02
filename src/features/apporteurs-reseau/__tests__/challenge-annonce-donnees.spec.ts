@@ -44,12 +44,12 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
     ["le 19", "2026-11-19"],
     ["le 1er du mois suivant", "2026-12-01"],
   ])("avant le 20 (%s) : null, sans requête", async (_n, aujourdhui) => {
-    expect(await lireAnnonceChallenge(aujourdhui)).toBeNull();
+    expect(await lireAnnonceChallenge(aujourdhui, null)).toBeNull();
     expect(h.findFirst).not.toHaveBeenCalled();
   });
   it("le 20 : le challenge publié du mois suivant, fenêtre et tri exacts", async () => {
     h.findFirst.mockResolvedValueOnce(ligne());
-    const v = await lireAnnonceChallenge("2026-11-20");
+    const v = await lireAnnonceChallenge("2026-11-20", null);
     const a = h.findFirst.mock.calls[0]![0];
     expect(a.where).toEqual({
       statut: "publie",
@@ -67,6 +67,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
       "produit",
       // Texte publié : dit seulement si la clause de non-cumul y figure, jamais rendu à l'écran.
       "reglement",
+      "reserveApresId",
       "seuil",
       "suspenduLe",
       "titre",
@@ -87,7 +88,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
   });
   it("le 20 décembre : la fenêtre vise janvier de l'année suivante", async () => {
     h.findFirst.mockResolvedValueOnce(null);
-    await lireAnnonceChallenge("2026-12-20");
+    await lireAnnonceChallenge("2026-12-20", null);
     expect(h.findFirst.mock.calls[0]![0].where.debutLe).toEqual({
       gte: j("2027-01-01"),
       lte: j("2027-01-31"),
@@ -95,11 +96,11 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
   });
   it("un paiement jusqu'au est converti comme dans l'encart", async () => {
     h.findFirst.mockResolvedValueOnce(ligne({ paiementJusquAu: j("2027-02-15") }));
-    expect((await lireAnnonceChallenge("2026-11-20"))?.paiementJusquAu).toBe("2027-02-15");
+    expect((await lireAnnonceChallenge("2026-11-20", null))?.paiementJusquAu).toBe("2027-02-15");
   });
   it("aucun challenge publié dans la fenêtre : null", async () => {
     h.findFirst.mockResolvedValueOnce(null);
-    expect(await lireAnnonceChallenge("2026-11-20")).toBeNull();
+    expect(await lireAnnonceChallenge("2026-11-20", null)).toBeNull();
   });
 });
 
@@ -149,7 +150,7 @@ describe("lireReglementChallenge : un règlement annoncé est lisible (P1)", () 
 describe("listerReglementsPasses : un challenge à venir n'est pas « passé » (P1)", () => {
   it("la requête garde le filtre sur le premier jour", async () => {
     h.findMany.mockResolvedValueOnce([]);
-    await listerReglementsPasses("2026-12-20");
+    await listerReglementsPasses("2026-12-20", null);
     expect(h.findMany.mock.calls[0]![0].where.debutLe).toEqual({ lte: j("2026-12-20") });
   });
 });

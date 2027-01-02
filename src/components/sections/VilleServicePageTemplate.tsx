@@ -49,6 +49,7 @@ import {
 import { buildProductMetadata } from "@/lib/seo";
 import { descriptionVilleService } from "@/components/sections/ville-service-description";
 import { buildVilleServiceJsonLdGraph } from "@/lib/seo/ville-service-jsonld";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will Option A
 // 2026-05-18). Naming brand "un-a-un" en URL canonique ; sémantique = coaching
@@ -291,7 +292,7 @@ async function buildPageMetadataAncien(
         ? (serviceCopy?.fr.hero.slice(0, 155) ?? description)
         : (serviceCopy?.en.hero.slice(0, 155) ?? description),
     },
-    robots: { index: indexableParPorte, follow: true },
+    robots: indexableParPorte ? ROBOTS_INDEXABLE : { index: false, follow: true },
   };
 }
 

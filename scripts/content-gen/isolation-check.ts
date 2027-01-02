@@ -802,6 +802,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   "src/features/console-contenus/relire/donnees.ts",
   "src/features/console-contenus/relire/panne.ts",
   "src/features/console-contenus/relire/points-en-doute.ts",
+  // Liste « Points à vérifier » lisible : affichage seulement. Elle lit les mêmes contrôles que
+  // l'action d'approbation (porte qualité à blanc, état du job, seuil) ; rien n'est écrit ni jugé ici.
+  "src/features/console-contenus/relire/contexte-blocage.ts",
+  "src/features/console-contenus/relire/points-lisibles.ts",
+  "src/features/console-contenus/relire/__tests__/points-lisibles.spec.tsx",
   // Retrait des anciens articles jamais publiés : la partie repliée de « À relire » appelle la
   // sélection et le retrait du générateur, et son essai les joue contre un vrai Postgres.
   "src/features/console-contenus/relire/AnciensJamaisPublies.tsx",

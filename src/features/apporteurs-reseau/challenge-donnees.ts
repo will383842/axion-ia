@@ -53,6 +53,7 @@ import {
   type SaisieChallenge,
   type StatutChallenge,
 } from "./challenge-regles";
+import { periodeDeLaPersonne } from "./challenge-periode-personne";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
 export { estLisible };
@@ -100,6 +101,8 @@ export interface VueEncartChallenge {
   autres?: readonly VueEncartChallenge[];
   /** Les autres challenges « À venir » (paliers allumés seulement), dans l'ordre de leur premier jour. */
   suivants?: VueEncartChallenge[];
+  /** Réservé à ceux qui ont fini « Premiers pas » ; `debutLe` est alors SA date. Absent sinon. */
+  reserve?: true;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -112,6 +115,8 @@ export interface VueReglementChallenge {
   arreteLe: string | null;
   /** Suspendu : absent sinon. */
   suspendu?: true;
+  /** Réservé à ceux qui ont fini « Premiers pas » : absent sinon. */
+  reserve?: true;
 }
 
 /** Une ligne de la liste des règlements passés : titre et période, rien d'autre. */
@@ -134,6 +139,7 @@ const selectEncart = () => ({
   debutLe: true,
   finLe: true,
   suspenduLe: true,
+  reserveApresId: true,
   ...colonnesNiveaux(),
 });
 
@@ -151,7 +157,53 @@ type LigneEncart = {
   version?: number | null;
   niveau?: string | null;
   suspenduLe?: Date | null;
+  reserveApresId?: string | null;
 };
+
+/** Nom de l'erreur levée quand la période de la personne ne se lit pas. */
+const PANNE_DE_PERIODE = "PeriodeIllisible";
+
+interface LigneDUnePersonne {
+  id: string;
+  debutLe: Date;
+  reserveApresId?: string | null;
+  statut?: string;
+  archiveAt?: Date | null;
+}
+
+/**
+ * Challenges réservés : seulement ceux où CETTE personne a une période (`periodeDeLaPersonne`), avec SON premier
+ * jour. `null` : la console et les documents communs, aucun réservé n'est rendu. Les autres challenges passent
+ * tels quels, sans lecture de plus. Une lecture en panne LÈVE : jamais « aucun challenge », jamais le challenge.
+ * `ouPrime` : un réservé où une prime à elle existe reste montré, avec les dates publiées.
+ */
+async function pourLaPersonne<T extends LigneDUnePersonne>(
+  lignes: readonly T[],
+  apporteurId: string | null,
+  ouPrime = false,
+): Promise<T[]> {
+  const lues = await Promise.all(
+    lignes.map(async (c): Promise<T | null> => {
+      if (!c.reserveApresId) return c;
+      if (!apporteurId) return null;
+      // Panne nommée : l'écran écrit alors « Mise à jour en cours ».
+      const p = await periodeDeLaPersonne(c.id, apporteurId).catch((cause: unknown) => {
+        throw Object.assign(new Error("période illisible", { cause }), { name: PANNE_DE_PERIODE });
+      });
+      // Arrêté avant son premier jour à elle : il ne lui a jamais été ouvert.
+      const arrete =
+        !!p && c.statut === "archive" && !!c.archiveAt && jourDeParis(c.archiveAt) < p.debutLe;
+      if (p && !arrete) return { ...c, debutLe: deJour(p.debutLe) };
+      if (!ouPrime) return null;
+      const prime = await prisma.challengePrime.findFirst({
+        where: { challengeId: c.id, apporteurId },
+        select: { id: true },
+      });
+      return prime ? c : null;
+    }),
+  );
+  return lues.filter((c): c is Awaited<T> => c !== null);
+}
 
 /** `null` : rien n'est montré (niveaux illisibles ou règle propre à chacun) ; le règlement reste lisible. */
 async function versEncart(
@@ -174,6 +226,7 @@ async function versEncart(
     affiche: afficheDepuisBase(c.affiche),
     ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(c.suspenduLe ? { suspendu: true as const } : {}),
+    ...(c.reserveApresId ? { reserve: true as const } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),
@@ -182,21 +235,31 @@ async function versEncart(
 
 /**
  * Le challenge publié dont la période contient `aujourdhui` (jour de Paris), sinon null. Réglage des
- * niveaux allumé : les autres challenges en cours le suivent dans `autres`.
+ * niveaux allumé : les autres challenges en cours le suivent dans `autres`. `apporteurId` : la personne qui
+ * regarde (ses réservés, avec ses dates) ; `null` : aucun réservé.
  */
-export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+export async function lireEncartChallenge(
+  aujourdhui: string,
+  apporteurId: string | null,
+): Promise<VueEncartChallenge | null> {
   const where = {
     statut: "publie",
     debutLe: { lte: deJour(aujourdhui) },
     finLe: { gte: deJour(aujourdhui) },
   };
+  // Un réservé dont SA période n'a pas commencé n'est pas « en cours » : il est « à venir ».
+  const ouverts = async <T extends LigneEncart>(lignes: readonly T[]) =>
+    (await pourLaPersonne(lignes, apporteurId)).filter(
+      (c) => !c.reserveApresId || enJour(c.debutLe) <= aujourdhui,
+    );
   if (!challengesPaliersActifs()) {
     const c = await prisma.challengeApporteur.findFirst({
       where,
       orderBy: { debutLe: "desc" },
       select: selectEncart(),
     });
-    const vue = c ? await versEncart(c) : null;
+    const [mien] = c ? await ouverts([c]) : [];
+    const vue = mien ? await versEncart(mien) : null;
     if (vue || !c) return vue;
     // Le plus récent est tu (retour arrière) : un autre challenge en cours ne disparaît pas avec lui.
     const suivantes = await prisma.challengeApporteur.findMany({
@@ -204,7 +267,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       orderBy: { debutLe: "desc" },
       select: selectEncart(),
     });
-    for (const autre of suivantes) {
+    for (const autre of await ouverts(suivantes)) {
       const v = await versEncart(autre);
       if (v) return v;
     }
@@ -215,7 +278,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     orderBy: [{ debutLe: "desc" }, { finLe: "asc" }, { id: "asc" }],
     select: selectEncart(),
   });
-  const vues = await Promise.all(lignes.map((c) => versEncart(c)));
+  const vues = await Promise.all((await ouverts(lignes)).map((c) => versEncart(c)));
   // Un suspendu ne passe jamais devant un challenge en vigueur.
   const [premier, ...autres] = vues
     .filter((v) => v !== null)
@@ -224,15 +287,55 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
   return autres.length ? { ...premier, autres } : premier;
 }
 
+/** Les réservés déjà commencés pour d'autres, pas encore pour cette personne : à venir pour elle. */
+async function reservesPasEncoreOuverts(
+  aujourdhui: string,
+  apporteurId: string | null,
+): Promise<LigneEncart[]> {
+  if (!apporteurId) return [];
+  const lignes = await prisma.challengeApporteur.findMany({
+    where: {
+      statut: "publie",
+      suspenduLe: null,
+      reserveApresId: { not: null },
+      debutLe: { lte: deJour(aujourdhui) },
+      finLe: { gte: deJour(aujourdhui) },
+    },
+    orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
+    select: selectEncart(),
+  });
+  const reserves = lignes.filter((c) => c.reserveApresId && !c.suspenduLe);
+  return (await pourLaPersonne(reserves, apporteurId)).filter(
+    (c) => enJour(c.debutLe) > aujourdhui,
+  );
+}
+
+/** Les vues des challenges à venir, la première portant les autres. */
+async function enAnnonce(lignes: readonly LigneEncart[]): Promise<VueEncartChallenge | null> {
+  const vues = await Promise.all(
+    [...lignes].sort((a, b) => a.debutLe.getTime() - b.debutLe.getTime()).map((c) => versEncart(c)),
+  );
+  const [premier, ...suivants] = vues.filter((v) => v !== null);
+  if (!premier) return null;
+  return suivants.length > 0 ? { ...premier, suivants } : premier;
+}
+
 /**
  * L'annonce du challenge du MOIS SUIVANT, dès le 20 : le challenge publié dont le premier jour
- * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre : `null` SANS requête (rien
+ * tombe dans la fenêtre d'annonce, le plus proche d'abord. Hors fenêtre et sans identifiant : `null` SANS requête (rien
  * ne s'annonce avant le 20). L'annonce s'ajoute à l'encart en cours : elle ne le remplace pas.
  *
  * Paliers allumés : TOUS les challenges annoncés et pas encore commencés (`annonceAVenir`, J-3 ou J-7
  * pour les temps forts) ; les suivants sont dans `suivants`.
+ *
+ * `apporteurId` : ses réservés seulement, avec SA date de début, y compris ceux qui ont commencé pour
+ * d'autres ; `null` : aucun réservé.
  */
-export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncartChallenge | null> {
+export async function lireAnnonceChallenge(
+  aujourdhui: string,
+  apporteurId: string | null,
+): Promise<VueEncartChallenge | null> {
+  const siens = await reservesPasEncoreOuverts(aujourdhui, apporteurId);
   if (challengesPaliersActifs()) {
     const lus = await prisma.challengeApporteur.findMany({
       // Un challenge suspendu ne s'annonce pas.
@@ -246,24 +349,32 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
         aujourdhui,
       ),
     );
-    const vues = await Promise.all(annonces.map((c) => versEncart(c)));
-    const [premier, ...suivants] = vues.filter((v) => v !== null);
-    if (!premier) return null;
-    return suivants.length > 0 ? { ...premier, suivants } : premier;
+    return enAnnonce([...siens, ...(await pourLaPersonne(annonces, apporteurId))]);
   }
   const fenetre = fenetreAnnonce(aujourdhui);
-  if (fenetre === null) return null;
+  if (fenetre === null) return enAnnonce(siens);
+  const where = {
+    statut: "publie",
+    suspenduLe: null,
+    debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
+  };
   const c = await prisma.challengeApporteur.findFirst({
-    where: {
-      statut: "publie",
-      suspenduLe: null,
-      debutLe: { gte: deJour(fenetre.debutMin), lte: deJour(fenetre.debutMax) },
-    },
+    where,
     orderBy: { debutLe: "asc" },
     select: selectEncart(),
   });
+  let prochains = c ? await pourLaPersonne([c], apporteurId) : [];
+  // Le premier ne lui est pas ouvert : un autre de la même fenêtre ne disparaît pas avec lui.
+  if (c && prochains.length === 0) {
+    const autres = await prisma.challengeApporteur.findMany({
+      where,
+      orderBy: { debutLe: "asc" },
+      select: selectEncart(),
+    });
+    prochains = (await pourLaPersonne(autres, apporteurId)).slice(0, 1);
+  }
   // Un challenge suspendu ne s'annonce pas.
-  return c ? versEncart(c) : null;
+  return enAnnonce([...siens, ...prochains]);
 }
 
 /**
@@ -302,6 +413,8 @@ async function lireLeMois(aujourdhui: string) {
       where: {
         statut: "publie",
         suspenduLe: null,
+        // Jamais un réservé : ce bloc s'adresse à qui signe son contrat.
+        reserveApresId: null,
         debutLe: { lte: deJour(aujourdhui) },
         finLe: { gte: deJour(aujourdhui) },
         // Niveaux allumés : « du mois » ne désigne ni l'année, ni une règle propre à chacun.
@@ -356,6 +469,7 @@ export async function lireReglementChallenge(
       publieAt: true,
       archiveAt: true,
       suspenduLe: true,
+      reserveApresId: true,
     },
   });
   if (!c || !estLisible(c)) return null;
@@ -375,6 +489,7 @@ export async function lireReglementChallenge(
     finLe: enJour(c.finLe),
     arreteLe: c.statut === "archive" && c.archiveAt ? jourDeParis(c.archiveAt) : null,
     ...(c.suspenduLe ? { suspendu: true as const } : {}),
+    ...(c.reserveApresId ? { reserve: true as const } : {}),
   };
 }
 
@@ -389,6 +504,10 @@ export async function lireAfficheChallenge(
   memeSuspendu = false,
   /** L'appelant écrit la période de la personne (« Premiers pas »). */
   periodeDeChacun = false,
+  /** La personne qui regarde ; `null` : un réservé n'est pas rendu. */
+  apporteurId: string | null = null,
+  /** « Vos challenges » : un réservé où une prime à elle existe reste montré. */
+  ouPrime = false,
 ): Promise<VueEncartChallenge | null> {
   const c = await prisma.challengeApporteur.findFirst({
     where: { id, statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
@@ -408,6 +527,7 @@ export async function lireAfficheChallenge(
       publieAt: true,
       archiveAt: true,
       suspenduLe: true,
+      reserveApresId: true,
     },
   });
   if (!c || !estLisible(c) || (c.suspenduLe && !memeSuspendu)) return null;
@@ -424,14 +544,18 @@ export async function lireAfficheChallenge(
     )
   )
     return null;
-  return versEncart(c, periodeDeChacun);
+  const [mien] = await pourLaPersonne([c], apporteurId, ouPrime);
+  return mien ? versEncart(mien, periodeDeChacun) : null;
 }
 
 /**
  * Les règlements des challenges passés (terminés ou archivés), les plus récents d'abord : titre
  * et période seulement, aucun chiffre personnel, compteur, classement ni nombre de participants.
  */
-export async function listerReglementsPasses(aujourdhui: string): Promise<LigneReglementPasse[]> {
+export async function listerReglementsPasses(
+  aujourdhui: string,
+  apporteurId: string | null,
+): Promise<LigneReglementPasse[]> {
   const l = await prisma.challengeApporteur.findMany({
     where: {
       statut: { in: ["publie", "archive"] },
@@ -447,17 +571,20 @@ export async function listerReglementsPasses(aujourdhui: string): Promise<LigneR
       statut: true,
       publieAt: true,
       archiveAt: true,
+      reserveApresId: true,
     },
     take: 200,
   });
-  return l
-    .filter((c) => estLisible(c) && (c.statut === "archive" || enJour(c.finLe) < aujourdhui))
-    .map((c) => ({
-      id: c.id,
-      titre: c.titre,
-      debutLe: enJour(c.debutLe),
-      finLe: enJour(c.finLe),
-    }));
+  const passes = l.filter(
+    (c) => estLisible(c) && (c.statut === "archive" || enJour(c.finLe) < aujourdhui),
+  );
+  // Réservés : seulement ceux où elle avait une période, ou une prime.
+  return (await pourLaPersonne(passes, apporteurId, true)).map((c) => ({
+    id: c.id,
+    titre: c.titre,
+    debutLe: enJour(c.debutLe),
+    finLe: enJour(c.finLe),
+  }));
 }
 
 export interface ChallengeConsole extends SaisieChallenge {
@@ -686,6 +813,44 @@ export async function publierChallenge(
     },
     { isolationLevel: "Serializable" },
   );
+}
+
+export type ResultatLot =
+  { ok: true } | { ok: false; id: string; code: CodeErreur; message: string; cause?: unknown };
+
+/**
+ * Publie plusieurs brouillons d'un seul geste : tous, ou aucun. Chacun passe par les contrôles de la
+ * publication seule, avec SA version relue, dans une seule transaction sérialisable ; le premier refus
+ * annule les publications déjà écrites et dit quel challenge. Un conflit d'écriture est levé tel quel.
+ */
+export async function publierPlusieurs(
+  lot: ReadonlyArray<{ id: string; version: string }>,
+  auteur: string,
+  options: OptionsPublication,
+): Promise<ResultatLot> {
+  const etat: { enCours?: string; refus?: ResultatLot } = {};
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        for (const { id, version } of lot) {
+          etat.enCours = id;
+          const r = await publierDans(tx, id, auteur, version, options);
+          if (!r.ok) {
+            etat.refus = { ...r, id };
+            throw new Error("lot annulé");
+          }
+          if (challengesPaliersActifs())
+            await historiser(tx, id, auteur, "publication", { statut: "brouillon" });
+        }
+      },
+      { isolationLevel: "Serializable", timeout: 30_000 },
+    );
+    return { ok: true };
+  } catch (err) {
+    if (etat.refus) return etat.refus;
+    if (!etat.enCours || (err as { code?: string }).code === "P2034") throw err;
+    return { ...refus("publication"), id: etat.enCours, cause: err };
+  }
 }
 
 /** Les contrôles et l'écriture de la publication, dans la transaction de l'appelant. */

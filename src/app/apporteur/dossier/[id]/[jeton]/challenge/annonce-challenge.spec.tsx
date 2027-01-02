@@ -51,7 +51,7 @@ const texte = (x: string) =>
     .replace(/\s+/g, " ");
 
 const rendre = async () =>
-  AnnonceChallenge({ vue: await lireAnnoncePourEspace(), id: ID, jeton: JETON });
+  AnnonceChallenge({ vue: (await lireAnnoncePourEspace(ID)).vue, id: ID, jeton: JETON });
 
 beforeEach(() => {
   vi.mocked(lireAnnonceChallenge).mockClear();
@@ -95,28 +95,28 @@ describe("annonce : la règle du mois suivant, rien de plus", () => {
 describe("lireAnnoncePourEspace : tolérante, l'espace ne casse jamais", () => {
   it("interrupteur éteint : null, sans même lire la table", async () => {
     delete process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED;
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect((await lireAnnoncePourEspace(ID)).vue).toBeNull();
     expect(lireAnnonceChallenge).not.toHaveBeenCalled();
   });
 
   it.each(["TRUE", "1", " true "])("interrupteur « %s » : éteint, null sans lecture", async (v) => {
     process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = v;
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect((await lireAnnoncePourEspace(ID)).vue).toBeNull();
     expect(lireAnnonceChallenge).not.toHaveBeenCalled();
   });
 
   it("hors fenêtre d'annonce (rien de publié) : null", async () => {
     h.annonce = null;
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect((await lireAnnoncePourEspace(ID)).vue).toBeNull();
   });
 
   it("table illisible : null, jamais d'erreur dans l'espace", async () => {
     h.lectureEchoue = true;
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect((await lireAnnoncePourEspace(ID)).vue).toBeNull();
   });
 
   it("dans la fenêtre : la vue de l'annonce, lue au jour de Paris", async () => {
-    expect(await lireAnnoncePourEspace()).toEqual(VUE);
+    expect((await lireAnnoncePourEspace(ID)).vue).toEqual(VUE);
   });
 });
 
@@ -130,23 +130,23 @@ describe("lireAnnoncePourEspace : la borne du 20, à l'horloge figée", () => {
   it("le 19 à 10 h UTC : la lecture reçoit le 19", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-19T10:00:00Z"));
-    await lireAnnoncePourEspace();
-    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-19");
+    await lireAnnoncePourEspace(ID);
+    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-19", ID);
   });
 
   it("le 19 à 23 h 30 UTC, déjà le 20 à Paris : la lecture reçoit le 20", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-19T23:30:00Z"));
-    await lireAnnoncePourEspace();
-    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-20");
+    await lireAnnoncePourEspace(ID);
+    expect(lireAnnonceChallenge).toHaveBeenCalledWith("2026-11-20", ID);
   });
 
   it("le jour reçu commande la réponse : rien le 19, la vue le 20", async () => {
     h.selonLeJour = true;
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-11-19T10:00:00Z"));
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect((await lireAnnoncePourEspace(ID)).vue).toBeNull();
     vi.setSystemTime(new Date("2026-11-20T10:00:00Z"));
-    expect(await lireAnnoncePourEspace()).toEqual(VUE);
+    expect((await lireAnnoncePourEspace(ID)).vue).toEqual(VUE);
   });
 });

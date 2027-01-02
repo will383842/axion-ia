@@ -14,10 +14,13 @@ const h = vi.hoisted(() => ({
   encart: null as Record<string, unknown> | null,
   htCents: 100000 as number | null,
   verses: [0, 20000, 0, 50000, 50000, 0] as number[],
+  verseTotal: 120000,
   pageEnLigne: false,
   rdv: true,
   carte: null as string | null,
 }));
+const pp = vi.hoisted(() => ({ challenges: null as unknown[] | null }));
+vi.mock("../challenge/lecture", () => ({ lireVosChallenges: vi.fn(async () => pp.challenges) }));
 vi.mock("@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees", () => ({
   afficheJourneeIaActive: async () => true,
 }));
@@ -103,7 +106,7 @@ vi.mock("@/features/apporteurs-reseau/stats-espace-lecture", () => ({
     })),
     entonnoir: { declarees: 4, validees: 3, reglees: 2, versees: 2 },
     parType: [],
-    verseCentsPeriode: 120000,
+    verseCentsPeriode: h.verseTotal,
     maxVerseCents: 50000,
     maxDeclarees: 2,
     tronque: false,
@@ -176,10 +179,12 @@ beforeEach(() => {
   h.fin = null;
   h.encart = null;
   h.htCents = 100000;
+  h.verseTotal = 120000;
   h.verses = [0, 0, 0, 0, 0, 0];
   h.pageEnLigne = false;
   h.rdv = false;
   h.carte = null;
+  pp.challenges = null;
   process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "true";
   process.env.APPORTEUR_CARTE_VISITE_ENABLED = "true";
   process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
@@ -235,79 +240,250 @@ async function sansVirement(): Promise<void> {
   } as never);
 }
 
-describe("Accueil V10 : premier jour", () => {
-  it("trois raccourcis : fiche Journée IA, ma carte, déclarer ma première entreprise", async () => {
-    const html = principal(await rendre());
+const MESSAGE =
+  "Bonjour, je connais Axion-IA.com, qui aide les entreprises à bien se servir de l'IA. Voulez-vous qu'ils vous écrivent de ma part ? Si cela ne vous parle pas, aucun souci.";
+const UNE_DECLARATION = {
+  id: "a",
+  denomination: "Garage du Pont",
+  recueAt: new Date("2026-12-02T10:00:00Z"),
+  etat: "a_l_etude",
+  jusquAu: null,
+  prestation: null,
+  horsGrille: false,
+};
+const desEntites = (x: string) => x.replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+
+/** Une « Premiers pas » de la personne, telle que la lecture la rend. Montants et dates inventés. */
+const premiersPas = (p: Record<string, unknown> = {}, vue: Record<string, unknown> = {}) => ({
+  genre: "premiers_pas",
+  vue: {
+    id: "c-pp",
+    titre: "Premiers pas essai",
+    produit: "journee-ia",
+    seuil: 1,
+    primeHtCents: 12300,
+    debutLe: "2026-11-01",
+    finLe: "2027-12-31",
+    paiementJusquAu: null,
+    affiche: null,
+    ...vue,
+  },
+  moment: "en_cours",
+  arreteLe: null,
+  aujourdhui: "2026-12-10",
+  paliers: [
+    { marche: 1, seuil: 1, montantHtCents: 12300 },
+    { marche: 2, seuil: 2, montantHtCents: 45600 },
+  ],
+  acceptation: { demandee: false },
+  aAccepter: false,
+  avancement: {
+    challengeId: "c-pp",
+    titre: "x",
+    typeLigne: "marches",
+    periode: { debutLe: "2026-12-01", finLe: "2027-03-30", libelle: null, close: false },
+    releve: { nombre: 0, lignes: [] },
+    marches: [],
+    prime: null,
+    totalEnregistreHtCents: null,
+    cumulMention: false,
+  },
+  recompenses: [],
+  replie: false,
+  ...p,
+});
+const prime = (html: string) => /data-premiere-prime[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+
+describe("Accueil V10 : quand est-ce le premier jour", () => {
+  afterEach(() => vi.useRealTimers());
+  // Contresigné le 1er décembre 2026 à 23 h 30 à Paris : jour civil 1er décembre.
+  const SIGNE_LE = new Date("2026-12-01T22:30:00Z");
+  async function le(instant: string, signeLe: Date | null = SIGNE_LE) {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(instant));
+    h.dossier = { ...SIGNE, signeParSocieteAt: signeLe };
+    return principal(await rendre());
+  }
+
+  it.each([
+    ["jour 0", "2026-12-01T22:45:00Z"],
+    ["jour 30, à 23 h 59 de Paris", "2026-12-31T22:59:00Z"],
+  ])("%s : « Bienvenue »", async (_n, instant) => {
+    const html = await le(instant);
+    expect(texte(html)).toContain("Bienvenue Camille");
+    expect(html).toContain("data-premier-jour-v10");
+  });
+  it("jour 31, dès minuit à Paris : l'accueil normal « Bonjour »", async () => {
+    const html = await le("2026-12-31T23:01:00Z");
+    expect(texte(html)).toContain("Bonjour Camille");
+    expect(html).not.toContain("data-premier-jour-v10");
+  });
+  it("sans contresignature : premier jour", async () => {
+    expect(await le("2027-06-01T10:00:00Z", null)).toContain("data-premier-jour-v10");
+  });
+  it("première déclaration, dès le jour 0 : l'accueil normal", async () => {
+    h.declarations = [UNE_DECLARATION];
+    const html = await le("2026-12-01T22:45:00Z");
+    expect(texte(html)).toContain("Bonjour Camille");
+    expect(html).not.toContain("data-premier-jour-v10");
+  });
+
+  it("trois mois sans rien : accueil normal sans bloc vide ni « 0 »", async () => {
+    await sansVirement();
+    h.verseTotal = 0;
+    pp.challenges = [];
+    const html = await le("2027-03-05T10:00:00Z");
     const t = texte(html);
-    expect(t).toContain("Imprimer la fiche Journée IA");
-    expect(html).toContain(`href="${BASE}/supports/fiche/journee-ia/pdf"`);
-    expect(t).toContain("Télécharger ma carte");
-    expect(html).toContain(`href="${BASE}/supports/carte/pdf?format=complet&amp;dl=1"`);
-    expect(t).toContain("Déclarer ma première entreprise");
-    expect(html).toContain(`href="${BASE}/entreprises#declarer"`);
+    expect(t).toContain("Bonjour Camille");
+    expect(t).toContain("Mes entreprises en cours");
+    expect(t).toContain("Vos entreprises s'afficheront ici.");
+    const bloc = /data-entreprises-a-venir[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(bloc).toContain(`href="${BASE}/entreprises#declarer"`);
+    expect(bloc).toContain("min-h-[48px]");
+    expect(t).not.toMatch(/Aucun virement|Mon activité en bref|Versé sur 12 mois|0 déclarée/);
+    expect(t).not.toMatch(/Aucun challenge|Vous n'avez encore déclaré/);
+    // Les supports prennent toute la largeur : pas de case vide à côté.
+    expect(html).not.toContain("min-[1100px]:col-span-7");
+    expect(html).not.toContain("min-[1100px]:col-span-5");
   });
-  it("fiches et carte éteintes : seul « Déclarer » reste", async () => {
-    process.env.APPORTEUR_SUPPORTS_FICHES_ENABLED = "false";
-    process.env.APPORTEUR_CARTE_VISITE_ENABLED = "false";
+  it("trois mois sans entreprise mais de l'argent : le montant reste montré", async () => {
+    const t = texte(await le("2027-03-05T10:00:00Z"));
+    expect(t).toContain("Prochain versement");
+    expect(t).toContain("Versé sur 12 mois");
+    expect(t).not.toMatch(/0 déclarée/);
+  });
+});
+
+describe("Accueil V10 : premier jour", () => {
+  it("tête sombre, tuile safran « Déclarer une entreprise » avec la vitrine", async () => {
     const html = principal(await rendre());
-    expect(html).not.toContain("/supports/fiche/");
-    expect(html).not.toContain("/supports/carte/");
-    expect(texte(html)).toContain("Déclarer ma première entreprise");
+    expect(texte(html)).toContain("Bienvenue Camille");
+    expect(texte(html)).toContain("Une seule personne suffit pour commencer.");
+    const tuile = /<a[^>]*data-fond="safran"[\s\S]*?<\/a>/.exec(html)?.[0] ?? "";
+    expect(tuile).toContain(`href="${BASE}/entreprises#declarer"`);
+    expect(texte(tuile)).toContain("Déclarer une entreprise");
+    expect(tuile).toContain("<svg");
+    expect(html).toContain('data-fond="encre"');
   });
-  it("un versement attend sans aucune entreprise : le montant se montre, pas l'activité vide", async () => {
+  it("« Comment commencer » : trois étapes, le message mot pour mot, sélectionnable", async () => {
     const html = principal(await rendre());
-    expect(texte(html)).toContain("Prochain versement");
-    expect(html).not.toContain("data-activite-vide");
+    const bloc = /data-comment-commencer[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const etapes = [...bloc.matchAll(/<li[\s\S]*?<\/li>/g)].map((m) => texte(m[0]));
+    expect(etapes).toHaveLength(3);
+    expect(etapes[0]).toContain("Pensez à un dirigeant. Quelqu'un que vous connaissez déjà.");
+    expect(etapes[1]).toContain("Écrivez-lui");
+    expect(etapes[2]).toContain(
+      "C'est oui ? Déclarez son entreprise avant son premier rendez-vous. Nous prenons le relais.",
+    );
+    // Le texte est dans la page, en clair : sans JavaScript, il se sélectionne à la main.
+    const ecrit = /<p[^>]*data-message[^>]*>([\s\S]*?)<\/p>/.exec(bloc)?.[1] ?? "";
+    expect(desEntites(ecrit)).toBe(MESSAGE);
+    expect(bloc).toMatch(/<button[^>]*min-h-\[48px\][^>]*>Copier le message<\/button>/);
   });
-  it("activité vide : illustration en pointillé (SVG serveur) et une phrase", async () => {
+  it("le bouton « Copier » reçoit exactement le message", async () => {
+    const { BoutonCopier } = await import("../../ma-page/BoutonCopier");
+    const { AccueilPremierJour } = await import("../accueil/AccueilPremierJour");
+    const arbre = AccueilPremierJour({
+      contexte: { mode: "apporteur", id: ID, jeton: "j", base: BASE },
+    });
+    const trouve: string[] = [];
+    const parcourir = (n: unknown): void => {
+      if (Array.isArray(n)) return n.forEach(parcourir);
+      if (!n || typeof n !== "object") return;
+      const e = n as { type?: unknown; props?: Record<string, unknown> };
+      if (e.type === BoutonCopier) trouve.push(String(e.props?.["texte"]));
+      parcourir(e.props?.["children"]);
+    };
+    parcourir(arbre);
+    expect(trouve).toEqual([MESSAGE]);
+  });
+  it("retirés : « Pour démarrer », raccourcis, activité vide, liste « Votre premier jour »", async () => {
     await sansVirement();
     const html = principal(await rendre());
-    const bloc = /data-activite-vide[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
-    expect(bloc).toContain("<svg");
-    expect(bloc).toContain("stroke-dasharray");
-    expect(bloc).toContain('aria-hidden="true"');
-    expect(texte(bloc)).toContain("Vous n'avez encore déclaré aucune entreprise.");
+    expect(html).not.toContain("data-pour-demarrer");
+    expect(html).not.toContain("data-activite-vide");
+    expect(html).not.toContain("data-premier-jour-liens");
+    expect(texte(html)).not.toMatch(/Pour commencer|Votre premier jour|Mon activité/);
+    expect(html).not.toMatch(/\/supports\/(fiche|flyer|carte)|\/guide/);
   });
-  it("l'équivalent restylé de « Votre premier jour » : trois liens (l'ancien accueil de main a changé : parcours en 3 étapes, PR 3566)", async () => {
-    process.env.APPORTEUR_ESPACE_V10_ENABLED = "true";
+  it("ce qui attend un geste et l'argent restent au-dessus de « Comment commencer »", async () => {
+    h.avenant = { statut: "propose" };
+    h.fin = { dernierJourLe: "31 janvier 2027" };
+    h.dossier = { ...SIGNE, ibanSaisi: false };
     const html = principal(await rendre());
-    const bloc = /data-premier-jour-liens[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
-    const liens = [...bloc.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
-    expect(liens.length).toBe(3);
-    expect(texte(bloc)).toContain("Lisez votre guide de démarrage");
+    const ici = html.indexOf("data-comment-commencer");
+    for (const repere of ["data-a-faire", "Prochain versement", "31 janvier 2027"]) {
+      expect(html.indexOf(repere)).toBeGreaterThan(-1);
+      expect(html.indexOf(repere)).toBeLessThan(ici);
+    }
   });
-  it("jamais « 0 sur 9 », « sur 9 », anneau ni décompte", async () => {
+
+  it("« Votre première prime » : montant lu, dates de la personne, règlement", async () => {
+    pp.challenges = [premiersPas()];
+    const html = principal(await rendre());
+    const bloc = prime(html);
+    const t = texte(bloc).replace(/\u00a0/g, " ");
+    expect(t).toContain("Votre première prime");
+    expect(t).toContain("123 € HT");
+    expect(t).toContain("Pour votre 1ʳᵉ Journée IA, en plus de la commission.");
+    expect(t).toContain("entre le 1er décembre 2026 et le 30 mars 2027 et payée en entier");
+    expect(t).not.toContain("456");
+    expect(bloc).toContain(`href="${BASE}/challenge/reglement/c-pp"`);
+    expect(bloc).toContain('data-fond="vert"');
+    expect(html.indexOf("data-comment-commencer")).toBeLessThan(
+      html.indexOf("data-premiere-prime"),
+    );
+    // La prime n'est pas redite par une seconde carte.
+    expect(html).not.toContain('data-challenge="c-pp"');
+  });
+  it("le montant suit la base (aucun montant en dur)", async () => {
+    pp.challenges = [premiersPas({ paliers: [{ marche: 1, seuil: 1, montantHtCents: 77700 }] })];
+    expect(texte(prime(principal(await rendre())))).toMatch(/777\s€ HT/);
+  });
+  it.each([
+    ["non publié ou éteint", null],
+    ["aucun challenge", []],
+    ["suspendu", [premiersPas({ suspenduLe: "2026-12-05" }, { suspendu: true })]],
+    ["arrêté", [premiersPas({ arreteLe: "2026-12-05", moment: "fini" })]],
+    ["paliers illisibles", [premiersPas({ paliers: null })]],
+    ["relevé illisible", [premiersPas({ avancement: "indisponible" })]],
+    [
+      "premier niveau à plusieurs ventes",
+      [premiersPas({ paliers: [{ marche: 1, seuil: 3, montantHtCents: 100 }] })],
+    ],
+  ])("prime %s : rien", async (_n, challenges) => {
+    pp.challenges = challenges as unknown[] | null;
+    const html = principal(await rendre());
+    expect(html).toContain("data-comment-commencer");
+    expect(html).not.toContain("data-premiere-prime");
+    expect(texte(html)).not.toContain("Votre première prime");
+  });
+  it("une prime déjà enregistrée ou un avenant demandé : la carte entière reste", async () => {
+    const base = premiersPas().avancement as Record<string, unknown>;
+    for (const extra of [
+      { prime: { etat: "validee" }, totalEnregistreHtCents: 12300 },
+      { avenantRequis: true },
+    ]) {
+      pp.challenges = [premiersPas({ avancement: { ...base, ...extra } })];
+      const html = principal(await rendre());
+      expect(html).toContain('data-challenge="c-pp"');
+      expect(html).not.toContain("data-premiere-prime");
+    }
+  });
+  it("jamais « 0 sur 9 », anneau ni décompte, aucun point d'exclamation", async () => {
+    pp.challenges = [premiersPas()];
     const html = principal(await rendre());
     expect(texte(html)).not.toMatch(/sur 9|\d+ sur \d+|encore \d|jours restants|il vous reste/i);
     expect(html).not.toContain("data-anneau");
     expect(texte(html)).not.toContain("!");
   });
-  it("la carte « Bien démarrer » est absente (emplacement prévu, DS-16), même interrupteur allumé", async () => {
-    expect(principal(await rendre())).not.toContain("data-bien-demarrer");
-    process.env.APPORTEUR_ESPACE_DEMARRAGE_ENABLED = "true";
-    expect(principal(await rendre())).not.toContain("data-bien-demarrer");
-  });
-  it("le bloc « Pour démarrer » (DS-26) vient après « Déclarer ma première entreprise », avant les raccourcis", async () => {
-    const html = principal(await rendre());
-    expect(html).toContain("data-pour-demarrer");
-    expect(html.indexOf("Déclarer ma première entreprise")).toBeLessThan(
-      html.indexOf("data-pour-demarrer"),
-    );
-    expect(html.indexOf("data-pour-demarrer")).toBeLessThan(html.indexOf("data-premier-jour-v10"));
-  });
-  it("une seule action pleine en brique dans l'état premier jour", async () => {
-    const html = principal(await rendre()).replace(
-      /<section[^>]*data-pour-demarrer[\s\S]*?<\/section>/,
-      "",
-    );
-    expect((html.match(/bg-terracotta /g) ?? []).length).toBeLessThanOrEqual(1);
-  });
-  it("aucune trace de challenge", async () => {
+  it("interrupteur des challenges éteint : aucune trace de challenge", async () => {
     h.encart = { titre: "Prime du mois", regle: "x" };
     const t = texte(principal(await rendre()));
     expect(t).not.toMatch(/Prime du mois|Présenter un contact|challenge|escalier|règlement/i);
   });
   it("vue administrateur : lecture seule, aucun lien d'action, aucun jeton", async () => {
+    pp.challenges = [premiersPas()];
     const base = "/fr/admin/apporteurs/" + ID + "/espace";
     const html = renderToStaticMarkup(
       await VueAccueilV10({
@@ -358,5 +534,30 @@ describe("Accueil V10 : erreur", () => {
     expect(texte(html)).toContain("Réessayer");
     expect(html).toContain(`href="${BASE}"`);
     expect(html).toContain('role="alert"');
+  });
+});
+
+// Quelqu'un qui a déjà déclaré : son accueil ne change pas d'un caractère (instantané pris AVANT le lot 2b).
+describe("Accueil V10 : déjà une déclaration, écran inchangé", () => {
+  afterEach(() => vi.useRealTimers());
+  it("même rendu qu'avant", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T09:00:00Z"));
+    h.dossier = { ...SIGNE, signeParSocieteAt: new Date("2026-12-01T10:00:00Z") };
+    h.declarations = [
+      {
+        id: "a",
+        denomination: "Garage du Pont",
+        recueAt: new Date("2026-12-02T10:00:00Z"),
+        etat: "a_l_etude",
+        jusquAu: null,
+        prestation: null,
+        horsGrille: false,
+      },
+    ];
+    const html = principal(await rendre());
+    await expect(html.replace(/></g, ">\n<")).toMatchFileSnapshot(
+      "./__instantanes__/accueil-deja-declare.txt",
+    );
   });
 });

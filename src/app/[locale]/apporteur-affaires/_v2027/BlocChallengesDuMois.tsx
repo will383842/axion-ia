@@ -75,6 +75,11 @@ export async function BlocChallengesDuMois() {
         <div className="lap-faq" key={`${c.premierJour}-${i}`}>
           <article className="lap-carte">
             <h3>{c.titre}</h3>
+            {c.etiquette ? (
+              <p className="lap-ct">
+                <b>{c.etiquette}</b>
+              </p>
+            ) : null}
             <p className="lap-ct">
               Du {jourEnLettres(c.premierJour, true)} au {jourEnLettres(c.dernierJour, true)}
             </p>

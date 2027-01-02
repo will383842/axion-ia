@@ -22,6 +22,7 @@ export function vueDeChallenge(c: ChallengeConsole): VueEncartChallenge {
     affiche: c.affiche ?? null,
     ...(c.niveaux ? { niveaux: c.niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
     ...(c.aTaire ? { aTaire: true } : {}),
+    ...(c.reserve ? { reserve: true as const } : {}),
     ...(challengesPaliersActifs() && lireConditionDePrix(c.reglement).etat !== "aucune"
       ? { prixMinimum: true }
       : {}),

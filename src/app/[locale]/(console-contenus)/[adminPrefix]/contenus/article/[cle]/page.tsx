@@ -342,7 +342,11 @@ export default async function PageFiche({
         ) : null}
         {fiche.genre === "a" ? gestes : null}
         {fiche.genre === "j" && fiche.aRelire ? (
-          <PointsEnDoute points={fiche.points ?? []} notes={fiche.notes} />
+          <PointsEnDoute
+            points={fiche.points ?? []}
+            notes={fiche.notes}
+            historique={fiche.correctionsALaMain}
+          />
         ) : null}
         {fiche.genre === "j" && fiche.nonTraites && fiche.nonTraites.length > 0 ? (
           <div className="cc-carte">

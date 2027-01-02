@@ -32,7 +32,7 @@ import { SectionPresenterUnContact } from "../_v10/challenge/SectionPresenterUnC
 import { SousOngletsRubrique } from "../_v10/CadreV10";
 import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { duAu, premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../_v10/textes-v10/challenge";
-import { VueChallenge } from "../_vues/VueChallenge";
+import { lireSuiteDePremiersPas, SuitePremiersPas, VueChallenge } from "../_vues/VueChallenge";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +71,7 @@ export default async function ChallengePage({
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const affiche = await lireAffichePourEspace();
+  const affiche = await lireAffichePourEspace(dossier.id);
   // Éteint ou rien à accepter : liste vide, la page est inchangée. Une panne ne la casse jamais.
   const aAccepter = await reglementsAAccepter(dossier.id).catch((err) => {
     signalerErreurReseau("challenge : lecture des règlements à accepter", err);
@@ -90,6 +90,7 @@ export default async function ChallengePage({
   // Nouvel espace : même garde que le reste de ses écrans. Éteint : la page actuelle, inchangée.
   const nouveau = espaceV10Pour(dossier.id);
   const challenges = nouveau ? await lireVosChallenges(dossier.id) : null;
+  const suite = await lireSuiteDePremiersPas(dossier.id);
 
   return (
     <EspaceCadre
@@ -112,6 +113,8 @@ export default async function ChallengePage({
           challenges={challenges}
           aAccepter={aAccepter}
           suiviEnPanne={challenges === null && challengesPaliersActifs()}
+          suite={<SuitePremiersPas suite={suite} />}
+          suiteDitAucun={!!suite?.aucun}
           sousOnglets={
             <SousOngletsRubrique
               actif="challenge"
@@ -163,10 +166,11 @@ export default async function ChallengePage({
               </a>
             </section>
           ))}
+          <SuitePremiersPas suite={suite} />
           <VueChallenge
             ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
             affiche={affiche}
-            autreMontre={premiersPas.length > 0}
+            autreMontre={premiersPas.length > 0 || !!suite?.aucun}
           />
         </>
       )}

@@ -37,6 +37,7 @@ vi.mock("@/lib/seo", () => ({
 }));
 
 import { generateMetadata } from "../page";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 const params = (slug: string) => Promise.resolve({ locale: "fr", slug });
 
@@ -61,7 +62,7 @@ describe("generateMetadata : page générique", () => {
   it("index, follow ; canonique sur elle-même ; titre et description propres au prénom et au département ; pas d'image de partage", async () => {
     resoudre.mockResolvedValue(PROVISOIRE);
     const m = await generateMetadata({ params: params("marie-isere") });
-    expect(m.robots).toEqual({ index: true, follow: true });
+    expect(m.robots).toEqual(ROBOTS_INDEXABLE);
     expect(m.alternates?.canonical).toBe("https://axion-ia.com/fr/equipe/marie-isere");
     const titre = (m.title as { absolute: string }).absolute;
     expect(titre).toContain("Marie");

@@ -17,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import { deciderAnnonce } from "./challenge-donnees";
+import { choisirAnnonceProgrammee } from "./challenge-publication-programmee";
 import type { CodeErreur } from "./challenge-messages";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
@@ -69,4 +70,35 @@ export async function deciderAnnonceAction(fd: FormData): Promise<void> {
   if (code) return vers("erreur", code);
   revalidatePath(liste());
   return vers("retour", "annonce_decidee");
+}
+
+/**
+ * « et l'annoncer le 20 » d'une publication programmée (case décochée par défaut). Écrit le choix dans
+ * l'accord enregistré ; n'envoie rien. Réservé à qui peut publier ET décider une annonce.
+ */
+export async function choisirAnnonceProgrammeeAction(fd: FormData): Promise<void> {
+  const page = adminPath("fr", "apporteurs/challenges/calendrier");
+  const vers = (cle: "erreur" | "retour", code: string): never =>
+    redirect(`${page}?${cle}=${code}`);
+  if (!challengesConsoleActifs()) return vers("erreur", "eteint");
+  const session = await auth();
+  if (!session?.user?.id) return vers("erreur", "refus");
+  const role = (session.user as { role?: string }).role;
+  if (!peutEngager(role, "publier_challenge") || !peutEngager(role, "decider_annonce"))
+    return vers("erreur", "refus");
+  if (!challengesAnnonceActifs() || !challengesEspaceActifs()) return vers("erreur", "eteint");
+  const brut = fd.get("id");
+  const id = typeof brut === "string" ? brut : "";
+  if (!UUID.test(id)) return vers("erreur", "refus");
+  let ok = false;
+  try {
+    ok = (await choisirAnnonceProgrammee(id, fd.get("annoncer") === "oui", session.user.id)).ok;
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-challenge-annonce-programmee" },
+    });
+  }
+  if (!ok) return vers("erreur", "annonce");
+  revalidatePath(page);
+  return vers("retour", "annonce_choisie");
 }

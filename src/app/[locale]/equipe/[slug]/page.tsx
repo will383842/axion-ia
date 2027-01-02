@@ -99,6 +99,7 @@ import {
   isQualiopiCertificationObtenue,
   isQualiopiPublicDisclosureEnabled,
 } from "@/server/qualiopi/config/flag";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
@@ -319,9 +320,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ...meta,
       title: { absolute: contenu.titreSeo },
       // Coupe-circuit « Retirer les pages génériques de Google » allumé : visible sur le site, hors des moteurs.
-      robots: (await generiquesIndexables())
-        ? { index: true, follow: true }
-        : { index: false, follow: true },
+      robots: (await generiquesIndexables()) ? ROBOTS_INDEXABLE : { index: false, follow: true },
     };
   }
 
@@ -380,7 +379,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       robots:
         "deSecours" in composee && !(await generiquesIndexables())
           ? { index: false, follow: true }
-          : (meta.robots ?? { index: true, follow: true }),
+          : (meta.robots ?? ROBOTS_INDEXABLE),
     };
   }
 

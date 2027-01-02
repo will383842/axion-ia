@@ -126,3 +126,24 @@ describe("les émetteurs d'alertes d'argent des apporteurs posent la rubrique", 
     expect(chem.length).toBe(n);
   });
 });
+
+describe("qualiopi-alerte-interne — message à plusieurs lignes", () => {
+  const paragraphe = (html: string, debut: string) =>
+    [...html.matchAll(/<p [^>]*style="([^"]*)"[^>]*>/g)].filter((m) =>
+      html.slice(m.index + m[0].length).startsWith(debut),
+    );
+
+  it("plusieurs lignes : le paragraphe du message les garde (pre-line)", async () => {
+    const { html, text } = await rendre({ ...AVEC, message: "Première ligne.\n• Deuxième." });
+    const [p] = paragraphe(horsOutlook(html), "Première ligne.");
+    expect(p?.[1]).toContain("white-space:pre-line");
+    expect(text).toContain("Première ligne.");
+  });
+
+  it("une seule ligne : aucun changement", async () => {
+    const { html } = await rendre(AVEC);
+    const [p] = paragraphe(horsOutlook(html), "Un virement est à faire.");
+    expect(p).toBeDefined();
+    expect(p?.[1]).not.toContain("pre-line");
+  });
+});

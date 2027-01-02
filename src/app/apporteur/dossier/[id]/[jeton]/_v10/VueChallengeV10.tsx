@@ -604,7 +604,13 @@ export function VueChallengeV10({
   aAccepter,
   suiviEnPanne = false,
   sousOnglets,
+  suite = null,
+  suiteDitAucun = false,
 }: {
+  /** La suite de « Premiers pas » (rien pour qui n'est pas concerné). */
+  suite?: React.ReactNode;
+  /** La suite dit déjà qu'aucun challenge n'est en cours : pas deux fois. */
+  suiteDitAucun?: boolean;
   /** Les sous-onglets de la rubrique : passés, la vue écrit le titre de la page et les pose dessous. */
   sousOnglets?: React.ReactNode;
   contexte: ContexteEspace;
@@ -678,6 +684,7 @@ export function VueChallengeV10({
             : {})}
         />
       ))}
+      {suite}
       {suiviEnPanne && !affiche?.indisponible ? (
         <div className="mt-4 grid gap-3" data-suivi-en-panne="">
           <p>{V.suiviEnPanne}</p>
@@ -686,10 +693,10 @@ export function VueChallengeV10({
       ) : null}
       {affiche?.indisponible ? (
         <div className="mt-4 grid gap-3">
-          <p>{L.indisponible}</p>
+          <p>{affiche.majEnCours ? T.indisponible : L.indisponible}</p>
           <EtatErreur href={`${base}/challenge`} />
         </div>
-      ) : entrees.length === 0 && !suiviEnPanne ? (
+      ) : entrees.length === 0 && !suiviEnPanne && !suiteDitAucun ? (
         <div className="mt-5">
           <Bloc fond="sable" decor={<Trophee />} className="min-h-[140px]">
             <p className="font-bold">{L.aucun}</p>
