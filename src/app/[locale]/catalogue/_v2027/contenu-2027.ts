@@ -286,11 +286,11 @@ const GROUPES = [
   { nom: "Par secteur", fiches: getFormationsV2ByCategorie("secteur").map(fiche) },
   { nom: "Séminaire", fiches: getSeminairesV2().map(fiche) },
 ];
-const NB_FICHES = GROUPES.reduce((n, g) => n + g.fiches.length, 0);
 
 /** Dépliant sous la section Formations : un lien par fiche du code. */
 export const LISTE_FORMATIONS = {
-  resume: `Voir les ${NB_FICHES} formations`,
+  // Sans nombre : le dépliant compte aussi le séminaire, /formations non.
+  resume: "Voir la liste des formations",
   groupes: GROUPES,
 } as const;
 

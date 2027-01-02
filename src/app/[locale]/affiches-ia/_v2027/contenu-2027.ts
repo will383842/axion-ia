@@ -14,6 +14,12 @@ export const TITRE_EN_BREF = "En bref";
 export const PHRASE_LLMS =
   "Une image pour chaque offre et chaque situation de dirigeant, sous licence CC BY 4.0.";
 
+/** Dernier mot d'un titre en italique serif (charte D3, et D1 sur le H1). Le texte reste identique. */
+export function motAccent(titre: string) {
+  const i = titre.lastIndexOf(" ") + 1;
+  return { avant: titre.slice(0, i), accent: titre.slice(i) };
+}
+
 export const FIL = [
   { nom: "Accueil", href: "/" },
   { nom: "Affiches et flyers", href: "/affiches-ia" },

@@ -198,7 +198,8 @@ describe("liens", () => {
     const depliant =
       /<details class="cat-deplier">([\s\S]*?)<\/details>/.exec(sansScripts)?.[1] ?? "";
     const toutes = [...getFormationsV2(), ...getSeminairesV2()];
-    expect(depliant).toContain(`Voir les ${toutes.length} formations`);
+    expect(depliant).toContain("Voir la liste des formations");
+    expect(depliant).not.toMatch(/Voir les \d+ formations/);
     const fiches = [...depliant.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(fiches.sort()).toEqual(toutes.map((f) => `/fr/formations/${f.slugFr}`).sort());
   });

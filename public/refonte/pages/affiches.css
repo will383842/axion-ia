@@ -51,6 +51,18 @@
   padding: 0;
   list-style: none;
 }
+/* « Nos offres » (10 affiches) : des rangées pleines, 2 puis 5 par rangée, sans image plus grande qu'avant. */
+@media (min-width: 640px) {
+  .p27 #nos-offres .af-grille {
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    justify-content: center;
+  }
+}
+@media (min-width: 1100px) {
+  .p27 #nos-offres .af-grille {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 .p27 .af-carte {
   display: flex;
   flex-direction: column;

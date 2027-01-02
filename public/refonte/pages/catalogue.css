@@ -231,6 +231,28 @@
 .p27[data-page="catalogue"] .cat-som a span {
   display: block;
 }
+/* Bureau : six offres sur deux colonnes, trois situations à côté ; les deux blocs ont trois rangées pleines. */
+@media (min-width: 960px) {
+  .p27[data-page="catalogue"] .cat-som {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  .p27[data-page="catalogue"] .cat-som-bloc {
+    display: flex;
+    flex-direction: column;
+  }
+  .p27[data-page="catalogue"] .cat-som-bloc ul {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    column-gap: var(--s-2);
+  }
+  .p27[data-page="catalogue"] .cat-som-bloc--un ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p27[data-page="catalogue"] .cat-som-bloc li {
+    display: grid;
+  }
+}
 /* Grilles et cartes. */
 .p27[data-page="catalogue"] .cat-tuiles,
 .p27[data-page="catalogue"] .cat-faits,
