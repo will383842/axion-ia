@@ -100,7 +100,8 @@ describe("la page avec des challenges publiés", () => {
     base.lignes = [ligne("a")];
     const rendues = cartes(await pageAvecBloc());
     expect(rendues).toHaveLength(1);
-    expect(rendues[0]).toContain("123 € HT");
+    expect(rendues[0]).toContain("Une prime s’ajoute à la commission");
+    expect(rendues[0]).not.toMatch(/\d\s*(?:€|HT\b)/);
     expect(rendues[0]).toContain("payées en entier");
   });
 
@@ -108,18 +109,18 @@ describe("la page avec des challenges publiés", () => {
     base.lignes = [ligne("a"), ligne("b", { primeHtCents: 45_600 })];
     const [a, b, ...reste] = cartes(await pageAvecBloc());
     expect(reste).toEqual([]);
-    expect(a).toContain("123 € HT");
-    expect(a).not.toContain("456 €");
-    expect(b).toContain("456 € HT");
+    expect(a).toContain("Challenge a");
+    expect(b).toContain("Challenge b");
+    expect(`${a} ${b}`).not.toMatch(/\d\s*(?:€|HT\b)/);
   });
 
   it("plusieurs niveaux (paliers)", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
-    base.lignes = [ligne("a")];
+    base.lignes = [ligne("a", { primeHtCents: 11_100 })];
     base.paliers = [
-      [1, 3, 12_300],
-      [2, 8, 45_600],
-      [3, 12, 78_900],
+      [1, 3, 11_100],
+      [2, 8, 22_200],
+      [3, 12, 33_300],
     ].map(([rang, seuilJournees, montantHtCents]) => ({
       challengeId: "a",
       versionReglement: 1,
@@ -127,10 +128,9 @@ describe("la page avec des challenges publiés", () => {
       seuilJournees,
       montantHtCents,
     }));
-    const [a] = cartes(await pageAvecBloc());
-    expect(a).toMatch(
-      /123 € HT\s*À partir de 3 Journées IA[\s\S]*456 € HT\s*À partir de 8 Journées IA[\s\S]*789 € HT\s*À partir de 12 Journées IA/,
-    );
-    expect(a).toContain("Chaque montant est un total");
+    const html = await pageAvecBloc();
+    const [a] = cartes(html);
+    for (const montant of ["111", "222", "333"]) expect(html).not.toContain(`${montant}\u00a0€`);
+    expect(a).not.toMatch(/111|222|333|\d\s*(?:€|HT\b)|À partir de|Chaque montant/);
   });
 });
