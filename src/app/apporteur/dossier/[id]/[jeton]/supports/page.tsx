@@ -20,6 +20,7 @@ import {
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { afficheJourneeIaActive } from "@/features/apporteurs-reseau/supports/affiche-journee-ia-donnees";
 import { lireFlyersPourVue } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import { lireFlyersA5PourVue } from "@/features/apporteurs-reseau/supports/flyers-a5/apercu";
 import { cleGuide } from "@/features/apporteurs-reseau/supports/guides/textes";
 import { guidesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-guides";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
@@ -155,7 +156,9 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     const choisi = brutChoix === "f" || brutChoix === "m" ? brutChoix : null;
     const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
     // V10 (DS-11) : « Pour mes clients » ; éteint, la suite est inchangée.
-    if (espaceV10Pour(dossier.id))
+    if (espaceV10Pour(dossier.id)) {
+      // Flyers 2027 et flyers à remplir : le QR est le lien de la carte ; sans code (table absente), aucun.
+      const codeQr = await codeFlyers(dossier.id, code);
       return cadre(
         TEXTES_V10.titre,
         await VuePourMesClientsV10({
@@ -174,16 +177,20 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
           ...(kitReseauxActif() ? await lireKitPourVue(dossier.id, dossier.prenom) : {}),
           afficheJourneeIa: await afficheJourneeIaActive(),
           ...(guidesActifs() ? { guides: await guidesDe(dossier, searchParams) } : {}),
-          ...(tiroirsSupportsActifs() ? { tiroirs: await tiroirsDe(searchParams) } : {}),
-          // Flyers 2027 : le QR est le lien de la carte ; sans code (table absente), pas de flyers.
-          flyers: await codeFlyers(dossier.id, code).then((c) =>
-            c ? lireFlyersPourVue(dossier, c) : null,
-          ),
+          // Les flyers à remplir ne sont lus que pour les tiroirs : éteint, le stockage n'est pas touché.
+          ...(tiroirsSupportsActifs()
+            ? {
+                tiroirs: await tiroirsDe(searchParams),
+                flyersA5: codeQr ? await lireFlyersA5PourVue(dossier, codeQr) : [],
+              }
+            : {}),
+          flyers: codeQr ? lireFlyersPourVue(dossier, codeQr) : null,
           ...(kitImprimerActif() && flyersPrixActifs()
             ? { kitImprimer: true, kitErreur: (await searchParams).kit === "erreur" }
             : {}),
         }),
       );
+    }
     const carte =
       code && contexteCarte
         ? await VueSupports({

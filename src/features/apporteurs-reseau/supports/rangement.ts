@@ -21,11 +21,21 @@ export interface Rangement {
   readonly rang: number;
   /** « Vous pouvez dire ». */
   readonly aDire: string;
-  /** Dans « Un problème » seulement : ce que la personne dit, montré à la place du nom du support. */
+  /** Dans « Un problème » seulement : ce que la personne dit, montré au-dessus du nom du support. */
   readonly phrase?: string;
+  /** La clé de l'ancien support du même sujet : quand celui-ci est là, l'ancien n'est plus montré. */
+  readonly remplace?: string;
 }
 
-/** « Un problème » n'a pas encore de support : sa place est prête, rien n'y est inventé. */
+/** Une situation : ce que la personne dit, la question à lui poser, à qui le flyer s'adresse. */
+const situation = (
+  rang: number,
+  cle: string,
+  publicVise: PublicSupport,
+  phrase: string,
+  aDire: string,
+): Rangement => ({ cle, tiroir: "probleme", public: publicVise, rang, phrase, aDire });
+
 export const RANGEMENT: readonly Rangement[] = [
   {
     cle: "catalogue",
@@ -49,20 +59,99 @@ export const RANGEMENT: readonly Rangement[] = [
     aDire: "Où l’IA pourrait-elle vous aider, à votre avis\u00a0?",
   },
   {
+    cle: "apports-ia",
+    remplace: "ce-que-l-ia-apporte",
+    tiroir: "premiere-rencontre",
+    public: "tous",
+    rang: 4,
+    aDire: "Où l’IA pourrait-elle vous aider, à votre avis\u00a0?",
+  },
+  {
     cle: "global",
     tiroir: "premiere-rencontre",
     // Son titre imprimé dit « votre entreprise ».
     public: "entreprises",
-    rang: 4,
+    rang: 5,
     aDire: "Par quoi aimeriez-vous commencer\u00a0?",
+  },
+  {
+    cle: "offres",
+    remplace: "global",
+    tiroir: "premiere-rencontre",
+    public: "tous",
+    rang: 6,
+    aDire: "Par quoi aimeriez-vous commencer\u00a0?",
+  },
+  {
+    cle: "depliant-offres",
+    tiroir: "premiere-rencontre",
+    public: "tous",
+    rang: 7,
+    aDire: "Voulez-vous le parcourir avec moi\u00a0?",
   },
   {
     cle: "loi-ia",
     tiroir: "premiere-rencontre",
     public: "tous",
-    rang: 5,
+    rang: 8,
     aDire: "Savez-vous ce que la loi européenne sur l’IA change pour vous\u00a0?",
   },
+  situation(
+    1,
+    "tresorerie",
+    "tous",
+    "Je regarde ma banque tous les matins.",
+    "Qu’est-ce qui rentre trop tard\u00a0?",
+  ),
+  situation(
+    2,
+    "masse-salariale",
+    "entreprises",
+    "Les salaires pèsent lourd.",
+    "Quelles tâches prennent le plus de temps à votre équipe\u00a0?",
+  ),
+  situation(
+    3,
+    "chiffre-affaires",
+    "entreprises",
+    "On ne vend pas assez.",
+    "Combien de demandes restent sans réponse\u00a0?",
+  ),
+  situation(
+    4,
+    "marges",
+    "entreprises",
+    "On travaille beaucoup pour gagner peu.",
+    "Sur quoi perdez-vous de l’argent, à votre avis\u00a0?",
+  ),
+  situation(
+    5,
+    "recrutement",
+    "entreprises",
+    "Je ne trouve personne.",
+    "Quel poste vous manque le plus\u00a0?",
+  ),
+  situation(
+    6,
+    "organisation",
+    "tous",
+    "On court partout.",
+    "Qu’est-ce que vous refaites chaque semaine\u00a0?",
+  ),
+  situation(
+    7,
+    "rentabilite",
+    "tous",
+    "À la fin, il ne reste rien.",
+    "Qu’est-ce qui vous coûte sans rien rapporter\u00a0?",
+  ),
+  situation(
+    8,
+    "clients-perdus",
+    "entreprises",
+    "Des clients partent sans rien dire.",
+    "Quand un client ne répond plus, qui le rappelle\u00a0?",
+  ),
   {
     cle: "journee-ia",
     tiroir: "offre",
@@ -121,7 +210,10 @@ export function ranger<S extends { readonly cle: string }>(
   choix: ChoixPublic,
   liste: readonly Rangement[] = RANGEMENT,
 ): readonly TiroirRempli<S>[] {
-  const parCle = new Map(disponibles.map((s) => [s.cle, s]));
+  const presentes = new Set(disponibles.map((s) => s.cle));
+  // Un sujet n'apparaît qu'une fois : le nouveau support disponible écarte l'ancien.
+  const ecartees = new Set(liste.flatMap((r) => (presentes.has(r.cle) ? [r.remplace] : [])));
+  const parCle = new Map(disponibles.filter((s) => !ecartees.has(s.cle)).map((s) => [s.cle, s]));
   return TIROIRS.flatMap((cle) => {
     const supports = liste
       .filter((r) => r.tiroir === cle && (choix === "entreprise" || r.public === "tous"))
