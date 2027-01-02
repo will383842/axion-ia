@@ -1,16 +1,16 @@
-// Le filtre de l'essai de bout en bout : seuls les montants du challenge publié, dans son bloc, sont tolérés.
+// Le filtre de l'essai de bout en bout : AUCUN montant de prime n'est toléré, même publié, même dans son bloc.
 import { describe, expect, it } from "vitest";
 
 import { sansMontantsDuChallenge } from "../../e2e/flows/outillage/montants-challenge";
 
 const bloc = (t: string) => `<section class="x" id="challenges-du-mois">${t}</section>`;
-const restants = (html: string) => html.match(/\d[\d.,]*(?: \d{3})* ?€/g) ?? [];
+const restants = (html: string) => html.match(/\d+(?: \d{3})*(?:,\d+)? ?€/g) ?? [];
 const PUBLIE = [{ paliers: [{ montantHtCents: 200_000 }, { montantHtCents: 123_450 }] }];
 
-describe("montants tolérés du challenge publié", () => {
-  it("retire les montants publiés, dans le bloc", () => {
+describe("aucun montant de prime toléré", () => {
+  it("garde les montants d'un challenge publié, dans le bloc", () => {
     const html = bloc("<p>2 000 € HT</p><p>1 234,50 € HT</p>");
-    expect(restants(sansMontantsDuChallenge(html, PUBLIE))).toEqual([]);
+    expect(restants(sansMontantsDuChallenge(html, PUBLIE))).toEqual(["2 000 €", "1 234,50 €"]);
   });
 
   it("garde tout autre montant, y compris un montant plus long qui finit pareil", () => {
@@ -18,10 +18,9 @@ describe("montants tolérés du challenge publié", () => {
     expect(restants(sansMontantsDuChallenge(html, PUBLIE))).toEqual(["300 €", "12 000 €"]);
   });
 
-  it("garde un montant publié écrit hors du bloc", () => {
+  it("garde un montant écrit hors du bloc", () => {
     const html = `<p>2 000 €</p>${bloc("<p>2 000 €</p>")}<p>1 234,50 €</p>`;
-    const reste = sansMontantsDuChallenge(html, PUBLIE);
-    expect(reste).toBe(`<p>2 000 €</p>${bloc("<p></p>")}<p>1 234,50 €</p>`);
+    expect(sansMontantsDuChallenge(html, PUBLIE)).toBe(html);
   });
 
   it("rien de publié : rien n'est retiré", () => {
