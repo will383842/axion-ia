@@ -1,5 +1,5 @@
 /**
- * Le catalogue 2027 : ses fichiers sur le stockage privé et les zones de la page 48. PUR : ni base, ni fichier.
+ * Le catalogue 2027 : ses fichiers sur le stockage privé et les zones de sa dernière page. PUR : ni base, ni fichier.
  * Le PDF n'est JAMAIS dans le dépôt (public) : il se dépose avec `scripts/apporteurs/deposer-document-joint.ts`.
  */
 import { CLE_R2_CATALOGUE_2027 } from "../../documents-prives";
@@ -10,7 +10,7 @@ export const CLE_R2_CATALOGUE_2027_IMPRIMEUR = CLE_R2_CATALOGUE_2027.replace(
   "-imprimeur.pdf",
 );
 
-export const PAGES_CATALOGUE = 48;
+export const PAGES_CATALOGUE = 16;
 
 /** « bureau » : A4 ; « imprimeur » : 3 mm de fond perdu de chaque côté. */
 export type SortieCatalogue = "bureau" | "imprimeur";
@@ -18,11 +18,22 @@ export type SortieCatalogue = "bureau" | "imprimeur";
 /** Décalage des zones (mm, vers la droite et vers le bas). */
 export const DECALAGE_MM: Readonly<Record<SortieCatalogue, number>> = { bureau: 0, imprimeur: 3 };
 
-/** Zones de la page 48, en mm depuis le coin haut gauche de la page A4. */
+/**
+ * Zones de la dernière page, en mm depuis le coin haut gauche de la page A4 (cotes de la maquette, données
+ * avec 3 mm de fond perdu, moins 3). `base` : la ligne de base du texte. `qr.cote` : le carré blanc du QR,
+ * un module de marge compris ; le fond porte 3 mm de blanc de plus tout autour.
+ */
 export const ZONES = {
-  nom: { x: 16, y: 138.9, largeur: 128, hauteur: 8.5, corpsPt: 20, couleur: "#faf8f3" },
-  telephone: { x: 16, y: 149.4, largeur: 128, hauteur: 13, corpsPt: 24, couleur: "#ffd27a" },
-  qr: { x: 159.5, y: 125.3, cote: 27, couleur: "#1c1917" },
+  nom: { x: 85.99, base: 155.41, largeur: 108.01, corpsPt: 14, graisse: 700, couleur: "#f7f3ea" },
+  telephone: {
+    x: 85.99,
+    base: 165.91,
+    largeur: 108.01,
+    corpsPt: 27,
+    graisse: 800,
+    couleur: "#f7f3ea",
+  },
+  qr: { x: 19, y: 112.41, cote: 52, couleur: "#2a2520" },
 } as const;
 
 export interface ModeleCatalogue {
