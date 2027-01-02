@@ -721,6 +721,8 @@ export async function appliquerInterrupteurs(
   if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
     raisons.set("/fr/certification-qualiopi", eteinte);
   // « Ils parlent de nous » : même ouverte, 404 sans aucun passage, puis `noindex` sous le seuil.
+  // Catalogue : clé fermée, la page ne répond pas 404, elle renvoie vers /fr/formations.
+  if (cles.catalogue !== "nouvelle") raisons.set("/fr/catalogue", RAISONS_HORS_INDEX.redirigee);
   if (passages === 0) raisons.set("/fr/ils-parlent-de-nous", eteinte);
   else if (passages < SEUIL_INDEXATION) raisons.set("/fr/ils-parlent-de-nous", fermee);
   for (const [chemin, cle] of Object.entries(CLE_PAGE_SANS_ANCIENNE_VERSION))

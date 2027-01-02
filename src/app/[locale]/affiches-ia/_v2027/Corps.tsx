@@ -14,12 +14,14 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { DOSSIER_AFFICHES, VUE_ENSEMBLE, affichesDe } from "@/content/affiches";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import {
   EN_BREF,
   FAQ,
   FIL,
   FIN,
   H1,
+  LIEN_CATALOGUE,
   PARTIES,
   PRIX_JOURNEE,
   TITRE_EN_BREF,
@@ -87,6 +89,13 @@ export function CorpsAffiches2027() {
       <Section fond="sable" id="faq" etiquette="t-faq">
         <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
         <Faq id="faq-affiches" questions={FAQ} premiereOuverte />
+        {catalogueOuvert() ? (
+          <p>
+            <Link className="af-suite" href="/fr/catalogue" prefetch={false}>
+              {LIEN_CATALOGUE}
+            </Link>
+          </p>
+        ) : null}
       </Section>
 
       <Section fond="mocha" id="appel-final" etiquette="t-fin" appelFinal>

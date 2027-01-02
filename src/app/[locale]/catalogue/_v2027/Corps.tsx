@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { AFFICHES_IA_OUVERTE, CHEMIN_AFFICHES } from "@/content/affiches";
 
 import * as C from "./contenu-2027";
 import { grapheCatalogue2027 } from "./jsonld-2027";
@@ -22,7 +23,7 @@ function Scene({ d, classe }: { d: C.Dessin; classe?: string }) {
     <img
       className={classe ?? "cat-scene"}
       src={d.src}
-      alt=""
+      alt={d.alt}
       width={d.largeur}
       height={d.hauteur}
       loading="lazy"
@@ -220,7 +221,7 @@ export function CorpsCatalogue2027() {
           <img
             className="cat-couv"
             src={C.COUVERTURE.src}
-            alt=""
+            alt={C.COUVERTURE.alt}
             width={C.COUVERTURE.largeur}
             height={C.COUVERTURE.hauteur}
             fetchPriority="high"
@@ -451,6 +452,11 @@ export function CorpsCatalogue2027() {
         <Titre niveau={2} large id="t-faq" texte={C.QUESTIONS.titre} />
         <Scene d={C.QUESTIONS.image} classe="cat-scene cat-scene--large" />
         <Faq id="faq-catalogue" questions={C.QUESTIONS.liste} jsonLd />
+        {AFFICHES_IA_OUVERTE ? (
+          <p className="cat-liens">
+            <Lien href={`/fr${CHEMIN_AFFICHES}`} libelle={C.LIEN_AFFICHES} />
+          </p>
+        ) : null}
       </Section>
 
       <BandeauNuit titre={C.FIN.titre} appui={C.FIN.appui}>

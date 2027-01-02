@@ -23,6 +23,9 @@ export const PARTIES = [
 /** Phrase de prix de La Journée IA : montant lu dans `pricing.ts`, jamais retapé. */
 export const PRIX_JOURNEE = `La Journée IA est à ${formatTierPrice(JOURNEE_IA_TIER, "fr")} la journée.`;
 
+/** Retour vers le catalogue (posé seulement s'il est ouvert). */
+export const LIEN_CATALOGUE = "Lire le catalogue 2027";
+
 export const TITRE_FAQ = "Deux questions";
 export const FAQ = [
   {

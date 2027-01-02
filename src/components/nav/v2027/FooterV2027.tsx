@@ -1,6 +1,7 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import { getLocale } from "next-intl/server";
 import { useId } from "react";
 import Image from "next/image";
@@ -63,7 +64,12 @@ export async function FooterV2027() {
   // Lien « Avis clients » : présent dès qu'au moins un avis est publié (règle automatique,
   // src/content/preuves-sociales.ts ; compte en cache 5 min).
   const avisEnLigne = await avisPublies();
-  const opts = { isFr, avis: avisEnLigne, cas: CAS_CONCRETS_AFFICHES || casConcretsAllumes() };
+  const opts = {
+    isFr,
+    avis: avisEnLigne,
+    cas: CAS_CONCRETS_AFFICHES || casConcretsAllumes(),
+    catalogue: catalogueOuvert(),
+  };
   const l = (x: LienNav) => libelle(x, isFr);
 
   const classeAppel = classeEvenementAppel("pied");

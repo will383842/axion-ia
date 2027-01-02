@@ -7,6 +7,7 @@
  */
 import { AFFICHES_IA_OUVERTE } from "@/content/affiches";
 import { livresPublies } from "@/content/livres";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
 import {
   isRoutableArticleSlug,
@@ -61,6 +62,8 @@ export function pageLivresIndexable(): boolean {
  */
 export const INDEXABILITE_PAGES_STATIQUES: Readonly<Record<string, () => boolean>> = {
   "/affiches-ia": () => AFFICHES_IA_OUVERTE,
+  // Clé fermée : la page renvoie vers /fr/formations, une redirection n'entre pas au plan.
+  "/catalogue": catalogueOuvert,
   "/livres": pageLivresIndexable,
   // Refonte 2027 : la page répond 404 tant que la clé est « ancienne » (aperçu admin seulement).
   "/plan-du-site": () => (REFONTE.pages["plan-du-site"] as ChoixRefonte) === "nouvelle",

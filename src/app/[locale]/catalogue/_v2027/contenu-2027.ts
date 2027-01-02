@@ -31,13 +31,21 @@ export interface Dessin {
   src: string;
   largeur: number;
   hauteur: number;
+  /** Texte alternatif : les mots du dessin, en une phrase. Vide pour le seul décor. */
+  alt: string;
 }
-const dessin = (nom: string, largeur: number, hauteur: number): Dessin => ({
+const dessin = (nom: string, largeur: number, hauteur: number, alt: string): Dessin => ({
   src: `${VISUELS}/${nom}.svg`,
+  alt: t(alt),
   largeur,
   hauteur,
 });
-export const COUVERTURE = dessin("couverture", 960, 636);
+export const COUVERTURE = dessin(
+  "couverture",
+  960,
+  636,
+  "Votre entreprise vue en coupe : des équipes au travail, des tableaux « Marge », « Charges » et « Heures », des camions devant le bâtiment",
+);
 
 export const META = {
   titre: "Catalogue IA 2027 : audit, formations, automatisations",
@@ -78,6 +86,9 @@ export const SOMMAIRE = {
     { ancre: "appel-final", nom: "Un premier échange gratuit" },
   ],
 } as const;
+
+/** Vers la page des affiches et flyers (posé seulement si elle est allumée). */
+export const LIEN_AFFICHES = "Voir nos affiches et flyers";
 
 export const PARTIE_UN = "Ce que nous faisons";
 export const PARTIE_DEUX = "Selon votre situation";
@@ -142,7 +153,12 @@ export const ENTREES_SITUATIONS: ReadonlyArray<Entree> = [
 export const PUBLICS = {
   titre: { avant: "Tous les secteurs, partout en ", accent: "France" },
   intro: "Votre métier, vos locaux, votre façon de travailler.",
-  image: dessin("secteurs", 1200, 750),
+  image: dessin(
+    "secteurs",
+    1200,
+    750,
+    "Une rue avec un chantier, une pharmacie, des commerces, un bâtiment public et un atelier : tous les secteurs",
+  ),
   liste: [
     [
       "Associations, fédérations",
@@ -186,7 +202,12 @@ export const JOURNEE = {
   titre: { avant: "Trouvez où gagner plus, en une ", accent: "journée" },
   sous: t("Nous regardons toute votre entreprise. Puis nous formons vos équipes."),
   prix: t("{{PRIX}} la journée"),
-  image: dessin("journee", 864, 390),
+  image: dessin(
+    "journee",
+    864,
+    390,
+    "Une loupe sur l’entreprise montre les charges, les heures et les achats, avec des repères en euros",
+  ),
   moments: tuiles([
     [
       "oeil",
@@ -206,7 +227,12 @@ export const JOURNEE = {
   ]),
   lieu: "Dans vos locaux, partout en France. Déplacement compris, pour une personne seule ou pour plusieurs services.",
   recevez: "Ce que vous recevez",
-  plan: dessin("plan", 322, 276),
+  plan: dessin(
+    "plan",
+    322,
+    276,
+    "« Votre plan » : trois actions numérotées de 1 à 3, avec le signe euro",
+  ),
   garantie: {
     seuil: t("Au moins {{SEUIL}} HT de gains identifiés par an."),
     sinon: "Sinon, la journée est remboursée intégralement.",
@@ -238,7 +264,12 @@ export const FORMATIONS: Offre = {
   teinte: "vert",
   titre: { avant: "Vos équipes apprennent en ", accent: "faisant" },
   sous: t("Sur leur travail de la semaine, pas sur un exemple d’école."),
-  image: dessin("formations", 770, 412),
+  image: dessin(
+    "formations",
+    770,
+    412,
+    "Des équipes devant un écran : un e-mail délicat, un rapport à résumer, une note à clarifier",
+  ),
   tuiles: tuiles([
     ["equipe", "Pour tous les services", "Bien commencer, puis aller plus loin."],
     ["stylo", "Par métier", "Commerciaux, finance, achats, production."],
@@ -274,7 +305,12 @@ export const AUTOMATISATIONS: Offre = {
   teinte: "brique",
   titre: { avant: t("L’IA prend les tâches répétitives. "), accent: "Vous", apres: " décidez." },
   sous: "Nous automatisons la tâche, et nous la faisons tourner.",
-  image: dessin("automatisations", 812, 334),
+  image: dessin(
+    "automatisations",
+    812,
+    334,
+    "Planning, relance, facture et devis passent par l’IA, sortent prêts, et une personne appuie sur « Valider »",
+  ),
   tuiles: tuiles([
     ["courrier", "Service client", "Une réponse, jour et nuit."],
     ["courbe", "Ventes", "Des devis qui partent à l’heure."],
@@ -295,7 +331,12 @@ export const AUDIT: Offre = {
   teinte: "mocha",
   titre: { avant: "Décidez où investir, chiffres en ", accent: "main" },
   sous: "Votre entreprise passée en revue, service par service.",
-  image: dessin("audit", 864, 484),
+  image: dessin(
+    "audit",
+    864,
+    484,
+    "Un meuble à tiroirs : accueil, ventes, achats, production, comptabilité, stocks. À côté, un plan chiffré en heures et en euros",
+  ),
   tuiles: tuiles([
     [
       "cible",
@@ -321,7 +362,12 @@ export const MISE_EN_PLACE: Offre = {
   teinte: "anis",
   titre: { avant: t("L’IA branchée sur "), accent: "vos", apres: " outils." },
   sous: "Nous l’installons dans ce que vous utilisez déjà, et nous accompagnons vos équipes.",
-  image: dessin("mise-en-place", 850, 478),
+  image: dessin(
+    "mise-en-place",
+    850,
+    478,
+    "Messages, factures, planning et dossiers reliés à l’IA : la réponse client et le devis sont prêts à relire, puis à valider",
+  ),
   tuiles: tuiles([
     ["recherche", "Classer", "Vos tâches, des plus utiles aux moins utiles."],
     ["stylo", "Écrire", "Ce qui sera installé, noir sur blanc."],
@@ -341,7 +387,12 @@ export const DIRIGEANT = {
   nom: "Aux côtés du dirigeant",
   titre: { avant: "Nous accompagnons la transformation de votre ", accent: "entreprise" },
   sous: t("L’objectif : de meilleures marges, plus d’argent sur le compte."),
-  image: dessin("dirigeant", 928, 354),
+  image: dessin(
+    "dirigeant",
+    928,
+    354,
+    "Trois marches : 1, repérer ; 2, mettre en place ; 3, faire durer",
+  ),
   temps: [
     {
       nom: "Repérer",
@@ -402,7 +453,12 @@ export const ARGENT = {
       phrase: { avant: "Du travail. ", accent: "Pas d’argent sur le compte." },
       texte:
         "L’objectif : facturer dès que c’est terminé, suivre ce qui n’est pas payé. Vous validez.",
-      image: dessin("tresorerie", 770, 514),
+      image: dessin(
+        "tresorerie",
+        770,
+        514,
+        "Des colis « Livré », « Posé », « Réparé », « Monté », « Fini », et un coffre « Votre compte » resté vide",
+      ),
       offre: { ancre: "automatisations", nom: "Automatisations" },
     }),
     cas({
@@ -410,7 +466,12 @@ export const ARGENT = {
       phrase: { avant: "Vos ventes ", accent: "baissent." },
       texte:
         "L’objectif : une réponse à chaque demande, un signal quand un client commande moins. Vous validez.",
-      image: dessin("ventes", 770, 522),
+      image: dessin(
+        "ventes",
+        770,
+        522,
+        "Un tableau « Vos ventes » : les barres baissent, une flèche rouge descend",
+      ),
       offre: { ancre: "automatisations", nom: "Automatisations" },
     }),
     cas({
@@ -418,7 +479,12 @@ export const ARGENT = {
       phrase: { avant: "Vous vendez plus. ", accent: "Vous gagnez moins." },
       texte:
         "Produit par produit, chantier par chantier : nous cherchons avec vous où part la marge.",
-      image: dessin("marges", 770, 530),
+      image: dessin(
+        "marges",
+        770,
+        530,
+        "Le prix de vente en tranches : achats, sous-traitance, frais, remises, et une mince tranche « Votre marge »",
+      ),
       offre: { ancre: "journee-ia", nom: "La Journée IA" },
     }),
   ],
@@ -442,7 +508,12 @@ export const TRAVAIL = {
       famille: "Recrutement",
       phrase: { avant: "Des commandes. ", accent: "Pas assez de bras." },
       texte: "L’objectif : plus de chiffre d’affaires sans embaucher au même rythme.",
-      image: dessin("recrutement", 770, 522),
+      image: dessin(
+        "recrutement",
+        770,
+        522,
+        "Six commandes « À livrer », deux personnes au travail et deux places vides avec un point d’interrogation",
+      ),
       offre: { ancre: "formations", nom: "Formations IA" },
     }),
     cas({
@@ -450,7 +521,12 @@ export const TRAVAIL = {
       phrase: { avant: "Tout passe par vous. ", accent: "Tout attend." },
       texte:
         "Nous cherchons ce qui peut être prêt avant d’arriver sur votre bureau. Vous gardez les choix qui engagent.",
-      image: dessin("organisation", 770, 522),
+      image: dessin(
+        "organisation",
+        770,
+        522,
+        "Une personne à un bureau « En attente » ; ses collègues demandent : le planning, le devis, l’achat, les congés",
+      ),
       offre: { ancre: "coaching", nom: "Coaching IA" },
     }),
     cas({
@@ -458,7 +534,12 @@ export const TRAVAIL = {
       phrase: { avant: "La même facture, ", accent: "saisie trois fois." },
       texte:
         "L’objectif : une information saisie une seule fois, et des équipes sur ce qui compte.",
-      image: dessin("productivite", 770, 522),
+      image: dessin(
+        "productivite",
+        770,
+        522,
+        "La même facture saisie trois fois : tableur, logiciel, comptabilité",
+      ),
       offre: { ancre: "mise-en-place", nom: "Mise en place de l’IA" },
     }),
   ],
@@ -468,7 +549,12 @@ export const TRAVAIL = {
 export const TRAVAILLER_PLUS = {
   titre: { avant: "Travailler plus, sans gagner ", accent: "plus" },
   sous: t("Vous travaillez plus. Il ne vous reste pas plus."),
-  image: dessin("reste", 980, 376),
+  image: dessin(
+    "reste",
+    980,
+    376,
+    "Des pièces en piles : « Ce qui rentre » et « Ce qui sort » sont hautes, « Ce qui reste » est très bas",
+  ),
   regarde: "Nous regardons vos chiffres avec vous",
   lignes: tuiles([
     ["courbe", "Marges", "Ce qui reste sur chaque vente, une fois tout payé."],
@@ -509,7 +595,7 @@ export const COMMENT = {
 
 export const QUESTIONS = {
   titre: { avant: "Vos questions, nos réponses ", accent: "franches" },
-  image: dessin("questions", 770, 318),
+  image: dessin("questions", 770, 318, "" /* décor : aucun mot */),
   liste: [
     [
       "Trop petits pour ça ?",
