@@ -7,6 +7,7 @@
  */
 
 import Link from "next/link";
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -491,6 +492,8 @@ export function CorpsCasUsageHub2027() {
           </details>
         </div>
       </section>
+      <AffichesDeLaPage chemin="/ce-que-l-ia-fait" />
+
       <section className="hb-sec hb-orgs" aria-labelledby="t-orgs">
         <div className="in">
           <h2 className="hb-h2" id="t-orgs">

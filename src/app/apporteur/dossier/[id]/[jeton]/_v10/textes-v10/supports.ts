@@ -71,8 +71,8 @@ export const TEXTES_SUPPORTS = {
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   catalogue: {
     titre: "Le catalogue à votre nom",
-    phrase:
-      "48 pages à montrer à vos clients. La dernière page porte votre nom, vos coordonnées et votre QR code.",
+    phrase: (pages: number) =>
+      `${pages} pages à montrer à vos clients. La dernière page porte votre nom, vos coordonnées et votre QR code.`,
     lire: "Lire",
     imprimer: "Imprimer (A4)",
     faireImprimer: "Faire imprimer",

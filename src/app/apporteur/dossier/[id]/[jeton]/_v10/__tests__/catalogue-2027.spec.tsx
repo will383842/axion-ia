@@ -81,6 +81,18 @@ describe("la carte du catalogue", () => {
     expect(etat.appels).toBe(0);
   });
 
+  it("annonce 16 pages, plus jamais 48", async () => {
+    const c = carte(await rendre())!;
+    expect(c).toContain("16 pages à montrer à vos clients.");
+    expect(c).not.toContain("48 pages");
+  });
+
+  it("catalogue éteint : écran identique à celui sans la carte", async () => {
+    const allume = await rendre();
+    vi.stubEnv("APPORTEUR_CATALOGUE_2027_ENABLED", "false");
+    expect(await rendre()).toBe(allume.replace(`${carte(allume)!}</section>`, ""));
+  });
+
   it("document absent, ou stockage en panne : carte cachée", async () => {
     etat.tailles.clear();
     expect(await rendre()).not.toContain("data-carte-catalogue");

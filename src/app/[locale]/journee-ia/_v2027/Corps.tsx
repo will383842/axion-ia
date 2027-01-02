@@ -15,6 +15,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FaqRetrouvee } from "@/components/pages-2027/socle/FaqRetrouvee";
@@ -449,6 +450,8 @@ export async function CorpsJourneeIA2027() {
       </section>
 
       {/* 6. Avant de signer, rien à perdre */}
+      <AffichesDeLaPage chemin="/journee-ia" />
+
       <section className="band sable avant" id="avant" aria-labelledby="t-avant">
         <div className="in avant-g">
           <div className="avant-t">

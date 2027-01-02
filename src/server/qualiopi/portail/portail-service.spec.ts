@@ -364,7 +364,10 @@ describe("revoquerAcces", () => {
     // sans cela un lien encore valide resterait exploitable ». Le raisonnement
     // vaut mot pour mot ici ; les deux chemins convergent désormais.
     mockPrisma.portailAcces.findUnique.mockResolvedValue({ traineeId: "trainee-1" });
-    mockPrisma.portailAcces.updateMany.mockResolvedValue({ count: 3 });
+    mockPrisma.portailAcces.updateMany
+      .mockResolvedValue({ count: 0 })
+      .mockResolvedValueOnce({ count: 3 })
+      .mockResolvedValueOnce({ count: 2 });
 
     const n = await revoquerAcces("acces-r1");
 
@@ -374,11 +377,14 @@ describe("revoquerAcces", () => {
         "restent exploitables, alors que l'écran annonce l'accès coupé.",
     ).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { traineeId: "trainee-1", revoked: false },
+        where: expect.objectContaining({ traineeId: "trainee-1", revoked: false }),
         data: { revoked: true },
       }),
     );
-    expect(n, "le compte réel n'est pas remonté : le journal ne peut pas le dire").toBe(3);
+    expect(n, "le compte réel n'est pas remonté : le journal ne peut pas le dire").toEqual({
+      liens: 3,
+      sessions: 2,
+    });
   });
 
   it("un accès introuvable ne lève pas — le geste est idempotent", async () => {
@@ -387,7 +393,7 @@ describe("revoquerAcces", () => {
     // a simplement plus rien à couper.
     mockPrisma.portailAcces.findUnique.mockResolvedValue(null);
 
-    await expect(revoquerAcces("inconnu")).resolves.toBe(0);
+    await expect(revoquerAcces("inconnu")).resolves.toEqual({ liens: 0, sessions: 0 });
     expect(
       mockPrisma.portailAcces.updateMany,
       "une révocation à vide écrit quand même en base",

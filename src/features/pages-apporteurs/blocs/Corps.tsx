@@ -11,6 +11,7 @@ import { Ambiance } from "./Ambiance";
 import { Appel, LIBELLE_BOUTON, Relance } from "./Appel";
 import type { Contexte } from "./Bloc";
 import { Challenges } from "./Challenges";
+import { EnCeMoment, type Moment } from "./EnCeMoment";
 import { Liens } from "./Liens";
 import { Mention } from "./Mention";
 import { Infographie } from "./Infographie";
@@ -41,7 +42,7 @@ export function Trame({
   sections,
   avant,
 }: {
-  ctx: Contexte;
+  ctx: Contexte & { moment?: Moment };
   entree: EntreeRegistre;
   /** Les sections rendues par le gabarit, dans l'ordre. */
   sections: ReadonlyArray<ReactNode>;
@@ -57,6 +58,7 @@ export function Trame({
     <>
       <Corps depuis={depuis}>
         {avant}
+        {ctx.moment ? <EnCeMoment moment={ctx.moment} depuis={depuis} /> : null}
         {sections[0]}
         <Vitrine page={page} depuis={depuis} />
         {sections.slice(1, 2)}

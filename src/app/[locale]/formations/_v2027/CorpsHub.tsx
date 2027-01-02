@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import {
   getFormationV2,
@@ -161,6 +162,8 @@ export async function CorpsFormations2027() {
           </div>
         </div>
       </Section>
+
+      <AffichesDeLaPage chemin="/formations" />
 
       <Section fond="sable" id="generales" etiquette="t-gen">
         <Titre niveau={2} texte={HUB_SECTIONS.generales} large id="t-gen" />
