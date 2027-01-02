@@ -9,7 +9,7 @@ L'équipe : un chef, quatre inspecteurs (charte, ordinateur, téléphone, harmon
 
 1. L'espace est beau, chaleureux et cohérent. Personne n'a eu l'impression de changer de site, sauf sur la page « adresse inconnue ».
 2. **Il n'est pas prêt à être allumé pour tous : il y a un bug bloquant sur le geste le plus important.**
-3. Ce bug : « Déclarer cette entreprise », touché depuis « Trouver », ramène à la liste **sans montrer le formulaire**. Je l'ai reproduit sur ordinateur et sur téléphone.
+3. Ce bug : « Déclarer cette entreprise », touché depuis « Trouver », ramène à la liste **sans montrer le formulaire**. Je l'ai reproduit sur ordinateur et en taille de téléphone, y compris sur une construction de production.
 4. Deuxième défaut grave : l'accueil sur ordinateur a un trou vide d'environ 1 000 px quand deux challenges sont en cours.
 5. Troisième défaut grave : une page fermée dit « votre accès a pris fin » à quelqu'un dont l'accès marche très bien.
 6. Les quatre utilisateurs retrouvent vite leur contrat, l'aide et l'accueil. Tous comprennent « Disponible / Non disponible ».
@@ -230,7 +230,7 @@ Je conseille une carte sobre dans « Mes entreprises » : « Trouver une entrepr
 
 ## F. Ce qui n'a pas pu être vérifié
 
-- **Construction de production.** Elle a manqué de mémoire ; tout a tourné sur le serveur de développement. Les **temps** des missions sont donc indicatifs, et la vitesse n'est pas jugée. G1 vient du fonctionnement de Next, identique en production, mais **à confirmer sur une construction de production**.
+- **Vitesse.** Les photos et les missions ont tourné sur le serveur de développement : les **temps** sont indicatifs et la vitesse n'est pas jugée. Une construction de production locale a servi à la fin, seulement pour rejouer G1.
 - **Vrais téléphones et autres navigateurs.** Seul Chromium a servi, en taille de téléphone. Safari est à essayer. Le partage du téléphone (« Envoyer un flyer ») a été **simulé**, et le bouton « Envoyer » n'apparaît pas sur les photos.
 - **Contenu des PDF** (contrat, factures, flyers, catalogue) : fonds et documents fabriqués, non jugés. Le vrai dessin des 18 flyers n'est pas dans ces images.
 - **E-mails** : aucun n'est parti. Le clic de confirmation du RIB, la réponse à une déclaration et la réponse de l'aide n'ont pas été vus.
