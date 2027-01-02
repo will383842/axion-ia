@@ -1,6 +1,7 @@
 /** Corrections du train 18 après la relecture indépendante du 2 janvier 2027 (défauts D1 à D7). */
 import { describe, expect, it } from "vitest";
 import { changementAnnonce } from "../fact-check/regles-en-vigueur";
+import { controlerAnnonces } from "./roles/annonces-tenues";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { CompteurCout, type AppelModele, type RequeteModele, type SourceLue } from "./roles/commun";
 import { verifierFaits, type EntreeVerification } from "./roles/verificateur-faits";
@@ -283,5 +284,56 @@ describe("D2. une règle contraire au fait officiel n'est jamais tenue pour prou
       [vieille],
     );
     expect(r.motifs).toEqual(["regle_non_confirmee"]);
+  });
+});
+
+describe("D3. un nombre annoncé n'est jamais corrigé par le code", () => {
+  const puces = (n: number) => `<ul>${"<li>Un point</li>".repeat(n)}</ul>`;
+  const PIEGES: Array<[string, string]> = [
+    [
+      "trois erreurs en prose, puis quatre gestes",
+      `<h2>Trois erreurs à éviter</h2><p>La première est d'attendre. La deuxième est de deviner. La troisième est d'oublier.</p><p>Pour les éviter :</p>${puces(4)}`,
+    ],
+    [
+      "trois sous-titres et une conclusion",
+      "<h2>Les 3 postes</h2><h3>Le prix</h3><p>a</p><h3>Le délai</h3><p>b</p><h3>Le lot</h3><p>c</p><h3>Que faire ensuite ?</h3><p>d</p>",
+    ],
+    [
+      "chacun des trois postes",
+      `<h2>Que noter ?</h2><p>Pour chacun des trois postes, notez :</p>${puces(2)}`,
+    ],
+    [
+      "deux options, puis les avantages de la première",
+      `<h2>Deux options possibles</h2><p>Louer ou acheter.</p><p>Louer a des avantages :</p>${puces(5)}`,
+    ],
+    ["dans les deux cas", `<h2>Que faire ?</h2><p>Dans les deux cas, vérifiez :</p>${puces(3)}`],
+    [
+      "parmi les quatre critères",
+      `<h2>Que retenir ?</h2><p>Parmi les quatre critères, gardez :</p>${puces(2)}`,
+    ],
+    [
+      "la phrase avant celle qui ouvre la liste",
+      `<h2>Que prévoir ?</h2><p>Les trois étapes prennent du temps. Préparez :</p>${puces(4)}`,
+    ],
+    [
+      "liste loin du titre",
+      `<h2>Trois questions à poser</h2><p>Elles tiennent en une phrase.</p><p>Notez aussi.</p>${puces(5)}`,
+    ],
+    [
+      "liste d'un autre sous-titre",
+      `<h2>Quatre leviers</h2><p>Prix, délai, lot, rebut.</p><h3>Le prix</h3><p>Il dépend :</p>${puces(3)}`,
+    ],
+  ];
+  it.each(PIEGES)("piège, rien à dire : %s", (_n, bodyHtml) => {
+    expect(controlerAnnonces({ bodyHtml })).toEqual([]);
+  });
+
+  it.each([
+    ["phrase qui ouvre la liste", `<h2>Que noter ?</h2><p>Voici trois points :</p>${puces(4)}`],
+    ["intertitre suivi de sa liste", `<h2>Trois points à noter</h2>${puces(4)}`],
+  ])("liste juste après l'annonce : un point à lire, jamais un texte changé (%s)", (_n, h) => {
+    const r = controlerAnnonces({ bodyHtml: h });
+    expect(r).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
+    expect(r[0]!.attendu).toContain("Annonce 3 éléments, la liste qui suit en donne 4");
   });
 });

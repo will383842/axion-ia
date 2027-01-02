@@ -1,7 +1,8 @@
 /**
  * Annonces tenues, sans appel : « trois cas » suivis d'un autre nombre d'éléments, « calendrier » sans
- * aucun délai. Le nombre annoncé est corrigé quand UNE seule suite peut le porter ; au doute, l'annonce
- * est signalée ou laissée. Aucun élément n'est ajouté ni retiré. Module PUR.
+ * aucun délai. Le texte n'est JAMAIS modifié : le code ne sait pas si c'est le nombre ou la liste qui
+ * se trompe. Il signale, comme un point à lire, et seulement quand la liste suit immédiatement la
+ * phrase qui l'annonce. Module PUR.
  */
 import type { Correction } from "./commun";
 import type { ArticleRedige } from "./redacteur";
@@ -19,6 +20,9 @@ const ANNONCE = new RegExp(
 );
 /** La phrase parle d'une liste déjà vue, pas de celle qui suit. */
 const RENVOI_ARRIERE = /(?<!\p{L})(?:ci-dessus|plus haut|précédent\p{L}*|déjà)(?!\p{L})/iu;
+/** « Pour chacun des trois postes, notez : » : la liste ne compte pas les postes. */
+const NOMBRE_COMPLEMENT =
+  /(?<!\p{L})(?:chacune?|pour|dans|parmi|entre|sur|selon|avec|après|avant|dès|de|des|à|aux?|contre|par)\s+(?:(?:chacune?\s+)?(?:des|de|d['’])\s*)?(?:(?:les|ces|vos|nos|leurs|ses|cette|l['’]une?\s+des)\s+)?$/iu;
 const OUVRE_LA_LISTE = /(?::\s*$)|(?<!\p{L})(?:voici|suivant\p{L}*|ci-dessous)(?!\p{L})/iu;
 const CALENDRIER = /(?<!\p{L})(?:calendrier|échéancier|planning)(?!\p{L})(?!\s+partagé)/iu;
 const DELAI =
@@ -33,20 +37,19 @@ const texteDe = (html: string) =>
     .trim();
 
 interface Liste {
-  readonly debut: number;
   readonly n: number;
 }
 
 /** Listes de premier niveau, avec leur nombre de puces directes. */
 function listesDe(html: string): Liste[] {
-  const sortie: Array<{ debut: number; n: number }> = [];
+  const sortie: Array<{ n: number }> = [];
   let niveau = 0;
   for (const m of html.matchAll(/<(\/?)(ul|ol|li)(?=[\s>])[^>]*>/gi)) {
     const ferme = m[1] === "/";
     if (m[2]!.toLowerCase() === "li") {
       if (!ferme && niveau === 1) sortie.at(-1)!.n += 1;
     } else if (ferme) niveau = Math.max(0, niveau - 1);
-    else if (++niveau === 1) sortie.push({ debut: m.index, n: 0 });
+    else if (++niveau === 1) sortie.push({ n: 0 });
   }
   return sortie;
 }
@@ -62,48 +65,25 @@ function comptesDesTableaux(html: string): number[] {
   });
 }
 
-interface Annonce {
-  readonly nombre: string;
-  readonly n: number;
-  readonly suite: string;
-}
-function annonceDe(texte: string): Annonce | null {
+/** Le nombre annoncé, quand la phrase l'annonce vraiment. */
+function annonceDe(texte: string): number | null {
   const trouvees = [...texte.matchAll(ANNONCE)];
   // Deux décomptes dans la même phrase : on ne sait pas lequel la suite porte.
   if (trouvees.length !== 1 || RENVOI_ARRIERE.test(texte)) return null;
-  const [, nombre = "", suite = ""] = trouvees[0]!;
+  const [, nombre = ""] = trouvees[0]!;
+  if (NOMBRE_COMPLEMENT.test(texte.slice(0, trouvees[0]!.index))) return null;
   const mot = (MOTS as ReadonlyArray<string>).indexOf(nombre.toLowerCase());
-  return { nombre, n: mot > 1 ? mot : Number(nombre), suite };
+  return mot > 1 ? mot : Number(nombre);
 }
 
-function ecrire(a: Annonce, n: number): string | null {
-  if (n < 2 || n > 10) return null;
-  if (/^\d/.test(a.nombre)) return String(n);
-  const mot = MOTS[n]!;
-  return /^\p{Lu}/u.test(a.nombre) ? mot[0]!.toUpperCase() + mot.slice(1) : mot;
-}
-
-export interface AnnonceCorrigee {
-  readonly section: Correction["section"];
-  readonly avant: string;
-  readonly apres: string;
-}
-
-export function controlerAnnonces(article: ArticleRedige): {
-  readonly article: ArticleRedige;
-  readonly corrigees: ReadonlyArray<AnnonceCorrigee>;
-  readonly signalees: ReadonlyArray<Correction>;
-} {
-  const corrigees: AnnonceCorrigee[] = [];
+export function controlerAnnonces(
+  article: Pick<ArticleRedige, "bodyHtml">,
+): ReadonlyArray<Correction> {
   const signalees: Correction[] = [];
   const zones = article.bodyHtml.split(/(?=<h2[\s>])/i);
-  const ailleurs = (k: number) =>
-    [article.directAnswer, ...zones.filter((_, j) => j !== k), ...article.faq.map((f) => f.answer)]
-      .map(texteDe)
-      .join(" ");
+  const avecIntro = !/^<h2[\s>]/i.test(zones[0] ?? "");
 
-  const traiter = (zone: string, k: number): string => {
-    const avecIntro = !/^<h2[\s>]/i.test(zones[0] ?? "");
+  for (const [k, zone] of zones.entries()) {
     const section: Correction["section"] = avecIntro ? (k === 0 ? "global" : k - 1) : k;
     const signaler = (phrase: string, attendu: string) =>
       signalees.push({
@@ -111,65 +91,27 @@ export function controlerAnnonces(article: ArticleRedige): {
         probleme: CODE_ANNONCE,
         attendu: `${attendu} : « ${phrase.slice(0, 200)} »`,
       });
-    let html = zone;
-    /** Corrige le nombre dans toute la zone ; `false` : impossible sans risque. */
-    const corriger = (phrase: string, a: Annonce, n: number): boolean => {
-      const neuf = ecrire(a, n);
-      const motif = new RegExp(
-        `(?<![\\p{L}\\p{N},.])${a.nombre}(?=${a.suite.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}-]))`,
-        "giu",
-      );
-      // Le même décompte est repris ailleurs : le corriger ici ouvrirait une contradiction.
-      if (neuf === null || motif.test(ailleurs(k))) return false;
-      html = html.replace(motif, (x) =>
-        /^\p{Lu}/u.test(x) ? neuf[0]!.toUpperCase() + neuf.slice(1) : neuf.toLowerCase(),
-      );
-      corrigees.push({
-        section,
-        avant: phrase,
-        apres: phrase.replace(a.nombre, neuf),
-      });
-      return true;
-    };
-    const juger = (phrase: string, a: Annonce, comptes: ReadonlyArray<number>) => {
-      if (comptes.length === 1 && corriger(phrase, a, comptes[0]!)) return;
-      signaler(phrase, `Annonce ${a.n} éléments, la suite en donne ${comptes.join(" ou ")}`);
-    };
+    const compter = (phrase: string, annonce: number, n: number) =>
+      signaler(phrase, `Annonce ${annonce} éléments, la liste qui suit en donne ${n}. À lire`);
 
-    // Intertitres : la suite va jusqu'au prochain titre du même rang. La section qui porte la
-    // proposition de la maison finit par une liste de gestes : elle n'est pas comptée.
+    // Intertitre : la liste vient tout de suite après lui, et rien d'autre dans sa suite ne tient le compte.
     const titres = [...zone.matchAll(/<(h[23])(?=[\s>])[^>]*>([\s\S]*?)<\/\1>/gi)];
     for (const [i, m] of titres.entries()) {
       const h2 = m[1]!.toLowerCase() === "h2";
-      const debut = m.index + m[0].length;
-      const suite = zone.slice(debut, h2 ? undefined : titres[i + 1]?.index);
+      const suite = zone.slice(m.index + m[0].length, h2 ? undefined : titres[i + 1]?.index);
       const titre = texteDe(m[2] ?? "");
       if (CALENDRIER.test(titre) && !DELAI.test(texteDe(suite)))
         signaler(titre, "Annonce un calendrier sans donner aucun délai");
-      const a = annonceDe(titre);
-      if (a === null || /axion/i.test(suite)) continue;
-      const sousTitres = h2 ? (suite.match(/<h3(?=[\s>])/gi)?.length ?? 0) : 0;
-      const listes = listesDe(suite);
-      const forts = suite.match(/<p[^>]*>\s*<(?:strong|b)>/gi)?.length ?? 0;
+      const annonce = annonceDe(titre);
+      if (annonce === null || !/^\s*<(?:ul|ol)[\s>]/i.test(suite)) continue;
+      const listes = listesDe(suite).map((l) => l.n);
       const tenue = [
-        ...listes.map((l) => l.n),
-        sousTitres,
-        forts,
+        ...listes,
+        h2 ? (suite.match(/<h3(?=[\s>])/gi)?.length ?? 0) : 0,
+        suite.match(/<p[^>]*>\s*<(?:strong|b)>/gi)?.length ?? 0,
         ...comptesDesTableaux(suite),
-      ].includes(a.n);
-      if (tenue) continue;
-      // Un tableau ou une liste lointaine peuvent parler d'autre chose : rien n'est affirmé.
-      const proche =
-        listes[0] !== undefined &&
-        (suite.slice(0, listes[0].debut).match(/<p(?=[\s>])/gi)?.length ?? 0) <= 1;
-      if (/<table(?=[\s>])/i.test(suite)) continue;
-      if (sousTitres > 0) juger(titre, a, [sousTitres]);
-      else if (proche)
-        juger(
-          titre,
-          a,
-          listes.map((l) => l.n),
-        );
+      ].includes(annonce);
+      if (!tenue) compter(titre, annonce, listes[0]!);
     }
     // Phrase qui ouvre la liste posée juste après son paragraphe.
     for (const m of zone.matchAll(
@@ -178,17 +120,10 @@ export function controlerAnnonces(article: ArticleRedige): {
       const phrase = texteDe(m[1] ?? "")
         .split(/(?<=[.!?])\s+/)
         .at(-1)!;
-      const a = OUVRE_LA_LISTE.test(phrase) ? annonceDe(phrase) : null;
+      const annonce = OUVRE_LA_LISTE.test(phrase) ? annonceDe(phrase) : null;
       const n = listesDe(zone.slice(m.index + m[0].length))[0]?.n;
-      if (a !== null && n !== undefined && n !== a.n) juger(phrase, a, [n]);
+      if (annonce !== null && n !== undefined && n !== annonce) compter(phrase, annonce, n);
     }
-    return html;
-  };
-
-  const bodyHtml = zones.map(traiter).join("");
-  return {
-    article: corrigees.length > 0 ? { ...article, bodyHtml } : article,
-    corrigees,
-    signalees,
-  };
+  }
+  return signalees;
 }

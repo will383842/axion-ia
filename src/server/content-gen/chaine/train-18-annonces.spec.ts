@@ -20,33 +20,29 @@ const article = (bodyHtml: string, o: Partial<ArticleRedige> = {}): ArticleRedig
 });
 const puces = (n: number) =>
   `<ul>${Array.from({ length: n }, (_, i) => `<li>Élément ${"abcdefgh"[i]}</li>`).join("")}</ul>`;
+/** Le contrôle rend des points à lire ; il n'a aucun moyen de changer le texte. */
 const lire = (html: string) => controlerAnnonces(article(html));
 
 describe("4. annonces tenues", () => {
+  // Correction D3 (relecture du 2 janvier 2027) : le nombre n'est plus jamais corrigé, il est signalé.
   it.each([
-    [
-      "intertitre, liste",
-      `<h2>Trois cas à distinguer</h2><p>Voici.</p>${puces(4)}`,
-      "Quatre cas à distinguer",
-    ],
     [
       "phrase qui ouvre la liste",
       `<h2>Pourquoi ?</h2><p>Quatre raisons l'expliquent :</p>${puces(3)}`,
-      "Trois raisons l'expliquent :",
     ],
-    ["nombre en chiffres", `<h2>Les 6 postes à relever</h2>${puces(5)}`, "Les 5 postes à relever"],
+    ["nombre en chiffres", `<h2>Les 6 postes à relever</h2>${puces(5)}`],
+  ])("signalée : %s", (_n, html) => {
+    expect(lire(html)).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
+  });
+
+  it.each([
+    ["intertitre, puis une phrase", `<h2>Trois cas à distinguer</h2><p>Voici.</p>${puces(4)}`],
     [
       "sous-titres",
       "<h2>Quels sont les deux pièges ?</h2><h3>Le prix</h3><p>a</p><h3>Le délai</h3><p>b</p><h3>Le lot</h3><p>c</p>",
-      "Quels sont les trois pièges ?",
     ],
-  ])("corrigée : %s", (_n, html, attendu) => {
-    const r = lire(html);
-    expect(r.article.bodyHtml).toContain(attendu);
-    expect(r.corrigees).toHaveLength(1);
-    expect(r.signalees).toEqual([]);
-    // Une seconde lecture ne trouve plus rien.
-    expect(controlerAnnonces(r.article).corrigees).toEqual([]);
+  ])("la liste ne suit pas l'annonce, rien n'est dit : %s", (_n, html) => {
+    expect(lire(html)).toEqual([]);
   });
 
   it.each([
@@ -71,21 +67,17 @@ describe("4. annonces tenues", () => {
     ],
     ["mot calendrier en passant", "<h2>Que noter ?</h2><p>Ouvrez votre calendrier partagé.</p>"],
   ])("laissée telle quelle : %s", (_n, html) => {
-    const r = lire(html);
-    expect(r.article.bodyHtml).toBe(html);
-    expect([...r.corrigees, ...r.signalees]).toEqual([]);
+    expect(lire(html)).toEqual([]);
   });
 
   it("deux suites possibles, aucune ne tient le compte : signalée, jamais devinée", () => {
     const html = `<h2>Trois cas à distinguer</h2>${puces(4)}<p>Et aussi.</p>${puces(2)}`;
-    const r = lire(html);
-    expect(r.article.bodyHtml).toBe(html);
-    expect(r.signalees).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
+    expect(lire(html)).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
   });
 
   it("calendrier sans aucun délai : signalé", () => {
     const r = lire("<h2>Quel calendrier prévoir ?</h2><p>Commencez petit, puis étendez.</p>");
-    expect(r.signalees).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
+    expect(r).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
   });
 });
 

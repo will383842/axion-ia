@@ -2975,24 +2975,10 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       }
 
       // « Trois cas » suivis de quatre éléments : compté après les retraits, qui changent les listes.
-      {
-        const annonces = controlerAnnonces(article);
-        if (annonces.corrigees.length > 0) {
-          const juge = article;
-          article = annonces.article;
-          articleCourant = article;
-          for (const j of jets) if (j.article === juge) j.article = article;
-          nuancesDe.set(article, nuancesDe.get(juge) ?? []);
-        }
-        for (const c of annonces.corrigees)
-          await journal(
-            "edite",
-            `annonce corrigée, section ${String(c.section)} : « ${c.avant.slice(0, 200)} » devient « ${c.apres.slice(0, 200)} »`,
-          );
-        for (const c of annonces.signalees) {
-          noter(avertissements, c, "orchestrateur", false);
-          await journal("edite", `avertissement : ${c.attendu}`);
-        }
+      // Jamais corrigé par le code : un point à lire.
+      for (const c of controlerAnnonces(article)) {
+        noter(avertissements, c, "orchestrateur", false);
+        await journal("edite", `avertissement : ${c.attendu}`);
       }
 
       // Liens morts retirés AVANT la mémorisation : une reprise ne les connaîtrait plus.

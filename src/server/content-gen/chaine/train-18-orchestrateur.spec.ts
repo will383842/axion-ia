@@ -224,7 +224,7 @@ describe("train 18 dans l'orchestrateur", () => {
     );
   });
 
-  it("annonce : le nombre est compté après les retraits, et corrigé avant la porte", async () => {
+  it("annonce : signalée comme un point à lire, le texte n'est jamais corrigé (D3)", async () => {
     const a = article();
     vi.mocked(redigerArticle).mockResolvedValue(
       jet({
@@ -235,9 +235,12 @@ describe("train 18 dans l'orchestrateur", () => {
         ),
       }),
     );
-    const { corps, lu } = await lancer();
-    expect(corps).toContain("Voici deux points :");
-    expect(lu).toContain("annonce corrigée");
+    const { corps, contenu } = await lancer();
+    expect(corps).toContain("Voici trois points :");
+    const avis = contenu.correctionsARelire?.find((c) => c.probleme === "annonce_non_tenue");
+    expect(avis?.attendu).toContain("Annonce 3 éléments");
+    // Une note, pas un doute.
+    expect(avis?.nature).toBeUndefined();
   });
 
   it("FAQ vide alors que le brief en prévoit trois : complétée avant la critique", async () => {
