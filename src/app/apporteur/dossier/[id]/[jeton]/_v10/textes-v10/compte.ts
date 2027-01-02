@@ -58,7 +58,7 @@ export const TEXTES_COMPTE_V10 = {
   },
   photo: {
     titre: "Ma photo",
-    phrase: "Une seule photo, partout\u00a0: espace, page publique, visuels des réseaux.",
+    phrase: "Une seule photo, partout\u00a0: espace, page publique, images des réseaux.",
     action: "Modifier ma photo",
   },
   page: {

@@ -232,7 +232,7 @@ describe("compte bancaire", () => {
     expect(html(vue("normal"))).toContain("Changer de compte");
     expect(html(vue("normal"))).toContain("4821");
     expect(html(vue("ferme"))).not.toContain("<button");
-    expect(html(vue("ferme"))).toContain("Nous écrire");
+    expect(html(vue("ferme"))).toContain(">Aide<");
     expect(html(vue("a-confirmer"))).toContain("Annuler ma demande");
   });
 });

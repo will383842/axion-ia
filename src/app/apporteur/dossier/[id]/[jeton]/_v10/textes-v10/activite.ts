@@ -35,7 +35,7 @@ export const TEXTES_ACTIVITE = {
   jalonRejoint: "Vous avez rejoint Axion-IA.com",
   voirCommissions: "Voir mes commissions",
   aucun: "Aucun",
-  videTitre: "Vos chiffres apparaîtront ici",
+  videTitre: "Mes chiffres apparaîtront ici",
   declarer: "Déclarer une entreprise",
   toutVoir: "Tout voir",
   tronqueTitre: "Les 1 000 dernières lignes seulement",

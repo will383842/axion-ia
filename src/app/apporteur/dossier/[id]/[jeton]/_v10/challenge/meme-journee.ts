@@ -1,6 +1,8 @@
 // « Une même Journée dans deux challenges » : uniquement ce que disent les règlements publiés, déjà lu par les
-// fonctions existantes (cumul, prime du mois comprise, challenge réservé). Règlement muet : aucune phrase.
+// fonctions existantes (cumul, « peut compter dans plusieurs challenges », prime du mois comprise, challenge
+// réservé). Règlement muet ou clauses contraires : aucune phrase.
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { PHRASE_PLUSIEURS_CHALLENGES } from "@/features/apporteurs-reseau/challenge-encart";
 
 import type { ChallengeVu } from "./lecture";
 
@@ -26,9 +28,13 @@ export function phrasesMemeJournee(
       );
     }
   }
-  const cumul =
+  const compatibles =
     ouverts.length > 1 &&
     !comprise &&
-    ouverts.every(({ vue }) => vue.cumulAuReglement && !vue.nonCumulAuReglement && !vue.reserve);
-  return cumul ? ["Les primes de ces challenges se cumulent."] : phrases;
+    ouverts.every(({ vue }) => !vue.nonCumulAuReglement && !vue.reserve);
+  if (compatibles && ouverts.every(({ vue }) => vue.cumulAuReglement))
+    return ["Les primes de ces challenges se cumulent."];
+  if (compatibles && ouverts.every(({ vue }) => vue.plusieursChallengesAuReglement))
+    return [`${PHRASE_PLUSIEURS_CHALLENGES}.`];
+  return phrases;
 }

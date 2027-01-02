@@ -7,7 +7,7 @@ export const TEXTES_CARNET = {
   onglet: "Mon carnet",
   intro: "Vos contacts, au même endroit.",
   privePastille: "Privé",
-  priveTitre: "Votre carnet est privé",
+  priveTitre: "Mon carnet est privé",
   prive:
     "Votre carnet est privé : notre équipe ne le consulte pas. Seule exception : quand une personne demande son effacement et que nous la cherchons par téléphone, nous voyons le nom noté et l'entreprise. Rien ne part sans votre geste. Noter une entreprise ici ne la déclare pas.",
   vide: "Votre carnet est vide. Ajoutez un contact auquel vous pensez.",

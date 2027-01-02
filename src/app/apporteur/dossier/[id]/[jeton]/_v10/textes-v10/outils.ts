@@ -27,7 +27,7 @@ export const TEXTES_OUTILS = {
   banniere: "Bannière LinkedIn",
   couverture: "Couverture Facebook",
   ouMettre: "Où la mettre ?",
-  visuels: "Visuels à publier",
+  visuels: "Images à publier",
   story: "Story",
   individuel: "Individuel",
   publications: "Textes de publication",
