@@ -18,6 +18,8 @@ export interface PayloadPrimeValidee {
   complement?: boolean;
   /** Montant hors taxes, déjà mis en forme. */
   montant?: string;
+  /** La prime d'un challenge du mois comprise : son mois (« mars 2031 ») et le total des deux challenges. */
+  primeComprise?: { mois?: string; total?: string };
   /** La personne établit la facture. */
   surFacture?: boolean;
   /** Des pièces manquent encore : aucune date n'est alors dite. */
@@ -57,6 +59,8 @@ export const COPY_PRIME_VALIDEE = {
     `Votre prime du challenge « ${titre} » est validée : ${montant} hors taxes.`,
   annonceComplement: (titre: string, montant: string) =>
     `Vous avez atteint un niveau plus élevé du challenge « ${titre} ». Complément de prime validé : ${montant} hors taxes, en plus de ce qui vous a déjà été accordé.`,
+  totalComprise: (total: string, mois: string) =>
+    `Votre total pour ces deux challenges est de ${total} hors taxes, prime ${/^[ao]/.test(mois) ? "d'" : "de "}${mois} comprise.`,
   envoyez: (adresse: string) =>
     `Il reste une étape : envoyez-nous votre facture en PDF à ${adresse}.`,
   delaiAvecDate: (recevoirAvant: string, datePromise: string) =>
@@ -114,6 +118,8 @@ export function ApporteurPrimeValideeEmail({
   const versementLe = texte(p.versementLe);
   const aEcrire = Array.isArray(p.aEcrire) ? p.aEcrire.map(texte).filter(Boolean) : [];
   const annonce = p.complement === true ? c.annonceComplement : c.annonce;
+  const totalDesDeux = texte(p.primeComprise?.total);
+  const moisCompris = texte(p.primeComprise?.mois);
   return (
     <EmailLayout
       famille="B"
@@ -124,6 +130,9 @@ export function ApporteurPrimeValideeEmail({
       signature="fondateur-court"
     >
       <Text style={para}>{`${salutation({ prenom }, locale)} ${annonce(titre, montant)}`}</Text>
+      {totalDesDeux && moisCompris ? (
+        <Text style={para}>{c.totalComprise(totalDesDeux, moisCompris)}</Text>
+      ) : null}
       {surFacture ? (
         <>
           <Text style={para}>{c.envoyez(texte(p.adresse))}</Text>

@@ -33,6 +33,8 @@ export interface ContexteBlocage {
   readonly porte?: IssuePorteABlanc | undefined;
   /** Autres refus d'approbation déjà rédigés (note sous le seuil, fait démenti). */
   readonly autres?: ReadonlyArray<string> | undefined;
+  /** Un de ces refus n'a pas pu être lu. */
+  readonly illisible?: boolean | undefined;
 }
 
 /** Un libellé par interdit de publication : un code neuf sans libellé ne compile pas. */
@@ -314,12 +316,14 @@ export function pointsEnDoute(
   if (typeof sortie !== "object" || sortie === null || Array.isArray(sortie)) return [];
   const s = sortie as Record<string, unknown>;
   const avis = avisRedaction(s);
+  const porteIllisible =
+    contexte.porte && !contexte.porte.retenue && contexte.porte.illisible === true;
   const illisible: PointEnDoute[] =
-    contexte.porte && !contexte.porte.retenue && contexte.porte.illisible
+    porteIllisible || contexte.illisible
       ? [
           {
             phrase: null,
-            motif: "La porte qualité n'a pas pu être lue : « Approuver » peut encore refuser",
+            motif: `${porteIllisible ? "La porte qualité" : "Une partie des contrôles"} n'a pas pu être lue : « Approuver » peut encore refuser`,
             groupe: "inconnu",
           },
         ]

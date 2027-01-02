@@ -25,14 +25,28 @@ export const ENTETES_PAGE_CONNEXION: Record<string, string> = {
   ].join("; "),
 };
 
-export const TEXTES_PAGE_CONNEXION = {
+export interface TextesPageConnexion {
+  readonly titre: string;
+  readonly explication: string;
+  readonly bouton: string;
+  readonly pourquoi: string;
+}
+
+export const TEXTES_PAGE_CONNEXION: TextesPageConnexion = {
   titre: "Connexion à votre espace",
   explication:
     "Touchez le bouton pour ouvrir votre espace formateur. Ce lien ne sert qu'une fois et reste valable 15 minutes après son envoi.",
   bouton: "Ouvrir mon espace",
   pourquoi:
     "Pourquoi ce bouton ? Certaines messageries ouvrent les liens pour les contrôler : sans lui, elles utiliseraient le lien à votre place.",
-} as const;
+};
+
+/** Même page, pour l'espace ressources. */
+export const TEXTES_PAGE_CONNEXION_RESSOURCES: TextesPageConnexion = {
+  ...TEXTES_PAGE_CONNEXION,
+  explication:
+    "Touchez le bouton pour ouvrir votre espace ressources. Ce lien ne sert qu'une fois et reste valable 15 minutes après son envoi.",
+};
 
 const STYLE = `
 *{box-sizing:border-box}
@@ -47,8 +61,7 @@ button:focus-visible{outline:3px solid #8c3010;outline-offset:3px}
 `;
 
 /** La page de confirmation. Aucune donnée de la personne n'y figure : rien à échapper. */
-export function pageConfirmerConnexion(): string {
-  const t = TEXTES_PAGE_CONNEXION;
+export function pageConfirmerConnexion(t: TextesPageConnexion = TEXTES_PAGE_CONNEXION): string {
   return `<!doctype html>
 <html lang="fr">
 <head>

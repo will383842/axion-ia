@@ -50,7 +50,7 @@ function avecLiens(r: string): ReactNode[] {
 /** Les quatre gains du premier écran : mots de dirigeant, aucun chiffre. `baisse` retourne la flèche vers le bas. */
 const GAINS_HERO: ReadonlyArray<{ titre: string; texte: string; baisse?: boolean }> = [
   { titre: "Rentabilité", texte: "Moins de ressaisies, moins d’oublis." },
-  { titre: "Productivité", texte: "Des heures rendues chaque semaine." },
+  { titre: "Productivité", texte: "L’objectif : plus de dossiers traités dans la semaine." },
   { titre: "Charges", texte: "Moins d’heures payées à recopier.", baisse: true },
   { titre: "Chiffre d’affaires", texte: "Des demandes qui ne restent plus sans réponse." },
 ];
@@ -509,14 +509,14 @@ export async function CorpsAccueil2027() {
               <div className="gt-tx">
                 <details className="plie gt-d">
                   <summary className="s-t">
-                    <h3>Votre kit conformité IA</h3>
+                    <h3>Le kit règles d’usage de l’IA</h3>
                   </summary>
-                  <p>Registre IA, preuves, charte d’usage.</p>
+                  <p>Des règles écrites, communes à toute l’équipe.</p>
                 </details>
               </div>
               <div className="gain-val long" aria-hidden="true">
                 <small>inclus</small>
-                <b>vous aide à être en règle</b>
+                <b>pour toute l’équipe</b>
               </div>
             </article>
           </div>

@@ -169,7 +169,7 @@ export function faqHub(): QuestionFaq[] {
     },
     {
       q: "Combien de temps prend une mise en place d’IA ?",
-      r: "Une mise en place d’IA prend de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Le délai est précisé au devis, avant toute installation, une fois que nous savons quels outils relier, quelles tâches confier à l’IA et combien de personnes l’utiliseront au quotidien.",
+      r: "Le calendrier se fixe avec vous, au devis. Il dépend des outils à relier et des tâches choisies. Vous le connaissez avant toute installation, une fois les outils à relier et les tâches à confier à l’IA arrêtés avec vous.",
     },
     {
       q: "Faut-il commencer par la Journée IA ?",

@@ -64,6 +64,7 @@ import { genererFicheAdaptationAction } from "@/server/actions/qualiopi/exports-
 import type { NotePieceAffichee } from "@/components/admin/qualiopi/NotesPiece";
 import { GenererFactureButton } from "@/components/admin/qualiopi/GenererFactureButton";
 import { PdfExportButton } from "@/components/admin/qualiopi/PdfExportButton";
+import { STYLE_BOUTON_PIECE } from "@/components/admin/qualiopi/style-bouton-piece";
 import { formatDateFrShort } from "@/lib/format-date-fr";
 import {
   MOTIF_PREUVES_MIN,
@@ -643,6 +644,7 @@ function SessionDocButton({
         onClick={handleClick}
         disabled={isPending || (rect.ouvert && !rect.valide)}
         className={dejaGenereLe ? "admin-button-ghost" : "admin-button"}
+        style={STYLE_BOUTON_PIECE}
         aria-label={
           dejaGenereLe
             ? `Régénérer : ${label} (dernière génération le ${dejaGenereLe})`
@@ -1123,6 +1125,7 @@ function ConventionDocButton({
         onClick={handleClick}
         disabled={isPending || (rect.ouvert && !rect.valide)}
         className={dejaGenereLe ? "admin-button-ghost" : "admin-button"}
+        style={STYLE_BOUTON_PIECE}
         aria-label={
           dejaGenereLe
             ? `Régénérer : ${label} (dernière génération le ${dejaGenereLe})`
@@ -1401,6 +1404,7 @@ function EnrollmentDocButton({
         onClick={handleClick}
         disabled={isPending || (rect.ouvert && !rect.valide)}
         className={dejaGenereLe ? "admin-button-ghost" : "admin-button"}
+        style={STYLE_BOUTON_PIECE}
         aria-label={
           dejaGenereLe
             ? `Régénérer : ${label} (dernière génération le ${dejaGenereLe})`
@@ -1571,8 +1575,8 @@ export function DocumentsSection({
   // ⚠️ Ne PAS « corriger » en posant `whitespace-normal` ou `min-w-0` sur les
   // boutons : `.admin-button*` vit HORS COUCHE CSS, donc l'utilitaire Tailwind
   // serait INERTE — et `admin-design-tokens.test.ts` rougirait, à raison. Le
-  // retour à la ligne se règlerait dans `admin.css`, hors du périmètre de ce
-  // fichier.
+  // retour à la ligne passe par `STYLE_BOUTON_PIECE` (style direct) ; les grilles
+  // gardent leur défilement propre.
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-6)]">

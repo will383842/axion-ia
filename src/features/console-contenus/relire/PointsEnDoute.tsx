@@ -72,8 +72,7 @@ export function PointsEnDoute({
       {exemple.length > 0 ? (
         <details>
           <summary className={REPLI}>
-            Chiffres de l&apos;exemple inventé : {montants} montant{s(montants)}, sans rapport avec
-            vos tarifs
+            Chiffres de l&apos;exemple inventé : {montants} montant{s(montants)} à vérifier
           </summary>
           <Lignes points={exemple} />
         </details>

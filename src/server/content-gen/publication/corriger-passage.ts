@@ -11,6 +11,7 @@ import {
   MARQUEUR_APPORT,
 } from "@/server/content-gen/porte-qualite/criteres/texte-cache";
 import { echapper, texteDe } from "@/server/content-gen/porte-qualite/html";
+import { porteEtiquetteExemple } from "@/server/content-gen/porte-qualite/criteres/doctrine";
 import { contenuDepuisSortie } from "@/server/content-gen/porte-qualite/observation";
 import { countWords } from "../shared/meta-length";
 import { texteDuCorps } from "../shared/sources-et-chapo";
@@ -343,7 +344,7 @@ export function corrigerPassage(
 /**
  * La porte ne reconnaît un exemple inventé que si son bloc conservé (`apportsMarques`, type A) se
  * retrouve à l'identique dans le corps : la même retouche est donc appliquée au bloc. Les bornes de
- * l'exemple restent rejugées ensuite par la porte. Seuls les blocs reconnus AVANT la retouche suivent.
+ * l'exemple restent rejugées ensuite par la porte. Seuls les blocs reconnus et étiquetés AVANT la retouche suivent.
  */
 function suivreExemples(
   s: Record<string, unknown>,
@@ -355,7 +356,8 @@ function suivreExemples(
   for (const a of apports.filter(objet)) {
     const html = a["html"];
     if (a["type"] !== "A" || typeof html !== "string" || !html.trim()) continue;
-    if (corpsAvant.includes(html)) a["html"] = retoucher(html);
+    // Un bloc sans étiquette ne suit pas : l'écrire à la main n'en ferait pas un exemple admis.
+    if (corpsAvant.includes(html) && porteEtiquetteExemple(html)) a["html"] = retoucher(html);
   }
 }
 

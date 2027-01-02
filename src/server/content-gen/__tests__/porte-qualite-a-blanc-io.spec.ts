@@ -102,6 +102,22 @@ describe("porteABlancPourFiche", () => {
     }
   });
 
+  it("refus B03 très long : 600 signes au plus, les montants d'abord", async () => {
+    const phrases = Array.from(
+      { length: 12 },
+      (_, i) => `<p>Nous facturons ${121 + i} € HT ${"pour ce travail ".repeat(25)}.</p>`,
+    ).join("");
+    reviewFindUnique.mockResolvedValue(
+      fiche({ ...FAUTIVE, bodyHtml: `${FAUTIVE.bodyHtml}${phrases}` }),
+    );
+    const r = await porteABlancPourFiche("rev-1");
+    if (!r.retenue) throw new Error("attendu : retenue");
+    expect(r.message.length).toBeLessThanOrEqual(600);
+    for (let i = 0; i < 12; i++) expect(r.message).toContain(`${121 + i} €`);
+    expect(r.message.indexOf("132 €")).toBeLessThan(r.message.indexOf("«"));
+    expect(r.message).toMatch(/approuvez de nouveau\. Rien n'est approuvé\.$/);
+  });
+
   it("réglages illisibles : retenue REGLAGES", async () => {
     configLue.mockResolvedValue({ h2Min: "pas un nombre" });
     const r = await porteABlancPourFiche("rev-1");

@@ -41,3 +41,24 @@ describe("exemple corrigé à la main", () => {
     expect(b03(corriger(ancien, nouveau)).statut).toBe("echec");
   });
 });
+
+describe("bloc sans étiquette", () => {
+  const NU = "<p>Hypothèses : prix de vente 100 € HT, coût 60 € HT.</p>";
+
+  it("écrire l'étiquette à la main n'admet pas un prix refusé avant", () => {
+    const sortie = {
+      title: "Calculer une marge",
+      bodyHtml: `<h2>Un cas</h2>${NU}<p>Suite.</p>`,
+      apportsMarques: [{ type: "A", html: NU }],
+    };
+    expect(b03(sortie).statut).toBe("echec");
+    const r = corrigerPassage(
+      sortie,
+      "Hypothèses :",
+      "Exemple type, non tiré d'un client réel. Hypothèses :",
+    );
+    if (!r.ok) throw new Error(r.message);
+    expect(b03(r.sortie).statut).toBe("echec");
+    expect((r.sortie["apportsMarques"] as { html: string }[])[0]!.html).toBe(NU);
+  });
+});

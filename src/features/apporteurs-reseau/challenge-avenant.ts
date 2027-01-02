@@ -4,11 +4,13 @@
  * Une règle publiée ne se reprend pas : on ajoute des marches ou une fenêtre d'entrants, on complète
  * le règlement. Pour tout nombre de Journées, le montant d'après vaut au moins celui d'avant.
  */
-import { paliersLisibles, type Palier } from "./challenge-paliers";
+import { paliersLisibles, rangsVisesPar, type Palier } from "./challenge-paliers";
 import {
   attenteApresRapport,
   clauseNonLue,
+  estPrimeCompriseLue,
   lireConditionDePrix,
+  lirePrimeComprise,
   prixCiteSansEtreLu,
   reglementExclutLAutoAchat,
   reglementExclutVentesAxion,
@@ -115,4 +117,42 @@ export function verifierAmelioration(
     );
   if (memes && !fenetreChangee) return non("Rien n'est amélioré.");
   return { ok: true, paliers, reglement, entrantsDepuis: depuis, entrantsJusquAu: jusquAu };
+}
+
+export const MESSAGE_PRIME_COMPRISE_MANQUANTE =
+  "Ajoutez les deux phrases sur la prime du mois : sans elles, les deux primes s'additionnent.";
+export const MESSAGE_PRIME_COMPRISE_ILLISIBLE =
+  "Les phrases sur la prime du mois ne se lisent pas, ou ne désignent pas un seul challenge de ce mois, avec la même date de paiement. Corrigez-les : rien n'a changé.";
+
+type RegleEtNiveaux = {
+  reglement: string;
+  paliers: ReadonlyArray<Pick<Palier, "marche" | "seuil">>;
+};
+
+/** La lecture complète d'une règle : les deux phrases ET des seuils visés qui sont ses niveaux. */
+function priseEnCompte(r: RegleEtNiveaux): string | null {
+  const l = lirePrimeComprise(r.reglement);
+  return estPrimeCompriseLue(l) && rangsVisesPar(l.seuilsVises, r.paliers)
+    ? JSON.stringify(l)
+    : null;
+}
+
+/**
+ * Garde de « Améliorer pour tous » sur un challenge de démarrage : aucun niveau ajouté quand un challenge
+ * du mois recouvre sa période sans que le règlement dise que les deux primes ne s'additionnent pas, et
+ * aucun complément qui change une réponse déjà lue. Rend le message du refus, ou `null`.
+ */
+export function gardePrimeComprise(o: {
+  niveau: string | null;
+  avant: RegleEtNiveaux;
+  apres: RegleEtNiveaux;
+  /** Un challenge mensuel publié recouvre la période de celui-ci. */
+  moisRecouvrant: boolean;
+}): string | null {
+  if (o.niveau !== "demarrage") return null;
+  const avant = priseEnCompte(o.avant);
+  const apres = priseEnCompte(o.apres);
+  if (avant !== null && apres !== avant) return MESSAGE_PRIME_COMPRISE_MANQUANTE;
+  const ajoute = o.apres.paliers.some((p) => !o.avant.paliers.some((a) => a.seuil === p.seuil));
+  return ajoute && o.moisRecouvrant && apres === null ? MESSAGE_PRIME_COMPRISE_MANQUANTE : null;
 }

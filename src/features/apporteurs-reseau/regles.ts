@@ -451,13 +451,27 @@ export const PALIERS_FORMATION_LONGUE = [
   },
 ] as const;
 
+/**
+ * Lit un palier « 3 jours ou plus ». Grille v3 : 1 000 € PAR SESSION, et le nombre de journées ne dit
+ * pas combien de sessions il y a (6 journées = 1 ou 2 sessions). À partir de 2 sessions, leur nombre
+ * est donc enregistré dans le palier : « formation-generale-3j-plus-2s ». Sans suffixe : 1 session.
+ */
+export function palierFormationLongue(
+  id: string | null | undefined,
+): { p: (typeof PALIERS_FORMATION_LONGUE)[number]; sessions: number } | null {
+  const m = /^(.+-3j-plus)(?:-([2-9]|[12]\d|3[0-3])s)?$/.exec(id ?? "");
+  const p = PALIERS_FORMATION_LONGUE.find((x) => x.id === m?.[1]);
+  return p ? { p, sessions: Number(m?.[2] ?? 1) } : null;
+}
+
 /** Libellé d'un palier de formation (y compris 3 jours ou plus) ; `null` s'il est inconnu. */
 export function libellePalierFormation(id: string | null | undefined): string | null {
-  return (
-    PALIERS_FORMATION.find((p) => p.id === id)?.libelle ??
-    PALIERS_FORMATION_LONGUE.find((p) => p.id === id)?.libelle ??
-    null
-  );
+  const longue = palierFormationLongue(id);
+  if (longue)
+    return longue.sessions > 1
+      ? `${longue.p.libelle}, ${longue.sessions} sessions`
+      : longue.p.libelle;
+  return PALIERS_FORMATION.find((p) => p.id === id)?.libelle ?? null;
 }
 
 /** Palier de formation connu (grille publique ou 3 jours ou plus) ? */
@@ -466,11 +480,11 @@ export function estPalierFormation(id: string | null | undefined): boolean {
 }
 
 /**
- * Commission d'une formation de 3 jours ou plus : v3 = 1 000 € × min(1, HT ÷ référence) ;
+ * Commission d'une formation de 3 jours ou plus : v3 = 1 000 € × sessions × min(1, HT ÷ référence) ;
  * v2 = 500 € × journées × min(1, HT ÷ référence), sans plafond (annexe 1 du contrat 2.6, A1.1).
  */
 function commissionFormationLongue(
-  p: (typeof PALIERS_FORMATION_LONGUE)[number],
+  { p, sessions }: NonNullable<ReturnType<typeof palierFormationLongue>>,
   htCents: number,
   journees: number | undefined,
   grille: GrilleCommission,
@@ -478,7 +492,7 @@ function commissionFormationLongue(
   if (
     typeof journees !== "number" ||
     !Number.isInteger(journees) ||
-    journees < JOURNEES_MIN_FORMATION_LONGUE ||
+    journees < JOURNEES_MIN_FORMATION_LONGUE * sessions ||
     journees > 99
   )
     return { statut: "a_qualifier" };
@@ -487,11 +501,11 @@ function commissionFormationLongue(
   const pleinCents =
     grille === "v2"
       ? FORFAIT_JOURNEE_FORMATION_V2_CENTS * journees
-      : PLAFOND_FORMATION_LONGUE_CENTS;
+      : PLAFOND_FORMATION_LONGUE_CENTS * sessions;
   return {
     statut: "calculee",
     montantCents: ht >= reference ? pleinCents : Math.round((pleinCents * ht) / reference),
-    palier: p.id,
+    palier: grille === "v3" && sessions > 1 ? `${p.id}-${sessions}s` : p.id,
     prixPublicCents: reference,
   };
 }
@@ -773,7 +787,7 @@ export function calculerCommission(e: {
     return { statut: "aucune" };
   }
   if (e.activite === "formation") {
-    const longue = PALIERS_FORMATION_LONGUE.find((x) => x.id === e.palier);
+    const longue = palierFormationLongue(e.palier);
     if (longue) return commissionFormationLongue(longue, e.factureHtCents, e.quantite, "v3");
     const p = PALIERS_FORMATION.find((x) => x.id === e.palier);
     if (!p) return { statut: "a_qualifier" };
@@ -832,7 +846,7 @@ export function calculerCommissionSelonGrille(
     };
   if (e.activite === "site_web") return { statut: "aucune" };
   if (e.activite === "formation") {
-    const longue = PALIERS_FORMATION_LONGUE.find((x) => x.id === e.palier);
+    const longue = palierFormationLongue(e.palier);
     if (longue) return commissionFormationLongue(longue, e.factureHtCents, e.quantite, "v2");
   }
   // Autres formations, audit, intégration : même calcul ; `signeeAt` ne joue que pour la v3.
@@ -879,6 +893,13 @@ export function calculerCommissionAvecRegle(e: Parameters<typeof calculerCommiss
   if (e.activite === "conference" || e.palier === PALIER_CONFERENCE)
     return { calcul, regle: "tarif_avant_date_effet" };
   if (e.activite !== "formation") return { calcul, regle: "taux_ht" };
+  const longue = palierFormationLongue(e.palier);
+  if (longue) {
+    // Calculée : le nombre de journées est valide (`commissionFormationLongue`).
+    if (Math.max(0, e.factureHtCents) < longue.p.prixJourCents * e.quantite!)
+      return { calcul, regle: "prorata_remise" };
+    return { calcul, regle: longue.sessions > 1 ? "forfait_sessions" : "forfait_palier" };
+  }
   const p = PALIERS_FORMATION.find((x) => x.id === e.palier);
   if (!p) return { calcul, regle: null };
   const q = quantiteSessions(e.quantite);
@@ -926,7 +947,7 @@ export function calculerCommissionSelonGrilleAvecRegle(
   if (e.activite === "un_a_un") return { calcul, regle: "taux_ht" };
   if (e.activite === "conference" || (e.activite === "formation" && e.palier === PALIER_CONFERENCE))
     return { calcul, regle: "tarif_avant_date_effet" };
-  const longue = PALIERS_FORMATION_LONGUE.find((x) => x.id === e.palier);
+  const longue = palierFormationLongue(e.palier)?.p;
   if (e.activite === "formation" && longue) {
     const journees = typeof e.quantite === "number" ? e.quantite : 0;
     const complet = Math.max(0, e.factureHtCents) >= longue.prixJourCents * journees;

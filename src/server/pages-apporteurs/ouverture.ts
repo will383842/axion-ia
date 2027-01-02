@@ -197,7 +197,7 @@ export async function ouvrirProchainePages(maintenant: Date = new Date()): Promi
 export interface EtatOuverturePages {
   mode: ModePages;
   ouvertes: Array<PageEnLigne & { url: string }>;
-  /** Doivent répondre 404 : la page interdite, les pages retirées et toutes les pages non ouvertes. */
+  /** Doivent répondre 404 : une page interdite, les pages retirées et toutes les pages non ouvertes. */
   fermees: string[];
   prochaine: (ProchaineVague & { decision: Decision }) | null;
   /** Pages de droit non relues, pas encore ouvertes. */

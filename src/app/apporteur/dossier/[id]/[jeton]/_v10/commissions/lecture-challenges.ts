@@ -37,6 +37,8 @@ export const DEBUT_DES_CHALLENGES_2027 = "2027-01-01";
 export interface PrimeExpliquee {
   titre: string;
   montantHtCents: number;
+  /** La prime d'un challenge du mois comprise dans ce niveau ; absent : aucune. */
+  primeComprise?: { mois: string; montantHtCents: number };
   /** Prime pour une personne présentée : elle ne se compte pas en Journées de l'apporteur. */
   presentation?: true;
   niveau: { seuil: number; montantHtCents: number } | null;
@@ -178,6 +180,14 @@ async function expliquerPourLEspace(
   return {
     titre: e.challenge.titre,
     montantHtCents: e.montantHtCents,
+    ...(e.primeComprise
+      ? {
+          primeComprise: {
+            mois: e.primeComprise.mois,
+            montantHtCents: e.primeComprise.primeHtCents,
+          },
+        }
+      : {}),
     niveau:
       !ancien && e.palier?.seuil !== undefined
         ? { seuil: e.palier.seuil, montantHtCents: e.palier.montantHtCents }

@@ -236,6 +236,56 @@ renouvellement() { # <certificat PEM>
   sort -u <<<"$defis" | grep . | paste -sd ' ' - | grep -xE 'http|dns|tls'
 }
 
+# La liste « ne pas démarcher » (SIREN des apporteurs) est-elle reçue par le CRM ? La preuve est durable : l'état que
+# `src/server/crm-sync/reseau-abstention.ts` garde dans Redis (GET seulement), comparé à la liste recalculée depuis la
+# base (transaction en lecture seule), dans le conteneur du worker. Mêmes règles que `lireSirensApporteurs`,
+# `idsDossiersEssai` et `corpsAbstention` (un essai compare les deux empreintes). Déchiffrement : `src/lib/pii-crypto.ts`.
+# Rend « <verdict>|<sans SIREN> », des mots seulement. Lecture en échec : verdict vide, ou rien du tout. Aucun message
+# d'erreur affiché.
+# shellcheck disable=SC2016 # du JavaScript : rien à développer ici
+SONDE_LISTE='const {PrismaClient}=require("/app/prisma/generated/client");const c=require("node:crypto");
+setTimeout(()=>process.exit(1),25000);
+const E=process.env,CLE="crm-sync:reseau-abstention:etat",oui=(n)=>E[n]==="true";
+const cles=(E.PII_ENCRYPTION_KEY+","+(E.PII_ENCRYPTION_KEYS_LECTURE||"")).split(",").map((k)=>k.trim());
+const clair=(v)=>{const m=/^enc:v([12]):(.*)$/s.exec(v);if(!m)return v;
+if(!/^[0-9a-f]{64}$/i.test(E.PII_ENCRYPTION_KEY||""))return null;
+const p=m[2].split(":").map((x)=>Buffer.from(x,"hex"));if(p.length!==3||p[0].length!==12||p[2].length!==16)return null;
+for(const k of cles){if(!/^[0-9a-f]{64}$/i.test(k))continue;
+try{const d=c.createDecipheriv("aes-256-gcm",Buffer.from(k,"hex"),p[0]);d.setAuthTag(p[2]);
+if(m[1]==="2")d.setAAD(Buffer.alloc(0));return Buffer.concat([d.update(p[1]),d.final()]).toString("utf8");}catch{}}
+return null;};
+const essai=(a)=>(a.siren!==null&&a.siren.replace(/\s+/g,"")==="108018631")||
+(a.noteInterne!==null&&a.noteInterne.startsWith("ESSAI recette "))||
+(clair(a.nom)==="ESSAI"&&/\+essai@/i.test(clair(a.email)||""));
+const verdict=async(sirens)=>{
+if(!oui("CRM_SYNC_ENABLED")||!oui("CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED"))return "réglage éteint";
+if(oui("CRM_SYNC_RESEAU_ENABLED")&&oui("CRM_SYNC_RESEAU_ABSTENTION_ENABLED"))return "non comparable";
+const liste=[...new Set(sirens)].sort().map((siren)=>({siren}));
+if(!liste.length)return "aucun apporteur à transmettre";
+if(!E.REDIS_URL)return "";
+const Redis=require("/app/node_modules/ioredis");
+const r=new Redis(E.REDIS_URL,{lazyConnect:true,enableReadyCheck:false,maxRetriesPerRequest:0,connectTimeout:5000,
+commandTimeout:5000,retryStrategy:()=>null});r.on("error",()=>{});
+try{const lu=await r.get(CLE);if(lu===null)return "aucun envoi";const e=JSON.parse(lu);
+if(!e||!(e.empreinte===null||typeof e.empreinte==="string")||typeof e.envoyeLe!=="number"||!Array.isArray(e.refuses))return "";
+if(e.empreinte===null)return "aucun envoi";
+if(e.empreinte!==c.createHash("sha256").update(JSON.stringify(liste),"utf8").digest("hex"))return "liste changée depuis le dernier envoi";
+if(e.refuses.length)return "refusée en partie";
+return Date.now()-e.envoyeLe<172800000?"reçue en entier":"envoi trop ancien";}catch{return "";}finally{r.disconnect();}};
+new PrismaClient({log:[]}).$transaction(async(t)=>{await t.$executeRawUnsafe("SET TRANSACTION READ ONLY");
+await t.$executeRawUnsafe("SET LOCAL statement_timeout = 5000");
+return t.apporteurReseau.findMany({select:{id:true,siren:true,nom:true,email:true,noteInterne:true,effaceLe:true}});},
+{maxWait:5000,timeout:15000}).then(async(lignes)=>{const sirens=[];let sans=false;
+for(const a of lignes){if(a.effaceLe||essai(a))continue;
+if(a.siren===null||!/^\d{9}$/.test(a.siren))sans=true;else sirens.push(a.siren);}
+console.log((await verdict(sirens))+"|"+(sans?"au moins un":"aucun"));process.exit(0);}).catch(()=>process.exit(1));'
+
+liste_crm() {
+  [ -n "$1" ] || return 0
+  docker exec "$1" node -e "$SONDE_LISTE" 2>/dev/null </dev/null |
+    grep -xE '(reçue en entier|aucun apporteur à transmettre|liste changée depuis le dernier envoi|refusée en partie|envoi trop ancien|aucun envoi|réglage éteint|non comparable)?\|(au moins un|aucun)'
+}
+
 CT_SITE="$(conteneur "$SITE")"
 CT_WORKER="$(conteneur "$WORKER")"
 
@@ -267,6 +317,9 @@ dire "Reprise ou avoir partiel de client en attente sur une commission facturée
 dire "Facture d'apporteur émise et non virée" "$(oui_non "$A_VIRER" "au moins une" aucune)" inconnu
 dire "Challenge portant une décision d'annonce" "$(oui_non "$ANNONCE" "au moins un" aucun)" inconnu
 dire "Prime en attente de validation" "$(oui_non "$PRIME" "au moins une" aucune)" inconnu
+LISTE_CRM="$(liste_crm "$CT_WORKER")"
+dire "Apporteurs à ne pas démarcher, liste du CRM" "${LISTE_CRM%%|*}"
+dire "Apporteur sans SIREN, hors de cette liste" "${LISTE_CRM##*|}"
 echo "$NOTE_ESPACES"
 
 [ "$ILLISIBLES" -eq 0 ]

@@ -10,11 +10,7 @@
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { getCatalogue } from "@/server/content-gen/links/internal-link-catalog";
-import {
-  citationPrix,
-  evaluerTexteABlanc,
-  messageRetenue,
-} from "@/server/content-gen/porte-qualite/a-blanc";
+import { evaluerTexteABlanc, messageAvecPrix } from "@/server/content-gen/porte-qualite/a-blanc";
 import {
   CLE_CONFIG_PORTE,
   reglagesDepuisConfig,
@@ -119,7 +115,7 @@ function juger(
   return {
     retenue: true,
     ids: echecs.map((e) => e.id),
-    message: `${messageRetenue(echecs)}${citationPrix(prix)} Rien n'est approuvé.`,
+    message: messageAvecPrix(echecs, prix),
     echecs,
     ...(prix.length > 0 ? { prix } : {}),
   };

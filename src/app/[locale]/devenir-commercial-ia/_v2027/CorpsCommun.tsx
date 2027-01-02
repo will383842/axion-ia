@@ -2,7 +2,7 @@
  * Landing « Devenir collaborateur : apporteur d'affaires » v2027, corps SERVEUR : aucun JavaScript client (aucun
  * « use client » ici ni en dessous). Rendu seulement si `pageNouvelle("landing-apporteurs", locale)` (aperçu admin, ou
  * clé à « nouvelle »), après le choix `PageRejoindre` de `page.tsx` (zone équipe, lecture seule).
- * Aucun prix tapé : commission lue de `pricing.ts` ; aucun montant de prime (ils changent chaque mois).
+ * Aucun prix tapé : commission lue de `pricing.ts` ; aucun montant de prime (ils changent dans l'année).
  * Captures : seulement les vraies (`captures-2027.ts`), jamais d'image provisoire.
  * CSS : `public/refonte/pages/landing-apporteurs.css` (fichier statique, sous `.p27`).
  *
@@ -68,7 +68,7 @@ export interface ReglagesCorpsApporteurs {
   fil?: ReactNode;
   /** Bloc « Qui est Axion-IA.com » au pied : la principale seulement (pas de texte en double). */
   identite?: boolean;
-  /** Bloc « Challenges du mois », après les primes : `/apporteur-affaires` seulement. */
+  /** Bloc « Des primes en plus », après les primes : `/apporteur-affaires` seulement. */
   challenges?: ReactNode;
 }
 
@@ -104,6 +104,13 @@ function BoutonDevenir({
   );
 }
 
+/** Les écrans du nouvel espace : [téléphone, ordinateur, montre un montant]. */
+const ECRANS_ESPACE = [
+  ["espaceTel", "espaceBureau", true],
+  ["suiviTel", "suiviBureau", false],
+  ["commissionsTel", "commissionsBureau", true],
+] as const;
+
 /** Une vraie capture, cadre dessiné en CSS autour ; rien si la capture n'est pas encore prise. */
 function Ecran({
   capture,
@@ -127,7 +134,7 @@ function Ecran({
           sizes={type === "tel" ? "300px" : "(min-width: 1024px) 60vw, 100vw"}
         />
       </div>
-      <figcaption>{legende}</figcaption>
+      <figcaption>{capture.legende ?? legende}</figcaption>
     </figure>
   );
 }
@@ -337,7 +344,12 @@ export function CorpsCommunApporteurs2027({
           <span className="lap-m">{espace.court}</span>
           <span className="lap-d">{espace.long}</span>
         </p>
-        <Duo tel={CAPTURES.espaceTel} pc={CAPTURES.espaceBureau} legende={espace.legende} />
+        {ECRANS_ESPACE.map(([tel, pc, montreUnMontant]) =>
+          // Un écran qui montre un virement d'exemple suit l'interrupteur de la commission.
+          montreUnMontant && !COMMISSION_VISIBLE ? null : (
+            <Duo key={tel} tel={CAPTURES[tel]} pc={CAPTURES[pc]} legende={espace.legende} />
+          ),
+        )}
       </Section>
 
       {/* 8. La commission (montant public seulement si l'interrupteur R7 le permet) */}

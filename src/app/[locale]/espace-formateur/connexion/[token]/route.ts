@@ -96,7 +96,7 @@ export async function POST(
 
   // La session porte la version de session : une clôture de fin la fait tomber (pas
   // l'envoi du dossier, qui ne touche que `accesVersion`). Lot C4 : et l'empreinte de
-  // l'adresse — un changement d'adresse d'un indépendant la fait tomber aussi.
+  // l'adresse — un changement d'adresse d'un formateur la fait tomber aussi.
   const sessionToken = await signFormateurSession(
     trainer.id,
     "formateur",

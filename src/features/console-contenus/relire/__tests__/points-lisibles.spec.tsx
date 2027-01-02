@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PointsEnDoute } from "../PointsEnDoute";
-import { notesLisibles, pointsEnDoute, separerNotes } from "../points-en-doute";
+import { notesLisibles, pointsEnDoute, separerNotes, type PointEnDoute } from "../points-en-doute";
+import { regrouper, sansCodes } from "../points-lisibles";
+import { messageSousSeuil } from "@/server/content-gen/quality/reglages-boucle-defauts";
 
 const ETIQUETTE = "Exemple type, non tiré d'un client réel.";
 const EXEMPLE = `<!--apport:A--><p>${ETIQUETTE} Un devis de 123 €, une reprise de 77 €.</p><!--/apport-->`;
@@ -107,9 +109,8 @@ describe("liste lisible", () => {
     };
     const rendu = rendre(sortie);
     expect(rendu).toContain("<summary");
-    expect(rendu).toContain(
-      "Chiffres de l&#x27;exemple inventé : 2 montants, sans rapport avec vos tarifs",
-    );
+    expect(rendu).toContain("Chiffres de l&#x27;exemple inventé : 2 montants à vérifier");
+    expect(rendu).not.toContain("sans rapport");
     expect(compte(rendu, "Un devis de 123")).toBe(1);
   });
 
@@ -138,5 +139,55 @@ describe("liste lisible", () => {
     );
     expect(rendu).toContain("Historique");
     expect(rendu.indexOf("Historique")).toBeGreaterThan(rendu.indexOf("à relire"));
+  });
+});
+
+describe("aucun bloquant ne disparaît", () => {
+  const bloque = (phrase: string | null, motif: string): PointEnDoute => ({
+    phrase,
+    motif,
+    groupe: "bloque",
+  });
+
+  it("un passage contenu dans un autre : les deux bloquants restent", () => {
+    const points = [
+      bloque("Forfait 200 € HT", "Prix"),
+      bloque("Forfait 200 € HT et option 333 € HT", "Prix"),
+    ];
+    expect(regrouper(points)).toEqual(points);
+  });
+
+  it("un fait contredit ne masque ni un deuxième fait ni un autre refus", () => {
+    const points = [
+      bloque(null, "Fait contredit par la vérification"),
+      bloque(null, "Sources externes insuffisantes pour ces faits"),
+      bloque("90 % des PME.", "Fait contredit par la vérification"),
+      bloque("Selon nous, 90 % des PME.", "Fait contredit par la vérification"),
+    ];
+    expect(regrouper(points)).toEqual(points);
+  });
+
+  it("même phrase, autre motif : deux lignes ; doublon exact : une seule", () => {
+    const a = bloque("Une phrase.", "Prix");
+    const b = bloque("Une phrase.", "Certification");
+    expect(regrouper([a, b, a])).toEqual([a, b]);
+  });
+});
+
+describe("textes courts", () => {
+  it("le message de note n'affiche pas « (, motif écrit) »", () => {
+    const t = sansCodes(messageSousSeuil(50, 70));
+    expect(t).toContain("(motif écrit)");
+    expect(sansCodes("Seule (super_admin) peut.")).toBe("Seule peut.");
+  });
+
+  it("« À lire » rogné à 30 points : le reste est compté", () => {
+    const points = Array.from({ length: 33 }, (_, i): PointEnDoute => ({
+      phrase: `Phrase numéro ${i}.`,
+      motif: "Lien mort",
+    }));
+    const r = regrouper(points);
+    expect(r).toHaveLength(30);
+    expect(r.at(-1)).toEqual({ phrase: null, motif: "et 4 autres points", groupe: "lire" });
   });
 });

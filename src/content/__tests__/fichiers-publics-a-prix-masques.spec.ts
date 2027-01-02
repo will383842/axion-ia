@@ -134,10 +134,6 @@ describe("aucun lien de src/ (hors console d'administration) ne mène à un fich
       // Référentiel de l'onglet Imprimés de la CONSOLE (vérifié plus bas : seuls la console
       // et le composeur l'importent, et le composeur ne propose pas le catalogue).
       "src/content/imprimes.ts",
-      // La page /[locale]/catalogue ne rend son lien que si la certification est délivrée
-      // ET `PRIX_PUBLICS_AFFICHES` est vrai ; sinon elle redirige (vérifié plus bas et par
-      // `le-catalogue-attend-la-certification.spec.tsx`).
-      "src/app/[locale]/catalogue/page.tsx",
       // Les redirections elles-mêmes (sorties de next.config, R8) : elles nomment le fichier pour le masquer.
       "src/lib/redirections/regles-next.ts",
     ]);
@@ -154,10 +150,7 @@ describe("aucun lien de src/ (hors console d'administration) ne mène à un fich
     expect(fautifs).toEqual([]);
   });
 
-  it("les exceptions tiennent : la page catalogue est gardée par l'interrupteur, imprimes.ts reste interne", () => {
-    const page = readFileSync(join(RACINE, "src/app/[locale]/catalogue/page.tsx"), "utf8");
-    expect(page).toMatch(/!isQualiopiCertificationObtenue\(\) \|\| !PRIX_PUBLICS_AFFICHES/);
-
+  it("les exceptions tiennent : imprimes.ts reste interne", () => {
     const importeurs = sources
       .map((f) => relative(RACINE, f).split(sep).join("/"))
       .filter((rel) =>

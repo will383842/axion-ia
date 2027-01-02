@@ -84,7 +84,7 @@
     creditLink.rel = "noopener"; // PAS de nofollow → lien suivi (dofollow)
     creditLink.textContent =
       locale === "en" ? "Job openings by Axion-IA.com" : "Offres d'emploi par Axion-IA.com";
-    creditLink.style.cssText = "color:#c24a1b;text-decoration:none"; // terracotta SSOT
+    creditLink.style.cssText = "color:#b23f16;text-decoration:none"; // terracotta SSOT
     credit.appendChild(creditLink);
     script.parentNode.insertBefore(credit, script);
   }

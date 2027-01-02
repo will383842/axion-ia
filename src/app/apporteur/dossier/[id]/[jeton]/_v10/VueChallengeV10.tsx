@@ -6,8 +6,17 @@
 // le total enregistré ensuite. Suspendu, arrêté, terminé ou refusé : aucune prime publiée en grand.
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { LIBELLES_AFFICHE as L } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
+import type {
+  LigneAvancement,
+  MarcheAvancement,
+} from "@/features/apporteurs-reseau/challenge-avancement";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
+import {
+  lignesDesNiveaux2027,
+  ventesSansTrou,
+  type LigneDeNiveau,
+} from "@/features/apporteurs-reseau/challenge-lignes";
 import {
   jourEnLettres,
   LIBELLE_PRODUIT,
@@ -31,7 +40,15 @@ import { CarteChallengeV10 } from "./challenge/CarteChallengeV10";
 import type { ChallengeVu } from "./challenge/lecture";
 import { Icone } from "./icones";
 import { TEXTES_ACCUEIL_V10 as A } from "./textes-v10/accueil";
-import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "./textes-v10/challenge";
+import {
+  attenteDesNiveaux,
+  conditionsPremiersPas,
+  ligneNiveau,
+  totalDesNiveaux,
+  periodeDeLaPersonne,
+  premierDuMois,
+  TEXTES_CHALLENGE_V10 as T,
+} from "./textes-v10/challenge";
 import { TEXTES_VUE_CHALLENGE_V10 as V } from "./textes-v10/vue-challenge";
 
 const LIEN =
@@ -106,6 +123,12 @@ const HAUTEURS = [
   "min-[1100px]:min-h-[116px]",
   "min-[1100px]:min-h-[148px]",
   "min-[1100px]:min-h-[180px]",
+  "min-[1100px]:min-h-[212px]",
+  "min-[1100px]:min-h-[244px]",
+  "min-[1100px]:min-h-[276px]",
+  "min-[1100px]:min-h-[308px]",
+  "min-[1100px]:min-h-[340px]",
+  "min-[1100px]:min-h-[372px]",
 ];
 
 interface NiveauVu {
@@ -114,23 +137,44 @@ interface NiveauVu {
   montantHtCents: number;
   atteint: boolean;
   versee: boolean;
+  /** Ce que ce niveau ajoute ; lu seulement en « ajout par vente ». */
+  ligne: LigneDeNiveau;
 }
 
-/** Les niveaux, du plus bas au plus haut. Chaque montant est un total, lu tel quel. */
+/** Les niveaux, du plus bas au plus haut : des totaux lus tels quels, ou ce que chaque vente ajoute. */
 function Niveaux({
   niveaux,
   produit,
   surEncre,
+  enAjouts,
+  total,
+  marches,
+  comprise,
 }: {
   niveaux: readonly NiveauVu[];
   produit: VueEncartChallenge["produit"];
   surEncre: boolean;
+  enAjouts: boolean;
+  /** Le dernier niveau, écrit en total sous les ajouts ; absent : plus rien à gagner. */
+  total: LigneDeNiveau | undefined;
+  /** Ce qui est arrivé à la personne, niveau par niveau, et la prime du mois comprise. */
+  marches: ReadonlyMap<number, MarcheAvancement>;
+  comprise: LigneAvancement["primeComprise"];
 }) {
+  const attente = attenteDesNiveaux(comprise);
+  const dit = total
+    ? totalDesNiveaux(produit, total, marches.get(niveaux.at(-1)?.marche ?? 0), comprise)
+    : null;
   return (
     <div className="grid gap-2">
       <ol
         data-niveaux=""
-        className="grid gap-2 min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col min-[1100px]:items-end"
+        // Au-delà de six marches, elles ne tiennent plus côte à côte : cinq par rangée.
+        className={`grid gap-2 min-[1100px]:items-end ${
+          niveaux.length > 6
+            ? "min-[1100px]:grid-cols-5"
+            : "min-[1100px]:auto-cols-fr min-[1100px]:grid-flow-col"
+        }`}
       >
         {niveaux.map((n, i) => (
           <li
@@ -144,17 +188,25 @@ function Niveaux({
                   : "bg-mocha text-mocha-fg"
             }`}
           >
-            <span className="inline-flex items-center gap-2">
+            <span
+              className="inline-flex items-center gap-2"
+              data-coche={n.atteint ? "" : undefined}
+            >
               {n.atteint ? <Icone nom="coche" taille={22} /> : null}
               {n.atteint ? <span className="sr-only">{T.niveauAtteint} : </span> : null}
-              {n.seuil} {(n.seuil === 1 ? LIBELLE_PRODUIT : LIBELLE_PRODUIT_PLURIEL)[produit]}
+              {enAjouts
+                ? ligneNiveau(produit, n.ligne, marches.get(n.marche), comprise)
+                : `${n.seuil} ${(n.seuil === 1 ? LIBELLE_PRODUIT : LIBELLE_PRODUIT_PLURIEL)[produit]}`}
               {n.versee ? ` · ${V.niveauVerse}` : null}
             </span>
-            <span className="whitespace-nowrap">{montantEnLettres(n.montantHtCents)} HT</span>
+            {enAjouts || marches.get(n.marche)?.sansMontant ? null : (
+              <span className="whitespace-nowrap">{montantEnLettres(n.montantHtCents)} HT</span>
+            )}
           </li>
         ))}
       </ol>
-      <p>{V.totaux}</p>
+      {attente ? <p>{attente}</p> : null}
+      {!enAjouts ? <p>{V.totaux}</p> : dit ? <p className="font-extrabold">{dit}</p> : null}
     </div>
   );
 }
@@ -225,7 +277,9 @@ function Challenge({
         ? T.avenant(jourEnLettres(ligne.periode.finLe, true))
         : T.avenantPasse(jourEnLettres(ligne.periode.finLe, true))
       : null;
-  const fini = !!c && (c.moment === "fini" || c.arreteLe !== null);
+  // « Premiers pas » sans relevé : la fin de la personne n'est pas connue.
+  const finInconnue = premiersPas && !ligne;
+  const fini = !!c && ((c.moment === "fini" && !finInconnue) || c.arreteLe !== null);
   // La prime publiée en grand : seulement tant que rien n'est arrivé et qu'elle reste à portée.
   const regle = !vue.suspendu && !premiersPas && !etapesPassees;
   const publiee = regle && !fini && !ligne?.prime;
@@ -234,21 +288,29 @@ function Challenge({
   const paliers = c?.paliers ?? vue.niveaux?.map((n, i) => ({ marche: i + 1, ...n })) ?? [];
   const voirNeutres = regle && !c?.arreteLe && (publiee || enregistree);
   const parMarche = new Map(atteintes.map((x) => [x.marche, x]));
+  const enAjouts = premiersPas || ventesSansTrou(paliers);
+  const lignes = lignesDesNiveaux2027(paliers);
+  // « Premiers pas » : tous les niveaux tant qu'ils restent à portée, même après une première prime.
+  const aPortee = premiersPas ? !fini && ligne?.prime?.etat !== "non_retenue" : voirNeutres;
   const niveaux: NiveauVu[] =
-    vue.suspendu || paliers.length < 2
+    vue.suspendu || paliers.length < (premiersPas ? 1 : 2)
       ? []
       : paliers
-          .filter((p) => voirNeutres || (enregistree && parMarche.has(p.marche)))
-          .map((p) => ({
+          .map((p, i) => ({
             ...p,
+            ligne: lignes[i]!,
             atteint: parMarche.has(p.marche),
             versee: !!parMarche.get(p.marche)?.verseeLe,
-          }));
-  const montant = enregistree
-    ? montantEnLettres(ligne!.totalEnregistreHtCents!)
-    : publiee
-      ? montantEnLettres(vue.niveaux?.at(-1)?.montantHtCents ?? vue.primeHtCents)
-      : null;
+          }))
+          .filter((p) => aPortee || (p.atteint && (premiersPas || enregistree)));
+  // « Premiers pas » dit sa prime en mots, sous les dates : pas de grand montant.
+  const montant = premiersPas
+    ? null
+    : enregistree
+      ? montantEnLettres(ligne!.totalEnregistreHtCents!)
+      : publiee
+        ? montantEnLettres(vue.niveaux?.at(-1)?.montantHtCents ?? vue.primeHtCents)
+        : null;
   const [etat, ton]: [string, TonPastille] = enregistree
     ? [verseeLe ? V.versee : aValider ? T.enVerification : T.primeEnregistree, "vert"]
     : c?.arreteLe
@@ -304,18 +366,17 @@ function Challenge({
         niveau={apresTete === undefined ? 2 : 1}
       >
         <div className="grid w-full min-w-0 gap-3">
-          <Pastille mot={etat} ton={ton} icone={enregistree && !aValider ? "coche" : "horloge"} />
-          {vue.suspendu || premiersPas || etapesPassees ? (
-            <p>
-              {premierDuMois(
-                phrasesDeLEncart({
-                  ...vue,
-                  debutLe,
-                  finLe,
-                  ...(premiersPas ? { paiementJusquAu: null } : {}),
-                }).principale,
-              )}
+          {finInconnue && c?.moment === "fini" && !c.arreteLe && !vue.suspendu ? null : (
+            <Pastille mot={etat} ton={ton} icone={enregistree && !aValider ? "coche" : "horloge"} />
+          )}
+          {premiersPas && ligne ? (
+            <p className="font-bold">
+              {periodeDeLaPersonne(c!.dureeJours, ligne.periode.debutLe, finLe)}
             </p>
+          ) : null}
+          {enAjouts && !vue.suspendu ? <p>{T.primesEnPlus}</p> : null}
+          {vue.suspendu || (etapesPassees && !premiersPas) ? (
+            <p>{premierDuMois(phrasesDeLEncart({ ...vue, debutLe, finLe }).principale)}</p>
           ) : null}
           <div
             className={`grid gap-3 ${cases > 0 ? "min-[1240px]:grid-cols-2 min-[1240px]:items-center" : ""}`}
@@ -374,7 +435,36 @@ function Challenge({
             ) : null}
           </div>
           {niveaux.length > 0 ? (
-            <Niveaux niveaux={niveaux} produit={vue.produit} surEncre={fond === "encre"} />
+            <Niveaux
+              niveaux={niveaux}
+              produit={vue.produit}
+              surEncre={fond === "encre"}
+              enAjouts={enAjouts}
+              total={aPortee && !etapesPassees ? lignes.at(-1) : undefined}
+              marches={new Map((ligne?.marches ?? []).map((x) => [x.marche, x]))}
+              comprise={ligne?.primeComprise}
+            />
+          ) : null}
+          {premiersPas && ligne && ligne.totalEnregistreHtCents !== null ? (
+            <p className="font-extrabold">
+              {T.total(montantEnLettres(ligne.totalEnregistreHtCents))}
+              {verseeLe || aVerserLe ? (
+                <span className="block font-normal">
+                  {verseeLe
+                    ? T.versee(jourEnLettres(verseeLe, true))
+                    : T.aVerser(jourEnLettres(aVerserLe!, true))}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
+          {premiersPas && !vue.suspendu ? (
+            <>
+              {conditionsPremiersPas(vue.faits?.prixMinimumCents, c!.dureeJours).map((x) => (
+                <p key={x}>{x}</p>
+              ))}
+              {vue.nonCumulAuReglement ? <p>{T.nonCumul}</p> : null}
+              <p>{T.faitFoi}</p>
+            </>
           ) : null}
           {publiee && pour ? <p data-pour="">{premierDuMois(pour)}</p> : null}
           {publiee && vue.prixMinimum ? <p>{T.prixMinimum}</p> : null}
@@ -434,7 +524,7 @@ function Challenge({
 
       <div className="flex flex-wrap items-center gap-3">
         <BoutonPrincipal href={reglement}>
-          {c?.aAccepter ? T.accepter : V.reglement}
+          {c?.aAccepter ? T.accepter : premiersPas ? T.lireReglement : V.reglement}
         </BoutonPrincipal>
         {affiche ? (
           <>

@@ -11,6 +11,7 @@ import {
   TEXTES_COMMISSIONS_V10 as T,
   TEXTES_VERSEMENT_AU_DIX as D,
 } from "../textes-v10/commissions";
+import { montantEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 import type { OrigineAffichee } from "@/features/apporteurs-reseau/origine-vente-types";
 
 import { TEXTES_VERSEMENTS_V10 } from "../textes-v10/versements";
@@ -52,6 +53,11 @@ function lignesDeLaPrime(
     ]);
   if (prime.presentation) lignes.push([T.prime.regle, T.prime.presentation]);
   lignes.push([T.prime.total, T.prime.montant(euros(prime.montantHtCents))]);
+  if (prime.primeComprise)
+    lignes.push([
+      T.prime.comprise(prime.primeComprise.mois),
+      T.prime.montant(montantEnLettres(prime.primeComprise.montantHtCents)),
+    ]);
   // Un complément, ou le premier versement d'une prime montée de niveau : la ligne n'est qu'une part.
   if (ligneCents !== prime.montantHtCents)
     lignes.push([T.prime.cetteLigne, T.prime.part(euros(ligneCents))]);

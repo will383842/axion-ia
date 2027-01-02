@@ -6,7 +6,7 @@
 // Spec : https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
 // Namespace image: xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 //
-// ⚠️ SOURCE UNIQUE DE VÉRITÉ : `@/lib/seo/page-images` (`PAGE_IMAGES_MANIFEST`).
+// ⚠️ SOURCE UNIQUE DE VÉRITÉ : `@/lib/seo/page-images` (`PAGE_IMAGES_MANIFEST`, plus les affiches posées sur leurs pages).
 // Le MÊME manifeste alimente le rendu `<Image>` des pages et leur JSON-LD
 // `ImageObject` (via `buildPageImageGraphJsonLd`). Ajouter/retirer une image se
 // fait UNIQUEMENT dans le manifeste → les 3 consommateurs restent synchronisés.
@@ -24,7 +24,7 @@
 import { reponseSitemapConditionnelle } from "@/lib/seo/sitemap-conditionnel";
 import { casConcretsAllumes } from "@/lib/cas-concrets/cle";
 import { SITE_URL } from "@/lib/seo";
-import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
+import { PAGE_IMAGES_MANIFEST, avecAffichesSurLesPages } from "@/lib/seo/page-images";
 import { SITEMAP_CACHE_HEADER } from "@/server/image-bank/constants";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
@@ -121,7 +121,7 @@ export function GET(): Response {
 
   const certifie = isQualiopiCertificationObtenue();
 
-  for (const page of PAGE_IMAGES_MANIFEST) {
+  for (const page of avecAffichesSurLesPages(PAGE_IMAGES_MANIFEST)) {
     if (page.images.length === 0) continue;
     // Tant que la certification n'est pas obtenue, ces images (et leurs légendes
     // affirmatives) ne partent pas à l'indexation — cf. le bloc d'en-tête.

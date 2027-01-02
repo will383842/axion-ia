@@ -35,6 +35,9 @@ import {
   type AppelModele,
   type CompteurCout,
   type Correction,
+  texteAffiche,
+  liensVisibles,
+  otees,
 } from "./commun";
 import {
   BALISES_NON_EQUILIBREES,
@@ -51,6 +54,7 @@ import {
   chiffresAdmis,
   chiffresDeLIntertitre,
   chiffresPosesDansLExemple,
+  montantsDesCellules,
   marquerBlocsExemple,
   cleAdmise,
   refuseLAdmission,
@@ -75,6 +79,8 @@ export interface EntreeRedaction {
   readonly structure: StructureBrief;
   readonly faits: ReadonlyArray<FaitSource>;
   readonly maintenant: Date;
+  /** Titre commandé par le plan : le brief le réécrit, le rédacteur le voit tel quel. */
+  readonly titreCommande?: string;
   /** Voie dépôt : `planHn` vient des H2 de l'article, pas d'un stratège. */
   readonly planReconstruit?: boolean;
   /** Consignes éditoriales (LOT 2) ; absent = prompt inchangé. */
@@ -136,7 +142,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   `Un fait du dossier précédé de « ${MARQUE_DESACCORD.trim()} » : ne tranche pas. Donne les deux valeurs, une phrase par valeur, chacune avec son lien et son année, jamais les deux valeurs dans la même phrase. Si l'autre valeur ne figure pas au dossier, n'en invente pas. Et ne recopie jamais la marque dans l'article.`,
   "FAQ (affichée en fin d'article) : 5 à 8 questions (3 ou 4 si le brief n'en fournit pas plus), seulement celles du brief marquées pour la FAQ, avec une réponse de 25 à 200 mots. Si le brief n'en fournit pas 3, laisse la FAQ vide : n'invente jamais une question. Quand il en fournit au moins 3, réponds à chacune des questions marquées (8 au plus), recopiée mot pour mot. Exception : une réponse qui ne fait que renvoyer vers un organisme n'est pas gardée : prends à sa place une question marquée à laquelle le dossier répond (s'il n'en reste pas 3, garde-la et réponds d'abord sur ce que le lecteur peut vérifier chez lui). Dans la FAQ, aucune question ne reprend un intertitre de l'article, ni ne redit une autre question : laisse de côté la question marquée qui le ferait. Seulement s'il en restait alors moins de 3, garde-la, une seule au plus : la réponse est courte, sous un autre angle, avec d'autres mots, et ne répète pas la section.",
   "Longueur : vise le milieu de la fourchette du brief ; écris moins si les questions sont couvertes. Le mot de métier principal du titre et chaque terme technique reçoivent à leur première apparition une définition courte (« X est… », une phrase). Nomme la norme ou la loi dont tu parles (ISO 9001) dès la première mention, jamais seulement « la norme ». Utilise une liste ou un tableau quand c'est le bon format.",
-  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change.",
+  "Apports originaux (critère B07) : marque au moins deux apports distincts avec EXACTEMENT ces commentaires HTML, seuls commentaires permis : <!--apport:A-->…<!--/apport--> (A = exemple concret, B = chiffre sourcé du dossier, C = angle propre aux organisations françaises, D = donnée propre). Aucun autre commentaire HTML. L'apport C tient dans une phrase d'au moins 12 mots qui nomme le point français et dit ce qu'il change. L'apport C ne parle jamais de l'offre de la maison (Journée IA, ses langues, son prix, ses garanties) : un fait français utile au lecteur, ou rien.",
   "Liens internes : place dans le corps les liens internes de la liste « liens-internes » fournie (au moins trois s'il y en a trois ou plus), avec <a href='/chemin'> exactement tel quel ; aucun autre lien interne.",
   "Prends parti : une recommandation nette, et le cas où le lecteur ferait mieux de ne pas le faire. Jamais « ni bon ni mauvais », ni « cela dépend » sans trancher. Jamais de formule en miroir qui oppose ce que fait l'outil à ce que fait la personne (ancien slogan supprimé), même variée : dis en une phrase concrète qui vérifie quoi, et quand.",
   "Un fait du dossier ne sert que s'il aide le lecteur à décider : sinon laisse-le. Aucun n'est obligatoire, et l'article s'écrit sans source.",
@@ -144,7 +150,7 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   "Honnêteté : n'écris jamais « relu par » ni aucun nom d'auteur. Aucune persona.",
   "Droit : d'une règle, n'écris que ce que dit le dossier de preuves, avec ses conditions et ses seuils. S'il ne donne qu'un titre d'article ou de chapitre, n'en tire aucune conséquence et n'en fais pas une section (sous un H2 imposé : reformule-le comme dit plus haut). Loi ou norme : texte officiel (dossier ou reperes-droit), jamais un cabinet seul ; sinon nomme la source secondaire. L'avis d'un cabinet privé sur une loi est attribué à ce cabinet, jamais présenté comme la règle. Toute source nommée porte son lien du dossier, FAQ comprise. Ne parle jamais au lecteur du dossier, du brief ni des consignes ; dis quel texte vérifier et auprès de qui.",
   "Prudence : pas de « la plupart des entreprises », « beaucoup de » ou « souvent » présentés comme un constat sans source du dossier : écris « si votre atelier… » ou « vérifiez si… ». Pas de résultat certain (« vous gardez le contrat », « votre trésorerie suit ») : un effet au conditionnel ou lié à une condition. Garde ta position tranchée, sans qu'une autre section la contredise ; un tableau « qui fait quoi » donne les mêmes acteurs et les mêmes tâches que le texte.",
-  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste après le tableau, UNE phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
+  "Exemple chiffré : « Exemple type, non tiré d'un client réel. », un paragraphe « Hypothèses de calcul : » qui porte les chiffres de départ (jamais sans chiffre), puis un même tableau pour le cas de départ et le cas proposé, colonnes « sans l'IA » et « avec l'IA » (ou bon et mauvais cas) : prix, coût et marge, hypothèses puis résultats ; compte le coût de la solution elle-même (celui de l'outil posé en hypothèse). Argent encaissé et heures rendues sur des lignes séparées, sans jamais présenter un temps rendu comme de l'argent encaissé ; quantités entières arrondies au-dessus pour ce qu'il faut produire ou acheter, au-dessous pour ce qu'on gagne ; écris toutes les hypothèses, toute marge et tout arrondi, pour que le lecteur refasse le calcul. Deux choix comparés : les coûts des deux côtés, ou « à demander au fournisseur ». Juste sous le tableau, un paragraphe d'UNE seule phrase annonce le résultat en nommant sa ligne et sa colonne, comme le résultat de cet exemple, jamais une promesse. Recopie mot pour mot ce modèle, rien après : « Dans cet exemple, la ligne « LIGNE » donne MONTANT dans la colonne « COLONNE », contre MONTANT dans la colonne « COLONNE ». » (la partie « , contre … » est facultative) ; LIGNE et COLONNE sont des libellés du tableau recopiés en entier, MONTANT la cellule à leur croisement. Un taux de rebut s'applique aux pièces produites : pièces bonnes divisées par (1 moins le taux). Un coût de première année donne aussi le résultat des années suivantes, avec les mêmes hypothèses. Aucune phrase ne contredit un chiffre donné ailleurs dans l'article, aucun fait du dossier ne contredit le tableau.",
   "Si le titre porte un lieu, nomme-le dans l'introduction et dis en une phrase concrète ce que cela change pour le lecteur (type d'entreprises, métier dominant), sans chiffre ni fait inventé, jamais « comme ailleurs ».",
   "Ne coupe pas la fin d'une phrase de source qui en limite la portée, et ne tire d'une source ni obligation, ni « suffit », ni « donc » qu'elle ne dit pas.",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
@@ -152,6 +158,10 @@ export const PROMPT_REDACTEUR_SYSTEME = [
   CONSIGNE_GUILLEMETS,
   'Réponds uniquement par un objet JSON : {"directAnswer": "...", "bodyHtml": "...", "faq": [{"question": "...", "answer": "..."}]}.',
 ].join("\n\n");
+
+/** Renvoi d'un montant écrit dans une cellule de l'exemple : la seule forme admise. */
+const ECRIRE_LE_RESULTAT =
+  "l'écrire juste sous le tableau, dans un paragraphe d'une seule phrase, recopiée de ce modèle et rien après : « Dans cet exemple, la ligne « LIGNE » donne MONTANT dans la colonne « COLONNE ». » ; ailleurs, ne pas le reprendre";
 
 /** Plafonds de sortie des appels du rédacteur, repris tels quels par la correction JSON. */
 const MAX_TOKENS_REDACTION = 9000;
@@ -184,8 +194,7 @@ const sortieReecritureSchema = z
 // ── Utilitaires HTML (lecture seule, sans interprétation du DOM) ───────────
 
 export const sansBalises = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, " ")
+  otees(html)
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -240,6 +249,9 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
     html: string | null,
     contexte: string = texte,
     admis?: ReadonlySet<string>,
+    calcules?: ReadonlySet<string>,
+    /** Hors bloc seulement : adresses des liens du texte, dont le contexte est le texte AFFICHÉ. */
+    liens: ReadonlyArray<string> = [],
   ) => {
     const permis =
       admis && !refuseLAdmission(html ?? texte, editeurs) ? chiffresAdmis(texte, admis) : undefined;
@@ -260,14 +272,18 @@ export function creerControleChiffres(entree: EntreeRedaction, textes: ReadonlyA
       if (!proprietaires) {
         defauts.push({
           probleme: "chiffre_hors_dossier",
-          attendu: `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
+          attendu: calcules?.has(cleAdmise(n))
+            ? `Le chiffre « ${n.cle} » est dans le tableau de l'exemple : ${ECRIRE_LE_RESULTAT}`
+            : `Retirer le chiffre « ${n.cle} » ou le sourcer dans le dossier`,
         });
         continue;
       }
       const cite =
         html === null
           ? proprietaires.some(
-              (f) => f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase()),
+              (f) =>
+                liens.includes(f.url) ||
+                (f.editeur && contexte.toLowerCase().includes(f.editeur.toLowerCase())),
             )
           : proprietaires.some((f) => html.includes(f.url));
       if (!cite) {
@@ -346,7 +362,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   sections.forEach((s, i) => signalerCoupe(raisonSectionCoupee(s), i));
 
   // Réponse directe.
-  const motsDirect = compterMotsContenu(a.directAnswer);
+  const motsDirect = compterMotsContenu(texteAffiche(a.directAnswer));
   if (motsDirect < 40 || motsDirect > 60) {
     pb.push({
       section: "directAnswer",
@@ -392,11 +408,27 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
     html: string | null,
     section: Correction["section"],
     admis?: ReadonlySet<string>,
+    segs?: ReadonlyArray<string>,
   ) => {
-    for (const d of controlerChiffres(texte, html, texte, admis)) pb.push({ section, ...d });
+    const calcules = segs && montantsDesCellules(segs);
+    for (const d of controlerChiffres(texte, html, texte, admis, calcules))
+      pb.push({ section, ...d });
   };
-  verifierSegment(a.directAnswer, null, "directAnswer");
-  for (const f of a.faq) verifierSegment(`${f.question} ${f.answer}`, null, "faq");
+  // Réponse directe et FAQ : le texte affiché est lu, les liens sont passés à part.
+  const verifierHorsBloc = (brut: string, section: "directAnswer" | "faq") => {
+    const texte = texteAffiche(brut);
+    for (const d of controlerChiffres(
+      texte,
+      null,
+      texte,
+      undefined,
+      undefined,
+      liensVisibles(brut),
+    ))
+      pb.push({ section, ...d });
+  };
+  verifierHorsBloc(a.directAnswer, "directAnswer");
+  for (const f of a.faq) verifierHorsBloc(`${f.question} ${f.answer}`, "faq");
   // Un exemple de calcul étiqueté « hypothèses » pose ses propres chiffres : seul ce bloc est exempté.
   const editeurs = e.faits.map((f) => f.editeur);
   const verifierSegments = (segs: string[], section: Correction["section"]) => {
@@ -410,13 +442,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       if (hypotheses[k] && !porteUnPrixMaison(sansBalises(seg))) return;
       const titre = /^<h2[^>]*>[\s\S]*?<\/h2>/i.exec(seg)?.[0];
       if (titre === undefined) {
-        verifierSegment(sansBalises(seg), seg, section, poses);
+        verifierSegment(sansBalises(seg), seg, section, poses, segs);
         return;
       }
       const admis = new Set([...poses, ...chiffresDeLIntertitre(intitule)]);
       verifierSegment(sansBalises(titre), titre, section, admis);
       const suite = seg.slice(titre.length);
-      verifierSegment(sansBalises(suite), suite, section, poses);
+      verifierSegment(sansBalises(suite), suite, section, poses, segs);
     });
   };
   sections.forEach((s, i) => verifierSegments(segmenter(s), i));
@@ -424,7 +456,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
 
   // FAQ : réponses de 25 à 200 mots.
   for (const f of a.faq) {
-    const n = compterMotsContenu(f.answer);
+    const n = compterMotsContenu(texteAffiche(f.answer));
     if (n < 25 || n > 200)
       pb.push({
         section: "faq",
@@ -517,11 +549,13 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
       });
     }
   });
-  controlerForme(a.directAnswer, a.directAnswer, "directAnswer");
+  controlerForme(a.directAnswer, texteAffiche(a.directAnswer), "directAnswer");
   controlerForme(avant, sansBalises(avant), "global");
   sections.forEach((s, i) => controlerForme(s, sansBalises(s), i));
-  for (const f of a.faq)
-    controlerForme(`${f.question} ${f.answer}`, `${f.question} ${f.answer}`, "faq");
+  for (const f of a.faq) {
+    const brut = `${f.question} ${f.answer}`;
+    controlerForme(brut, texteAffiche(brut), "faq");
+  }
   // Un seul appel à l'action pour tout le contenu : les sections ne le voient pas une à une.
   const toutLeCorps = [a.directAnswer, avant, ...sections, ...a.faq.map((f) => f.answer)].join(" ");
   if (verifierReglesMarque(toutLeCorps).includes("cta_multiple")) {
@@ -536,7 +570,7 @@ export function analyserArticle(entree: EntreeRedaction, a: ArticleRedige): Corr
   const total =
     motsDirect +
     compterMotsContenu(sansBalises(a.bodyHtml)) +
-    a.faq.reduce((n, f) => n + compterMotsContenu(f.question) + compterMotsContenu(f.answer), 0);
+    compterMotsContenu(texteAffiche(a.faq.map((f) => `${f.question} ${f.answer}`).join(" ")));
   const { min, max } = e.structure.fourchetteMots;
   if (total < min || total > max) {
     pb.push({
@@ -587,6 +621,11 @@ function userRedaction(e: EntreeRedaction, texte: ReadonlyArray<string> = []): s
   const mince = consigneDossierMince(e.faits);
   return [
     `Titre (H1, rendu par la page) : ${e.structure.h1}`,
+    ...(e.titreCommande
+      ? [
+          `Titre commandé : ${e.titreCommande.replace(/\s+/g, " ")} (s'il porte un lieu, nomme ce lieu dans l'introduction).`,
+        ]
+      : []),
     `Angle unique : ${e.structure.angleUnique}`,
     encadrerDonnees("plan", plan),
     encadrerDonnees("dossier-de-preuves", faits || "(aucun fait)"),

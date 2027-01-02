@@ -17,7 +17,8 @@
  */
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import type ts from "typescript";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   confronterEcrivains,
@@ -25,6 +26,26 @@ import {
   rendu,
   type Bilan,
 } from "../../../scripts/gates/cliquet-ecrivains";
+
+// Deux essais confrontent le dépôt entier (tel quel, puis avec UN fichier muté) : l'arbre d'un fichier au
+// contenu inchangé est gardé et rendu tel quel, le cliquet ne le modifie pas. La clé porte le contenu : le
+// fichier muté est analysé à nouveau. Les propriétés de `typescript` sont en lecture seule, d'où la copie.
+vi.mock("typescript", async (original) => {
+  const reel = (await original<{ default: typeof ts }>()).default;
+  const arbres = new Map<string, Map<string, ts.SourceFile>>();
+  const createSourceFile: typeof ts.createSourceFile = (fichier, texte, ...reste) => {
+    const cle = `${fichier}\0${JSON.stringify(reste)}`;
+    let parContenu = arbres.get(cle);
+    if (parContenu === undefined) arbres.set(cle, (parContenu = new Map()));
+    let sf = parContenu.get(String(texte));
+    if (sf === undefined) {
+      sf = reel.createSourceFile(fichier, texte, ...reste);
+      parContenu.set(String(texte), sf);
+    }
+    return sf;
+  };
+  return { default: { ...reel, createSourceFile } };
+});
 
 const RACINE = path.resolve(__dirname, "../../..");
 const FICHIER = "src/server/qualiopi/crm/nouveau-chemin.ts";

@@ -16,7 +16,13 @@ import { alerteInterne } from "./alerte-interne";
 import { netDesJournees } from "./challenge-constat";
 import { lirePaliers } from "./challenge-paliers";
 import { lireReglagesChallenges } from "./challenge-reglages";
-import { journeesAuProrata, jourParisDe, montantEnLettres } from "./challenge-regles";
+import {
+  estPrimeCompriseLue,
+  journeesAuProrata,
+  jourParisDe,
+  lirePrimeComprise,
+  montantEnLettres,
+} from "./challenge-regles";
 import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
 import { PALIER_COMMISSION_TEST } from "./commission-test";
 import { ACTIVITE_NEUTRALISATION, dejaEnvoye } from "./commissions";
@@ -59,6 +65,12 @@ export const estBlocEnveloppe = (v: string): v is BlocEnveloppe =>
   (BLOCS_ENVELOPPE as readonly string[]).includes(v);
 
 const annee = (d: Date): number => Number(jourParisDe(d).slice(0, 4));
+
+/** Les phrases de la prime comprise sont-elles au règlement (même douteuses) ? */
+const porteUnePrimeComprise = (reglement: string): boolean => {
+  const lue = lirePrimeComprise(reglement);
+  return estPrimeCompriseLue(lue) || lue.etat !== "aucune";
+};
 
 // ── Les trois chiffres ────────────────────────────────────────────────────
 
@@ -387,7 +399,14 @@ export async function lirePrimesEngagees(
   for (const v of attendus) enPlus.set(v.primeId, (enPlus.get(v.primeId) ?? 0) + v.montantHtCents);
   const challenges = await prisma.challengeApporteur.findMany({
     where: { id: { in: [...new Set(primes.map((p) => p.challengeId))] } },
-    select: { id: true, niveau: true, primeHtCents: true, version: true, seuil: true },
+    select: {
+      id: true,
+      niveau: true,
+      primeHtCents: true,
+      version: true,
+      seuil: true,
+      reglement: true,
+    },
   });
   const parId = new Map(challenges.map((c) => [c.id, c]));
   const amputees = await primesAuComplementEteint(primes);
@@ -402,7 +421,12 @@ export async function lirePrimesEngagees(
         const marches = attendus.filter((v) => v.primeId === p.id).map((v) => v.palierRang);
         const engage = await dejaEngageCents(prisma, p);
         if (!marches.length) montantCents = Math.min(base, engage);
-        else if (c) {
+        else if (c && porteUnePrimeComprise(c.reglement ?? "")) {
+          // Prime du mois comprise : le niveau publié n'est pas dû en entier.
+          const haut = Math.max(...marches);
+          const enAttente = attendus.find((v) => v.primeId === p.id && v.palierRang === haut);
+          montantCents = engage + (enAttente?.montantHtCents ?? 0);
+        } else if (c) {
           const lus = (await lirePaliers([c])).get(c.id);
           const niveau = lus?.find((x) => x.marche === Math.max(...marches));
           // Niveaux illisibles : on garde le compte du haut, l'alerte part tôt plutôt que tard.

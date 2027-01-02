@@ -20,6 +20,7 @@ export const RESUME_CE_QUI_CHANGE: Readonly<Record<string, readonly string[]>> =
     "Vous pouvez dire le prix affiché sur le site d'Axion-IA.com et citer la règle de remboursement de la Journée IA, sans rien négocier ni promettre.",
     "Le montant de gains sous lequel un client peut demander le remboursement est aujourd'hui de 10 000 € HT par an. Des remboursements, et donc des reprises de commission, peuvent être plus fréquents (peut être moins favorable).",
     "Si un carnet de contacts est ouvert dans votre espace, son usage est libre ; vous êtes responsable des données que vous y mettez.",
+    "Une formation de trois jours ou plus donne 1 000 € HT par session, quel que soit son nombre de journées, réduits au prorata en cas de remise (moins favorable si votre contrat est en version 2.6, article 4 bis). En prospectant, vous ne sollicitez plus une personne qui s'y est opposée.",
     "Si votre contrat est en version 2.8 ou 2.9, d'autres règles changent, dont certaines vous sont moins favorables (article 4).",
     "Si votre contrat est en version 2.6, davantage de règles changent, dont vos commissions ; certaines vous sont moins favorables (article 4 bis).",
   ],

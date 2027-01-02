@@ -105,8 +105,8 @@ const COMPOSANTS: Readonly<Record<string, ComposantPiece>> = {
   // template ont disparu avec le module AFEST 1-to-1. Une vieille pièce de ce
   // type rendrait `type_non_rendu`, la preuve reste consultable au registre.
   releve_connexion: ReleveConnexionPdf as unknown as ComposantPiece,
-  // v1 émise par défaut ; la v2 (lot S5) est une version ARRÊTÉE en avance,
-  // rejouée par `versions-arretees.ts`, comme le contrat-cadre v3.
+  // v4 émise par défaut (v1 archivée) ; les v2 et v3 (lettre d'une page) sont des versions
+  // ARRÊTÉES, rejouées par `versions-arretees.ts`, comme le contrat-cadre v3.
   lettre_mission: LettreMissionPdf as unknown as ComposantPiece,
   mandat_opco: MandatOpcoPdf as unknown as ComposantPiece,
   // S6a (f) — le consentement du stagiaire est un circuit du SSOT depuis
@@ -140,7 +140,9 @@ export function composantGabarit(type: string, version: number): ComposantPiece 
   // L7a — une version arrêtée EN AVANCE (contrat-cadre v3) se rejoue avec son
   // propre composant, jamais avec la version émise par défaut.
   if (version > versionCourante) return composantVersionArretee(gabarit, version);
-  return gabaritArchive(gabarit, version);
+  // REFONTE-525 — une version arrêtée peut rester SOUS la courante (lettre d'une page v2 et v3,
+  // sous la lettre v4) : elle se rejoue avec son propre composant.
+  return gabaritArchive(gabarit, version) ?? composantVersionArretee(gabarit, version);
 }
 
 export type RefusExemplaire =

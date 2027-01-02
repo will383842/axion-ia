@@ -1,6 +1,7 @@
 /**
- * Contrat 2.13 = contrat 2.12 avec les 34 opérations de l'avenant n° 4 (11 pour le versement mensuel).
- * Contrat : texte validé le 27/12/2026, avant toute signature ; toute modification exige une nouvelle version. Empreinte figée en dur.
+ * Contrat 2.13 = contrat 2.12 avec les 36 opérations de l'avenant n° 4 (11 pour le versement mensuel).
+ * Contrat : texte validé le 27/12/2026, corrigé le 31/12/2026 avant toute proposition et toute signature ; dès la première, toute
+ * modification exige une nouvelle version. Empreinte figée en dur.
  *
  * Mutations qui font rougir : changer un caractère d'un texte inséré ; retirer une opération ; modifier un texte
  * de la 2.8 à la 2.12 ; laisser une marque de relecture ; laisser une ancre absente sans erreur.
@@ -35,12 +36,12 @@ describe("le texte 2.13", () => {
   it("empreinte du contrat 2.13 FIGÉE en dur", () => {
     expect(CONTRAT_VERSION_2_13).toBe("2.13");
     expect(sha(CONTRAT_V2_13_MARKDOWN)).toBe(
-      "89bdcb4876f8103a1b088a2419a5e8ce2a8fe5de732eea4835ddec1b0d0b9154",
+      "d6747a5c465372dcb447492b40ecd7979f1c63e8896444a299b412336524c632",
     );
   });
 
-  it("34 opérations, chacune présente dans le texte ; aucune marque de relecture", () => {
-    expect(OPERATIONS_2_13).toHaveLength(34);
+  it("36 opérations, chacune présente dans le texte ; aucune marque de relecture", () => {
+    expect(OPERATIONS_2_13).toHaveLength(36);
     for (const o of OPERATIONS_2_13) expect(CONTRAT_V2_13_MARKDOWN, o.n).toContain(o.texte);
     expect(CONTRAT_V2_13_MARKDOWN).not.toContain("⟦");
   });

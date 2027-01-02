@@ -1,6 +1,8 @@
 // Historique des connexions : chaque page de l'espace d'un apporteur ouverte avec un lien est
-// notée (plan 2026-12-04, lot 9). Pour l'apporteur, ce layout n'ajoute aucun HTML à `children` (seul JS :
-// la question avant déconnexion, `GardeDeconnexion`) ;
+// notée (plan 2026-12-04, lot 9). Pour l'apporteur, ce layout pose sous
+// `children`, sur toute page dont l'ouverture est notée, la ligne `InformationCrm` : le journal ne dit
+// pas quelle page a été vue, et l'envoi au CRM tient une ouverture pour la preuve que l'information a
+// été montrée (ADR 0051 § m). Seul JS : la question avant déconnexion, `GardeDeconnexion` ;
 // sous `voir-en-tant-que`, il ajoute le bandeau de l'emprunt (seul JS : `GardeConsultation`).
 //
 // ⛔ Garde-fous (verrouillés par `layout-journal.spec.tsx`) :
@@ -25,6 +27,7 @@ import {
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { GardeDeconnexion } from "./_communs/GardeDeconnexion";
+import { InformationCrm } from "./_communs/InformationCrm";
 
 export default async function JournalConnexionsLayout({
   children,
@@ -33,16 +36,18 @@ export default async function JournalConnexionsLayout({
   children: React.ReactNode;
   params: Promise<{ id: string; jeton: string }>;
 }): Promise<React.JSX.Element> {
+  let informer = false;
   try {
     const { id, jeton } = await params;
     if (jeton === JETON_EMPRUNT) return await avecBandeauEmprunt(id, children);
     if (id.toLowerCase() !== ID_DOSSIER_EXEMPLE) {
       const d = await lireDossierParLien(id, jeton);
       const entetes = await lireEntetesDeLaRequete(); // AVANT after() : headers() n'y est plus lisible
+      const ouvert = !!d && (d.restreint === true || etatDeLaPage(d.statut) !== "neutre");
+      informer = ouvert;
       after(async () => {
         try {
           if (d) {
-            const ouvert = d.restreint === true || etatDeLaPage(d.statut) !== "neutre";
             await noterAvecEntetes(
               d.id,
               ouvert ? "ouverture" : "echec_espace_ferme",
@@ -65,6 +70,7 @@ export default async function JournalConnexionsLayout({
     <>
       <GardeDeconnexion />
       {children}
+      {informer ? <InformationCrm /> : null}
     </>
   );
 }

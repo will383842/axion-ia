@@ -33,6 +33,7 @@ export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 | 3 | 4 } = {}
   }> | null>(null);
   const [confirmeListe, setConfirmeListe] = useState(false);
   const [confirmeEnvoi, setConfirmeEnvoi] = useState(false);
+  const [sansEmail, setSansEmail] = useState(false);
   const [retour, setRetour] = useState<{ ok: boolean; message: string } | null>(null);
   const [enCours, demarrer] = useTransition();
 
@@ -94,7 +95,11 @@ export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 | 3 | 4 } = {}
               ev.preventDefault();
               demarrer(async () => {
                 const r = await appelSur(() =>
-                  numero ? proposerAvenantATousAction(numero) : proposerAvenantATousAction(),
+                  sansEmail
+                    ? proposerAvenantATousAction(numero, true)
+                    : numero
+                      ? proposerAvenantATousAction(numero)
+                      : proposerAvenantATousAction(),
                 );
                 setRetour(
                   r.ok ? { ok: true, message: r.message } : { ok: false, message: r.message },
@@ -113,10 +118,24 @@ export function ProposerAvenantATous({ numero }: { numero?: 1 | 2 | 3 | 4 } = {}
             <label className="flex items-center gap-[var(--space-admin-2)]">
               <input
                 type="checkbox"
+                checked={sansEmail}
+                onChange={(e) => {
+                  setSansEmail(e.target.checked);
+                  // Le choix change ce qui part : la confirmation est à redonner.
+                  setConfirmeEnvoi(false);
+                }}
+              />
+              Sans e-mail : déposer seulement dans leur espace.
+            </label>
+            <label className="flex items-center gap-[var(--space-admin-2)]">
+              <input
+                type="checkbox"
                 checked={confirmeEnvoi}
                 onChange={(e) => setConfirmeEnvoi(e.target.checked)}
               />
-              Je comprends qu&apos;un e-mail « avenant proposé » partira à chacun.
+              {sansEmail
+                ? "Je comprends que la proposition apparaîtra dans l'espace de chacun, sans e-mail."
+                : "Je comprends qu'un e-mail « avenant proposé » partira à chacun."}
             </label>
             <div>
               <button

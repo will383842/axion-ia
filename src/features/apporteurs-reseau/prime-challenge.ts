@@ -12,8 +12,14 @@ import type { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
-import { lirePaliers } from "./challenge-paliers";
-import { MOTIF_REFUS_RECOMPTE } from "./challenge-regles";
+import { lirePaliers, niveauDe, rangsVisesPar, type Palier } from "./challenge-paliers";
+import {
+  bornesDuMois,
+  estPrimeCompriseLue,
+  lirePrimeComprise,
+  MOTIF_REFUS_RECOMPTE,
+  seuilsVisesEcrits,
+} from "./challenge-regles";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import type { PrimeExpliquee } from "./releve-mensuel/types";
 
@@ -82,6 +88,81 @@ function commissionRacontee(l: LigneDePrime): string | null {
 }
 
 /**
+ * Prime du mois illisible : les seuls niveaux encore versés, comme au constat (aucun rang visé). Rangs visés
+ * inconnus : `null`, rien de plus.
+ */
+export function niveauxSurs(
+  reglement: string,
+  publies: readonly Palier[],
+): readonly Palier[] | null {
+  const ecrits = seuilsVisesEcrits(reglement);
+  const vises = ecrits ? rangsVisesPar(ecrits, publies) : null;
+  return vises ? publies.filter((p) => !vises.includes(p.marche)) : null;
+}
+
+/** « de mars », « d'avril ». */
+export const deMois = (mois: string): string => (/^[ao]/.test(mois) ? `d'${mois}` : `de ${mois}`);
+
+/**
+ * Les montants que la prime du mois comprise peut valoir : ceux des niveaux du challenge du mois publié (ou
+ * archivé), qui couvre tout le mois et se paie au plus tard le jour écrit (même choix qu'au constat).
+ */
+async function montantsDuChallengeCompris(mois: string, jusquAu: string): Promise<Set<number>> {
+  const bornes = bornesDuMois(mois);
+  if (!bornes) return new Set();
+  const jour = (d: Date) => d.toISOString().slice(0, 10);
+  const lus = await prisma.challengeApporteur.findMany({
+    where: { statut: { in: ["publie", "archive"] } },
+    select: { id: true, niveau: true, debutLe: true, finLe: true, paiementJusquAu: true },
+  });
+  const ids = lus
+    .filter(
+      (c) =>
+        niveauDe(c) === "mensuel" &&
+        jour(c.debutLe) <= bornes.debutLe &&
+        jour(c.finLe) >= bornes.finLe &&
+        !!c.paiementJusquAu &&
+        jour(c.paiementJusquAu) === jusquAu,
+    )
+    .map((c) => c.id);
+  if (ids.length === 0) return new Set();
+  const paliers = await prisma.challengePalier.findMany({
+    where: { challengeId: { in: ids } },
+    select: { montantHtCents: true },
+  });
+  return new Set(paliers.map((p) => p.montantHtCents));
+}
+
+export type CompriseEnregistree =
+  /** Rang non visé, ou aucune prime du mois : la pièce s'écrit comme avant. */
+  | { etat: "sans_objet" }
+  /** Rang visé, mais la somme ne correspond à rien : la période seule. */
+  | { etat: "inconnue" }
+  | { etat: "lue"; mois: string; primeHtCents: number; publie: Palier };
+
+/**
+ * La prime du mois comprise, relue sur les SOMMES ENREGISTRÉES : le niveau publié de ce rang, moins tout ce
+ * que le démarrage a compté jusqu'à la ligne comprise. Jamais un autre calcul.
+ */
+export async function primeCompriseEnregistree(
+  reglement: string,
+  publies: ReadonlyArray<Palier> | null | undefined,
+  rang: number | null | undefined,
+  comptesCents: number,
+): Promise<CompriseEnregistree> {
+  const lue = lirePrimeComprise(reglement);
+  if (!estPrimeCompriseLue(lue) || !publies || rang == null) return { etat: "sans_objet" };
+  const publie = publies.find((p) => p.marche === rang);
+  if (!publie || !rangsVisesPar(lue.seuilsVises, publies)?.includes(rang))
+    return { etat: "sans_objet" };
+  const j = publie.montantHtCents - comptesCents;
+  if (j === 0) return { etat: "sans_objet" };
+  if (j < 0 || !(await montantsDuChallengeCompris(lue.mois, lue.jusquAu)).has(j))
+    return { etat: "inconnue" };
+  return { etat: "lue", mois: lue.mois, primeHtCents: j, publie };
+}
+
+/**
  * Lot 5-E3 : l'explication de chaque commission de prime (titre, période, palier payé), par identifiant de
  * ligne ; la ligne d'un avoir porte celle de la commission rendue. Lecture seule. Réglage des paliers
  * éteint : rien, sans aucune lecture. Challenge d'avant les niveaux (ni niveau ni version) : rien non plus,
@@ -129,6 +210,7 @@ export async function explicationsDesPrimes(
         primeHtCents: true,
         niveau: true,
         version: true,
+        reglement: true,
       },
     })
   ).filter((c) => c.niveau !== null || c.version !== null);
@@ -148,6 +230,7 @@ export async function explicationsDesPrimes(
         versionReglement: true,
         fenetreDebutLe: true,
         fenetreFinLe: true,
+        palierRang: true,
       },
     }),
     prisma.commissionApporteur.findMany({
@@ -207,7 +290,19 @@ export async function explicationsDesPrimes(
     // Une somme plus ancienne, pas encore facturée, a pu baisser SUR PLACE depuis : le total retombe alors
     // parfois sur un autre niveau. En désaccord avec la marche de la ligne : ni niveau ni calcul.
     const marche = versements.find((v) => v.commissionId === c.id)?.palierRang ?? null;
-    const palier = marche === null || deduit?.marche === marche ? deduit : null;
+    // Rang visé par la prime du mois : le niveau ne se devine plus d'après la somme.
+    const comprise = await primeCompriseEnregistree(
+      challenge.reglement ?? "",
+      paliers,
+      marche ?? (c.factureId === prime.id ? prime.palierRang : null),
+      avant + (c.montantCents ?? 0),
+    );
+    const palier =
+      comprise.etat === "lue"
+        ? comprise.publie
+        : comprise.etat === "sans_objet" && (marche === null || deduit?.marche === marche)
+          ? deduit
+          : null;
     resultat.set(ligne, {
       titre: challenge.titre,
       debutLe: (prime.fenetreDebutLe ?? challenge.debutLe).toISOString().slice(0, 10),
@@ -217,6 +312,9 @@ export async function explicationsDesPrimes(
       complement: avant > 0,
       dejaCompteCents: avant > 0 && palier ? avant : null,
       avoir,
+      ...(comprise.etat === "lue"
+        ? { compriseCents: comprise.primeHtCents, compriseMois: comprise.mois }
+        : {}),
     });
   }
   return resultat;
@@ -232,9 +330,15 @@ export function precisionDePrime(p: PrimeExpliquee): string {
   const periode = `du ${jourFr(p.debutLe)} au ${jourFr(p.finLe)}`;
   if (p.seuil === null) return periode;
   const mot = p.seuil > 1 ? "Journées" : "Journée";
+  const comprise =
+    p.compriseCents !== undefined && p.compriseMois
+      ? `, prime ${deMois(p.compriseMois)} comprise (${eurosFr(p.compriseCents)})`
+      : "";
+  const deja =
+    p.dejaCompteCents !== null ? `, moins ${eurosFr(p.dejaCompteCents)} HT déjà comptés` : "";
   const calcul =
-    p.dejaCompteCents !== null && p.montantPalierCents !== null
-      ? ` : ${eurosFr(p.montantPalierCents)} HT en tout, moins ${eurosFr(p.dejaCompteCents)} HT déjà comptés`
+    (comprise || deja) && p.montantPalierCents !== null
+      ? ` : ${eurosFr(p.montantPalierCents)} HT en tout${comprise}${deja}`
       : "";
   return `${periode}, niveau de ${p.seuil} ${mot}${calcul}`;
 }

@@ -48,7 +48,13 @@ import {
 import { precisionDeCooptation } from "@/features/apporteurs-reseau/precision-cooptation";
 import { estCarteDeLAnnee } from "@/features/apporteurs-reseau/challenge-carte-annee";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { niveauDe } from "@/features/apporteurs-reseau/challenge-paliers";
+import {
+  lirePaliers,
+  niveauDe,
+  rangsVisesPar,
+} from "@/features/apporteurs-reseau/challenge-paliers";
+import { lirePrimeCompriseDe } from "@/features/apporteurs-reseau/challenge-prime-comprise";
+import { lireVentes, recompterPrime } from "@/features/apporteurs-reseau/challenge-constat";
 import { expliquerPrime } from "@/features/apporteurs-reseau/challenge-pourquoi";
 import { simulerChallenge } from "@/features/apporteurs-reseau/challenge-simulation";
 import { idsDossiersEssai } from "@/features/apporteurs-reseau/dossiers-essai-lecture";
@@ -57,6 +63,9 @@ import {
   MESSAGE_CONTRAT_ILLISIBLE,
 } from "@/features/apporteurs-reseau/contrat-primes-reglement";
 import {
+  estPrimeCompriseLue,
+  jourParisDe,
+  lirePrimeComprise,
   montantEnLettres,
   PREFIXE_MOTIF_NIVEAU_A_VERIFIER,
 } from "@/features/apporteurs-reseau/challenge-regles";
@@ -66,6 +75,8 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
 import {
   commissionsDeLaPrime,
+  deMois,
+  primeCompriseEnregistree,
   STATUTS_COMMISSION_ETEINTE,
 } from "@/features/apporteurs-reseau/prime-challenge";
 import { euros, versionContratSignee } from "@/features/apporteurs-reseau/regles";
@@ -231,6 +242,10 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   technique: "Validation impossible. Réessayez.",
   montant_change:
     "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
+  prime_comprise_en_attente:
+    "Une vente de ce mois attend encore son paiement : ce niveau se valide plus tard. Les autres niveaux restent possibles.",
+  prime_comprise_illisible:
+    "Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas : ce niveau ne se verse pas tant que ce n'est pas corrigé.",
   montant_plus_haut:
     "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
   paliers_eteints:
@@ -285,6 +300,8 @@ interface LignePrime {
   aRamener: boolean;
   /** Complément refusé par une personne : il peut être rétabli. */
   complementRefuse: string | null;
+  /** Niveau visé par la prime du mois, et une vente de ce mois attend : il ne se valide pas encore. */
+  enAttenteDuMois: boolean;
 }
 
 const colonnes: ReadonlyArray<AdminTableColumn<LignePrime>> = [
@@ -399,22 +416,25 @@ function GestesAvantVersement({ l, challengeId }: { l: LignePrime; challengeId: 
           <p className="text-[length:var(--text-admin-sm)]">
             Complément à valider : {montantEnLettres(l.complement.montantCents)} HT
           </p>
-          <form action={validerPrimeAction} className={formulaire}>
-            <Caches l={l} challengeId={challengeId} />
-            <input type="hidden" name="versement" value={l.complement.id} />
-            <input type="hidden" name="montant" value={l.complement.montantCents} />
-            <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-              <input type="checkbox" name="origine" required />
-              Origine de chaque Journée contrôlée à la main
-            </label>
-            {l.lienAVerifier ? (
-              <label className={champ}>
-                Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez vérifié
-                <input type="text" name="lien" required maxLength={300} className="admin-input" />
+          {l.enAttenteDuMois ? null : (
+            <form action={validerPrimeAction} className={formulaire}>
+              <Caches l={l} challengeId={challengeId} />
+              <input type="hidden" name="versement" value={l.complement.id} />
+              <input type="hidden" name="montant" value={l.complement.montantCents} />
+              <label className="inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+                <input type="checkbox" name="origine" required />
+                Origine de chaque Journée contrôlée à la main
               </label>
-            ) : null}
-            <BoutonEnvoi className="admin-button">Valider le complément</BoutonEnvoi>
-          </form>
+              {l.lienAVerifier ? (
+                <label className={champ}>
+                  Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez
+                  vérifié
+                  <input type="text" name="lien" required maxLength={300} className="admin-input" />
+                </label>
+              ) : null}
+              <BoutonEnvoi className="admin-button">Valider le complément</BoutonEnvoi>
+            </form>
+          )}
           <form action={refuserPrimeAction} className={formulaire}>
             <Caches l={l} challengeId={challengeId} />
             <input type="hidden" name="versement" value={l.complement.id} />
@@ -627,18 +647,22 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
   }
   // Lot 5-D12 : éteint, rien de plus n'est lu ni affiché.
   const paliers = challengesPaliersActifs();
-  const complements = new Map<string, { id: string; montantCents: number }>();
+  const complements = new Map<string, { id: string; montantCents: number; rang: number }>();
   const aRamener = new Set<string>();
   const refuses = new Map<string, string>();
   if (paliers) {
     const attente = await prisma.challengePrimeVersement.findMany({
       where: { primeId: { in: primes.map((p) => p.id) }, statut: "a_valider" },
       orderBy: { palierRang: "asc" },
-      select: { id: true, primeId: true, montantHtCents: true },
+      select: { id: true, primeId: true, montantHtCents: true, palierRang: true },
     });
     // Le plus haut l'emporte : c'est lui que la validation prend.
     for (const v of attente)
-      complements.set(v.primeId, { id: v.id, montantCents: v.montantHtCents });
+      complements.set(v.primeId, {
+        id: v.id,
+        montantCents: v.montantHtCents,
+        rang: v.palierRang,
+      });
     const ecartes = await prisma.challengePrimeVersement.findMany({
       where: {
         primeId: { in: primes.map((p) => p.id) },
@@ -694,8 +718,73 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       complement: (p.statut === "validee" ? complements.get(p.id) : null) ?? null,
       aRamener: aRamener.has(p.id),
       complementRefuse: (p.statut === "validee" ? refuses.get(p.id) : null) ?? null,
+      enAttenteDuMois: false,
     }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr") || a.id.localeCompare(b.id));
+
+  // Prime d'un challenge du mois comprise dans les niveaux visés : dite sur la ligne, attente comprise.
+  const lue = lirePrimeComprise(challenge.reglement ?? "");
+  const publie =
+    paliers && estPrimeCompriseLue(lue)
+      ? await prisma.challengeApporteur.findUnique({
+          where: { id },
+          select: {
+            id: true,
+            version: true,
+            niveau: true,
+            seuil: true,
+            primeHtCents: true,
+            reglement: true,
+          },
+        })
+      : null;
+  if (publie && niveauDe(publie) === "demarrage" && estPrimeCompriseLue(lue)) {
+    const niveauxPublies = (await lirePaliers([publie])).get(publie.id) ?? null;
+    const vises = niveauxPublies ? (rangsVisesPar(lue.seuilsVises, niveauxPublies) ?? []) : [];
+    const maintenant = new Date();
+    const nomDuMois = (mois: string) => mois.split(" ")[0] ?? mois;
+    let lues: ReturnType<typeof lireVentes> | null = null;
+    const ventes = () => (lues ??= lireVentes(true, true, true));
+    for (const l of lignes) {
+      const p = primes.find((x) => x.id === l.id)!;
+      const rang = complements.has(p.id) && l.complement ? complements.get(p.id)!.rang : l.niveau;
+      if (rang === null || !vises.includes(rang)) continue;
+      if (p.statut === "refusee" || p.statut === "reprise") continue;
+      const dit: string[] = [];
+      let j = 0;
+      if (p.statut === "a_valider" || l.complement) {
+        const c = await lirePrimeCompriseDe({
+          challenge: publie,
+          apporteurId: p.apporteurId,
+          aujourdhui: jourParisDe(maintenant),
+          recompter: recompterPrime,
+          ventes,
+        });
+        if (c.etat !== "lue") continue;
+        j = c.primeHtCents;
+        l.enAttenteDuMois = c.attente;
+        if (c.attente)
+          dit.push(
+            `En attente : une vente ${deMois(nomDuMois(c.mois))} attend son paiement, ce niveau se valide plus tard.`,
+          );
+        if (jourParisDe(maintenant) > c.jusquAu && c.ventesEnAttente > 0)
+          dit.push(
+            `${c.ventesEnAttente} facture(s) ${deMois(nomDuMois(c.mois))} sans paiement enregistré : vérifiez la banque avant de valider.`,
+          );
+      } else if (!l.corrige) {
+        const e = await primeCompriseEnregistree(
+          publie.reglement,
+          niveauxPublies,
+          p.palierRang,
+          p.montantHtCents ?? 0,
+        );
+        if (e.etat === "lue") j = e.primeHtCents;
+      }
+      if (j > 0)
+        dit.unshift(`Prime ${deMois(nomDuMois(lue.mois))} comprise : ${montantEnLettres(j)}.`);
+      if (dit.length > 0) l.precision = [l.precision, ...dit].filter(Boolean).join(" ");
+    }
+  }
 
   // Accord « faites la facture » : réglage éteint et aucun accord, rien ne s'affiche.
   const saisieAccord = accordFacturePrimeActif();
@@ -765,7 +854,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           lignes
             .filter(
               (l) =>
-                l.statut === "a_valider" && !l.contratSansPrimes && !l.ferme && !l.lienAVerifier,
+                l.statut === "a_valider" &&
+                !l.contratSansPrimes &&
+                !l.ferme &&
+                !l.lienAVerifier &&
+                !l.enAttenteDuMois,
             )
             .map((l) => l.id),
         )
@@ -799,62 +892,65 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
     const decisions =
       l.statut === "a_valider" ? (
         <div className="flex flex-wrap items-center justify-end gap-[var(--space-admin-3)]">
-          <form action={validerPrimeAction}>
-            <input type="hidden" name="id" value={l.id} />
-            <input type="hidden" name="challengeId" value={id} />
-            <input type="hidden" name="montant" value={l.montantCents ?? ""} />
-            <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-              <input type="checkbox" name="origine" required />
-              Origine de chaque Journée contrôlée à la main, selon le règlement de ce challenge
-            </label>
-            {l.lienAVerifier ? (
-              <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
-                Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez vérifié
-                <input
-                  type="text"
-                  name="lien"
-                  required
-                  minLength={3}
-                  maxLength={300}
-                  className="admin-input"
-                />
+          {l.enAttenteDuMois ? null : (
+            <form action={validerPrimeAction}>
+              <input type="hidden" name="id" value={l.id} />
+              <input type="hidden" name="challengeId" value={id} />
+              <input type="hidden" name="montant" value={l.montantCents ?? ""} />
+              <label className="mr-[var(--space-admin-2)] inline-flex items-center gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+                <input type="checkbox" name="origine" required />
+                Origine de chaque Journée contrôlée à la main, selon le règlement de ce challenge
               </label>
-            ) : null}
-            {l.surFacture && accordsFacture.has(l.apporteurId) ? (
-              <p className="text-left text-[length:var(--text-admin-sm)]">
-                {phraseAccordConsole(jourAccord(accordsFacture.get(l.apporteurId)!))}
-              </p>
-            ) : l.surFacture ? (
-              <p className="text-left text-[length:var(--text-admin-sm)]">
-                Due sans avenant : aucune autofacture ne partira. La personne vous envoie sa
-                facture.
-                {saisieAccord ? ` ${phraseAccordConsole(null)}` : ""}
-              </p>
-            ) : null}
-            {l.ferme || l.contratIllisible ? (
-              <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
-                {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
-              </p>
-            ) : null}
-            {!consoleDessinActif() && phraseVerifiable(l.id) ? (
-              <p className="text-left text-[length:var(--text-admin-sm)] font-semibold">
-                {phraseVerifiable(l.id)}
-              </p>
-            ) : null}
-            <BoutonEnvoi
-              className="admin-button"
-              disabled={l.contratSansPrimes || l.ferme}
-              aria-describedby={
-                l.ferme || l.contratIllisible
-                  ? `ferme-${l.id}`
-                  : l.contratSansPrimes
-                    ? "blocage-contrat"
-                    : undefined
-              }
-            >
-              Valider
-            </BoutonEnvoi>
-          </form>
+              {l.lienAVerifier ? (
+                <label className="flex flex-col gap-1 text-left text-[length:var(--text-admin-sm)]">
+                  Adresse ou domaine d&apos;e-mail en commun avec un client : ce que vous avez
+                  vérifié
+                  <input
+                    type="text"
+                    name="lien"
+                    required
+                    minLength={3}
+                    maxLength={300}
+                    className="admin-input"
+                  />
+                </label>
+              ) : null}
+              {l.surFacture && accordsFacture.has(l.apporteurId) ? (
+                <p className="text-left text-[length:var(--text-admin-sm)]">
+                  {phraseAccordConsole(jourAccord(accordsFacture.get(l.apporteurId)!))}
+                </p>
+              ) : l.surFacture ? (
+                <p className="text-left text-[length:var(--text-admin-sm)]">
+                  Due sans avenant : aucune autofacture ne partira. La personne vous envoie sa
+                  facture.
+                  {saisieAccord ? ` ${phraseAccordConsole(null)}` : ""}
+                </p>
+              ) : null}
+              {l.ferme || l.contratIllisible ? (
+                <p id={`ferme-${l.id}`} className="text-left text-[length:var(--text-admin-sm)]">
+                  {l.ferme ? MESSAGE_CHALLENGE_FERME : MESSAGE_CONTRAT_ILLISIBLE}
+                </p>
+              ) : null}
+              {!consoleDessinActif() && phraseVerifiable(l.id) ? (
+                <p className="text-left text-[length:var(--text-admin-sm)] font-semibold">
+                  {phraseVerifiable(l.id)}
+                </p>
+              ) : null}
+              <BoutonEnvoi
+                className="admin-button"
+                disabled={l.contratSansPrimes || l.ferme}
+                aria-describedby={
+                  l.ferme || l.contratIllisible
+                    ? `ferme-${l.id}`
+                    : l.contratSansPrimes
+                      ? "blocage-contrat"
+                      : undefined
+                }
+              >
+                Valider
+              </BoutonEnvoi>
+            </form>
+          )}
           <form
             action={refuserPrimeAction}
             className="relative flex flex-wrap items-center gap-[var(--space-admin-2)]"
@@ -1040,7 +1136,16 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
       {enLot.size > 0 ? <FormulaireDuLot challengeId={id} /> : null}
       {explication ? (
         explication.ok ? (
-          <PourquoiCeMontant nom={demandee!.nom || "Apporteur"} x={explication.explication} />
+          <>
+            <PourquoiCeMontant nom={demandee!.nom || "Apporteur"} x={explication.explication} />
+            {explication.explication.primeComprise ? (
+              <p className="text-[length:var(--text-admin-sm)]">
+                Prime {deMois(explication.explication.primeComprise.mois.split(" ")[0] ?? "")}{" "}
+                comprise : {montantEnLettres(explication.explication.primeComprise.primeHtCents)}{" "}
+                hors taxes.
+              </p>
+            ) : null}
+          </>
         ) : (
           <p role="alert" className="admin-alert admin-alert-error">
             Le détail de cette prime n&apos;est pas disponible

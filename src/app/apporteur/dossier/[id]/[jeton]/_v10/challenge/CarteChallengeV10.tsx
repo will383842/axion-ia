@@ -1,10 +1,15 @@
 // La carte d'UN challenge (lots 5-E5 et 5-E6) : la règle publiée, puis ce qui est déjà arrivé à cet apporteur.
-// Chaque montant est un total « en tout » lu tel quel : rien n'est additionné, promis ni déduit ici. Une marche
+// Montants lus tels quels, en totaux ; « Premiers pas » et les niveaux à chaque vente disent l'ajout, calculé
+// par `lignesDesNiveaux2027` seul. Rien n'est additionné ni promis ici. Une marche
 // non atteinte reste neutre, quelle que soit sa distance. « Prime enregistrée » : seulement quand la prime
 // existe, et UNE fois, au niveau le plus haut. Aucun montant sans ses conditions. La date interne « validable à
 // partir de » n'est jamais montrée.
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import type { MarcheAvancement } from "@/features/apporteurs-reseau/challenge-avancement";
+import {
+  lignesDesNiveaux2027,
+  ventesSansTrou,
+} from "@/features/apporteurs-reseau/challenge-lignes";
 import {
   jourEnLettres,
   jourParisDe,
@@ -15,7 +20,15 @@ import {
 import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
-import { premierDuMois, TEXTES_CHALLENGE_V10 as T } from "../textes-v10/challenge";
+import {
+  attenteDesNiveaux,
+  conditionsPremiersPas,
+  ligneNiveau,
+  totalDesNiveaux,
+  periodeDeLaPersonne,
+  premierDuMois,
+  TEXTES_CHALLENGE_V10 as T,
+} from "../textes-v10/challenge";
 import { primeTient } from "./avancement";
 import type { ChallengeVu } from "./lecture";
 import { RelevePersonnel } from "./RelevePersonnel";
@@ -68,6 +81,17 @@ export function CarteChallengeV10({
   // Étapes passées, et toujours la Carte de l'année : seuls les niveaux atteints sont montrés, jamais le
   // suivant. La règle reste dite en une phrase.
   const etapesPassees = c.genre === "carte_annee" || ligne?.typeLigne === "etapes_passees";
+  // Ce que chaque vente ajoute : « Premiers pas », ou un niveau à chaque vente.
+  const enAjouts = premiersPas || ventesSansTrou(paliers ?? []);
+  const lignes = lignesDesNiveaux2027(paliers ?? []);
+  const dernier = lignes.at(-1);
+  // Prime du mois comprise : ce que chaque niveau vaut pour cette personne.
+  const comprise = ligne?.primeComprise;
+  const marcheDe = new Map((ligne?.marches ?? []).map((m) => [m.marche, m]));
+  const attente = attenteDesNiveaux(comprise);
+  const total = dernier
+    ? totalDesNiveaux(vue.produit, dernier, marcheDe.get(lignes.length), comprise)
+    : null;
   // Suspendu : la mention remplace les niveaux, qui promettraient encore un montant.
   const montres = vue.suspendu
     ? null
@@ -114,6 +138,7 @@ export function CarteChallengeV10({
       : null;
   const titre = `titre-challenge-${vue.id}`;
   const href = lienDocument(contexte, `/challenge/reglement/${vue.id}`);
+  // Sans relevé, la fin de la personne n'est pas connue : celle du challenge ne la remplace pas.
   const moment = c.arreteLe
     ? T.arrete(enJour(c.arreteLe))
     : vue.suspendu
@@ -121,7 +146,9 @@ export function CarteChallengeV10({
         ? T.suspenduLe(enJour(c.suspenduLe))
         : T.suspendu
       : c.moment === "fini"
-        ? T.fini(enJour(finPrevue))
+        ? premiersPas && !ligne
+          ? null
+          : T.fini(enJour(finPrevue))
         : c.moment === "a_venir"
           ? T.aVenir
           : T.enCours;
@@ -138,23 +165,27 @@ export function CarteChallengeV10({
   return (
     <Carte>
       <section aria-labelledby={titre} data-challenge={vue.id}>
-        <p className="text-fg-soft text-[18px]">{moment}</p>
+        {moment ? <p className="text-fg-soft text-[18px]">{moment}</p> : null}
         <h3 id={titre} className="text-fg text-[22px] leading-tight font-extrabold">
           {vue.titre}
         </h3>
+        {premiersPas && ligne ? (
+          <p className="text-fg mt-2 text-[18px] font-bold">
+            {periodeDeLaPersonne(c.dureeJours, debutLe, finLe)}
+          </p>
+        ) : null}
         {montres ? (
           <>
-            {etapesPassees ? (
+            {etapesPassees && !premiersPas ? (
               <p className="text-fg mt-2 text-[18px] leading-relaxed">
                 {premierDuMois(phrases.principale)}
               </p>
-            ) : premiersPas && !ligne ? null : (
+            ) : premiersPas ? null : (
               <p className="text-fg-soft mt-2 text-[18px]">
-                {premiersPas
-                  ? T.votrePeriode(periodeEnLettres(debutLe, finLe))
-                  : T.periode(periodeEnLettres(debutLe, finLe))}
+                {T.periode(periodeEnLettres(debutLe, finLe))}
               </p>
             )}
+            {enAjouts ? <p className="text-fg mt-2 text-[18px]">{T.primesEnPlus}</p> : null}
             {/* Atteint à la contresignature : un fait, sans somme. */}
             {premiersPas && ligne ? (
               <p className="text-fg mt-3 text-[18px] font-bold" data-contrat-signe="">
@@ -175,9 +206,18 @@ export function CarteChallengeV10({
                     }
                     className={`rounded-xl border p-3 text-[18px] ${atteinte ? "border-success text-fg border-2" : "border-border text-fg-soft"}`}
                   >
-                    <span>{T.palier(p.seuil, montantEnLettres(p.montantHtCents))}</span>
+                    <span>
+                      {enAjouts
+                        ? ligneNiveau(
+                            vue.produit,
+                            lignes[p.marche - 1]!,
+                            marcheDe.get(p.marche),
+                            comprise,
+                          )
+                        : T.palier(p.seuil, montantEnLettres(p.montantHtCents))}
+                    </span>
                     {dit ? (
-                      <span className="block font-bold">
+                      <span className="block font-bold" data-coche="">
                         ✓ {dit.titre}
                         {dit.date && !sansDate ? (
                           <span className="block font-normal">{dit.date}</span>
@@ -188,18 +228,28 @@ export function CarteChallengeV10({
                 );
               })}
             </ol>
-            {/* La phrase de la règle porte déjà ses conditions. */}
-            {etapesPassees ? null : (
+            {attente ? <p className="text-fg mt-3 text-[18px]">{attente}</p> : null}
+            {enAjouts && !etapesPassees && total ? (
+              <p className="text-fg mt-3 text-[18px] font-extrabold">{total}</p>
+            ) : null}
+            {premiersPas ? (
+              <div className="text-fg-soft mt-2 grid gap-1 text-[18px] leading-relaxed">
+                {conditionsPremiersPas(vue.faits?.prixMinimumCents, c.dureeJours).map((x) => (
+                  <p key={x}>{x}</p>
+                ))}
+                {vue.nonCumulAuReglement ? <p>{T.nonCumul}</p> : null}
+                <p>{T.faitFoi}</p>
+              </div>
+            ) : /* La phrase de la règle porte déjà ses conditions. */ etapesPassees ? null : (
               <p className="text-fg-soft mt-2 text-[18px] leading-relaxed">
-                {/* « Premiers pas » : la date limite de paiement est propre à chacun, le règlement la dit. */}
                 {commun
-                  ? !premiersPas && vue.paiementJusquAu
+                  ? vue.paiementJusquAu
                     ? T.limitePaiement(enJour(vue.paiementJusquAu))
                     : null
                   : T.conditions(
-                      !premiersPas && vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
+                      vue.paiementJusquAu ? enJour(vue.paiementJusquAu) : null,
+                      !enAjouts,
                     )}
-                {premiersPas ? ` ${T.limiteAuReglement}` : null}
                 {vue.prixMinimum ? ` ${T.prixMinimum}` : null}
                 {vue.nonCumulAuReglement ? ` ${T.nonCumul}` : null}
               </p>

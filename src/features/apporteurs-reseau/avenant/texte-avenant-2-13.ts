@@ -57,7 +57,7 @@ Le présent avenant est réservé aux apporteurs liés par la version 2.6, 2.8, 
 
 À compter de la date d'effet (article 6), le texte du Contrat est **remplacé pour l'avenir** par celui de la version 2.13 jointe. C'est le texte de la version 2.11, avec les seuls changements écrits à l'article 3.
 
-Le Contrat reste **le même contrat**. Sa date de conclusion, vos coordonnées bancaires et votre régime de TVA ne changent pas. Votre grille de commissions ne change pas non plus, sauf si votre contrat est en version 2.6 : l'article 4 bis dit alors ce qui change.
+Le Contrat reste **le même contrat**. Sa date de conclusion, vos coordonnées bancaires et votre régime de TVA ne changent pas. Vos montants de commission ne changent pas non plus, sauf si votre contrat est en version 2.6 : l'article 4 bis dit alors ce qui change. L'annexe 1 reçoit seulement une ligne de plus, pour les formations de trois jours ou plus (article 3.38).
 
 Si le résumé de l'article 2 et le texte joint disent deux choses différentes, le texte joint s'applique.
 
@@ -103,6 +103,11 @@ Si le résumé de l'article 2 et le texte joint disent deux choses différentes,
 - La Société n'y efface rien de sa propre initiative, et ne le consulte pas pour ses propres besoins. Vous pouvez l'effacer quand vous le voulez. Une personne inscrite peut demander l'effacement de ses données.
 - **À savoir** : vous êtes responsable des données que vous y mettez.
 
+**Deux précisions**
+
+- Une formation de trois jours ou plus donne 1 000 € HT par session, réduits au prorata en cas de remise. Les versions 2.8, 2.9 et 2.11 n'en disaient rien dans leur annexe 1. Pour la version 2.6, c'est moins favorable : lisez l'article 4 bis.
+- Quand vous prospectez, vous respectez les règles sur la prospection par téléphone et par voie électronique, et vous ne sollicitez plus une personne qui s'y est opposée.
+
 **Si votre contrat est en version 2.8 ou 2.9**, d'autres règles changent aussi, dont certaines vous sont moins favorables. Lisez l'article 4.
 
 **Si votre contrat est en version 2.6**, davantage de règles changent, dont vos commissions. Certaines vous sont moins favorables. Lisez l'article 4 bis.
@@ -111,7 +116,7 @@ Si le résumé de l'article 2 et le texte joint disent deux choses différentes,
 
 ### Article 3 — Les textes modifiés
 
-Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
+Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe, sauf au point 3.38, qui présente en phrases une ligne de tableau.
 
 **3.1** À la fin de l'article 1.2, il est ajouté :
 
@@ -291,6 +296,22 @@ Chaque texte cité ci-dessous figure mot pour mot dans la version 2.13 jointe.
 
 > à l'exception de l'échéance de paiement de l'article 5.3, que ce retour ne modifie pas
 
+**Précisions (3.36 à 3.38)**
+
+**3.36** À l'article 2.5 de l'annexe 2, les mots « lesquels le mandat prend fin et la dernière phrase du présent article s'applique » deviennent :
+
+> lesquels le mandat prend fin et les règles du présent article sur la fin du mandat s'appliquent
+
+**3.37** À la fin de l'article 22 bis.5, est ajouté :
+
+> L'Apporteur respecte les règles applicables à la prospection par téléphone et par voie électronique ; il ne sollicite plus une personne qui s'y est opposée.
+
+**3.38** À l'annexe 1, A1.2, le tableau reçoit une dernière ligne :
+
+> Formation de 3 jours ou plus. Prix de référence HT : nombre de journées × 1 900 € (générale ou par métier) ou × 2 200 € (par secteur). Commission : 1 000 € par session, quel que soit son nombre de journées.
+
+Comme les autres forfaits, elle est réduite au prorata en cas de remise (article 4.1 bis).
+
 ---
 
 ### Article 4 — Si votre contrat est en version 2.8 ou 2.9
@@ -342,7 +363,7 @@ Vous passez directement à la version 2.13, avec une seule signature. Elle conti
 | --- | --- | --- |
 | Journée IA (prix de référence : 1 490 € HT) | montant publié par la Société à la date de la vente | 500 €, écrits dans le contrat, réduits en proportion si le prix est remisé |
 | Formation d'une demi-journée, d'un jour, de deux jours | 250 €, 500 €, 1 000 € | inchangé |
-| Formation de trois jours ou plus | 500 € par journée | 1 000 € en tout (4 bis.3) : **moins favorable** |
+| Formation de trois jours ou plus | 500 € par journée | 1 000 € par session (4 bis.3) : **moins favorable** |
 | Audit vendu seul | 30 % | inchangé |
 | Audit compris dans une autre prestation | 30 % de la part du prix qui lui revient | rien de plus que la commission de cette prestation : **moins favorable** |
 | Automatisations, intégrations, mises en service, ventes en une fois | 15 % | 15 %, mais rien sur les abonnements, l'hébergement, la maintenance (déjà exclue) et les licences : **moins favorable** |
@@ -356,7 +377,7 @@ Vous passez directement à la version 2.13, avec une seule signature. Elle conti
 
 **4 bis.3 — Formations de trois jours ou plus**
 
-Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une durée de **trois jours ou plus** donne lieu à une commission forfaitaire de **1 000 € HT**, réduite au prorata en cas de remise selon l'article 4.1 bis, le prix de référence étant le prix catalogue de la Société à la date d'effet du présent avenant.
+Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une durée de **trois jours ou plus** donne lieu à une commission forfaitaire de **1 000 € HT par session**, quel que soit son nombre de journées, réduite au prorata en cas de remise selon l'article 4.1 bis, le prix de référence étant le nombre de journées multiplié par le prix de référence d'une journée de la même formation (1 900 € HT, ou 2 200 € HT pour une formation par secteur).
 
 **4 bis.4 — Quand vous êtes payé**
 
@@ -392,7 +413,7 @@ Par précision de l'annexe 1, A1.2, de la version 2.13, une formation d'une dur�
 
 **5.1** Le présent avenant **ne réduit aucun droit que vous avez déjà acquis** à la date d'effet. Vos commissions acquises, vos commandes déjà signées, vos réservations et attributions en cours, avec leurs dates, et vos récompenses déjà gagnées restent à vous. Seul le jour du virement change, pour les paiements reçus à partir du mois qui suit la date d'effet. Le nouveau paragraphe « Garantie » (article 3.18) s'applique dès la date d'effet, sans changer les règles de reprise des commissions de l'article 4.5 du Contrat.
 
-**5.2** La part de 10 % de l'article 4.6 du Contrat ne change pas. Le montant de vos commissions et les prix de référence de l'annexe 1 non plus, sauf si votre contrat est en version 2.6 (article 4 bis). Si vous avez accepté l'avenant n° 1, son article 3 (formations de trois jours ou plus) reste valable avec la version 2.13.
+**5.2** La part de 10 % de l'article 4.6 du Contrat ne change pas. Le montant de vos commissions et les prix de référence de l'annexe 1 non plus, sauf si votre contrat est en version 2.6 (article 4 bis). Si vous avez accepté l'avenant n° 1, son article 3 donnait déjà la même commission pour les formations de trois jours ou plus ; l'article 3.38 du présent avenant le remplace.
 
 **5.3** Vous restez un professionnel indépendant, sans mandat pour représenter la Société, sans exclusivité, sans objectif et sans compte rendu.
 

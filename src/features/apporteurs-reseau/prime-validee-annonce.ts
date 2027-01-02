@@ -16,6 +16,7 @@ import { getOrganismeIdentite } from "@/server/qualiopi/documents/organisme";
 import { echeancePaiement, jourParis, totalTtcPieceCents } from "./autofacture-donnees";
 import { dejaEnvoye } from "./commissions";
 import { challengesAvecAccordADonner } from "./accord-facture-prime";
+import { montantEnLettres } from "./challenge-regles";
 import { echeanceContratPiece, regleFactureRecue } from "./echeance-contrat";
 import type { RegleEcheance } from "./echeance-contrat-regles";
 import { echeancesPrimes } from "./echeance-prime";
@@ -23,7 +24,11 @@ import { envoyer } from "./envois";
 import { lirePrimesAttendues } from "./facture-recue";
 import { delaiEcritSurLaFacture, joursOuvresAvant } from "./facture-recue-regles";
 import { emailPrimeValideeActif } from "./interrupteur-email-prime-validee";
-import { ACTIVITE_PRIME_CHALLENGE, challengeIdDuPalier } from "./prime-challenge";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  challengeIdDuPalier,
+  explicationsDesPrimes,
+} from "./prime-challenge";
 import { euros } from "./regles";
 import { dateLongue } from "./reponse-presentation";
 import { signalerErreurReseau } from "./signaler";
@@ -75,6 +80,8 @@ export async function annoncerPrimeValidee(e: {
       montant: euros(c.montantCents),
       surFacture: !!attendue,
       piecesAttendues,
+      // Facultatif : un worker plus ancien l'ignore.
+      ...(await totalAvecLaPrimeDuMois(e.commissionId, c.palier)),
     };
     let payload: Record<string, unknown> = commun;
     if (attendue) {
@@ -131,6 +138,26 @@ export async function annoncerPrimeValidee(e: {
   } catch (err) {
     signalerErreurReseau("annonce de prime validée", err);
     return false;
+  }
+}
+
+/** Prime d'un challenge du mois comprise : le total des deux, lu sur les sommes enregistrées. */
+async function totalAvecLaPrimeDuMois(
+  commissionId: string,
+  palier: string | null,
+): Promise<{ primeComprise?: { mois: string; total: string } }> {
+  try {
+    const p = (
+      await explicationsDesPrimes([
+        { id: commissionId, activite: ACTIVITE_PRIME_CHALLENGE, palier },
+      ])
+    ).get(commissionId);
+    return p?.compriseMois && p.montantPalierCents !== null
+      ? { primeComprise: { mois: p.compriseMois, total: montantEnLettres(p.montantPalierCents) } }
+      : {};
+  } catch (err) {
+    signalerErreurReseau("annonce de prime validée : prime du mois illisible", err);
+    return {};
   }
 }
 

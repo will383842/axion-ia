@@ -4,9 +4,19 @@ const etat = vi.hoisted(() => ({
   session: null as null | { user: { id: string; role: string } },
   appels: [] as string[],
   manque: null as string | null,
+  traces: [] as unknown[],
 }));
 
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => etat.session) }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    activityLog: {
+      create: vi.fn(async (x: { data: unknown }) => {
+        etat.traces.push(x.data);
+      }),
+    },
+  },
+}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("../../interrupteur-contrat-2-11", () => ({ contrat2_11Actif: () => true }));
@@ -59,6 +69,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   etat.session = null;
   etat.appels = [];
+  etat.traces = [];
 });
 
 describe("actions avenant : session et droit « contresigner »", () => {
@@ -96,6 +107,26 @@ describe("actions avenant : session et droit « contresigner »", () => {
     expect(await apercuTousEligiblesAction()).toMatchObject({ ok: true });
     expect(await proposerAvenantATousAction()).toMatchObject({ ok: true });
     expect(etat.appels).toEqual(["apercu", "tous"]);
+  });
+});
+
+describe("dépôt sans e-mail : une trace au journal d'activité", () => {
+  it("un seul, puis tous : auteur et geste ; avec e-mail, aucune trace", async () => {
+    etat.session = { user: { id: "U1", role: "super_admin" } };
+    await proposerAvenantAction({ apporteurId: ID });
+    await proposerAvenantATousAction(4);
+    expect(etat.traces).toEqual([]);
+    await proposerAvenantAction({ apporteurId: ID, sansEmail: true });
+    await proposerAvenantATousAction(4, true);
+    const commun = {
+      adminUserId: "U1",
+      action: "apporteur_avenant.depose_sans_email",
+      targetType: "apporteur_reseau",
+    };
+    expect(etat.traces).toEqual([
+      { ...commun, targetId: ID, changes: {} },
+      { ...commun, targetId: null, changes: { numero: 4, proposes: 1, enEchec: 0 } },
+    ]);
   });
 });
 

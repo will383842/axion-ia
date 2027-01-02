@@ -1,0 +1,70 @@
+/* Réglages › Mots-clés (recherche et pages aussi reprises par Connaissances). */
+.cc-app .cc-rech,
+.cc-app .cc-rech-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+}
+.cc-app .cc-rech input {
+  flex: 1 1 220px;
+  max-width: 360px;
+  min-height: 44px;
+  border: 2px solid var(--cc-sable-f);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font: inherit;
+}
+.cc-app .cc-rech .cc-btn,
+.cc-app .cc-rech-pages .cc-btn {
+  min-height: 44px;
+}
+.cc-app .cc-rech-retour {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+}
+.cc-app .cc-mc td,
+.cc-app .cc-mc th {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .cc-app .cc-rech input {
+    max-width: none;
+  }
+  /* Au téléphone, chaque mot devient un bloc : aucun défilement horizontal. */
+  .cc-app .cc-mc thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cc-app .cc-mc,
+  .cc-app .cc-mc tbody,
+  .cc-app .cc-mc tr,
+  .cc-app .cc-mc th,
+  .cc-app .cc-mc td {
+    display: block;
+    width: 100%;
+  }
+  .cc-app .cc-mc th,
+  .cc-app .cc-mc td {
+    border-bottom: 0;
+    padding: 4px 14px;
+  }
+  .cc-app .cc-mc tbody th {
+    background: #fff;
+    padding-top: 12px;
+  }
+  .cc-app .cc-mc tr {
+    border-bottom: 1px solid var(--cc-sable);
+    padding-bottom: 8px;
+  }
+  .cc-app .cc-mc td::before {
+    content: attr(data-titre) " : ";
+    font-weight: 700;
+  }
+}

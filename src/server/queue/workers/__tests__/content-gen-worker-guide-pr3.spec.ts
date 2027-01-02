@@ -66,7 +66,17 @@ describe("entreesGuideConviction", () => {
     expect(arg.take).toBe(20);
     expect(arg.where.id).toEqual({ not: "j1" });
     expect(arg.orderBy).toEqual({ createdAt: "desc" });
-    expect(arg.where.status.notIn).toEqual(expect.arrayContaining(["failed", "cancelled"]));
+    // Échoués et annulés exclus, sauf les anciens articles retirés : leur sujet reste compté.
+    expect(arg.where.AND).toHaveLength(1);
+    const [actifs, retires, ...autres] = arg.where.AND[0].OR;
+    expect(actifs.status.notIn).toEqual(expect.arrayContaining(["failed", "cancelled"]));
+    expect(retires).toEqual({
+      status: { in: ["cancelled"] },
+      reviewQueue: {
+        is: { reviewNotes: { startsWith: "Ancien article jamais publié, retiré le " } },
+      },
+    });
+    expect(autres).toEqual([]);
     expect(arg.where.OR[0]).toEqual({
       inputPayload: { path: ["targetSecteur"], equals: "comptabilite_finance" },
     });

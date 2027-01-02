@@ -83,13 +83,17 @@ export function BlocAvenant({
       if (r.ok) setApercu(r);
       else setRetour({ ok: false, message: r.message });
     });
-  const confirmer = (geste: Geste) => {
+  const confirmer = (geste: Geste, sansEmail = false) => {
     // La version montrée à l'aperçu part avec le clic : le serveur refuse si elle n'est plus celle en vigueur.
     const versionAffichee = apercu?.versionCible;
     setApercu(null);
     agir(() =>
       geste === "proposer"
-        ? proposerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
+        ? proposerAvenantAction({
+            apporteurId,
+            ...(versionAffichee ? { versionAffichee } : {}),
+            ...(sansEmail ? { sansEmail } : {}),
+          })
         : geste === "relancer"
           ? relancerAvenantAction({ apporteurId, ...(versionAffichee ? { versionAffichee } : {}) })
           : retirerPropositionAvenantAction({ apporteurId }),
@@ -160,6 +164,17 @@ export function BlocAvenant({
             >
               {LIBELLE_CONFIRMER[apercu.geste]}
             </button>
+            {apercu.geste === "proposer" ? (
+              <button
+                type="button"
+                className="admin-button-secondary"
+                style={{ whiteSpace: "normal" }}
+                disabled={enCours}
+                onClick={() => confirmer("proposer", true)}
+              >
+                Déposer dans son espace, sans e-mail
+              </button>
+            ) : null}
             <button
               type="button"
               className="admin-button-secondary"
@@ -215,11 +230,12 @@ export function BlocAvenant({
           </button>
           {allume && aProposer ? (
             <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
-              {`Version en vigueur → ${aProposer.versionCible}. L'e-mail « avenant proposé » partira.`}
+              {`Version en vigueur → ${aProposer.versionCible}. L'e-mail « avenant proposé » partira, sauf si vous choisissez le dépôt sans e-mail.`}
             </p>
           ) : versionSignee ? (
             <p className="mt-1 text-[color:var(--color-admin-fg-muted)]">
-              Version signée {versionSignee} → 2.8. L&apos;e-mail « avenant proposé » partira.
+              Version signée {versionSignee} → 2.8. L&apos;e-mail « avenant proposé » partira, sauf
+              si vous choisissez le dépôt sans e-mail.
             </p>
           ) : null}
         </div>

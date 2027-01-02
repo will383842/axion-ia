@@ -143,21 +143,6 @@ export function evaluerTexteABlanc(entree: {
   };
 }
 
-const court = (t: string): string => (t.length > 300 ? `${t.slice(0, 300)}…` : t);
-
-/** « Montants en cause : 123 € dans « … ». » (3 phrases au plus) ; vide si rien à citer. */
-export function citationPrix(
-  prix: ReadonlyArray<{ phrase: string; montants: ReadonlyArray<string> }>,
-): string {
-  if (prix.length === 0) return "";
-  const cites = prix
-    .slice(0, 3)
-    .map((p) => `${p.montants.join(", ")} dans « ${court(p.phrase)} »`)
-    .join(" ; ");
-  const reste = prix.length > 3 ? ` (et ${prix.length - 3} autre(s) phrase(s))` : "";
-  return ` Montants en cause : ${cites}${reste}.`;
-}
-
 const LIMITE = 600;
 const FIN = " Corrigez le texte (bouton « Demander des modifications ») puis approuvez de nouveau.";
 
@@ -177,4 +162,34 @@ export function messageRetenue(echecs: ReadonlyArray<EchecTexte>): string {
     texte = (dernier > entete.length ? coupe.slice(0, dernier) : coupe).trimEnd();
   }
   return texte + FIN;
+}
+
+const FIN_RETENUE = " Rien n'est approuvé.";
+
+/**
+ * Message de retenue complet. Avec des prix en cause : 600 signes au plus (adresse et cookie de
+ * retour), les montants d'abord, puis les phrases et les raisons, coupées entre deux mots.
+ */
+export function messageAvecPrix(
+  echecs: ReadonlyArray<EchecTexte>,
+  prix: ReadonlyArray<{ phrase: string; montants: ReadonlyArray<string> }>,
+): string {
+  if (prix.length === 0) return `${messageRetenue(echecs)}${FIN_RETENUE}`;
+  const entete = `Retenue par la porte qualité : ${echecs.map((e) => e.id).join(", ")}. `;
+  const place = LIMITE - entete.length - FIN.length - FIN_RETENUE.length;
+  const montants = [...new Set(prix.flatMap((p) => p.montants))];
+  const liste = (n: number) =>
+    `Montants en cause : ${montants.slice(0, n).join(", ")}${
+      n < montants.length ? ` et ${montants.length - n} autre(s)` : ""
+    }.`;
+  let n = montants.length;
+  while (n > 1 && liste(n).length > place) n -= 1;
+  let texte = `${liste(n)} Dans : ${prix.map((p) => `« ${p.phrase} »`).join(" ; ")}. ${echecs
+    .map((e) => `${e.id} : ${e.raison}`)
+    .join(" ; ")}`;
+  if (texte.length > place) {
+    const coupe = texte.slice(0, place - 1);
+    texte = `${coupe.slice(0, Math.max(coupe.lastIndexOf(" "), liste(n).length)).trimEnd()}…`;
+  }
+  return entete + texte + FIN + FIN_RETENUE;
 }

@@ -24,7 +24,7 @@ export default function ErreurDossier({ retry }: { error: Error; retry: () => vo
           {TEXTES.erreurLigne}{" "}
           <a
             href={`mailto:${ADRESSE_CONTACT}`}
-            className="text-terracotta-deep font-semibold underline underline-offset-4"
+            className="text-terracotta-deep inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4"
           >
             {ADRESSE_CONTACT}
           </a>

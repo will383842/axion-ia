@@ -134,6 +134,8 @@ async function lancer(bodyHtml: string, edite?: string) {
           sources: [],
         };
       }
+      // Correction ciblée d'avant l'éditeur (correction-ciblee.spec.ts) : muette ici, donc sautée.
+      if (req.user.includes('source="phrase-1"')) return { texte: "", coutUsd: 0, sources: [] };
       appels.cible += 1;
       return { texte: JSON.stringify({ phrases: [] }), coutUsd: 0.05, sources: [] };
     },

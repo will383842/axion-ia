@@ -1,13 +1,13 @@
 {
   "slug": "primes-et-challenges-apporteur-d-affaires",
   "titre": "Primes et challenges d'apporteur d'affaires : les règles",
-  "description": "Ce qu'est un challenge d'apporteur chez Axion-IA.com : ce qui compte, où lire le règlement et en quoi il diffère de la commission.",
+  "description": "Challenges d'apporteur d'affaires chez Axion-IA.com : celui qui vous attend à l'arrivée, ceux de l'année, ce qui compte et où lire le règlement.",
   "h1": "Primes et challenges d'apporteur d'affaires : comment ça marche ?",
   "h1Accent": "challenges",
   "accroche": "Des primes à gagner, des challenges à vivre ensemble.",
   "reponse": "Chez Axion-IA.com, un challenge est une invitation libre faite aux apporteurs d'affaires, liée à des Journées IA facturées sur une période puis payées. Une prime peut s'ajouter à la commission, selon un règlement écrit.",
   "fil": "Primes et challenges d'apporteur",
-  "misAJour": "2026-12-30",
+  "misAJour": "2027-01-01",
   "illustration": {
     "nom": "journee",
     "mots": ["Le règlement", "La période", "La facture", "Le paiement"],
@@ -175,7 +175,7 @@
           {
             "type": "site",
             "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
-            "citation": "Les primes et les\n * challenges changent chaque mois"
+            "citation": "Les primes et les\n * challenges changent dans l'année"
           }
         ],
         "paragraphes": [
@@ -282,6 +282,28 @@
   "questionsIntertitre": "Des questions sur les challenges d'apporteurs ?",
   "questions": [
     {
+      "question": "À quel challenge participe un nouvel apporteur ?",
+      "reponse": "À son arrivée, il trouve dans son espace le challenge qui le concerne, avec son règlement : qui peut y entrer et ce qui compte. La participation reste libre.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/features/apporteurs-reseau/challenge-regles.ts",
+          "citation": "Un challenge est une INVITATION LIBRE"
+        }
+      ]
+    },
+    {
+      "question": "Y a-t-il un challenge toute l'année ?",
+      "reponse": "Les challenges changent dans l'année, chacun avec son règlement. Votre espace apporteur dit ce qui est ouvert, et la commission ne dépend d'aucun d'eux.",
+      "sources": [
+        {
+          "type": "site",
+          "fichier": "src/app/[locale]/devenir-commercial-ia/_v2027/contenu-2027.ts",
+          "citation": "Les primes et les\n * challenges changent dans l'année"
+        }
+      ]
+    },
+    {
       "question": "Qu'est-ce qu'un challenge d'apporteur d'affaires ?",
       "reponse": "C'est une invitation libre, avec un règlement et des dates, liée à des Journées IA facturées puis payées. Une prime peut s'ajouter à la commission habituelle.",
       "sources": [
@@ -337,8 +359,8 @@
       ]
     },
     {
-      "question": "Où voir les dates et les règles d'un challenge en cours ?",
-      "reponse": "Dans l'espace apporteur d'Axion-IA.com, sur la page du règlement, qui reste consultable après la fin du challenge. Commencez par lire les dates et conditions.",
+      "question": "Où lire les montants des primes ?",
+      "reponse": "Dans l'espace apporteur d'Axion-IA.com, sur la page du règlement de chaque challenge, qui reste consultable après sa fin. Lisez-y aussi les dates et les conditions.",
       "sources": [
         {
           "type": "plan12A",
@@ -407,8 +429,8 @@
     {
       "phrase": "Une prime est une recette de votre activité, comme la commission : cotisations, impôt et, selon votre régime, TVA. En micro-entreprise, cette fiche officielle explique les cotisations.",
       "adresseOfficielle": "https://entreprendre.service-public.gouv.fr/vosdroits/F36232",
-      "luLe": "2026-12-30",
-      "relecteurs": ["Relecture à faire (première)", "Relecture à faire (seconde)"]
+      "luLe": "2026-12-31",
+      "relecteurs": ["Relecture Opus", "Seconde relecture Sonnet de la source"]
     }
   ],
   "challenges": {

@@ -81,6 +81,34 @@ describe("BlocAvenant : aperçu avant envoi", () => {
     await waitFor(() => expect(m.proposer).toHaveBeenCalledWith({ apporteurId: "a1" }));
   });
 
+  it("« Déposer dans son espace, sans e-mail » : le choix part avec la version montrée", async () => {
+    m.apercu.mockResolvedValue({
+      ok: true,
+      geste: "proposer",
+      email,
+      lignes: [],
+      versionCible: "2.13",
+    });
+    rendre();
+    fireEvent.click(screen.getByRole("button", { name: /Proposer l'avenant 2.8/ }));
+    fireEvent.click(await bouton("Déposer dans son espace, sans e-mail"));
+    await waitFor(() =>
+      expect(m.proposer).toHaveBeenCalledWith({
+        apporteurId: "a1",
+        versionAffichee: "2.13",
+        sansEmail: true,
+      }),
+    );
+  });
+
+  it("« Relancer » ne propose pas le dépôt sans e-mail", async () => {
+    m.apercu.mockResolvedValue({ ok: true, geste: "relancer", email, lignes: [] });
+    rendre({ ligne, relancePossible: true });
+    fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
+    await bouton(/Confirmer/);
+    expect(screen.queryByRole("button", { name: /sans e-mail/ })).toBeNull();
+  });
+
   it("« Annuler » ferme l'aperçu sans rien envoyer", async () => {
     m.apercu.mockResolvedValue({ ok: true, geste: "proposer", email, lignes: [] });
     rendre();

@@ -126,9 +126,9 @@ case "$1" in
     if [ "$c" = coolify-proxy ]; then printf 'Version:      %s\\nGo version:   go1\\n' "$VERSION"; exit 0; fi
     [ "$c" = "$MUET-SENTINELLE" ] && { echo "SENTINELLE erreur" >&2; exit 1; }
     [ "$c" = "$SANS_CLES-SENTINELLE" ] && unset R2_SECRET_ACCESS_KEY
-    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" SUIVANTE="$SUIVANTE" ENCAISSEMENT="$ENCAISSEMENT" SANS_CONTRAT="$SANS_CONTRAT" ATTENTE="$ATTENTE" A_VIRER="$A_VIRER" ANNONCE="$ANNONCE" PRIME="$PRIME" \\
+    exec env -i PATH="$PATH" CLAMAV_HOST=127.0.0.1 CLAMAV_PORT="$PORT" BAC="$BAC" BASE_MUETTE="$BASE_MUETTE" REDIS_URL="$REDIS_URL" ETAT="$ETAT" REDIS_PANNE="$REDIS_PANNE" SIRENS="$SIRENS" CRM_SYNC_ENABLED="$CRM_SYNC_ENABLED" CRM_SYNC_RESEAU_APPORTEURS_EXCLUS_ENABLED="$EXCLUS" CRM_SYNC_RESEAU_ENABLED="$RESEAU" CRM_SYNC_RESEAU_ABSTENTION_ENABLED="$ABSTENTION" SUIVANTE="$SUIVANTE" ENCAISSEMENT="$ENCAISSEMENT" SANS_CONTRAT="$SANS_CONTRAT" ATTENTE="$ATTENTE" A_VIRER="$A_VIRER" ANNONCE="$ANNONCE" PRIME="$PRIME" \\
       R2_ENDPOINT="$R2_ENDPOINT" R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \\
-      \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "\${@//\\/app\\/prisma/$BAC/prisma}" ;;
+      \${VALEUR+${INTERRUPTEUR}="$VALEUR"} "\${@//\\/app\\//$BAC/}" ;;
 esac
 `,
     { mode: 0o755 },
@@ -138,16 +138,42 @@ esac
   writeFileSync(
     join(racine, "prisma/generated/client/index.js"),
     `const { appendFileSync } = require("node:fs");
-const note = (q) => appendFileSync(process.env.BAC + "/sql", q + "\\n");
+// Les ordres de la sonde de la liste CRM vont dans un journal à part.
+const journal = process.execArgv.some((a) => a.includes("crm-sync:reseau-abstention")) ? "/sql-liste" : "/sql";
+const note = (q) => appendFileSync(process.env.BAC + journal, q + "\\n");
 exports.PrismaClient = class {
   async $transaction(f, o) {
     note("DEBUT " + JSON.stringify(o));
     if (process.env.BASE_MUETTE) throw new Error("SENTINELLE postgresql://u:p@hote/base");
     return f({
       $executeRawUnsafe: async (q) => note(q),
+      apporteurReseau: {
+        findMany: async (a) => {
+          note("findMany " + JSON.stringify(a));
+          return JSON.parse(process.env.SIRENS || "[]").map((siren, i) => ({
+            id: "a" + i, siren, nom: "SENTINELLE", email: "SENTINELLE", noteInterne: null, effaceLe: null,
+          }));
+        },
+      },
       $queryRawUnsafe: async (q) => (note(q), [{ sessions: 4, inscriptions: 0, suivante: JSON.parse(process.env.SUIVANTE || "false"), encaissement: JSON.parse(process.env.ENCAISSEMENT || "false"), sans_contrat: JSON.parse(process.env.SANS_CONTRAT || "false"), attente: JSON.parse(process.env.ATTENTE || "false"), a_virer: JSON.parse(process.env.A_VIRER || "false"), annonce: JSON.parse(process.env.ANNONCE || "false"), prime: JSON.parse(process.env.PRIME || "false") }]),
     });
   }
+};
+`,
+  );
+  mkdirSync(join(racine, "node_modules/ioredis"), { recursive: true });
+  writeFileSync(
+    join(racine, "node_modules/ioredis/index.js"),
+    `const { appendFileSync } = require("node:fs");
+const note = (q) => appendFileSync(process.env.BAC + "/redis", q + "\\n");
+module.exports = class {
+  on() {}
+  async get(cle) {
+    note("GET " + cle);
+    if (process.env.REDIS_PANNE) throw new Error("SENTINELLE redis://u:p@hote");
+    return process.env.ETAT || null;
+  }
+  disconnect() {}
 };
 `,
   );
@@ -187,6 +213,8 @@ beforeEach(() => {
   demandes = [];
   rendu = { statut: 200, corps: LISTE };
   writeFileSync(join(racine, "sql"), "");
+  writeFileSync(join(racine, "sql-liste"), "");
+  writeFileSync(join(racine, "redis"), "");
   writeFileSync(join(racine, "args"), ARGS.join("\n"));
   writeFileSync(join(racine, "verbes"), "");
   origine.setSecureContext(certs.panneau);
@@ -216,6 +244,7 @@ function jouer(
           PORT: String((antivirus.address() as AddressInfo).port),
           VERSION: "3.6.1",
           ORIGINE_ESSAI: `127.0.0.1:${(origine.address() as AddressInfo).port}`,
+          REDIS_URL: "redis://u:SENTINELLE@hote:6379",
           ...cles(),
           ...env,
         } as never,
@@ -258,6 +287,8 @@ describe("ce que le contrôle affiche", () => {
       "Facture d'apporteur émise et non virée : aucune",
       "Challenge portant une décision d'annonce : aucun",
       "Prime en attente de validation : aucune",
+      "Apporteurs à ne pas démarcher, liste du CRM : réglage éteint",
+      "Apporteur sans SIREN, hors de cette liste : aucun",
       NOTE,
     ]);
     expect(r.code).toBe(0);
@@ -318,6 +349,112 @@ describe("ce que le contrôle affiche", () => {
     await jouer();
     const verbes = new Set(readFileSync(join(racine, "verbes"), "utf8").trim().split("\n"));
     expect([...verbes].sort()).toEqual(["exec", "inspect", "ps"]);
+  });
+
+  const ALLUME = { CRM_SYNC_ENABLED: "true", EXCLUS: "true" };
+  const SIRENS = ["973100002", "973100001", "973100001"];
+  const liste = createHash("sha256")
+    .update(JSON.stringify([{ siren: "973100001" }, { siren: "973100002" }]))
+    .digest("hex");
+  const etat = (champs: Record<string, unknown> = {}, heures = 47) =>
+    JSON.stringify({
+      empreinte: liste,
+      envoyeLe: Date.now() - heures * 3_600_000,
+      refuses: [],
+      echecDepuis: null,
+      dernierEchecLe: null,
+      ...champs,
+    });
+  const deuxLignes = async (env: Record<string, string>) => {
+    const r = await jouer({ ...ALLUME, SIRENS: JSON.stringify(SIRENS), ...env });
+    // Ni SIREN, ni empreinte, ni date, ni adresse.
+    const lignes = r.sortie.split("\n").filter((l) => /liste du CRM|de cette liste/.test(l));
+    expect(lignes).toHaveLength(2);
+    expect(lignes.join()).not.toMatch(/\d|SENTINELLE|redis|postgresql/i);
+    expect(r.sortie).not.toMatch(/SENTINELLE|973100/);
+    expect(r.sortie).not.toContain(liste);
+    return {
+      code: r.code,
+      liste: /liste du CRM : (.*)$/m.exec(r.sortie)![1],
+      sans: /de cette liste : (.*)$/m.exec(r.sortie)![1],
+    };
+  };
+
+  it.each([
+    ["reçue en entier", { ETAT: () => etat() }],
+    ["aucun apporteur à transmettre", { SIRENS: () => "[]" }],
+    ["aucun apporteur à transmettre", { SIRENS: () => '[null,""]', ETAT: () => etat() }],
+    ["liste changée depuis le dernier envoi", { ETAT: () => etat({ empreinte: "a".repeat(64) }) }],
+    ["refusée en partie", { ETAT: () => etat({ refuses: [{ marque: "x", le: 1 }] }) }],
+    ["envoi trop ancien", { ETAT: () => etat({}, 48) }],
+    ["aucun envoi", {}],
+    ["aucun envoi", { ETAT: () => etat({ empreinte: null, envoyeLe: 0 }) }],
+    ["réglage éteint", { CRM_SYNC_ENABLED: () => "false", ETAT: () => etat() }],
+    ["réglage éteint", { EXCLUS: () => "True", ETAT: () => etat() }],
+    ["non comparable", { RESEAU: () => "true", ABSTENTION: () => "true", ETAT: () => etat() }],
+    ["reçue en entier", { RESEAU: () => "true", ETAT: () => etat() }],
+    ["reçue en entier", { ABSTENTION: () => "true", ETAT: () => etat() }],
+  ] as [string, Record<string, () => string>][])(
+    "🔴 liste des apporteurs au CRM : « %s » (cas %#)",
+    async (verdict, cas) => {
+      const env = Object.fromEntries(Object.entries(cas).map(([k, v]) => [k, v()]));
+      const r = await deuxLignes(env);
+      expect([r.liste, r.code]).toEqual([verdict, 0]);
+    },
+  );
+
+  it.each([
+    [["973100001"], "aucun"],
+    [["973100001", null], "au moins un"],
+    [["973100001", ""], "au moins un"],
+    [["12 345678"], "au moins un"],
+  ])("🔴 sans SIREN %j : « %s », même sans aucun envoi", async (sirens, attendu) => {
+    expect((await deuxLignes({ SIRENS: JSON.stringify(sirens) })).sans).toBe(attendu);
+  });
+
+  it.each([
+    ["Redis illisible", { REDIS_PANNE: "1" }],
+    ["état qui n'est pas du JSON", { ETAT: "SENTINELLE" }],
+    ["état « null »", { ETAT: "null" }],
+    ["état sans empreinte", { ETAT: '{"envoyeLe":1,"refuses":[]}' }],
+    ["état sans heure d'envoi", { ETAT: '{"empreinte":null,"refuses":[]}' }],
+    ["état sans les refus", { ETAT: '{"empreinte":null,"envoyeLe":1}' }],
+    ["adresse de Redis absente", { REDIS_URL: "" }],
+  ])("🔴 %s : « illisible », le run rougit, l'autre ligne sort", async (_n, env) => {
+    const r = await deuxLignes(env);
+    expect([r.liste, r.sans]).toEqual(["illisible", "aucun"]);
+    expect(r.code).not.toBe(0);
+  });
+
+  it.each([
+    ["base illisible", { BASE_MUETTE: "1" }],
+    ["conteneur muet", { MUET: "worker" }],
+    ["conteneur absent", { ABSENT: "worker" }],
+  ])("🔴 %s : les deux lignes « illisible », même réglage éteint", async (_n, env) => {
+    for (const allume of [ALLUME, { CRM_SYNC_ENABLED: "false" }]) {
+      const r = await deuxLignes({ ...allume, ...env });
+      expect([r.liste, r.sans]).toEqual(["illisible", "illisible"]);
+      expect(r.code).not.toBe(0);
+    }
+  });
+
+  it("🔴 en lecture seule : un GET, une transaction, une lecture", async () => {
+    await deuxLignes({ ETAT: etat() });
+    const { CLE_ETAT_ABSTENTION } = await import("@/server/crm-sync/reseau-abstention");
+    expect(readFileSync(join(racine, "redis"), "utf8")).toBe(`GET ${CLE_ETAT_ABSTENTION}\n`);
+    const ordres = readFileSync(join(racine, "sql-liste"), "utf8").trim().split("\n");
+    expect(ordres.slice(0, 3)).toEqual([
+      'DEBUT {"maxWait":5000,"timeout":15000}',
+      "SET TRANSACTION READ ONLY",
+      "SET LOCAL statement_timeout = 5000",
+    ]);
+    expect(ordres).toHaveLength(4);
+    expect(ordres[3]).toMatch(/^findMany \{"select":/);
+    const sonde = /^SONDE_LISTE='([^']*)'$/m.exec(readFileSync(SCRIPTS[2]!, "utf8"))![1]!;
+    // Tous les appels au client Redis et à la transaction, en entier.
+    const appels = (re: RegExp) => [...new Set([...sonde.matchAll(re)].map((m) => m[1]))].sort();
+    expect(appels(/\br\.(\w+)\(/g)).toEqual(["disconnect", "get", "on"]);
+    expect(appels(/\bt\.([$\w.]+)\(/g)).toEqual(["$executeRawUnsafe", "apporteurReseau.findMany"]);
   });
 });
 
@@ -1029,7 +1166,7 @@ describe("workflow", () => {
       .map((f) => readFileSync(f, "utf8"))
       .join("\n")
       .replace(/^\s*#.*$/gm, "")
-      .replace(/^(PING|SONDE_R2|SONDE_BASE|SONDE_CERT)='[^']*'$/gm, "")
+      .replace(/^(PING|SONDE_R2|SONDE_BASE|SONDE_CERT|SONDE_LISTE)='[^']*'$/gm, "")
       .replace(/ # <.*$/gm, "");
     expect(code).not.toMatch(/\b(rm|mv|cp|tee|touch|install|mkdir|restart|stop|kill|run)\b/);
     expect(code.replace(/2?>\/dev\/null/g, "")).not.toMatch(/>\s*["$/\w]/);

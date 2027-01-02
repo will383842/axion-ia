@@ -578,7 +578,25 @@
       "lot": "2-E"
     },
     {
+      "surface": "dossier/[id]/[jeton]/supports/catalogue/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/supports/flyer/[cle]/pdf/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/flyer-a5/[cle]/apercu/[face]/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
+      "surface": "dossier/[id]/[jeton]/supports/flyer-a5/[cle]/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
       "lot": null

@@ -68,3 +68,15 @@ describe("arrondi au centime le plus proche, formations longues (point 3)", () =
     expect(calc("v2", 499_999)).toBe(131_579);
   });
 });
+
+describe("avoir sur plusieurs sessions de 3 jours ou plus (v3)", () => {
+  const l = (montantCents: number) => ({
+    ...ligne("v3", 6, montantCents),
+    palier: "formation-generale-3j-plus-2s",
+  });
+  it("2 sessions à 11 400 €, une annulée (net 5 700 €) → 1 000 € ; retour à 11 400 € → 2 000 €", () => {
+    expect(commissionPourPrixConserve(l(200_000), 570_000, 200_000)).toBe(100_000);
+    expect(cibleApresAvoir(l(200_000), 570_000)).toBe(100_000);
+    expect(cibleEtatFinal(l(100_000), 1_140_000, 1_140_000)).toBe(200_000);
+  });
+});

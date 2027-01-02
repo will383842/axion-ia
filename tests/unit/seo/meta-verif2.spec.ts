@@ -7,6 +7,7 @@
  *   3. « cabinet » ne désigne plus Axion-IA dans les alt / JSON-LD / textes relevés ;
  *   4. « Williams et son équipe » ne revient pas sur les secteurs ni sur /implementation.
  */
+import { AFFICHES, CHEMIN_AFFICHES } from "@/content/affiches";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -27,13 +28,20 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
     const xml = await GET().text();
     const locs = [...xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? "");
     // Les pages qui affichent leurs images (certification fermée par défaut).
-    expect(locs.map((u) => u.slice(u.indexOf("/fr/"))).sort()).toEqual([
-      "/fr/a-propos",
-      "/fr/equipe/williams",
-      "/fr/guide-ia",
-      "/fr/presse/kit-media",
-      "/fr/secteurs",
-    ]);
+    expect(locs.map((u) => u.slice(u.indexOf("/fr/"))).sort()).toEqual(
+      [
+        ...new Set([
+          "/fr/a-propos",
+          "/fr/equipe/williams",
+          "/fr/guide-ia",
+          "/fr/presse/kit-media",
+          "/fr/secteurs",
+          // Affiches : leur galerie et chaque page qui en montre une.
+          `/fr${CHEMIN_AFFICHES}`,
+          ...AFFICHES.map((a) => `/fr${a.lien.chemin}`),
+        ]),
+      ].sort(),
+    );
     for (const interdit of [
       "/fr/audit/tpe-1-jour",
       "/fr/interventions/individuel",

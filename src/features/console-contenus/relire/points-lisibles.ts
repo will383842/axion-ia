@@ -13,6 +13,9 @@ export function sansCodes(titre: string): string {
     .replace(/(?<![\w/.-])ax-[a-z-]+/g, "encadré")
     .replace(/(?<![\w/.=?&-])review[-_ ]?queue(?![\w-])/gi, "relecture")
     .replace(/(?<![\w/.=?&-])[a-z0-9]+(?:_[a-z0-9]+)+(?![\w-])/g, "")
+    // Un code retiré d'entre parenthèses ne laisse ni « () » ni « (, ».
+    .replace(/\(\s*[,;]\s*/g, "(")
+    .replace(/\s*\(\s*\)/g, "")
     .replace(/\s+/g, " ");
   const parts = net
     .split(/\s*:\s+|^\s*:\s*|\s*:\s*$/)
@@ -64,7 +67,10 @@ export function regrouper(candidats: ReadonlyArray<PointEnDoute>): PointEnDoute[
     const groupe: GroupePoint = p.groupe ?? "lire";
     const t = theme(p.motif);
     const k = p.phrase ? cle(p.phrase) : "";
-    if (k) {
+    if (groupe === "bloque") {
+      // Entre bloquants, seuls les doublons exacts (même phrase, même motif) se confondent.
+      if (gardes.some((g) => g.phrase === p.phrase && g.motif === p.motif)) continue;
+    } else if (k) {
       const deja = gardes.find((g) => {
         if (!g.phrase) return false;
         const autre = cle(g.phrase);
@@ -74,7 +80,7 @@ export function regrouper(candidats: ReadonlyArray<PointEnDoute>): PointEnDoute[
       });
       if (deja) {
         // Autre problème sur le même passage : ajouté à la ligne, le passage reste cité une fois.
-        if ((groupe === "bloque" || groupe === "lire") && deja.groupe !== "exemple") {
+        if (groupe === "lire" && deja.groupe !== "exemple") {
           if (!deja.themes.has(t)) {
             deja.themes.add(t);
             const i = gardes.indexOf(deja);
@@ -93,5 +99,13 @@ export function regrouper(candidats: ReadonlyArray<PointEnDoute>): PointEnDoute[
   // Plafond de la liste : seul « À lire » est rogné, pour que les comptes repliés restent justes.
   const points = gardes.map(({ themes: _themes, ...p }) => p);
   let place = MAX_POINTS - points.filter((p) => p.groupe !== "lire").length;
-  return points.filter((p) => p.groupe !== "lire" || place-- > 0);
+  // La ligne « et N autres points » tient elle-même dans le plafond.
+  if (points.length > MAX_POINTS) place -= 1;
+  const montres = points.filter((p) => p.groupe !== "lire" || place-- > 0);
+  const n = points.length - montres.length;
+  if (n > 0) {
+    const motif = n > 1 ? `et ${n} autres points` : "et 1 autre point";
+    montres.push({ phrase: null, motif, groupe: "lire" });
+  }
+  return montres;
 }

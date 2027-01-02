@@ -3,6 +3,7 @@
  * Appelé par le worker uniquement quand `CONTENU_GUIDE_CONVICTION_V1` est allumé.
  */
 
+import { OU_RETIRE_JAMAIS_PUBLIE } from "./publication/retrait-marque";
 import { prisma } from "@/lib/prisma";
 import { guideConvictionActif } from "./brand/guide-conviction";
 import { publicDuJob } from "./kb/public-du-job";
@@ -34,7 +35,18 @@ export async function chargerContenusRecentsSecteur(
     where: {
       id: { not: jobId },
       createdAt: { gte: depuis },
-      status: { notIn: ["failed", "cancelled", "quarantined_critical", "quarantined_factcheck"] },
+      AND: [
+        {
+          OR: [
+            {
+              status: {
+                notIn: ["failed", "cancelled", "quarantined_critical", "quarantined_factcheck"],
+              },
+            },
+            OU_RETIRE_JAMAIS_PUBLIE,
+          ],
+        },
+      ],
       OR: [
         { inputPayload: { path: ["targetSecteur"], equals: secteur } },
         ...idsPlan.map((id) => ({ inputPayload: { path: ["plan365", "id"], equals: id } })),

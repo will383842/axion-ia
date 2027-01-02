@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -116,6 +117,8 @@ export async function CorpsHub2027() {
           </details>
         </div>
       </Bande>
+
+      <AffichesDeLaPage chemin="/implementation" />
 
       <Bande id="fonctions" etiquette="t-fn">
         <div className="tete">
