@@ -107,6 +107,8 @@ test.describe("portail stagiaire par lien personnel", () => {
     await attendreInteractif(quitter);
     await quitter.click();
     await expect.poll(cookie).toBeUndefined();
+    // Le bouton mène ensuite à l'accueil : attendre la fin de ce trajet avant d'en lancer un autre.
+    await expect(page).toHaveURL(/\/fr\/?$/);
 
     await context.addCookies([copie!]);
     await page.goto(ESPACE, { waitUntil: "domcontentloaded" });
