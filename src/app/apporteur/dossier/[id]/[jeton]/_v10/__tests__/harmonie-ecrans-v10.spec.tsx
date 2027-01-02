@@ -44,8 +44,8 @@ describe("harmonie des écrans du nouvel espace", () => {
   });
 
   it("les onglets d'une rubrique viennent après le bloc de tête, sur chaque écran", () => {
-    const trouver = lire("annuaire/VueTrouver.tsx");
-    expect(trouver.lastIndexOf("<Formulaire")).toBeLessThan(trouver.indexOf("{sousOnglets}"));
+    // « Trouver » a sa propre entrée de menu : il ne porte plus les onglets d'une autre rubrique.
+    expect(lire("annuaire/VueTrouver.tsx")).not.toContain("OngletsEntreprises");
     const carnet = lire("carnet/VueCarnet.tsx");
     expect(carnet.indexOf("sb-carnet-tete")).toBeLessThan(carnet.indexOf("{onglets}"));
   });

@@ -52,8 +52,8 @@ export interface SectionGuide {
   readonly etapes?: readonly string[];
 }
 
-/** La couverture est sur « Mes outils de communication » ; outils allumés, elle passe dans « Mon kit réseaux ». */
-export const ETAPE_COUVERTURE = "Couverture : téléchargez-la dans « Mes outils de communication ».";
+/** La couverture est sur « Mes réseaux et outils » ; outils allumés, elle passe dans « Mon kit réseaux ». */
+export const ETAPE_COUVERTURE = "Couverture : téléchargez-la dans « Mes réseaux et outils ».";
 export const ETAPE_COUVERTURE_KIT = {
   avant: "Couverture : téléchargez-la dans « ",
   lien: "Mon kit réseaux",
@@ -90,7 +90,7 @@ export const GUIDE_FACEBOOK: {
       titre: "La faire vivre",
       etapes: [
         "Invitez les personnes que vous connaissez, sans insister.",
-        "Publiez quand vous en avez envie : un visuel de « Mes outils de communication », une publication d'Axion-IA.com, ou quelques mots sur un sujet qui vous parle.",
+        "Publiez quand vous en avez envie : un visuel de « Mes réseaux et outils », une publication d'Axion-IA.com, ou quelques mots sur un sujet qui vous parle.",
         "Répondez aux messages quand vous le pouvez. Ne notez jamais le nom d'une entreprise cliente sans son accord.",
       ],
     },

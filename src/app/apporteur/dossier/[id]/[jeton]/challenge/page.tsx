@@ -9,7 +9,7 @@
 //   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
 
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { reglementsAAccepter } from "@/features/apporteurs-reseau/acceptation-reglement";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
@@ -36,6 +36,7 @@ import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { duAu, premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../_v10/textes-v10/challenge";
 import { lireSuiteDePremiersPas, SuitePremiersPas, VueChallenge } from "../_vues/VueChallenge";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export default async function ChallengePage({
   params: Promise<{ id: string; jeton: string }>;
 }) {
   const { id, jeton } = await params;
-  if (!challengesEspaceActifs()) notFound();
+  if (!challengesEspaceActifs()) return pageFermeeParLien(id, jeton, "challenge");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -70,7 +71,8 @@ export default async function ChallengePage({
   if (dossier?.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "challenge");
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const affiche = await lireAffichePourEspace(dossier.id);

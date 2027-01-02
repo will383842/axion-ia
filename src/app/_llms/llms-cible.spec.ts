@@ -339,6 +339,13 @@ describe("2. Format de la norme llms.txt", () => {
     expect(corps).not.toMatch(/\{ville\}|\{region\}|\{secteur\}/);
   }, 30_000);
 
+  it("le catalogue et les affiches ont chacun leur ligne", async () => {
+    const corps = await lireLlms();
+    expect(corps).toContain("/fr/catalogue): ");
+    expect(corps).toContain("/fr/affiches-ia): ");
+    expect(await lireFull()).toContain("/fr/affiches-ia): ");
+  }, 30_000);
+
   it("taille : un index, pas un dossier", async () => {
     const corps = await lireLlms();
     expect(corps.length).toBeGreaterThan(6000);

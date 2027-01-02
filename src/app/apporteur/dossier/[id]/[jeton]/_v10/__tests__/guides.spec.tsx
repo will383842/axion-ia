@@ -83,7 +83,7 @@ describe("guides « Pour moi »", () => {
 
 // La couverture Facebook change de page quand « Mes outils de communication » est allumé : le texte suit.
 describe("guide « page Facebook » : où est la couverture", () => {
-  const AVANT = "Couverture : téléchargez-la dans « Mes outils de communication ».";
+  const AVANT = "Couverture : téléchargez-la dans « Mes réseaux et outils ».";
   const page = () => rendre({ guides: guides("facebook-page"), kitReseaux: true });
 
   it("outils éteints : le texte d'aujourd'hui, sans lien vers le kit", async () => {

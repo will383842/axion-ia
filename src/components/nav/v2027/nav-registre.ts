@@ -61,7 +61,7 @@ export interface LienNav {
   /** Page « à créer » : tant qu'elle n'existe pas, le lien mène ici. */
   repli?: string;
   /** Interrupteur qui décide de l'affichage (lu par le composant, pas ici). */
-  interrupteur?: "avis" | "cas";
+  interrupteur?: "avis" | "cas" | "catalogue";
   /** Libellé long : occupe toute la largeur d'une carte du pied sur téléphone. */
   long?: boolean;
   /** Libellé accessible complet quand il diffère du texte visible. */
@@ -332,6 +332,7 @@ export const RESSOURCES_PIED: readonly LienNav[] = [
     fr: "Catalogue 2027",
     en: "2027 catalogue",
     frSeulement: true,
+    interrupteur: "catalogue",
   },
   { ...TOUTES_RESSOURCES },
 ];
@@ -485,12 +486,13 @@ export const libelleAccessible = (l: LienNav, isFr: boolean): string | undefined
 /** Retire les entrées dont l'interrupteur est éteint et celles réservées au français en anglais. */
 export function filtrer(
   liens: readonly LienNav[],
-  opts: { isFr: boolean; avis: boolean; cas: boolean },
+  opts: { isFr: boolean; avis: boolean; cas: boolean; catalogue?: boolean },
 ): LienNav[] {
   return liens.filter((l) => {
     if (l.frSeulement && !opts.isFr) return false;
     if (l.interrupteur === "avis" && !opts.avis) return false;
     if (l.interrupteur === "cas" && !opts.cas) return false;
+    if (l.interrupteur === "catalogue" && opts.catalogue === false) return false;
     return true;
   });
 }

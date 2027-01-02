@@ -52,7 +52,14 @@ import {
 import { casPourLlms, mentionCasLlms } from "@/app/_llms/cas";
 import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
-import { PAGES_PUBLICS_ET_SECTEURS, lignesEnBrefLlms } from "@/app/_llms/pages-en-bref";
+import { PHRASE_LLMS } from "@/app/[locale]/affiches-ia/_v2027/contenu-2027";
+import { AFFICHES_IA_OUVERTE } from "@/content/affiches";
+import {
+  PAGE_AFFICHES_EN_BREF,
+  PAGE_CATALOGUE_EN_BREF,
+  PAGES_PUBLICS_ET_SECTEURS,
+  lignesEnBrefLlms,
+} from "@/app/_llms/pages-en-bref";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
@@ -121,6 +128,17 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
       ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}${mentionCasLlms(await casPourLlms())}\n`
       : "";
 
+  // Le catalogue et les affiches, seulement quand ils sont ouverts.
+  const ligneCatalogue = lignesEnBrefLlms(
+    [
+      PAGE_CATALOGUE_EN_BREF,
+      ...(AFFICHES_IA_OUVERTE ? [{ ...PAGE_AFFICHES_EN_BREF, enBref: PHRASE_LLMS }] : []),
+    ],
+    SITE_URL,
+  )
+    .map((l) => `${l}\n`)
+    .join("");
+
   // L'index des secteurs ; les autres pages « En bref » sont dans `/llms-full.txt` (fichier plafonné).
   const ligneSecteurs = lignesEnBrefLlms(
     PAGES_PUBLICS_ET_SECTEURS.filter((p) => p.cle === "secteurs"),
@@ -155,7 +173,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
 - [Actualités IA](${SITE_URL}/fr/actualites): veille pour les dirigeants. Version texte (articles indexables seulement) : ${SITE_URL}/api/markdown/actualites/{slug}.
-${ligneSecteurs}${ligneCasConcrets}${ligneAvis}
+${ligneCatalogue}${ligneSecteurs}${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
 - [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, ${sansDateDeCreation() ? "son équipe" : "entreprise française,"} et sa façon de travailler.

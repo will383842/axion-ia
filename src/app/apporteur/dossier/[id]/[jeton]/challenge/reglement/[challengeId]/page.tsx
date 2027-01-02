@@ -32,6 +32,7 @@ import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
 import { accepterReglementAction } from "../../actions";
 import { reserveAvantSignature } from "../../../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../../../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 
@@ -95,9 +96,9 @@ async function bandeauReserve(
 
 export default async function ReglementChallengePage({ params, searchParams }: PageProps) {
   const { id, jeton, challengeId } = await params;
-  if (!challengesEspaceActifs()) notFound();
+  if (!challengesEspaceActifs()) return pageFermeeParLien(id, jeton, "challenge");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
-  if (!UUID.test(challengeId)) notFound();
+  if (!UUID.test(challengeId)) return pageFermeeParLien(id, jeton, "challenge");
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
@@ -107,14 +108,15 @@ export default async function ReglementChallengePage({ params, searchParams }: P
     dossier.restreint === true &&
     dossier.statut === "resilie" &&
     (await aUnePrime(dossier.id, challengeId));
-  if (!enLecture && (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")) notFound();
+  if (!enLecture && (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe"))
+    return pageFermee(jeton, dossier, "challenge");
   let vue = null;
   try {
     vue = await lireReglementChallenge(challengeId, jourParis(new Date()));
   } catch {
     notFound();
   }
-  if (!vue) notFound();
+  if (!vue) return pageFermee(jeton, dossier, "challenge");
   // Une panne de cette lecture ne masque jamais le règlement. Contrat fini : aucun accord en ligne.
   const bandeau = vue.reserve ? await bandeauReserve(dossier.id, challengeId) : null;
   // Pas ouvert à cette personne : aucun accord ne lui est demandé, sauf si une prime à elle y attend.

@@ -305,14 +305,14 @@ describe("textes", () => {
   });
 });
 
-describe("IMP-43 : le lien « Mes outils de communication »", () => {
+describe("IMP-43 : le lien « Mes réseaux et outils »", () => {
   it("est dans la navigation, vers la page outils de l'espace, en 18 px", async () => {
     const html = await rendre();
     const m = /<a href="([^"]*)" data-lien-outils="" class="([^"]*)">([^<]*)<\/a>/.exec(html);
     expect(m).not.toBeNull();
     expect(m![1]).toBe(`${apporteur.base}/outils`);
     expect(m![2]).toContain("text-[18px]");
-    expect(m![3]).toBe("Mes outils de communication");
+    expect(m![3]).toBe("Mes réseaux et outils");
   });
   it("est absent en console (pas de lien cliquable)", async () => {
     expect(await rendre({ ctx: console_ })).not.toContain("data-lien-outils");

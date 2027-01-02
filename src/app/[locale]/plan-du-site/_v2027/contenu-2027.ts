@@ -4,6 +4,7 @@
  * posés comme dans la maquette, dans le texte visible ET dans le JSON-LD.
  */
 import type { TexteAccent } from "@/components/pages-2027/socle/texte";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import { REFONTE } from "@/lib/refonte/pages";
 
 import { PAGES_POUR } from "../../pour/[public]/_v2027/contenu-2027";
@@ -80,7 +81,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/un-a-un", nom: "Coaching IA" },
       { href: "/fr/sites-web-augmentes", nom: "Sites web IA" },
       { href: "/fr/tarifs", nom: "Tarifs" },
-      { href: "/fr/catalogue", nom: "Catalogue 2027" },
+      ...(catalogueOuvert() ? [{ href: "/fr/catalogue", nom: "Catalogue 2027" }] : []),
       ...LIENS_POUR,
       ...LIENS_CAS_USAGE,
     ],

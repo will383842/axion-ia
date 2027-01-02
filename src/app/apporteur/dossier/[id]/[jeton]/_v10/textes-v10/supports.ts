@@ -15,7 +15,7 @@ export const TEXTES_SUPPORTS = {
     fiches: "Pour mes clients",
     carte: "Ma carte de visite",
     imprimer: "Bien imprimer",
-    outils: "Mes outils de communication",
+    outils: "Mes réseaux et outils",
   },
   onglets: { fiches: "Fiches", carte: "Ma carte", pourMoi: "Pour moi", imprimer: "Imprimer" },
   recherche: {

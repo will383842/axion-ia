@@ -48,6 +48,8 @@ const AIGUILLAGE = new Set([
     (f) => `${J}/${f}`,
   ),
   "src/app/apporteur/dossier/demande-contrat/[fiche]/[signature]/page.tsx",
+  // 2027-01-02 : « Cette page n'existe pas » sous un lien personnel, au dessin du « lien mort ».
+  `${J}/[...reste]/not-found.tsx`,
   // 2-H5b : la page des liens de l'e-mail de changement de compte, au style B nouvel espace allumé.
   "src/app/apporteur/dossier/compte/[demande]/[signature]/page.tsx",
 ]);
@@ -108,8 +110,8 @@ describe("l'espace actuel n'importe pas _v10", () => {
     expect(FICHIERS.flatMap((f) => fautes(f, lire(f)))).toEqual([]);
   }, 60_000);
 
-  it("la liste compte 30 fichiers, et chacun importe encore _v10", () => {
-    expect(AIGUILLAGE.size).toBe(30);
+  it("la liste compte 31 fichiers, et chacun importe encore _v10", () => {
+    expect(AIGUILLAGE.size).toBe(31);
     for (const f of AIGUILLAGE) expect(ciblesV10(f, lire(f)).length, f).toBeGreaterThan(0);
   });
 

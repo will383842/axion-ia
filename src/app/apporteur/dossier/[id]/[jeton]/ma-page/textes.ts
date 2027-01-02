@@ -49,6 +49,9 @@ export const TEXTES_PAGE = {
   retraitLigne:
     "Vous pouvez demander à tout moment le retrait de votre page, sans motif et sans effet sur vos commissions. Écrivez-nous depuis « Besoin d'aide ? » : nous la retirons sans délai.",
   retraitLien: "Demander le retrait →",
+  /** Quand la page de retrait est ouverte : le lien y mène, on ne demande plus d'écrire. */
+  retraitLigneDirecte:
+    "Vous pouvez demander à tout moment le retrait de votre page, sans motif et sans effet sur vos commissions.",
   retour: "← Retour à l'accueil",
   indispo: "Cet écran n'est pas disponible pour le moment.",
   etats: {

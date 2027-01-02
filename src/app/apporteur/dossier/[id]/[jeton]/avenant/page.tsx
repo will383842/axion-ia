@@ -17,6 +17,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
@@ -112,7 +113,7 @@ export default async function AvenantPage({ params }: PageProps) {
   // Restreint avec de l'argent en jeu : le lien marche, l'accueil dit ce qui reste ouvert.
   if (dossier.restreint) redirect(`/apporteur/dossier/${dossier.id}/${jeton}`);
   if (etatDeLaPage(dossier.statut) !== "signe") {
-    notFound();
+    return pageFermee(jeton, dossier, "documents");
   }
 
   const avenant = await prisma.apporteurAvenant.findFirst({

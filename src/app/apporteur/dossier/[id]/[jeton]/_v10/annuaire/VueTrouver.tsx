@@ -1,6 +1,7 @@
 /**
  * « Trouver des entreprises » et la fiche (V4-06, V4-07). Serveur, formulaires ordinaires, aucun
- * JavaScript client. La lecture, les plafonds et la disponibilité sont dans
+ * JavaScript client. Sans recherche en cours, la page s'ouvre sur « Près de chez vous » : la première
+ * page du département de la personne. La lecture, les plafonds et la disponibilité sont dans
  * `annuaire/lecture.ts` ; ici on ne montre jamais un nombre de résultats ni une distance.
  *
  * `carnet` : l'emplacement de « Ajouter à mon carnet ». Absent, aucun bouton n'est rendu.
@@ -15,6 +16,7 @@ import {
   type Refus,
 } from "@/features/apporteurs-reseau/annuaire/lecture";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { departementDepuisAdresse } from "@/lib/equipe/departement-depuis-adresse";
 import { nomDepartementSansArticle, NOMS_DEPARTEMENTS } from "@/lib/equipe/departements";
 
@@ -23,13 +25,13 @@ import { Loupe } from "../blocs/dessins";
 import type { ContexteEspace } from "../../_vues/contexte";
 import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
-import { lireOnglets } from "../entreprises/lire-onglets";
 import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
-import { OngletsEntreprises } from "../entreprises/OngletsEntreprises";
 import { chercherEntreprisesAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
+import { FiltresTrouver } from "./Filtres";
+import { CANAL_SAIT_FILTRER } from "./filtres-canal";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -65,7 +67,11 @@ function Message({ etat }: { etat: Refus }) {
   );
 }
 
-function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null }) {
+function Formulaire({
+  recherche,
+  reference,
+  ...lien
+}: Lien & { recherche: Recherche | null; reference: string | null }) {
   return (
     <Bloc fond="encre" className="sb-tete">
       <h1 className="sb-titre-page">
@@ -75,31 +81,38 @@ function Formulaire({ recherche, ...lien }: Lien & { recherche: Recherche | null
       <p>{T.sousTitre}</p>
       <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
         <Caches {...lien} />
-        <label className="block">
-          <span className="block font-bold">{T.departement}</span>
-          <select name="departement" defaultValue={recherche?.departement ?? ""} className={CHAMP}>
-            <option value="">{T.touteLaFrance}</option>
-            {DEPARTEMENTS.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.code} · {d.nom}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="block font-bold">{T.texte}</span>
-          <input
-            name="texte"
-            maxLength={80}
-            autoComplete="off"
-            placeholder={T.exemple}
-            defaultValue={recherche?.texte ?? ""}
-            className={CHAMP}
-          />
-        </label>
-        <button type="submit" className={PLEIN}>
-          {T.chercher}
-        </button>
+        <div className="grid gap-4 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] min-[700px]:items-end">
+          <label className="block">
+            <span className="block font-bold">{T.departement}</span>
+            <select
+              name="departement"
+              defaultValue={recherche?.departement ?? reference ?? ""}
+              className={CHAMP}
+            >
+              <option value="">{T.touteLaFrance}</option>
+              {DEPARTEMENTS.map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.code} · {d.nom}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block font-bold">{T.texte}</span>
+            <input
+              name="texte"
+              maxLength={80}
+              autoComplete="off"
+              placeholder={T.exemple}
+              defaultValue={recherche?.texte ?? ""}
+              className={CHAMP}
+            />
+          </label>
+          <button type="submit" className={PLEIN}>
+            {T.chercher}
+          </button>
+        </div>
+        {CANAL_SAIT_FILTRER ? <FiltresTrouver /> : null}
         <p>{T.attente}</p>
         <p>{T.note}</p>
       </form>
@@ -138,29 +151,43 @@ async function Resultats({
   carnet?: Carnet | undefined;
 }) {
   const reference = departementDepuisAdresse(dossier.adresse);
+  // Son département, sans nom saisi : c'est « Près de chez vous », qu'on l'ait demandé ou non.
+  const pres = reference !== null && recherche.departement === reference && !recherche.texte;
+  const titre = (
+    <h2 className={pres ? "text-fg text-[24px] leading-tight font-extrabold" : "sr-only"}>
+      {pres ? T.pres : T.resultats}
+    </h2>
+  );
   const r = await rechercherEntreprises(dossier.id, {
     departementReference: reference,
     ...(recherche.departement && { departements: [recherche.departement] }),
     texte: recherche.texte,
     page: recherche.page,
   });
-  if (r.etat !== "ok") return <Message etat={r.etat} />;
+  if (r.etat !== "ok")
+    return (
+      <>
+        {titre}
+        <Message etat={r.etat} />
+      </>
+    );
   const lien = { id: dossier.id, jeton };
   return (
     <>
+      {titre}
       {reference && !recherche.departement ? (
         <p className="text-fg-soft text-[18px]">{T.depuisChezVous}</p>
       ) : null}
       {r.tropLarge ? <p className="text-fg text-[18px] font-bold">{T.large}</p> : null}
       {r.entreprises.length === 0 ? <p className="text-fg text-[18px]">{T.vide}</p> : null}
-      <ul className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 min-[1240px]:grid-cols-2">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[700px]:grid-cols-2 min-[1200px]:grid-cols-3">
         {r.entreprises.map((e) => (
           <li key={e.siren}>
             <CarteResultat
               entreprise={e}
               disponibilite={e.disponibilite}
               actions={
-                <div className="mt-3 space-y-2">
+                <div className="mt-auto space-y-2 pt-3">
                   {e.siret ? (
                     <form action={voirFicheAction}>
                       <Caches {...lien} />
@@ -171,12 +198,6 @@ async function Resultats({
                       </button>
                     </form>
                   ) : null}
-                  <DeclarerOuVoir
-                    {...lien}
-                    siret={e.siret}
-                    denomination={e.denomination}
-                    disponibilite={e.disponibilite}
-                  />
                   {carnet?.(e)}
                 </div>
               }
@@ -298,27 +319,32 @@ export async function VueTrouver({
   dossier: DossierVue;
   contexte: ContexteEspace;
   jeton: string;
-  /** La recherche en cours, lue du cookie par la page ; `null` : rien n'est lu dans l'annuaire. */
+  /** La recherche en cours, lue du cookie par la page ; `null` : la page s'ouvre sur son département. */
   recherche: Recherche | null;
   /** Le SIRET de la fiche ouverte, lu du cookie ; `null` : la liste. */
   fiche: string | null;
   carnet?: Carnet;
 }): Promise<React.JSX.Element> {
   const chemin = cheminTrouver(dossier.id, jeton);
-  const onglets = await lireOnglets(dossier, contexte);
+  const reference = departementDepuisAdresse(dossier.adresse);
+  // À l'ouverture, sans rien taper. Jamais en « voir comme lui » : ses demandes du jour sont à lui.
+  const aLOuverture =
+    !recherche && reference && jeton !== JETON_EMPRUNT
+      ? { departement: reference, texte: "", page: 1 }
+      : null;
+  const lue = recherche ?? aLOuverture;
   const ancre = ancreResultats(recherche?.page ?? 1);
   // Appelées comme des fonctions : la page rend l'arbre déjà résolu.
   const corps =
     fiche !== null
       ? await Fiche({ dossier, jeton, siret: fiche, carnet })
-      : recherche
-        ? await Resultats({ dossier, jeton, recherche, carnet })
+      : lue
+        ? await Resultats({ dossier, jeton, recherche: lue, carnet })
         : null;
-  // Sous le bloc de tête, comme sur les autres écrans de la rubrique.
-  const sousOnglets = <OngletsEntreprises contexte={contexte} actif="trouver" {...onglets} />;
   return (
     <EspaceCadre
       actif="entreprises"
+      surTrouver
       base={contexte.base}
       id={dossier.id}
       jeton={jeton}
@@ -336,30 +362,15 @@ export async function VueTrouver({
           </p>
         ) : null}
         {fiche === null ? (
-          <>
-            <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} />
-            {sousOnglets}
-          </>
+          <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} reference={reference} />
         ) : (
-          <>
-            {sousOnglets}
-            <a
-              href={`${chemin}#${ancre}`}
-              className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
-            >
-              {T.retour}
-            </a>
-          </>
+          <a
+            href={`${chemin}#${ancre}`}
+            className={`text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`}
+          >
+            {T.retour}
+          </a>
         )}
-        {fiche === null && !recherche ? (
-          <Bloc fond="peche" className="flex-row! items-center gap-4!">
-            <Loupe className="w-24 shrink-0 max-[379px]:hidden" />
-            <div>
-              <h2 className="text-fg font-extrabold">{T.partout}</h2>
-              <p>{T.partoutLigne}</p>
-            </div>
-          </Bloc>
-        ) : null}
         <section id={ancre} aria-label={T.resultats} className="space-y-3">
           {corps}
         </section>

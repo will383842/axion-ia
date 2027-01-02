@@ -5,7 +5,8 @@
 // ⛔ Lien sans fuite du lien personnel, comme `LiensLegaux` : adresse fixe, aucun `Referer`, nouvel
 // onglet.
 //
-// La marge basse laisse la ligne lisible au-dessus du menu fixé en bas sur téléphone.
+// La marge basse laisse la ligne lisible au-dessus du menu fixé en bas sur téléphone. Sa place sous les
+// liens légaux, à la largeur du contenu de chaque cadre, est réglée dans `espace-apporteur.css`.
 
 const TITRE_INFORMATION_CRM =
   "Votre contrat est aussi suivi dans notre logiciel (CRM) : ce qu’il reçoit";
@@ -17,12 +18,10 @@ export function InformationCrm(): React.JSX.Element {
   return (
     <div
       data-information-crm=""
-      className="text-fg-soft mx-auto w-full max-w-[760px] px-4 pt-4 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[18px] leading-relaxed [overflow-wrap:anywhere] min-[900px]:pb-8 print:hidden"
+      className="text-fg-soft mx-auto w-full max-w-5xl px-4 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[18px] leading-relaxed [overflow-wrap:anywhere] min-[900px]:px-10 min-[900px]:pb-8 print:hidden"
     >
       <details>
-        <summary className="min-h-[48px] cursor-pointer py-3 font-semibold">
-          {TITRE_INFORMATION_CRM}
-        </summary>
+        <summary className="min-h-[48px] cursor-pointer py-3">{TITRE_INFORMATION_CRM}</summary>
         <p>{TEXTE_INFORMATION_CRM}</p>
         <a
           href="/fr/politique-confidentialite"

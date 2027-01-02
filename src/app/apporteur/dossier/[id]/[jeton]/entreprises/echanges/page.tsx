@@ -2,12 +2,14 @@
 // ou nouvel espace fermé à cet apporteur → 404 neutre, rien n'est lu.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 
 import { accesAnnuaire } from "../../_v10/annuaire/acces";
+import { pageFermee, pageFermeeParLien } from "../../_v10/dernieres/PageFermee";
 import { VueEchanges } from "../../_v10/annuaire/VueEchanges";
 
 export const dynamic = "force-dynamic";
@@ -26,8 +28,12 @@ export default async function EchangesPage({
   searchParams?: Promise<{ afficher?: string }>;
 }) {
   const { id, jeton } = await params;
-  if (!annuaireActif()) notFound();
-  const dossier = await accesAnnuaire(await lireDossierOuAccueil(id, jeton));
+  if (!annuaireActif()) return pageFermeeParLien(id, jeton, "entreprises");
+  const vise = await lireDossierOuAccueil(id, jeton);
+  // Lien bon mais « Trouver » fermé pour lui : on le dit ; `accesAnnuaire` garde la règle.
+  if (!vise || !(await annuaireOuvert(vise)) || !espaceV10Pour(vise.id))
+    return pageFermee(jeton, vise, "entreprises");
+  const dossier = await accesAnnuaire(vise);
   return await VueEchanges({
     dossier,
     jeton,

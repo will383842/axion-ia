@@ -14,6 +14,7 @@ import { lireVuePhoto } from "../_v10/photo/lecture";
 import { lireResultat } from "../_communs/resultat-photo";
 import { VuePhotoV10 } from "../_v10/photo/VuePhotoV10";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,8 @@ export default async function PhotoPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "documents");
   // Réglage éteint (page restée ouverte) : retour à l'accueil, le lien est bon.
   if (!espaceV10Pour(dossier.id))
     redirect(`/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`);

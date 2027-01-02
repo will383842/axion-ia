@@ -38,6 +38,7 @@ export function MonCompteBancaireB({
   vue,
   aConfirmer,
   textes: B,
+  nouveau,
 }: {
   id: string;
   jeton: string;
@@ -46,6 +47,8 @@ export function MonCompteBancaireB({
   aConfirmer?: { titre: string; ligne: string };
   /** Les mots propres au style B (`textes-v10`), passés par la vue serveur. */
   textes: TextesBanqueB;
+  /** Demande en cours : le nouveau numéro (4 derniers) et l'adresse masquée du message. */
+  nouveau?: { readonly ligne: string; readonly message: string | null };
 }) {
   const uid = useId();
   const routeur = useRouter();
@@ -104,6 +107,14 @@ export function MonCompteBancaireB({
             </h2>
             {enAttente || (modifiable && ouvert) ? (
               <p className="mt-2 text-[18px]">{B.examen}</p>
+            ) : null}
+            {enAttente && nouveau ? (
+              <div className="mt-2 text-[18px]" data-nouveau-compte="">
+                <p className="font-bold">{nouveau.ligne}</p>
+                {nouveau.message ? (
+                  <p className="[overflow-wrap:anywhere]">{nouveau.message}</p>
+                ) : null}
+              </div>
             ) : null}
             {/* Le formulaire ouvert ne montre le compte actuel que par le dessin : dit aussi à l'oreille. */}
             {modifiable && ouvert && vue.fin4 ? (

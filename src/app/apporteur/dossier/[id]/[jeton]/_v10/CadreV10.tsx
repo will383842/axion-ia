@@ -2,9 +2,11 @@
 // barre du bas sur téléphone. SERVEUR, zéro JavaScript client. MÊMES props que EspaceCadre, MÊME menu
 // (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
+// Annuaire ouvert à la personne : « Trouver des entreprises » en deuxième place, menu et barre du bas.
 
 import { Fragment } from "react";
 
+import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
@@ -38,6 +40,8 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   sousOngletsParLaVue?: boolean;
   /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
   titreDansLaVue?: boolean;
+  /** La page est « Trouver des entreprises » : son entrée seule est alors marquée active. */
+  surTrouver?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
   /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
@@ -171,6 +175,12 @@ function libelle(o: Onglet, court: boolean): string {
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
+const BARRE_A_QUATRE =
+  "max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2";
+/** Sous 600 px : trois cases, puis deux. `*:` vise aussi « Plus » ; sous 240 px, une colonne. */
+const BARRE_A_CINQ =
+  "max-[599px]:grid max-[599px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[599px]:grid-cols-6 max-[599px]:[&>*]:col-span-2 max-[599px]:[&>*]:px-0 max-[599px]:[&>*:nth-child(n+4)]:col-span-3 max-[239px]:[&>*]:col-span-1!";
+
 /** « mars 2026 » : le mois et l'année de la contresignature, ou rien si la date manque. */
 function moisAnnee(d: Date | string | null | undefined): string | null {
   if (d === null || d === undefined) return null;
@@ -243,7 +253,9 @@ function LienPanneau({
   texte?: string;
   icone?: NomIcone;
 }) {
-  const tuile = TUILE[icone === "journee" ? "journee" : o] ?? "bg-white/10";
+  const tuile =
+    TUILE[icone === "journee" ? "journee" : icone === "recherche" ? "entreprises" : o] ??
+    "bg-white/10";
   const contenu = (
     <>
       <span
@@ -251,7 +263,10 @@ function LienPanneau({
       >
         <Icone nom={icone ?? ICONE[o]} taille={20} />
       </span>
-      <span className="whitespace-nowrap">{texte ?? libelle(o, false)}</span>
+      {/* « Trouver des entreprises » ne tient pas sur une ligne dans le panneau : il passe sur deux. */}
+      <span className={icone === "recherche" ? "leading-tight" : "whitespace-nowrap"}>
+        {texte ?? libelle(o, false)}
+      </span>
     </>
   );
   const base =
@@ -382,8 +397,31 @@ export function SousOngletsRubrique({
   ) : null;
 }
 
-/** Le cadre commun des pages de l'espace, nouveau dessin. */
+/**
+ * Le cadre commun des pages de l'espace, nouveau dessin. Annuaire éteint ou vue administrateur : rendu
+ * directement. Sinon on lit d'abord si « Trouver » est ouvert à cette personne.
+ */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
+  const enConsole = p.contexte !== undefined && estConsole(p.contexte);
+  if (!annuaireActif() || enConsole || !p.jeton) return cadre(p, null);
+  return <CadreSelonAnnuaire {...p} />;
+}
+
+async function CadreSelonAnnuaire(p: PropsCadre): Promise<React.JSX.Element> {
+  // Chargé à la demande : rien de l'annuaire (« server-only ») tant qu'il est éteint.
+  const { entreeTrouverOuverte } = await import("./annuaire/acces");
+  const ouverte = await entreeTrouverOuverte(p.id, p.jeton ?? "");
+  const contexte: ContexteEspace = p.contexte ?? {
+    mode: "apporteur",
+    id: p.id,
+    jeton: p.jeton ?? "",
+    base: p.base,
+  };
+  return cadre(p, ouverte ? lienOnglet(contexte, "/entreprises/trouver") : null);
+}
+
+/** `trouver` : l'adresse de « Trouver des entreprises », `null` quand il n'est pas ouvert. */
+function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
   const contexte: ContexteEspace = p.contexte ?? {
     mode: "apporteur",
@@ -404,7 +442,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const simplifie = menuSimplifie();
   const surJourneeIa = p.surJourneeIa === true;
   const surOutils = p.surOutils === true;
-  const actifMenu = surJourneeIa || surOutils ? null : simplifie ? rubriqueDe(actif) : actif;
+  const surTrouver = p.surTrouver === true && trouver !== null;
+  const actifMenu =
+    surJourneeIa || surOutils || surTrouver ? null : simplifie ? rubriqueDe(actif) : actif;
   // « Mes réseaux et outils » (le moteur commun allumé) : après « Mes supports » ; jamais en console.
   const outils = !enConsole && outilsUnifiesActifs() ? lienOnglet(contexte, "/outils") : null;
   // « La Journée IA » (éteint par défaut) : juste après « Accueil » ; jamais en console.
@@ -420,6 +460,14 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   if (visibles.includes("accueil"))
     poser("accueil", "accueil", T.barre.accueil, "accueil", actifMenu === "accueil");
+  if (trouver !== null)
+    casesBarre.push({
+      cle: "trouver",
+      libelle: T.barre.trouver,
+      icone: "recherche",
+      href: trouver,
+      actif: surTrouver,
+    });
   if (visibles.includes("entreprises"))
     poser(
       "entreprises",
@@ -468,6 +516,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               <li>
                 <LienPanneau o={o} actif={allume(o)} href={lien(o)} />
               </li>
+              {o === "accueil" && trouver !== null ? (
+                <li>
+                  <LienPanneau
+                    o={o}
+                    actif={surTrouver}
+                    href={trouver}
+                    texte={T.trouver}
+                    icone="recherche"
+                  />
+                </li>
+              ) : null}
               {o === "accueil" && journeeIa !== null ? (
                 <li>
                   <LienPanneau
@@ -708,10 +767,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         )}
       </main>
 
-      {/* Téléphone : la barre du bas, quatre cases. « Plus » ouvre la feuille des autres rubriques. */}
+      {/* Téléphone : la barre du bas, quatre cases (cinq avec « Trouver »). « Plus » ouvre la feuille des autres
+          rubriques. Cinq mots à 18 px ne tiennent pas sur une rangée étroite : trois, puis deux. */}
       <nav
         aria-label={T.menu}
-        className={`bg-paper border-border rounded-t-3xl border-t shadow-[0_-12px_32px_-14px_color-mix(in_srgb,var(--color-mocha)_35%,transparent)] ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
+        className={`bg-paper border-border rounded-t-3xl border-t shadow-[0_-12px_32px_-14px_color-mix(in_srgb,var(--color-mocha)_35%,transparent)] ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] ${trouver === null ? BARRE_A_QUATRE : BARRE_A_CINQ} max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
       >
         {casesBarre.map((c) => (
           <LienBarre key={c.cle} c={c} />

@@ -13,21 +13,35 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { PictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
+import { AFFICHES_IA_OUVERTE, CHEMIN_AFFICHES } from "@/content/affiches";
 
 import * as C from "./contenu-2027";
 import { grapheCatalogue2027 } from "./jsonld-2027";
 
-function Scene({ d, classe }: { d: C.Dessin; classe?: string }) {
-  return (
+/**
+ * Un dessin. Le navigateur prend le SVG de `<source>` (léger, net) ; `<img src>` porte le JPEG que lisent Google
+ * Images et Bing, jamais téléchargé. Le décor reste un SVG seul.
+ */
+function Scene({ d, classe, tete }: { d: C.Dessin; classe?: string; tete?: boolean }) {
+  const img = (
     <img
       className={classe ?? "cat-scene"}
-      src={d.src}
-      alt=""
+      src={d.jpeg || d.src}
+      alt={d.alt}
       width={d.largeur}
       height={d.hauteur}
-      loading="lazy"
-      decoding="async"
+      {...(tete
+        ? { fetchPriority: "high" as const }
+        : { loading: "lazy" as const, decoding: "async" as const })}
     />
+  );
+  return d.jpeg ? (
+    <picture className="cat-img">
+      <source type="image/svg+xml" srcSet={d.src} />
+      {img}
+    </picture>
+  ) : (
+    img
   );
 }
 
@@ -217,14 +231,10 @@ export function CorpsCatalogue2027() {
               </a>
             </div>
           </div>
-          <img
-            className="cat-couv"
-            src={C.COUVERTURE.src}
-            alt=""
-            width={C.COUVERTURE.largeur}
-            height={C.COUVERTURE.hauteur}
-            fetchPriority="high"
-          />
+          <figure className="cat-fig">
+            <Scene d={C.COUVERTURE} classe="cat-couv" tete />
+            <figcaption>{C.LEGENDE_COUVERTURE}</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -451,6 +461,11 @@ export function CorpsCatalogue2027() {
         <Titre niveau={2} large id="t-faq" texte={C.QUESTIONS.titre} />
         <Scene d={C.QUESTIONS.image} classe="cat-scene cat-scene--large" />
         <Faq id="faq-catalogue" questions={C.QUESTIONS.liste} jsonLd />
+        {AFFICHES_IA_OUVERTE ? (
+          <p className="cat-liens">
+            <Lien href={`/fr${CHEMIN_AFFICHES}`} libelle={C.LIEN_AFFICHES} />
+          </p>
+        ) : null}
       </Section>
 
       <BandeauNuit titre={C.FIN.titre} appui={C.FIN.appui}>

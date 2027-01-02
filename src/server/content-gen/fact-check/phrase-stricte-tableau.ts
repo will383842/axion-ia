@@ -16,7 +16,7 @@ export const sansMarques = (html: string): string =>
   html.replace(/<!--(?:apport:[A-D]|\/apport)-->/g, "");
 
 /** Seules de vraies balises sont ôtées : un « < » écrit dans le texte reste, et casse la forme. */
-const normaliser = (html: string): string =>
+export const normaliserExemple = (html: string): string =>
   sansMarques(html)
     .replace(/<\/?[a-z][^<>]*>/gi, " ")
     .replace(/&nbsp;/g, " ")
@@ -28,13 +28,13 @@ const normaliser = (html: string): string =>
     .trim()
     .toLocaleLowerCase("fr");
 
-interface Tableau {
+export interface TableauStrict {
   readonly colonnes: ReadonlyArray<string>;
   readonly lignes: ReadonlyArray<{ nom: string; cellules: ReadonlyArray<string> }>;
 }
 
 /** Le dernier tableau, s'il se lit sans doute : une ligne d'en-têtes, aucune cellule fusionnée. */
-function lire(html: string): Tableau | null {
+export function lireTableauStrict(html: string): TableauStrict | null {
   const bas = html.toLowerCase();
   const debut = bas.lastIndexOf("<table");
   const fin = bas.indexOf("</table>", debut);
@@ -51,7 +51,7 @@ function lire(html: string): Tableau | null {
       for (let i = 1; i < morceaux.length; i += 2) {
         if (morceaux[i]!.toLowerCase() === "d") entete = false;
         const contenu = morceaux[i + 1]!;
-        cases.push(normaliser(contenu.slice(contenu.indexOf(">") + 1)));
+        cases.push(normaliserExemple(contenu.slice(contenu.indexOf(">") + 1)));
       }
       return { entete, cases };
     });
@@ -95,12 +95,12 @@ const FORME_B = new RegExp(
 
 /** `paragraphe` est-il tout entier une phrase de forme A ou B, juste pour le tableau de `html` ? */
 export function estPhraseStricte(paragraphe: string, html: string): boolean {
-  const phrase = normaliser(paragraphe);
+  const phrase = normaliserExemple(paragraphe);
   if (phrase.length > 1000) return false;
   const a = FORME_A.exec(phrase);
   const b = a === null ? FORME_B.exec(phrase) : null;
   const lu = a ?? b;
-  const tableau = lire(html);
+  const tableau = lireTableauStrict(html);
   if (lu === null || tableau === null) return false;
   const [, x = "", y = "", z = "", autre, colonneAutre] = lu;
   // A : ligne, montant, colonne ; B : colonne, ligne, montant.
@@ -126,7 +126,7 @@ export function estPhraseStricte(paragraphe: string, html: string): boolean {
 /** Montants en euros écrits dans une cellule d'exemple de la section (« valeur|unité »). */
 export function montantsDesCellules(segments: ReadonlyArray<string>): Set<string> {
   const bloc = marquerBlocsHypotheses(segments).flatMap((h, k) => (h ? [segments[k]!] : []));
-  const cellules = lire(bloc.join(""))?.lignes.flatMap((l) => l.cellules) ?? [];
+  const cellules = lireTableauStrict(bloc.join(""))?.lignes.flatMap((l) => l.cellules) ?? [];
   return new Set(
     cellules
       .filter((c) => MONTANT.test(c))
