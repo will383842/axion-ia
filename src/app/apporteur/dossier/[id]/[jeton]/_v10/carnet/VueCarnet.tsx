@@ -57,6 +57,8 @@ const CHAMP =
 const FOCUS =
   "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const PLEIN = `bg-terracotta-deep text-paper ${FOCUS} min-h-[48px] w-full rounded-xl px-5 text-[18px] font-bold min-[500px]:w-auto`;
+/** Ce qui efface ou retire : contour seul, jamais le plein d'« Enregistrer ». */
+const CONTOUR = `border-terracotta-deep text-terracotta-deep ${FOCUS} min-h-[48px] w-full rounded-xl border-2 px-5 text-[18px] font-bold min-[500px]:w-auto`;
 const LIEN = `text-terracotta-deep ${FOCUS} inline-flex min-h-[48px] cursor-pointer items-center font-bold underline underline-offset-4`;
 
 /** Les refus de l'AJOUT seulement : ceux d'une fiche existante ont leurs propres réponses. */
@@ -532,7 +534,7 @@ export async function VueCarnet({
                                       {ligne(e)}
                                       <input type="hidden" name="personne" value={p.id} />
                                       <p>{T.avertissementPersonne}</p>
-                                      <button type="submit" className={PLEIN}>
+                                      <button type="submit" className={CONTOUR}>
                                         {T.confirmerPersonne}
                                       </button>
                                     </form>
@@ -592,7 +594,7 @@ export async function VueCarnet({
                                 {caches}
                                 {ligne(e)}
                                 <p>{T.avertissementRetrait}</p>
-                                <button type="submit" className={PLEIN}>
+                                <button type="submit" className={CONTOUR}>
                                   {T.confirmerRetrait}
                                 </button>
                               </form>
@@ -657,7 +659,7 @@ export async function VueCarnet({
               <input type="checkbox" name="confirme" value="oui" required className="size-6" />
               <span>{T.caseTout}</span>
             </label>
-            <button type="submit" className={PLEIN}>
+            <button type="submit" className={CONTOUR}>
               {T.confirmerTout}
             </button>
           </form>

@@ -645,3 +645,22 @@ describe("« Déclarer » depuis le carnet", () => {
     expect(await lireDepuisCarnet(B, `jeton-${B}`, "l-A")).toBeNull();
   });
 });
+
+// C3 : ce qui efface ou retire ne ressemble pas à « Enregistrer ».
+describe("boutons qui effacent", () => {
+  it("contour seul pour effacer et retirer ; « Enregistrer » reste plein", async () => {
+    const html = await rendre(A);
+    const classes = (libelle: string) =>
+      [...html.matchAll(/<button[^>]*class="([^"]*)"[^>]*>([^<]*)<\/button>/g)]
+        .filter((m) => m[2]!.replace(/&#x27;/g, "'") === libelle)
+        .map((m) => m[1]!);
+    for (const libelle of [T.confirmerPersonne, T.confirmerRetrait, T.confirmerTout]) {
+      expect(classes(libelle).length, libelle).toBeGreaterThan(0);
+      for (const c of classes(libelle)) {
+        expect(c).toMatch(/\bborder-2\b/);
+        expect(c).not.toContain("bg-terracotta-deep");
+      }
+    }
+    for (const c of classes(T.enregistrer)) expect(c).toContain("bg-terracotta-deep");
+  });
+});
