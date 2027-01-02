@@ -115,10 +115,15 @@ function IconeErreur() {
   );
 }
 
+// Motif gardé dans une constante : SWC remplace `/\p{…}/u`, et même `new RegExp("\\p{…}")`,
+// par la table Unicode complète (10 ko bruts dans la page). Verrou :
+// tests/unit/perf/regexp-unicode-hors-client.spec.ts
+const MOTIF_LETTRE = "\\p{L}";
+
 function valider(fd: FormData): Partial<Record<Champ, string>> {
   const erreurs: Partial<Record<Champ, string>> = {};
   const nom = String(fd.get("nom") ?? "").trim();
-  if (nom.length < 2 || !/\p{L}/u.test(nom)) erreurs.nom = MSG.nom;
+  if (nom.length < 2 || !new RegExp(MOTIF_LETTRE, "u").test(nom)) erreurs.nom = MSG.nom;
   if (!EMAIL_VALIDE.test(String(fd.get("email") ?? "").trim())) erreurs.email = MSG.email;
   if (String(fd.get("message") ?? "").trim().length < MIN_MESSAGE) erreurs.message = MSG.message;
   const tel = String(fd.get("telephone") ?? "").trim();
