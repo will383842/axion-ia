@@ -21,7 +21,7 @@ export function AffichesDeLaPage({ chemin }: { chemin: string }) {
       {affiches.map((a) => (
         <div
           key={a.cle}
-          className="w-full max-w-[22.5rem] [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:text-sm [&_figure]:m-0 [&_img]:block [&_img]:h-auto [&_img]:w-full"
+          className="w-full max-w-[22.5rem] [&_figcaption]:mt-2 [&_figcaption]:text-center [&_figcaption]:text-[16px] [&_figure]:m-0 [&_img]:block [&_img]:h-auto [&_img]:w-full"
         >
           <ImageAffiche affiche={a} />
         </div>
