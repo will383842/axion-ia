@@ -75,7 +75,7 @@ export const CLES_SITUATIONS = [
   "marges",
   "recrutement",
   "organisation",
-  "transformation",
+  "rentabilite",
   "clients-perdus",
 ] as const;
 
