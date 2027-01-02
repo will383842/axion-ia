@@ -118,6 +118,7 @@ export function VueKitReseauxV10({
                   aria-current={couleurs === c.cle ? "true" : undefined}
                   className={`${TUILE} ${couleurs === c.cle ? "!bg-mocha !text-mocha-fg" : ""}`}
                 >
+                  {couleurs === c.cle ? <Icone nom="coche" taille={20} /> : null}
                   {c.nom}
                 </a>
               </li>
