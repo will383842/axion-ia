@@ -1,6 +1,6 @@
 /** Corrections du train 18 après la relecture indépendante du 2 janvier 2027 (défauts D1 à D7). */
 import { describe, expect, it } from "vitest";
-import { changementAnnonce } from "../fact-check/regles-en-vigueur";
+import { changementAnnonce, estRegle } from "../fact-check/regles-en-vigueur";
 import { controlerAnnonces } from "./roles/annonces-tenues";
 import { collecterFaits, type FaitSource } from "./roles/collecteur-faits";
 import { CompteurCout, type AppelModele, type RequeteModele, type SourceLue } from "./roles/commun";
@@ -336,4 +336,39 @@ describe("D3. un nombre annoncé n'est jamais corrigé par le code", () => {
     expect(r).toMatchObject([{ section: 0, probleme: "annonce_non_tenue" }]);
     expect(r[0]!.attendu).toContain("Annonce 3 éléments, la liste qui suit en donne 4");
   });
+});
+
+describe("D7. le contrôle humain et le travail de l'outil ne sont pas des règles", () => {
+  it.each([
+    "Une personne doit retirer les données personnelles avant l'envoi.",
+    "Le comptable doit valider la TVA proposée par l'outil.",
+    "Le logiciel calcule la TVA chaque mois.",
+    "L'assistant rappelle les échéances de TVA.",
+    "Votre expert-comptable doit relire la TVA préparée par l'IA.",
+    "Ensuite, le responsable doit vérifier chaque taxe avant l'envoi.",
+    "La TVA proposée par l'outil doit être validée par le comptable.",
+    "Vous devez relire la TVA que l'outil propose.",
+    "L'IA prépare la TVA, puis une personne doit la valider.",
+  ])("pas une règle : %s", async (phrase) => {
+    expect(estRegle(phrase)).toBe(false);
+    expect((await verifier({ bodyHtml: `<h2>Qui relit ?</h2><p>${phrase}</p>` })).refus).toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ["chiffre", "Le comptable doit valider la TVA avant 4 000 € de taxe due."],
+    ["délai", "Le comptable doit valider la TVA dans un délai court."],
+    ["rythme de droit", "Le comptable valide la déclaration trimestrielle de TVA."],
+    ["mot de loi", "La loi dit que le comptable doit valider la TVA."],
+    ["texte nommé", "Une personne doit vérifier chaque décision, selon le RGPD."],
+    ["obligation fiscale", "Le comptable doit déclarer la TVA chaque mois."],
+    ["obligation de l'employeur", "L'employeur doit tenir un document unique."],
+    [
+      "obligation après le contrôle",
+      "Le comptable doit valider la TVA et l'entreprise doit la payer.",
+    ],
+    ["outil soumis au droit", "L'outil doit respecter le RGPD."],
+    ["données à conserver", "Le logiciel doit conserver les données personnelles."],
+  ])("toujours une règle (%s) : %s", (_n, phrase) => expect(estRegle(phrase)).toBe(true));
 });

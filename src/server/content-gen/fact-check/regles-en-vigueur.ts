@@ -113,6 +113,46 @@ const OBLIGE = mot("doi(?:t|vent)|oblig\\p{L}*|interdi\\p{L}*|seuils?|exonér\\p
 const HORS_TAXES =
   /(?<!\p{L})(?:hors|toutes)\s+(?:taxes?|TVA)(?:\s+comprises?)?(?!\p{L})|(?<!\p{L})(?:TVA|taxes?)\s+(?:en\s+sus|comprises?|incluses?|non\s+comprises?)(?!\p{L})/giu;
 
+/** Un texte ou une notion de droit dans la phrase : rien n'est mis sur le compte de l'organisation interne. */
+const MOT_DE_LOI = mot(
+  "lois?|légal\\p{L}*|décrets?|articles?|ordonnances?|directives?|règlements?|RGPD|CNIL|CSE|URSSAF|(?:AI|IA) Act|code d\\p{L}+|droits?|oblig\\p{L}*|interdi\\p{L}*|impose\\p{L}*|exig\\p{L}*|sanction\\p{L}*|amendes?|pénalités?|seuils?|plafonds?|taux|exonér\\p{L}*|dispens\\p{L}*|délais?|en vigueur|trimestriel\\p{L}*|mensuel\\p{L}*|annuel\\p{L}*|(?:chaque|par) (?:trimestre|an|année)",
+);
+/** Une personne de l'équipe, son comptable, ou l'outil : jamais « l'employeur » ni « l'entreprise ». */
+const SUJET_INTERNE =
+  "(?:personnes?|quelqu['’]un|humain|(?:expert-)?comptables?|responsables?|collègues?|équipes?|relecteurs?|relectrices?|gestionnaires?|secrétaires?|salariée?s?|dirigeante?s?|assistante?s?|outils?|logiciels?|IA|agents?|automatisations?|systèmes?|applications?|robots?)";
+/** Ce que fait un contrôle ou un outil ; « déclarer », « payer », « conserver », « informer » n'y sont pas. */
+const GESTE =
+  "(?:valid|rel(?:ire|it|isent|ue?s?)|vérifi|contrôl|retir|masqu|anonymis|calcul|rappel|prépar|propos|class|extrai|signal|alert|rempli|pré-?rempli|corrig|approuv|confirm|compar|rapproch|repèr|repér|regard|résum|détect|affich|report|décid|tranch)\\p{L}*";
+const DOIT_CONTROLER = new RegExp(
+  `${D}${SUJET_INTERNE}(?:\\s+[\\p{L}'’-]+){0,3}?\\s+(?:doi(?:t|vent)|devr(?:a|ont))\\s+(?:(?:la|le|les|l['’]|toujours|aussi|d['’]abord|ensuite)\\s*)?${GESTE}`,
+  "giu",
+);
+const DOIT_ETRE_CONTROLE = new RegExp(
+  `${D}(?:doi(?:t|vent)|devr(?:a|ont))\\s+(?:toujours\\s+)?être\\s+${GESTE}(?=[^.;:]{0,60}?${D}par\\s+(?:\\p{L}+['’\\s]\\s*)?${SUJET_INTERNE}${F})`,
+  "giu",
+);
+const VOUS_CONTROLEZ = new RegExp(`${D}(?:devez|devons)\\s+(?:toujours\\s+)?${GESTE}`, "giu");
+const PARLE_DE_L_OUTIL = mot(
+  "outils?|logiciels?|IA|assistante?s?|agents?|brouillons?|automatisations?",
+);
+const GESTE_INTERNE = new RegExp(
+  `${D}${SUJET_INTERNE}(?:\\s+[\\p{L}'’-]+){0,3}?\\s+(?:(?:vous|la|le|les|l['’])\\s*)?${GESTE}${F}`,
+  "iu",
+);
+/**
+ * La phrase sans ce qui décrit le contrôle humain ou le travail de l'outil : « Le comptable doit
+ * valider la TVA proposée par l'outil », « Le logiciel calcule la TVA chaque mois ». Ce qui reste est
+ * jugé comme avant ; avec un mot de loi, rien n'est retiré.
+ */
+function sansGesteInterne(t: string): string {
+  if (MOT_DE_LOI.test(t)) return t;
+  let reste = t.replace(DOIT_CONTROLER, " ").replace(DOIT_ETRE_CONTROLE, " ");
+  if (PARLE_DE_L_OUTIL.test(t)) reste = reste.replace(VOUS_CONTROLEZ, " ");
+  return GESTE_INTERNE.test(t)
+    ? reste.replace(/(?<!\p{L})(?:chaque (?:jour|semaine|mois)|échéances?)(?!\p{L})/giu, " ")
+    : reste;
+}
+
 /** Le domaine de droit dont parle le texte, sans dire s'il pose une règle. */
 export function domaineDeRegle(texte: string): DomaineRegle | null {
   const t = texte.replace(HORS_TAXES, " ");
@@ -122,6 +162,7 @@ export function domaineDeRegle(texte: string): DomaineRegle | null {
 /**
  * La phrase affirme-t-elle une règle ? Une question, un conseil sans chiffre et une statistique n'en
  * sont pas. « La facture porte la TVA » non plus : il faut un droit, une obligation, un seuil, un taux.
+ * Le contrôle humain et le travail de l'outil n'en sont pas davantage (`sansGesteInterne`).
  */
 export function estRegle(phrase: string): boolean {
   const t = phrase.replace(/\s+/g, " ").replace(HORS_TAXES, " ").trim();
@@ -129,7 +170,7 @@ export function estRegle(phrase: string): boolean {
   const chiffree = NOMBRE.test(t);
   if (CONSEIL.test(t) && !chiffree && !OBLIGE.test(t) && !CONSERVATION.test(t)) return false;
   if (STATISTIQUE.test(t) && !OBLIGE.test(t)) return false;
-  return chiffree || NORME.test(t) || CONSERVATION.test(t);
+  return chiffree || CONSERVATION.test(t) || NORME.test(sansGesteInterne(t));
 }
 
 // ── Valable à cette date ? ─────────────────────────────────────────────────────────────────────
