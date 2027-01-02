@@ -142,7 +142,7 @@ export const AFFICHES: ReadonlyArray<Affiche> = [
     lien: {
       chemin: "/faq/ai-act-2026",
       nom: "Règles d’usage de l’IA",
-      libelle: "Former vos équipes à l’IA",
+      libelle: "Lire nos réponses sur la loi sur l’IA",
     },
   },
   {

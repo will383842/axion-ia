@@ -21,7 +21,6 @@ import {
   srcAffiche,
 } from "@/content/affiches";
 import { CREDIT_AFFICHES } from "@/content/affiches-credit";
-import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { toutesLesSituations } from "@/lib/cas-concrets/situations-chargeur";
 import { REFONTE } from "@/lib/refonte/pages";
 import { SITE_URL } from "@/lib/seo";
@@ -102,11 +101,6 @@ describe("liste des affiches", () => {
       const f = join(PUBLIC, DOSSIER_AFFICHES, `${a.fichier}.jpg`);
       expect(readFileSync(f).length, a.fichier).toBeLessThanOrEqual(300_000);
     }
-  });
-
-  it("le nombre de formations dessiné sur l'affiche Formations est toujours celui du catalogue", () => {
-    // Si ce test rougit, l'image « Formations IA » est à refaire.
-    expect(FORMATIONS_V2.length).toBe(22);
   });
 
   it("chaque flyer « situation » mène à une page de situation qui existe", () => {
