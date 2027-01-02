@@ -12,6 +12,26 @@ export const TEXTES_ENTREPRISES = {
   voirMaPage: "Voir ma page web",
   ecrire: "Écrire",
   commentCaMarche: "Comment ça marche",
+  /**
+   * « Comment ça marche ? » (audit I3). « Personne d'autre ne le voit » n'est pas écrit : l'équipe voit le nom
+   * noté lors d'un effacement demandé par téléphone, et reçoit le carnet en fin de contrat.
+   */
+  modeDEmploi: {
+    titre: "Comment ça marche ?",
+    trouver: {
+      geste: "Trouver",
+      phrase: "je cherche une entreprise et je vois si elle est libre.",
+    },
+    carnet: { geste: "Mon carnet", phrase: "je note pour moi." },
+    transmettre: {
+      geste: "Transmettre",
+      phrase: "je donne un contact à Axion-IA.com. Rien ne m'est réservé.",
+    },
+    declarer: {
+      geste: "Déclarer",
+      phrase: "je présente une entreprise, pour qu'elle me soit réservée.",
+    },
+  },
   etiquetteOnglets: "Dans cette rubrique",
   ongletDeclarations: "Mes déclarations",
   ongletDemandes: "Demandes reçues",
