@@ -443,9 +443,11 @@ describe("challenges éteints et textes", () => {
 });
 
 describe("onglets nombreux", () => {
-  it("ils passent à la ligne à toute largeur : la page ne défile pas de côté", async () => {
+  // Corrections E (audit I9) : au téléphone, une ligne qui glisse (elle seule, pas la page).
+  it("à l'ordinateur ils passent à la ligne ; au téléphone la ligne seule glisse", async () => {
     const html = await vue();
-    expect(html).toContain('class="flex flex-wrap gap-2"');
+    expect(html).toContain('<ul class="flex flex-wrap gap-2 ');
+    expect(html).toContain("min-[240px]:max-[767px]:overflow-x-auto");
     expect(html).not.toContain("md:flex-nowrap");
   });
 });
