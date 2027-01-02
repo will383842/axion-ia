@@ -5,8 +5,8 @@
  * (charte § 13.5), un texte alternatif, une légende ou un nom.
  */
 
-/** Interrupteur : `false` = page en 404, absente du plan des images et des menus. */
-export const AFFICHES_IA_OUVERTE: boolean = false;
+/** Interrupteur : `false` = page en 404, absente du plan du site et du plan des images, affiches retirées des pages. */
+export const AFFICHES_IA_OUVERTE: boolean = true;
 
 export const CHEMIN_AFFICHES = "/affiches-ia";
 export const DOSSIER_AFFICHES = "/images/affiches";

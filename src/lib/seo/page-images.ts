@@ -377,6 +377,32 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = PAGES_DECLARE
 // Helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * Le manifeste tel que le PLAN DES IMAGES le publie : s'y ajoutent les affiches montrées sur leur page d'offre ou de
+ * situation (`AffichesDeLaPage`, même fichier, même adresse). Elles restent HORS de `getPageImages` : la page émet
+ * elle-même leur `ImageObject`, et une affiche ne devient jamais l'image principale de la page.
+ */
+export function avecAffichesSurLesPages(
+  manifeste: readonly PageImagesManifest[],
+): readonly PageImagesManifest[] {
+  const plan = manifeste.map((e) => ({ path: e.path, images: [...e.images] }));
+  for (const a of AFFICHES_IA_OUVERTE ? AFFICHES : []) {
+    let entree = plan.find((e) => e.path === a.lien.chemin);
+    if (!entree) plan.push((entree = { path: a.lien.chemin, images: [] }));
+    entree.images.push({
+      src: srcAffiche(a),
+      nameFr: a.titre,
+      nameEn: a.titre,
+      altFr: a.alt,
+      altEn: a.alt,
+      width: a.largeur,
+      height: a.hauteur,
+      slot: "affiche",
+    });
+  }
+  return plan;
+}
+
 const IMAGES_BY_PATH: ReadonlyMap<string, readonly PageImage[]> = new Map(
   PAGE_IMAGES_MANIFEST.map((entry) => [entry.path, entry.images]),
 );

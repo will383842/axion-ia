@@ -117,7 +117,9 @@ const h1 = (html: string) =>
 const noeuds = (html: string) =>
   [...html.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/g)]
     .map((m) => JSON.parse(m[1] ?? "{}") as Record<string, unknown>)
-    .flatMap((b) => (b["@graph"] as Array<Record<string, unknown>>) ?? [b]);
+    .flatMap((b) => (b["@graph"] as Array<Record<string, unknown>>) ?? [b])
+    // L'affiche ajoutée à la page porte son propre `ImageObject` (essai `affiches-2027.spec.tsx`).
+    .filter((n) => !String(n["contentUrl"] ?? "").includes("/images/affiches/"));
 const liens = (html: string) =>
   new Set([...html.matchAll(/<a [^>]*href="(\/[^"]*)"/g)].map((m) => decode(m[1] ?? "")));
 

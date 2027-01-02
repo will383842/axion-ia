@@ -513,6 +513,14 @@ const REGLES_RUBRIQUES: readonly Regle[] = [
     motif: "soleil",
   },
   {
+    prefixes: ["/affiches-ia"],
+    role: "service",
+    rubrique: "actualite",
+    titre: "Nos affiches et flyers sur l'IA en entreprise",
+    accent: "affiches",
+    motif: "soleil",
+  },
+  {
     prefixes: ["/retrouvez"],
     role: "service",
     rubrique: "actualite",

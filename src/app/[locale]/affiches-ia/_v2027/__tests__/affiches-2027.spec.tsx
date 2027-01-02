@@ -1,14 +1,16 @@
 /**
  * `/fr/affiches-ia` : liste cohérente (fichiers, dimensions, textes uniques, sans montant), données structurées égales
- * à la page, page ÉTEINTE = introuvable et absente du plan des images. Aucun nombre d'affiches écrit en dur.
+ * à la page, page ouverte, affiches posées aussi sur leurs pages liées. Aucun nombre d'affiches écrit en dur.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
+import { GET as plan } from "@/app/sitemap-images-services.xml/route";
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import {
   AFFICHES,
   AFFICHES_IA_OUVERTE,
@@ -16,11 +18,15 @@ import {
   DOSSIER_AFFICHES,
   VUE_ENSEMBLE,
   affichesDe,
+  srcAffiche,
 } from "@/content/affiches";
 import { CREDIT_AFFICHES } from "@/content/affiches-credit";
 import { FORMATIONS_V2 } from "@/content/formations/catalog-v2";
 import { toutesLesSituations } from "@/lib/cas-concrets/situations-chargeur";
-import { getPageImages } from "@/lib/seo/page-images";
+import { REFONTE } from "@/lib/refonte/pages";
+import { SITE_URL } from "@/lib/seo";
+import { pageStatiqueAuPlan } from "@/lib/seo/indexabilite-plan";
+import { getRepresentativePageImage } from "@/lib/seo/page-images";
 import { lireXmpJpeg } from "@/server/image-bank/xmp-jpeg";
 import { lireXmpWebp } from "@/server/image-bank/xmp-webp";
 
@@ -32,6 +38,11 @@ import * as contenu from "../contenu-2027";
 import { jsonLdAffiches2027 } from "../jsonld-2027";
 import { CorpsAffiches2027 } from "../Corps";
 import AffichesPage, { generateMetadata } from "../../page";
+
+vi.mock("next-intl/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl/server")>()),
+  setRequestLocale: () => {},
+}));
 
 const PUBLIC = join(process.cwd(), "public");
 const MONTANT = /€|\beuros?\b|\d[\d\u00a0\u202f ]*(?:HT|TTC)\b/i;
@@ -108,13 +119,80 @@ describe("liste des affiches", () => {
   });
 });
 
-describe("page éteinte", () => {
-  it("est introuvable, non indexable et absente du plan des images", async () => {
-    expect(AFFICHES_IA_OUVERTE).toBe(false);
-    const params = Promise.resolve({ locale: "fr" });
-    await expect(AffichesPage({ params })).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
-    expect((await generateMetadata({ params })).robots).toEqual({ index: false, follow: false });
-    expect(getPageImages(CHEMIN_AFFICHES)).toEqual([]);
+describe("page ouverte", () => {
+  const params = Promise.resolve({ locale: "fr" });
+
+  it("se rend, est indexable, au plan des pages, avec une adresse canonique", async () => {
+    expect(AFFICHES_IA_OUVERTE).toBe(true);
+    await expect(AffichesPage({ params })).resolves.toBeDefined();
+    const meta = await generateMetadata({ params });
+    expect(meta.robots).not.toMatchObject({ index: false });
+    expect(String(meta.alternates?.canonical)).toMatch(/\/fr\/affiches-ia$/);
+    expect(pageStatiqueAuPlan(CHEMIN_AFFICHES)).toBe(true);
+    expect((REFONTE.pages as Record<string, string>)["affiches"]).toBe("nouvelle");
+  });
+
+  it("la version anglaise renvoie vers la page française", async () => {
+    await expect(AffichesPage({ params: Promise.resolve({ locale: "en" }) })).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
+  });
+
+  it("le plan des images porte la galerie et chaque affiche sur sa page liée, même adresse", async () => {
+    const xml = await plan().text();
+    const bloc = (chemin: string) =>
+      xml.split("<url>").find((b) => b.includes(`<loc>${SITE_URL}/fr${chemin}</loc>`)) ?? "";
+    for (const a of AFFICHES) {
+      const loc = `<image:loc>${SITE_URL}${srcAffiche(a)}</image:loc>`;
+      expect(bloc(CHEMIN_AFFICHES), a.cle).toContain(loc);
+      expect(bloc(a.lien.chemin), a.cle).toContain(loc);
+    }
+    expect(bloc(CHEMIN_AFFICHES)).toContain(VUE_ENSEMBLE.fichier);
+  });
+
+  it("sur la page liée : même fichier, ImageObject complet, jamais l'image principale", () => {
+    for (const chemin of new Set(AFFICHES.map((a) => a.lien.chemin))) {
+      const attendues = AFFICHES.filter((a) => a.lien.chemin === chemin);
+      const html = renderToStaticMarkup(<AffichesDeLaPage chemin={chemin} />);
+      expect(html.match(/<img /g), chemin).toHaveLength(attendues.length);
+      for (const a of attendues) {
+        expect(html).toContain(`src="${srcAffiche(a)}"`);
+        expect(html).toContain(`"@id":"${SITE_URL}${srcAffiche(a)}#image"`);
+        for (const champ of [
+          "contentUrl",
+          "creator",
+          "creditText",
+          "copyrightNotice",
+          "license",
+          "acquireLicensePage",
+        ])
+          expect(html).toContain(`"${champ}"`);
+      }
+      expect(getRepresentativePageImage(chemin)?.slot, chemin).not.toBe("affiche");
+    }
+    expect(renderToStaticMarkup(<AffichesDeLaPage chemin="/contact" />)).toBe("");
+  });
+
+  it("chaque page liée à une affiche appelle bien le composant", () => {
+    const app = "src/app/[locale]";
+    const pages: Record<string, string> = {
+      "/journee-ia": "journee-ia/_v2027/Corps.tsx",
+      "/formations": "formations/_v2027/CorpsHub.tsx",
+      "/implementation/par-fonction": "implementation/par-fonction/_v2027/Corps.tsx",
+      "/implementation": "implementation/_v2027/CorpsHub.tsx",
+      "/audit": "audit/_v2027/Corps.tsx",
+      "/tarifs": "tarifs/_v2027/Corps.tsx",
+      "/ce-que-l-ia-fait": "ce-que-l-ia-fait/_v2027/Corps.tsx",
+      "/un-a-un": "un-a-un/_v2027/Corps.tsx",
+      "/faq/ai-act-2026": "faq/_v2027/CorpsAiAct.tsx",
+    };
+    for (const a of affichesDe("offre")) {
+      const fichier = pages[a.lien.chemin];
+      expect(fichier, a.cle).toBeDefined();
+      expect(readFileSync(join(process.cwd(), app, fichier!), "utf8")).toContain(
+        `<AffichesDeLaPage chemin="${a.lien.chemin}" />`,
+      );
+    }
   });
 });
 

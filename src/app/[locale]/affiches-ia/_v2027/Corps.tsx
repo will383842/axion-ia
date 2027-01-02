@@ -14,8 +14,6 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { DOSSIER_AFFICHES, VUE_ENSEMBLE, affichesDe } from "@/content/affiches";
-import type { PageRefonte } from "@/lib/refonte/pages";
-
 import {
   EN_BREF,
   FAQ,
@@ -29,13 +27,10 @@ import {
 } from "./contenu-2027";
 import { jsonLdAffiches2027 } from "./jsonld-2027";
 
-/** Clé d'interrupteur à ajouter à `pages.ts` à l'allumage ; ici elle ne sert qu'à marquer la racine. */
-const CLE = "affiches" as PageRefonte;
-
 export function CorpsAffiches2027() {
   const vue = `${DOSSIER_AFFICHES}/${VUE_ENSEMBLE.fichier}`;
   return (
-    <CadrePage2027 cle={CLE}>
+    <CadrePage2027 cle="affiches">
       <FeuillePage2027 cle="affiches" />
       <JsonLd graphe={jsonLdAffiches2027()} />
 
@@ -74,7 +69,7 @@ export function CorpsAffiches2027() {
           <ul className="af-grille">
             {affichesDe(p.famille).map((a) => (
               <li key={a.cle} id={a.cle} className="af-carte">
-                <ImageAffiche affiche={a} />
+                <ImageAffiche affiche={a} lienVersImage />
                 <h3>{a.titre}</h3>
                 <p>
                   {a.texte}
