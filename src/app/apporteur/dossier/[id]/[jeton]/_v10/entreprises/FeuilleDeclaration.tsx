@@ -30,6 +30,27 @@ const OUVERTE_SUR_L_ANCRE = [
 ].join(" ");
 
 /**
+ * Arrivée avec `?declarer=` : le serveur rend la feuille DÉJÀ ouverte, sans attendre `:target`. « Déclarer
+ * cette entreprise » est une action du serveur : Next change l'adresse sans recharger la page, et le
+ * navigateur n'applique alors pas `:target`. « Fermer » est le lien vers la liste.
+ */
+const OUVERTE = [
+  "scroll-mt-[72px] min-[900px]:scroll-mt-4",
+  "[&_button[popovertarget]]:hidden",
+  "[&>a]:inline-flex",
+  "[&_[popover]]:static",
+  "[&_[popover]]:block",
+  "[&_[popover]]:h-auto",
+  "[&_[popover]]:max-h-none",
+  "[&_[popover]]:w-full",
+  "[&_[popover]]:overflow-visible",
+  "[&_[popover]]:rounded-2xl",
+  "[&_[popover]]:shadow-none",
+  "[&_[popover]>div:first-child]:static",
+  "[&_[popover]>div:first-child]:bg-transparent",
+].join(" ");
+
+/**
  * La feuille « Déclarer une entreprise » : feuille basse sous 768 px, panneau à droite au-dessus
  * (le bloc `Feuille`, sans JavaScript). Le formulaire existant est posé à l'intérieur, inchangé.
  * Absente en vue administrateur (lecture seule). Serveur.
@@ -37,13 +58,19 @@ const OUVERTE_SUR_L_ANCRE = [
 export function FeuilleDeclaration({
   contexte,
   formulaire,
+  ouverte = false,
 }: {
   contexte: ContexteEspace;
   formulaire: ReactNode;
+  ouverte?: boolean;
 }) {
   if (contexte.mode !== "apporteur") return null;
   return (
-    <div id="declarer" className={OUVERTE_SUR_L_ANCRE}>
+    <div
+      id="declarer"
+      className={ouverte ? OUVERTE : OUVERTE_SUR_L_ANCRE}
+      {...(ouverte ? { "data-ouverte": "" } : {})}
+    >
       <a
         href={lienOnglet(contexte, "/entreprises")}
         className="text-terracotta-deep focus-visible:outline-terracotta hidden min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"

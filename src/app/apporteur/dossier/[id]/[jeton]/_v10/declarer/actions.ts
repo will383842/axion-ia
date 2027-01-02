@@ -17,7 +17,12 @@ import { siretValide } from "@/features/apporteurs-reseau/etablissement-presenta
 import { uuidOuNull } from "@/features/apporteurs-reseau/fenetre-page";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
-import { COOKIE_DECLARER, COOKIE_DECLARER_SECONDES, DECLARER_DEPUIS } from "./cookie";
+import {
+  COOKIE_DECLARER,
+  COOKIE_DECLARER_SECONDES,
+  DECLARER_DEPUIS,
+  DECLARER_VIDE,
+} from "./cookie";
 
 const champ = (fd: FormData, nom: string, max: number) => {
   const v = fd.get(nom);
@@ -38,7 +43,7 @@ export async function declarerDepuisAction(fd: FormData): Promise<void> {
       ? { siret, denomination: champ(fd, "denomination", 250) }
       : null;
   const page = `/apporteur/dossier/${dossier.id}/${jeton}/entreprises`;
-  if (!valeur) redirect(`${page}#declarer`);
+  if (!valeur) redirect(`${page}?declarer=${DECLARER_VIDE}#declarer`);
   (await cookies()).set(COOKIE_DECLARER, JSON.stringify(valeur), {
     httpOnly: true,
     sameSite: "strict",
