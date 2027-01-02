@@ -397,18 +397,54 @@ describe("sortieDepuisContenu", () => {
   });
 });
 
-describe("sortieDepuisContenu : sources réellement lues (C28)", () => {
-  it("garde dans « Sources » un fait lu même si le corps ne le cite pas par href", () => {
+describe("sortieDepuisContenu : « Sources » ne liste que les sources liées ou nommées", () => {
+  const avec = (editeur: string, url: string, corps = "", faq = "Quelques semaines.") => {
     const c = contenu();
-    const lu = {
-      ...c.faits[0]!,
-      url: "https://www.legifrance.gouv.fr/loi-lue",
-      editeur: "Légifrance",
-    };
-    const r = sortieDepuisContenu({ ...c, faits: [...c.faits, lu] }, sujet());
-    expect(r.bodyHtml).toContain('<section id="sources-axion">');
-    expect(r.bodyHtml).toContain("https://www.legifrance.gouv.fr/loi-lue");
-    expect(r.bodyHtml).toContain("https://www.insee.fr/a");
+    return sortieDepuisContenu(
+      {
+        ...c,
+        faits: [...c.faits, { ...c.faits[0]!, url, editeur }],
+        article: {
+          ...c.article,
+          bodyHtml: `${c.article.bodyHtml}${corps}`,
+          faq: [{ question: "Combien de temps ?", answer: faq }],
+        },
+      },
+      sujet(),
+    ).bodyHtml;
+  };
+  const LOI = "https://www.legifrance.gouv.fr/loi-lue";
+
+  it("une page lue mais ni liée ni nommée n'est pas listée", () => {
+    const html = avec("Légifrance", LOI);
+    expect(html).toContain('<section id="sources-axion">');
+    expect(html).toContain("https://www.insee.fr/a");
+    expect(html).not.toContain(LOI);
+  });
+
+  it("nommée dans le corps : listée", () => {
+    expect(avec("Légifrance", LOI, "<p>Le texte est publié sur Légifrance.</p>")).toContain(LOI);
+  });
+
+  it("nommée dans la FAQ : listée", () => {
+    expect(avec("Légifrance", LOI, "", "Voyez le texte sur Légifrance.")).toContain(LOI);
+  });
+
+  it("liée dans la FAQ : listée", () => {
+    expect(avec("Légifrance", LOI, "", `<a href="${LOI}">Le texte</a>`)).toContain(LOI);
+  });
+
+  it("une autre page d'un éditeur déjà lié n'est pas ajoutée par son nom", () => {
+    expect(avec("Insee", "https://www.insee.fr/autre")).not.toContain("insee.fr/autre");
+  });
+
+  it("aucune source liée ni nommée : pas de section, rien d'inventé", () => {
+    const c = contenu();
+    const r = sortieDepuisContenu(
+      { ...c, article: { ...c.article, bodyHtml: "<h2>Quoi ?</h2><p>Texte.</p>" } },
+      sujet(),
+    );
+    expect(r.bodyHtml).not.toContain("sources-axion");
   });
 });
 
