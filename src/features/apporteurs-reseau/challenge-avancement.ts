@@ -37,13 +37,15 @@ import {
   journeesPretes,
   lirePaliers,
   niveauDe,
+  niveauxDeLaPersonne,
   paliersCouverts,
   type DatesContrat,
   type Palier,
 } from "./challenge-paliers";
+import { lirePrimeCompriseDe, type PrimeComprise } from "./challenge-prime-comprise";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
-import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
+import { commissionsDeLaPrime, niveauxSurs, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
 import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-commande";
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
@@ -80,6 +82,12 @@ export interface MarcheAvancement {
   verseeAuPlusTard: string | null;
   /** Jour du virement qui a complété le montant de ce niveau. */
   verseeLe: string | null;
+  /** Prime du mois comprise : ce que ce niveau ajoute pour CETTE personne ; 0 s'il est retiré. */
+  ajouteHtCents?: number;
+  /** Niveau retiré : la somme des deux primes que la personne a déjà. */
+  dejaHtCents?: number;
+  /** La prime du mois ne se lit pas : aucun montant ne se dit pour ce niveau. */
+  sansMontant?: true;
 }
 
 export interface LigneJourneeComptee {
@@ -104,6 +112,15 @@ export interface LigneAvancement {
   /** « Primes en tout » ; nul tant qu'aucune prime n'est enregistrée, ou si elle n'est pas retenue. */
   totalEnregistreHtCents: number | null;
   cumulMention: boolean;
+  /** Des niveaux comprennent la prime d'un challenge du mois ; absent : rien à en dire. */
+  primeComprise?: {
+    /** « mars 2031 ». */
+    mois: string;
+    primeHtCents: number;
+    rangsVises: number[];
+    attente: boolean;
+    jusquAu: string;
+  };
   /** Avenant refusé avant la publication : le challenge ne s'ouvre qu'avec l'avenant, jusqu'au dernier jour. */
   avenantRequis?: true;
   /** Contrat sans avenant : le versement se fait sur la facture de la personne. */
@@ -366,6 +383,33 @@ async function argentEnregistre(
   };
 }
 
+/**
+ * Ce que la prime du mois comprise ajoute à chaque niveau publié, pour cette personne. Sans objet, ou aucune
+ * vente ce mois-là : rien, l'écran reste celui d'avant.
+ */
+function pourLaPersonne(
+  publies: readonly Palier[],
+  gardes: readonly Palier[],
+  comprise: PrimeComprise,
+  surs: readonly Palier[] | null,
+  nbJournees: number,
+): (p: Palier) => Partial<MarcheAvancement> {
+  const illisible = comprise.etat === "illisible";
+  const j = comprise.etat === "lue" ? comprise.primeHtCents : 0;
+  if (!illisible && !(comprise.etat === "lue" && (j > 0 || comprise.attente))) return () => ({});
+  const lisibles = illisible ? (surs ?? []) : gardes;
+  return (p) => {
+    const i = lisibles.findIndex((g) => g.marche === p.marche);
+    if (i >= 0)
+      return {
+        ajouteHtCents: lisibles[i]!.montantHtCents - (lisibles[i - 1]?.montantHtCents ?? 0),
+      };
+    if (illisible) return { ajouteHtCents: 0, sansMontant: true };
+    const acquis = lisibles.filter((g) => g.marche < p.marche && g.seuil <= nbJournees).at(-1);
+    return { ajouteHtCents: 0, dejaHtCents: j + (acquis?.montantHtCents ?? 0) };
+  };
+}
+
 /** Par instant de page : un objet `Date` neuf relit ; l'entrée disparaît avec lui. */
 const ventesDeLaPage = new WeakMap<Date, ReturnType<typeof lireVentes>>();
 
@@ -527,14 +571,30 @@ async function calculer(
     (contrat === CONTRAT_DEJA_REGARDE &&
       !reglementRegardeLaCommande(c.reglement) &&
       voie !== "autofacture");
-  const couverts = refuse ? [] : paliersCouverts(paliers, preuves, contrat);
+  // La prime du mois comprise (« Premiers pas » seulement) : les niveaux de CETTE personne.
+  const comprise: PrimeComprise = premiersPas
+    ? await lirePrimeCompriseDe({
+        challenge: { ...c, version: c.version ?? null },
+        apporteurId,
+        aujourdhui,
+        recompter: recompterPrime,
+        ventes: () => ventesUneSeuleFois(maintenant),
+      })
+    : { etat: "sans_objet" };
+  const surs = comprise.etat === "illisible" ? niveauxSurs(c.reglement, paliers) : null;
+  const { pourVerser, pourGarder } = niveauxDeLaPersonne(paliers, comprise, surs);
+  const couverts = refuse ? [] : paliersCouverts(pourVerser, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
   // Une marche ne s'allume qu'une fois la période close (le virement déjà fait reste dit). Premiers pas et
   // Carte de l'année : la prime naît au franchissement, sa marche s'allume avec elle.
   const close = aujourdhui > finLe;
   const etats = paliers.map((p) => {
-    const e = argent.etatDe(p);
+    // Un niveau retiré (ou illisible) reste neutre, même si sa somme égale celle d'un niveau plus bas.
+    const g = (comprise.etat === "illisible" ? (surs ?? []) : pourGarder).find(
+      (x) => x.marche === p.marche,
+    );
+    const e = g ? argent.etatDe(g) : NEUTRE;
     return { p, ...(auFranchissement || close || e.verseeLe ? e : NEUTRE) };
   });
   const tient = ["enregistree", "validee", "versee"].includes(argent.prime?.etat ?? "");
@@ -574,8 +634,10 @@ async function calculer(
       verseeAuPlusTard: ecrite ? enJour(ecrite) : calculee,
     };
   };
+  const enPlus = pourLaPersonne(paliers, pourGarder, comprise, surs, nbJournees);
   const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
     return {
+      ...enPlus(p),
       marche: p.marche,
       seuil: p.seuil,
       montantHtCents: p.montantHtCents,
@@ -600,6 +662,17 @@ async function calculer(
       prime: argent.prime,
       totalEnregistreHtCents: argent.total,
       cumulMention: c.cumulMention ?? false,
+      ...(comprise.etat === "lue" && (comprise.primeHtCents > 0 || comprise.attente)
+        ? {
+            primeComprise: {
+              mois: comprise.mois,
+              primeHtCents: comprise.primeHtCents,
+              rangsVises: comprise.rangsVises,
+              attente: comprise.attente,
+              jusquAu: comprise.jusquAu,
+            },
+          }
+        : {}),
       ...(voie === "ferme" ? { avenantRequis: true as const } : {}),
       ...(voie === "facture_apporteur" && tient && argent.prime?.etat !== "versee"
         ? { surSaFacture: true as const }

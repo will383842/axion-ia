@@ -45,7 +45,11 @@ import {
 } from "./challenge-simulation";
 import { OBJET_HISTORIQUE_ORIGINE, type OrigineVente } from "./origine-vente";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
-import { ACTIVITE_PRIME_CHALLENGE, commissionsDeLaPrime } from "./prime-challenge";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  commissionsDeLaPrime,
+  primeCompriseEnregistree,
+} from "./prime-challenge";
 import { analyserLignesJourneeIa } from "./regles";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
@@ -123,6 +127,8 @@ export interface ExplicationPrime {
   challenge: { id: string; titre: string; debutLe: Date; finLe: Date };
   palier: { marche: number; seuil: number; montantHtCents: number } | null;
   montantHtCents: number;
+  /** La prime d'un challenge du mois comprise dans ce niveau ; absent : aucune. */
+  primeComprise?: { mois: string; primeHtCents: number };
   nbJournees: number;
   atteintLe: Date;
   regle: {
@@ -574,6 +580,27 @@ export async function expliquerPrime(
     ? prime.preuves
     : []) as unknown as readonly PreuveJournee[];
   const manuelle = !!prime.creeePar;
+  // Des niveaux AJOUTÉS ne changent rien à la prime : le détail reste si les siens sont à l'identique.
+  const courants = memeVersion ? paliers : await lirePaliersDeLaVersion(c.id, c.version ?? 1);
+  const memesNiveaux =
+    memeVersion ||
+    (!!paliers &&
+      !!courants &&
+      paliers.every((p) =>
+        courants.some(
+          (q) =>
+            q.marche === p.marche && q.seuil === p.seuil && q.montantHtCents === p.montantHtCents,
+        ),
+      ));
+  const comprise =
+    memesNiveaux && niveauDe(c) === "demarrage" && prime.montantCorrigeHtCents == null
+      ? await primeCompriseEnregistree(
+          c.reglement,
+          paliers,
+          prime.palierRang,
+          prime.montantHtCents ?? 0,
+        )
+      : null;
   const origines = await originesDe(photo.map(cle));
   const decisions = await decisionsDe(c, prime.apporteurId, photo, options.lireVentes);
   const versements = await prisma.challengePrimeVersement.findMany({ where: { primeId } });
@@ -587,12 +614,15 @@ export async function expliquerPrime(
       statut: prime.statut,
       manuelle,
       // Règlement changé depuis : celui qui fonde la prime n'est plus lisible ici, on ne montre aucun nombre.
-      decompteInterdit: !memeVersion || reglementExclutToutDecompte(c.reglement),
+      decompteInterdit: !memesNiveaux || reglementExclutToutDecompte(c.reglement),
       challenge: { id: c.id, titre: c.titre, debutLe: c.debutLe, finLe: c.finLe },
       palier: palier
         ? { marche: palier.marche, seuil: palier.seuil, montantHtCents: palier.montantHtCents }
         : null,
       montantHtCents: prime.montantCorrigeHtCents ?? prime.montantHtCents ?? c.primeHtCents,
+      ...(comprise?.etat === "lue"
+        ? { primeComprise: { mois: comprise.mois, primeHtCents: comprise.primeHtCents } }
+        : {}),
       nbJournees: prime.nbJournees,
       atteintLe: prime.atteintLe,
       regle: {
@@ -613,7 +643,7 @@ export async function expliquerPrime(
       })),
       // Jamais comparée aux conditions d'une AUTRE version : les motifs seraient faux.
       comparaison:
-        manuelle || !memeVersion
+        manuelle || !memesNiveaux
           ? null
           : await comparer(
               c,
@@ -667,6 +697,7 @@ export interface ExplicationPrimeEspace {
   /** `seuil` absent quand le règlement exclut tout décompte. */
   palier: { marche: number; seuil?: number; montantHtCents: number } | null;
   montantHtCents: number;
+  primeComprise?: ExplicationPrime["primeComprise"];
   atteintLe: Date;
   regle: ExplicationPrime["regle"];
   /** Les trois champs suivants sont absents quand le règlement exclut tout décompte. */
@@ -761,6 +792,7 @@ export async function expliquerPrimePourApporteur(
       },
       palier,
       montantHtCents: x.montantHtCents,
+      ...(x.primeComprise ? { primeComprise: x.primeComprise } : {}),
       atteintLe: x.atteintLe,
       regle: {
         version: x.regle.version,

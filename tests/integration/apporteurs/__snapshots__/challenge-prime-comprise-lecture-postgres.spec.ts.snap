@@ -1,0 +1,68 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prime comprise : la même somme partout où elle se lit > challenge sans la phrase : rendus et pièces identiques, mot pour mot 1`] = `
+"{
+ "ecrans": {
+  "carte": "En cours Challenge d'essai Vos 122 premiers jours : du 1ᵉʳ mars au 30 juin AN Des primes en plus de vos commissions. Montants hors taxes. ✓ Contrat signé 1re Journée IA : + 110 € ✓ Niveau atteint 2e Journée IA : + 110 € ✓ Niveau atteint 3e Journée IA : + 110 € ✓ Niveau atteint 4e Journée IA : + 110 € ✓ Niveau atteint 8e Journée IA : + 460 € ✓ Niveau atteint 12e Journée IA : + 800 € ✓ Prime enregistrée 12 Journées IA : 1 700 € de primes en tout La date qui compte est celle de la facture du client. Le client paie en entier, dans le délai du règlement. Après vos 122 jours, vous gardez les primes déjà gagnées. Le règlement fait foi. Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos commissions. Prime en tout : 1 700 € HT Vos Journées IA comptées entre le 1ᵉʳ mars AN et le 30 juin AN : 12 Client d'essai 10 mars AN · 5 Journées IA Client d'essai 10 avril AN · 7 Journées IA Lire le règlement →",
+  "accueil": "Challenge d'essai En cours Vos 122 premiers jours : du 1ᵉʳ mars au 30 juin AN Des primes en plus de vos commissions. Montants hors taxes. ✓ Niveau atteint : 1re Journée IA : + 110 € ✓ Niveau atteint : 2e Journée IA : + 110 € ✓ Niveau atteint : 3e Journée IA : + 110 € ✓ Niveau atteint : 4e Journée IA : + 110 € ✓ Niveau atteint : 8e Journée IA : + 460 € ✓ Niveau atteint : 12e Journée IA : + 800 € 12 Journées IA : 1 700 € de primes en tout Prime en tout : 1 700 € HT La date qui compte est celle de la facture du client. Le client paie en entier, dans le délai du règlement. Après vos 122 jours, vous gardez les primes déjà gagnées. Le règlement fait foi. Lire le règlement →",
+  "page": "Challenge d'essai Prime enregistrée Vos 122 premiers jours : du 1ᵉʳ mars au 30 juin AN Des primes en plus de vos commissions. Montants hors taxes. Niveau atteint : 1re Journée IA : + 110 € Niveau atteint : 2e Journée IA : + 110 € Niveau atteint : 3e Journée IA : + 110 € Niveau atteint : 4e Journée IA : + 110 € Niveau atteint : 8e Journée IA : + 460 € Niveau atteint : 12e Journée IA : + 800 € 12 Journées IA : 1 700 € de primes en tout Prime en tout : 1 700 € HT La date qui compte est celle de la facture du client. Le client paie en entier, dans le délai du règlement. Après vos 122 jours, vous gardez les primes déjà gagnées. Le règlement fait foi. Lire le règlement La participation reste libre. Niveaux, relevé et conditions En cours Challenge d'essai Vos 122 premiers jours : du 1ᵉʳ mars au 30 juin AN Des primes en plus de vos commissions. Montants hors taxes. ✓ Contrat signé 1re Journée IA : + 110 € ✓ Niveau atteint 2e Journée IA : + 110 € ✓ Niveau atteint 3e Journée IA : + 110 € ✓ Niveau atteint 4e Journée IA : + 110 € ✓ Niveau atteint 8e Journée IA : + 460 € ✓ Niveau atteint 12e Journée IA : + 800 € ✓ Prime enregistrée 12 Journées IA : 1 700 € de primes en tout La date qui compte est celle de la facture du client. Le client paie en entier, dans le délai du règlement. Après vos 122 jours, vous gardez les primes déjà gagnées. Le règlement fait foi. Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos commissions. Prime en tout : 1 700 € HT Vos Journées IA comptées entre le 1ᵉʳ mars AN et le 30 juin AN : 12 Client d'essai 10 mars AN · 5 Journées IA Client d'essai 10 avril AN · 7 Journées IA Lire le règlement → Règlements des challenges passés →"
+ },
+ "facture": "Challenge d'essai, du 01/03/AN au 30/06/AN, niveau de 12 Journées",
+ "marches": [
+  {
+   "marche": 1,
+   "seuil": 1,
+   "montantHtCents": 11000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-03-20",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  },
+  {
+   "marche": 2,
+   "seuil": 2,
+   "montantHtCents": 22000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-03-20",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  },
+  {
+   "marche": 3,
+   "seuil": 3,
+   "montantHtCents": 33000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-03-20",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  },
+  {
+   "marche": 4,
+   "seuil": 4,
+   "montantHtCents": 44000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-03-20",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  },
+  {
+   "marche": 5,
+   "seuil": 8,
+   "montantHtCents": 90000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-04-18",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  },
+  {
+   "marche": 6,
+   "seuil": 12,
+   "montantHtCents": 170000,
+   "etat": "atteinte",
+   "validableAPartirDe": "AN-04-18",
+   "verseeAuPlusTard": null,
+   "verseeLe": null
+  }
+ ]
+}"
+`;
