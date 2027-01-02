@@ -51,3 +51,17 @@ describe("dossier de presse : lecture", () => {
     });
   });
 });
+
+describe("dossier de presse : date affichée", () => {
+  it("jour de Paris, pas jour UTC", async () => {
+    m.findFirst.mockResolvedValue({
+      id: "d1",
+      createdAt: new Date("2027-01-02T23:30:00Z"),
+      pageCount: null,
+      fileSize: null,
+      coverStoragePath: null,
+      translations: [{ title: "Dossier fictif" }],
+    });
+    expect((await getPublishedPressDossier("fr"))?.date).toBe("2027-01-03");
+  });
+});

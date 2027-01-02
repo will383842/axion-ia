@@ -26,6 +26,8 @@ import {
   CONSOLE_DOC_MAX_BYTES,
 } from "@/server/console-documents/storage";
 import { pdfPageCount } from "@/server/press/pdf-extract";
+import { contenuConforme } from "@/server/press/signature-fichier";
+import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import type { PressMediaKind, PublishStatus } from "../../../../prisma/generated/client";
 
 // ─────────────────────────────────────────────────────────────────
@@ -47,6 +49,11 @@ const PRESS_MEDIA_MIME = new Set<string>([
 // Couverture facultative du dossier de presse.
 const COVER_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"] as const;
 const COVER_MIME = new Set<string>(["image/png", "image/jpeg", "image/webp", ""]);
+
+const MESSAGE_CONTENU_NON_CONFORME =
+  "Le contenu du fichier ne correspond pas à son extension (PDF, PNG, JPEG ou WEBP) : rien n'a été enregistré.";
+const MESSAGE_COUVERTURE_NON_CONFORME =
+  "La couverture n'est pas une image PNG, JPEG ou WEBP conforme à son extension : rien n'a été enregistré.";
 
 // ─────────────────────────────────────────────────────────────────
 // Auth.
@@ -95,10 +102,10 @@ const updateSchema = z.object({
 
 export type UpdatePressMediaInput = z.infer<typeof updateSchema>;
 
-function revalidatePresse(): void {
+async function revalidatePresse(): Promise<void> {
   revalidatePath("/fr/presse");
-  // Le kit média a sa propre page, en cache 24 h (REFONTE-584).
-  revalidatePath("/fr/presse/kit-media");
+  // Le kit média a sa propre page, en cache 24 h (REFONTE-584), copie Cloudflare comprise.
+  await revalidateAndPurge(["/fr/presse/kit-media"], revalidatePath, "kit média presse");
   // Un asset renommé change aussi le rendu de la page détail (même layout) — on
   // purge les deux, comme côté communiqués.
   revalidatePath("/fr/presse/[slug]", "page");
@@ -110,6 +117,8 @@ function revalidatePresse(): void {
 export async function uploadPressMediaAsset(
   formData: FormData,
 ): Promise<{ ok: boolean; id?: string; error?: string }> {
+  // Fichiers écrits par CE dépôt, à retirer s'il n'aboutit pas.
+  const ecrits: string[] = [];
   try {
     await requireAdmin();
 
@@ -159,13 +168,21 @@ export async function uploadPressMediaAsset(
       if (!COVER_MIME.has(cover.type)) return { ok: false, error: "cover_unsupported_mime" };
     }
 
+    // Les premiers octets doivent dire la même chose que l'extension (le SVG reste accepté tel quel).
     const buffer = Buffer.from(await file.arrayBuffer());
-    const pageCount = ext === ".pdf" ? await pdfPageCount(buffer) : null;
-    const stored = await storeConsoleDoc(buffer, file.name);
+    if (!contenuConforme(buffer, ext)) return { ok: false, error: MESSAGE_CONTENU_NON_CONFORME };
+    const coverBuffer = cover ? Buffer.from(await cover.arrayBuffer()) : null;
+    if (coverBuffer && !contenuConforme(coverBuffer, coverExt)) {
+      return { ok: false, error: MESSAGE_COUVERTURE_NON_CONFORME };
+    }
 
-    const storedCover = cover
-      ? await storeConsoleDoc(Buffer.from(await cover.arrayBuffer()), cover.name)
-      : null;
+    // `storeConsoleDoc` passe par l'antivirus : le PDF n'est lu qu'ensuite.
+    const stored = await storeConsoleDoc(buffer, file.name);
+    ecrits.push(stored.storagePath);
+    const storedCover =
+      cover && coverBuffer ? await storeConsoleDoc(coverBuffer, cover.name) : null;
+    if (storedCover) ecrits.push(storedCover.storagePath);
+    const pageCount = ext === ".pdf" ? await pdfPageCount(buffer) : null;
 
     const status = meta.status ?? "draft";
     const fileFormat = ext.replace(/^\./, ""); // extension sans le point
@@ -193,10 +210,13 @@ export async function uploadPressMediaAsset(
       },
       select: { id: true },
     });
+    // La ligne existe : ses fichiers ne sont plus à retirer.
+    ecrits.length = 0;
 
-    revalidatePresse();
+    await revalidatePresse();
     return { ok: true, id: created.id };
   } catch (err) {
+    await Promise.all(ecrits.map((chemin) => deleteConsoleDocFile(chemin)));
     console.error("[uploadPressMediaAsset]", err);
     return { ok: false, error: err instanceof Error ? err.message : "upload_failed" };
   }
@@ -262,7 +282,7 @@ export async function updatePressMediaAsset(
       }
     });
 
-    revalidatePresse();
+    await revalidatePresse();
     return { ok: true };
   } catch (err) {
     console.error("[updatePressMediaAsset]", err);
@@ -291,7 +311,7 @@ export async function deletePressMediaAsset(id: string): Promise<{ ok: boolean; 
     await deleteConsoleDocFile(existing.storagePath);
     await deleteConsoleDocFile(existing.coverStoragePath);
 
-    revalidatePresse();
+    await revalidatePresse();
     return { ok: true };
   } catch (err) {
     console.error("[deletePressMediaAsset]", err);
