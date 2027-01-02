@@ -38,7 +38,7 @@ export const TEXTES_GUIDES = {
   phrase: "Des guides pour vous, à ouvrir quand vous voulez.",
   ouvrir: "Ouvrir",
   retour: "Revenir à Mes supports",
-  outils: "Mes outils de communication",
+  outils: "Mes réseaux et outils",
   kit: "Mon kit réseaux",
   guideDemarrage: "Mon guide de démarrage (PDF)",
   relire: "À relire et à adapter avec vos mots avant de l'envoyer.",
@@ -307,7 +307,13 @@ export async function VueGuide({
           {pdf ? (
             <form method="get" action={pdf} target="_blank" className="mt-4" data-dossier-media="">
               <label className="flex min-h-[48px] items-start gap-3 text-[18px] leading-snug">
-                <input type="checkbox" name="accord" value="1" required className="mt-1 size-6" />
+                <input
+                  type="checkbox"
+                  name="accord"
+                  value="1"
+                  required
+                  className="mt-1 size-6 shrink-0"
+                />
                 <span>{T.dossier.accord}</span>
               </label>
               <button type="submit" className={`${PLEIN} mt-4`}>
