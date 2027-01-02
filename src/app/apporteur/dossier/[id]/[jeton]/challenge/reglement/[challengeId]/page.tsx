@@ -26,6 +26,7 @@ import { prisma } from "@/lib/prisma";
 import { jourEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 
 import { CorpsB } from "../../../_communs/CorpsB";
+import { ReglementTexte } from "../../../_v10/challenge/ReglementTexte";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../../../_v10/textes-v10/challenge";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";
@@ -144,7 +145,7 @@ export default async function ReglementChallengePage({ params, searchParams }: P
       ) : null}
       {vue.suspendu ? <p className="text-fg-soft mt-3 text-[17px]">{MENTION_SUSPENDU}</p> : null}
       <div className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed whitespace-pre-line">
-        {vue.reglement}
+        {espaceV10Pour(dossier.id) ? <ReglementTexte texte={vue.reglement} /> : vue.reglement}
       </div>
       {acceptation.demandee ? (
         <section

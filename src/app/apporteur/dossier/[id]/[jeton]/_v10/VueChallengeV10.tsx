@@ -607,7 +607,10 @@ export function VueChallengeV10({
   sousOnglets,
   suite = null,
   suiteDitAucun = false,
+  reglementsPasses = true,
 }: {
+  /** Faux : aucun règlement passé, le lien vers une liste vide est caché. */
+  reglementsPasses?: boolean;
   /** La suite de « Premiers pas » (rien pour qui n'est pas concerné). */
   suite?: React.ReactNode;
   /** La suite dit déjà qu'aucun challenge n'est en cours : pas deux fois. */
@@ -730,11 +733,13 @@ export function VueChallengeV10({
           </div>
         </details>
       ) : null}
-      <p className="mt-3">
-        <a href={`${base}/challenge/reglements`} className={`${LIEN} text-terracotta-deep`}>
-          {A.reglementsPasses} →
-        </a>
-      </p>
+      {reglementsPasses ? (
+        <p className="mt-3">
+          <a href={`${base}/challenge/reglements`} className={`${LIEN} text-terracotta-deep`}>
+            {A.reglementsPasses} →
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }

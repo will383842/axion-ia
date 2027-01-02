@@ -16,11 +16,13 @@ import { commissionJourneeIaCents, euros } from "@/features/apporteurs-reseau/re
 import { PRIX_REFERENCE_JOURNEE_IA_CENTS } from "@/features/apporteurs-reseau/regles";
 
 import { lireSuiteDePremiersPas } from "../../_vues/VueChallenge";
+import { ReglementTexte } from "../challenge/ReglementTexte";
+import { VueChallengeV10 } from "../VueChallengeV10";
 import { CeQueVousTouchez } from "../challenge/CeQueVousTouchez";
 import { exemplesDeGains } from "../challenge/lecture-gains-presentation";
 import type { ChallengeVu } from "../challenge/lecture";
 import { PresenterUnContact } from "../challenge/PresenterUnContact";
-import { DECEMBRE, ecran, ligne, vu } from "./demo/jeux-challenge";
+import { BASE, DECEMBRE, ecran, ligne, vu } from "./demo/jeux-challenge";
 
 const texte = (s: string) =>
   s
@@ -157,5 +159,50 @@ describe("« Présenter un contact » replié", () => {
 
   it("lecture en panne : rien n'est caché", () => {
     expect(rendu({ erreur: true, hrefReessayer: "/r" })).not.toContain("<details");
+  });
+});
+
+describe("le règlement à l'écran (C9)", () => {
+  const TEXTE = [
+    "Une prime à trois niveaux, de 30 € à 120 € en tout, aux conditions ci-dessous.",
+    "Participation libre et gratuite, sans inscription.",
+    "Qui participe : tous les apporteurs sous contrat.",
+    "Combien : le montant dépend du nombre.\n- à partir de 1 Journée IA : 30 € HT",
+  ].join("\n\n");
+
+  it("débuts de paragraphes en gras, texte inchangé au caractère près", () => {
+    const html = renderToStaticMarkup(<ReglementTexte texte={TEXTE} />);
+    const gras = [...html.matchAll(/<strong>([^<]*)<\/strong>/g)].map((x) => x[1]);
+    expect(gras).toEqual([
+      "Une prime à trois niveaux",
+      "Participation libre et gratuite",
+      "Qui participe :",
+      "Combien :",
+    ]);
+    expect(html.replace(/<\/?strong>/g, "")).toBe(TEXTE);
+  });
+
+  it("un paragraphe sans coupure courte reste tel quel", () => {
+    const long = `${"mot ".repeat(40)}fin`;
+    expect(renderToStaticMarkup(<ReglementTexte texte={long} />)).toBe(long);
+  });
+});
+
+describe("le lien vers les règlements passés", () => {
+  const vue = (reglementsPasses: boolean) =>
+    renderToStaticMarkup(
+      <VueChallengeV10
+        contexte={{ mode: "apporteur", id: "a", jeton: "j", base: BASE }}
+        base={BASE}
+        affiche={null}
+        challenges={null}
+        aAccepter={[]}
+        reglementsPasses={reglementsPasses}
+      />,
+    );
+
+  it("caché quand la liste est vide, montré sinon", () => {
+    expect(vue(false)).not.toContain("/challenge/reglements");
+    expect(vue(true)).toContain(`${BASE}/challenge/reglements`);
   });
 });
