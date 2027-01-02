@@ -33,26 +33,28 @@ export function AnnonceEtReglements({
   contexte: ContexteEspace;
 }) {
   if (!challengesEspaceActifs()) return null;
-  const p = annonce ? phrasesDeLEncart(annonce) : null;
+  // La première annonce, puis les réservés qui suivent : chacun avec SA date.
+  const annonces = annonce ? [annonce, ...(annonce.suivants ?? []).filter((v) => v.reserve)] : [];
   return (
     <>
-      {annonce && p ? (
-        <section className="mt-3.5" data-annonce-challenge="">
-          <div className="sb-bloc" data-fond="jaune">
-            <h2 className="font-extrabold">{T.aVenir(annonce.titre)}</h2>
-            <p className="leading-relaxed">{p.principale}</p>
-            <p className="leading-relaxed">
-              {annonce.acceptationRequise
-                ? `${C.rassuranceAccord} ${C.accordDemande}`
-                : p.rassurance}
-            </p>
-            <Lien
-              href={lienDocument(contexte, `/challenge/reglement/${annonce.id}`)}
-              texte={T.lireReglement}
-            />
-          </div>
-        </section>
-      ) : null}
+      {annonces.map((a) => {
+        const p = phrasesDeLEncart(a);
+        return (
+          <section key={a.id} className="mt-3.5" data-annonce-challenge="">
+            <div className="sb-bloc" data-fond="jaune">
+              <h2 className="font-extrabold">{T.aVenir(a.titre)}</h2>
+              <p className="leading-relaxed">{p.principale}</p>
+              <p className="leading-relaxed">
+                {a.acceptationRequise ? `${C.rassuranceAccord} ${C.accordDemande}` : p.rassurance}
+              </p>
+              <Lien
+                href={lienDocument(contexte, `/challenge/reglement/${a.id}`)}
+                texte={T.lireReglement}
+              />
+            </div>
+          </section>
+        );
+      })}
       <div className="mt-4">
         <Lien href={lienDocument(contexte, "/challenge/reglements")} texte={T.reglementsPasses} />
       </div>

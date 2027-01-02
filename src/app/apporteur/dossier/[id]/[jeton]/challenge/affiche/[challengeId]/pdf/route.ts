@@ -64,7 +64,14 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
-    const vue = await lireAfficheChallenge(challengeId, jourParis(new Date()));
+    // Réservé : seulement avec sa période à elle, et ses dates.
+    const vue = await lireAfficheChallenge(
+      challengeId,
+      jourParis(new Date()),
+      false,
+      false,
+      dossier.id,
+    );
     if (!vue) return introuvable();
     return (await pdfDemande(modeleAffiche(vue), vue.debutLe, requete.url)) ?? introuvable();
   } catch (err) {

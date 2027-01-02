@@ -2,8 +2,8 @@
 //
 // Un challenge est une invitation libre : aucun nombre personnel, aucune barre, aucun « où vous
 // en êtes », aucune date de fin mise en avant, aucun compte à rebours, aucun classement. Composant
-// SERVEUR, zéro JavaScript client. Il ne lit AUCUNE donnée d'apporteur : la vue ne contient que
-// la règle publiée. Interrupteur éteint, aucun challenge publié en cours, ou table illisible :
+// SERVEUR, zéro JavaScript client. La vue ne contient que la règle publiée ; un challenge réservé
+// n'est lu que pour qui y a une période, avec ses dates. Interrupteur éteint, aucun challenge publié en cours, ou table illisible :
 // il ne rend rien (jamais d'erreur dans l'espace ; la panne est signalée au suivi des erreurs).
 //
 // Dès le 20 du mois, l'annonce du challenge du MOIS SUIVANT s'AJOUTE à l'encart en cours (elle ne
@@ -21,31 +21,40 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 
 /** Une lecture de challenge : la vue, ou la panne (comptée dans le suivi des erreurs). */
-type Lecture = { vue: VueEncartChallenge | null; panne: boolean };
+type Lecture = { vue: VueEncartChallenge | null; panne: boolean; majEnCours?: true };
 
 async function lire(
   contexte: string,
-  lecture: (aujourdhui: string) => Promise<VueEncartChallenge | null>,
+  lecture: (aujourdhui: string, apporteurId: string) => Promise<VueEncartChallenge | null>,
+  apporteurId: string,
 ): Promise<Lecture> {
   if (!challengesEspaceActifs()) return { vue: null, panne: false };
   try {
-    return { vue: await lecture(jourParis(new Date())), panne: false };
+    return { vue: await lecture(jourParis(new Date()), apporteurId), panne: false };
   } catch (err) {
     signalerErreurReseau(contexte, err);
-    return { vue: null, panne: true };
+    // La période de la personne ne se lit pas : « Mise à jour en cours ».
+    return {
+      vue: null,
+      panne: true,
+      ...(err instanceof Error && err.name === "PeriodeIllisible"
+        ? { majEnCours: true as const }
+        : {}),
+    };
   }
 }
 
-const lireEnCours = () => lire("challenge : lecture du challenge en cours", lireEncartChallenge);
-const lireAVenir = () => lire("challenge : lecture de l'annonce", lireAnnonceChallenge);
+const lireEnCours = (apporteurId: string) =>
+  lire("challenge : lecture du challenge en cours", lireEncartChallenge, apporteurId);
+const lireAVenir = (apporteurId: string) =>
+  lire("challenge : lecture de l'annonce", lireAnnonceChallenge, apporteurId);
 
 /**
- * Lecture de la règle publiée, tolérante : éteint, rien de publié ou table illisible = null (la
- * page de l'espace ne casse jamais pour un challenge). La panne est signalée au suivi des erreurs.
- * Aucune donnée d'apporteur n'est lue.
+ * Les challenges en cours de CETTE personne, tolérant : éteint ou rien de publié = vue nulle ; lecture en
+ * panne = vue nulle et `panne`, l'écran écrit alors « Mise à jour en cours » (jamais « aucun challenge »).
  */
-export async function lireEncartPourEspace(): Promise<VueEncartChallenge | null> {
-  return (await lireEnCours()).vue;
+export async function lireEncartPourEspace(apporteurId: string): Promise<Lecture> {
+  return lireEnCours(apporteurId);
 }
 
 /** Ce que l'onglet Challenge affiche : le challenge en cours, puis ce qui est à venir (date : selon la durée, niveaux allumés). */
@@ -54,19 +63,22 @@ export interface AfficheEspace {
   aVenir: VueEncartChallenge | null;
   /** Une des deux lectures a échoué : l'écran ne doit jamais dire « Aucun challenge ». */
   indisponible?: true;
+  /** La panne : l'écran écrit « Mise à jour en cours ». */
+  majEnCours?: true;
 }
 
 /**
- * Lecture pour l'onglet Challenge, même tolérance : éteint = `null`. Aucune donnée d'apporteur
- * n'est lue. Chaque lecture échoue seule (l'une ne masque pas l'autre).
+ * Lecture pour l'onglet Challenge, même tolérance : éteint = `null`. Chaque lecture échoue seule (l'une ne
+ * masque pas l'autre).
  */
-export async function lireAffichePourEspace(): Promise<AfficheEspace | null> {
+export async function lireAffichePourEspace(apporteurId: string): Promise<AfficheEspace | null> {
   if (!challengesEspaceActifs()) return null;
-  const [enCours, aVenir] = await Promise.all([lireEnCours(), lireAVenir()]);
+  const [enCours, aVenir] = await Promise.all([lireEnCours(apporteurId), lireAVenir(apporteurId)]);
   return {
     enCours: enCours.vue,
     aVenir: aVenir.vue,
     ...(enCours.panne || aVenir.panne ? { indisponible: true as const } : {}),
+    ...(enCours.majEnCours || aVenir.majEnCours ? { majEnCours: true as const } : {}),
   };
 }
 
@@ -107,13 +119,11 @@ export function EncartChallenge({
 }
 
 /**
- * Lecture de l'annonce d'un challenge à venir, tolérante : éteint, hors fenêtre d'annonce (le 20 du
- * mois précédent ; selon la durée, niveaux allumés), rien de publié ou table illisible = null (la page
- * de l'espace ne casse jamais pour un challenge). La panne est signalée. Aucune donnée d'apporteur
- * n'est lue.
+ * Les challenges à venir de CETTE personne, même tolérance que l'encart : éteint, hors fenêtre
+ * d'annonce (le 20 du mois précédent ; selon la durée, niveaux allumés) ou rien de publié = vue nulle.
  */
-export async function lireAnnoncePourEspace(): Promise<VueEncartChallenge | null> {
-  return (await lireAVenir()).vue;
+export async function lireAnnoncePourEspace(apporteurId: string): Promise<Lecture> {
+  return lireAVenir(apporteurId);
 }
 
 /**

@@ -114,7 +114,8 @@ export async function piecesApresEchange(opts: {
   try {
     // Niveaux allumés : l'affiche s'adresse à un apporteur sous contrat, un candidat ne la reçoit pas.
     if (challengesEspaceActifs() && !challengesPaliersActifs()) {
-      const vue = await lireEncartChallenge(jourParis(maintenant));
+      // `null` : pièce jointe à un candidat, jamais un challenge réservé.
+      const vue = await lireEncartChallenge(jourParis(maintenant), null);
       if (vue && !vue.suspendu) {
         const modele = modeleAffiche(vue);
         const refuse = [vue.titre, ...chaines(modele)].some(

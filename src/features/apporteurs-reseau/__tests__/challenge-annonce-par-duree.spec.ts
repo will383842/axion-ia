@@ -73,8 +73,8 @@ describe("annonce « À venir » avec plusieurs challenges", () => {
 
   it("paliers allumés : le temps fort du mois en cours est annoncé à J-3", async () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
-    expect((await lireAnnonceChallenge("2027-03-15"))?.id).toBe("temps-fort");
-    expect(await lireAnnonceChallenge("2027-03-14")).toBeNull();
+    expect((await lireAnnonceChallenge("2027-03-15", null))?.id).toBe("temps-fort");
+    expect(await lireAnnonceChallenge("2027-03-14", null)).toBeNull();
   });
   it("paliers allumés : les deux annoncés le même jour sont tous là", async () => {
     process.env.APPORTEUR_CHALLENGES_PALIERS_ENABLED = "true";
@@ -82,22 +82,22 @@ describe("annonce « À venir » avec plusieurs challenges", () => {
       ligne("avril", "2027-04-01", "2027-04-30"),
       ligne("avril-fort", "2027-04-05", "2027-04-06"),
     ];
-    const v = await lireAnnonceChallenge("2027-04-02");
+    const v = await lireAnnonceChallenge("2027-04-02", null);
     expect(v?.id).toBe("avril-fort");
-    const v2 = await lireAnnonceChallenge("2027-03-25");
+    const v2 = await lireAnnonceChallenge("2027-03-25", null);
     expect(v2?.id).toBe("avril");
     expect(v2?.suivants).toBeUndefined();
     h.lignes = [
       ligne("avril", "2027-04-01", "2027-04-30"),
       ligne("avril-bis", "2027-04-10", "2027-04-30"),
     ];
-    const v3 = await lireAnnonceChallenge("2027-03-25");
+    const v3 = await lireAnnonceChallenge("2027-03-25", null);
     expect([v3?.id, ...(v3?.suivants ?? []).map((s) => s.id)]).toEqual(["avril", "avril-bis"]);
   });
   it("paliers éteints : comme avant, avant le 20 rien, et un seul challenge", async () => {
-    expect(await lireAnnonceChallenge("2027-03-15")).toBeNull();
+    expect(await lireAnnonceChallenge("2027-03-15", null)).toBeNull();
     h.lignes = [ligne("avril", "2027-04-01", "2027-04-30")];
-    const v = await lireAnnonceChallenge("2027-03-25");
+    const v = await lireAnnonceChallenge("2027-03-25", null);
     expect(v?.id).toBe("avril");
     expect(v?.suivants).toBeUndefined();
   });

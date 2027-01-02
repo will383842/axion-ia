@@ -401,14 +401,18 @@ describe("publication : la demande d'accord se lit dans le texte (lot 5-E1)", ()
     h.findFirst.mockResolvedValue(ligne);
     // Niveaux allumés : l'encart lit tous les challenges en cours (`findMany`).
     h.publies = [ligne];
-    expect(await lireEncartChallenge("2026-12-10")).toMatchObject({ acceptationRequise: true });
-    expect(await lireAnnonceChallenge("2026-11-25")).toMatchObject({ acceptationRequise: true });
+    expect(await lireEncartChallenge("2026-12-10", null)).toMatchObject({
+      acceptationRequise: true,
+    });
+    expect(await lireAnnonceChallenge("2026-11-25", null)).toMatchObject({
+      acceptationRequise: true,
+    });
     expect(await lireAfficheChallenge(ID, "2026-12-10")).toMatchObject({
       acceptationRequise: true,
     });
     h.findFirst.mockResolvedValue({ ...ligne, reglement: "Sans inscription." });
     h.publies = [{ ...ligne, reglement: "Sans inscription." }];
-    expect(await lireEncartChallenge("2026-12-10")).not.toHaveProperty("acceptationRequise");
+    expect(await lireEncartChallenge("2026-12-10", null)).not.toHaveProperty("acceptationRequise");
     h.findFirst.mockReset();
   });
 });
@@ -705,7 +709,7 @@ describe("archivage et lectures", () => {
         }),
       },
     ]);
-    const r = await listerReglementsPasses("2027-02-01");
+    const r = await listerReglementsPasses("2027-02-01", null);
     const a = h.findMany.mock.calls[0]![0];
     expect(a.where.statut).toEqual({ in: ["publie", "archive"] });
     expect(a.where.publieAt).toEqual({ not: null });
@@ -717,7 +721,7 @@ describe("archivage et lectures", () => {
   });
   it("encart : les publiés en cours seulement (jamais un archivé)", async () => {
     h.findFirst.mockResolvedValueOnce(null);
-    expect(await lireEncartChallenge("2026-12-10")).toBeNull();
+    expect(await lireEncartChallenge("2026-12-10", null)).toBeNull();
     expect(h.findFirst.mock.calls[0]![0].select.id).toBe(true);
     const w = h.findFirst.mock.calls[0]![0].where;
     expect(w.statut).toBe("publie");

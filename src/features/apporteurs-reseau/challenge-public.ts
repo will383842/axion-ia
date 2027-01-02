@@ -12,6 +12,7 @@
 import { prisma } from "@/lib/prisma";
 
 import { reglementDitNonCumul } from "./challenge-encart";
+import { chargerReferences } from "./challenge-periode-personne";
 import { colonnesNiveaux, lireNiveauxMontres } from "./challenge-niveaux";
 import {
   CRITERES_CHALLENGE,
@@ -44,6 +45,8 @@ export type ChallengePublic = {
   dernierJour: string;
   /** À montrer avec le challenge, toujours. Aucune ne cite une somme. */
   conditions: readonly string[];
+  /** Réservé : « Après vos N premiers jours », N lu sur « Premiers pas ». Absent sinon. */
+  etiquette?: string;
 };
 
 const enJour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -166,6 +169,7 @@ export async function lireChallengesPublics(
       orderBy: [{ debutLe: "asc" }, { finLe: "asc" }, { id: "asc" }],
       select: {
         id: true,
+        reserveApresId: true,
         ...colonnesNiveaux(),
         titre: true,
         produit: true,
@@ -181,6 +185,14 @@ export async function lireChallengesPublics(
     });
     const niveauxDe = new Map(
       await Promise.all(lignes.map(async (c) => [c.id, await lireNiveauxMontres(c)] as const)),
+    );
+    // Réservés : la durée se lit sur leur référence. Illisible : le challenge n'est pas montré.
+    const dureeDe = new Map(
+      (
+        await chargerReferences(
+          lignes.map((c) => ({ id: c.id, reserveApresId: c.reserveApresId ?? null })),
+        )
+      ).map((c) => [c.id, c.reserveApres?.dureeIndividuelleJours ?? null] as const),
     );
     return lignes.flatMap((c) => {
       // Suspendu : rien n'est proposé au public.
@@ -199,7 +211,9 @@ export async function lireChallengesPublics(
       if (prix?.etat === "douteuse") return ecarter();
       const premierJour = enJour(c.debutLe);
       const dernierJour = enJour(c.finLe);
-      const conditions = conditionsDe({
+      const jours = c.reserveApresId ? dureeDe.get(c.id) : undefined;
+      if (c.reserveApresId && !jours) return ecarter();
+      const communes = conditionsDe({
         produit: c.produit as ProduitChallenge,
         premierJour,
         dernierJour,
@@ -207,8 +221,22 @@ export async function lireChallengesPublics(
         reglement: c.reglement,
         prixMinimum: prix?.etat === "minimum",
       });
+      const conditions = jours
+        ? [
+            `Réservé aux apporteurs dont les ${jours} jours de Premiers pas sont terminés.`,
+            ...communes,
+          ]
+        : communes;
       if ([c.titre, ...conditions].some(citeUneSomme)) return ecarter();
-      return [{ titre: c.titre, premierJour, dernierJour, conditions }];
+      return [
+        {
+          titre: c.titre,
+          premierJour,
+          dernierJour,
+          conditions,
+          ...(jours ? { etiquette: `Après vos ${jours} premiers jours` } : {}),
+        },
+      ];
     });
   } catch {
     // Table absente, base en panne ou construction sans base : la page publique s'affiche sans bloc.

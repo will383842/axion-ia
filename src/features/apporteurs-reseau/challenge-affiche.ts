@@ -22,6 +22,7 @@ import {
   type CarteAffiche,
 } from "./challenge-affiche-cartes";
 import {
+  MENTION_RESERVE,
   modelePaliers,
   type FaitsReglement,
   type PaliersAffiche,
@@ -88,6 +89,8 @@ export interface RegleAffiche {
   prixMinimum?: boolean;
   /** Ce que le règlement dit de plus, lu pour les challenges à plusieurs niveaux seulement. */
   faits?: FaitsReglement;
+  /** Réservé à ceux qui ont fini « Premiers pas ». */
+  reserve?: true;
 }
 
 export interface ModeleAffiche {
@@ -165,6 +168,14 @@ function texteVirement(
     quand: `Sous ${p?.jours} jours`,
     texte: `La prime est virée, au plus tard ${p?.jours} jours après ${depart}.`,
   };
+}
+
+/** Réservé : la mention prend le titre du cadre, ce qu'il disait passe au début de son texte. */
+function rassurance(c: RegleAffiche): { titre: string; texte: string } {
+  const texte = c.acceptationRequise ? RIEN_ATTENDU_AVEC_ACCORD : RIEN_ATTENDU_TEXTE;
+  return c.reserve || c.faits?.reservee
+    ? { titre: MENTION_RESERVE, texte: `${RIEN_ATTENDU_TITRE} ${texte}` }
+    : { titre: RIEN_ATTENDU_TITRE, texte };
 }
 
 /** Le modèle de l'affiche : une fonction de la règle publiée, et de rien d'autre. */
@@ -255,10 +266,7 @@ export function modeleAffiche(regle: RegleAffiche): ModeleAffiche {
       { numero: 4, ...dernier },
     ],
     cartes,
-    rassurance: {
-      titre: RIEN_ATTENDU_TITRE,
-      texte: c.acceptationRequise ? RIEN_ATTENDU_AVEC_ACCORD : RIEN_ATTENDU_TEXTE,
-    },
+    rassurance: rassurance(c),
     pied: {
       titre: PHRASES_TOUJOURS_VRAIES["fait-foi"],
       texte: "Il se lit dans votre espace, rubrique « Challenge ».",

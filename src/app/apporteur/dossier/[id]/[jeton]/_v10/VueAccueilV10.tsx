@@ -88,6 +88,7 @@ import { TEXTES_ETAT_PAGE_WEB } from "./accueil/etat-page-web";
 import { EntreprisesEnCours } from "./accueil/EntreprisesEnCours";
 import { dernieresEnCours, estEnCours } from "./accueil/entreprises-en-cours";
 import { Nouveautes } from "./accueil/Nouveautes";
+import { lireSuiteDePremiersPas, SuitePremiersPas } from "../_vues/VueChallenge";
 import { AnnonceEtReglements } from "./accueil/AnnonceEtReglements";
 import { PageSurLeSite, RetirerMaPage } from "./accueil/PageSurLeSite";
 import { type EntreeClients } from "./accueil/PourMesClientsCarte";
@@ -212,9 +213,10 @@ export async function VueAccueilV10({
     demandes,
     page,
     pourDemarrer,
-    encartChallenge,
+    encart_,
     vosChallenges,
-    annonceChallenge,
+    annonce_,
+    suitePremiersPas,
     surLeSite,
     provisoireEnLigne,
     slugProvisoire,
@@ -245,11 +247,12 @@ export async function VueAccueilV10({
     enConsole ? Promise.resolve(null) : lirePourDemarrer(dossier, base),
     // « Prime du mois » : la règle publiée, lue seulement si `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est « true »
     // (éteint : `null`, rien n'est lu). Aucune donnée d'apporteur.
-    lireEncartPourEspace(),
+    lireEncartPourEspace(dossier.id),
     // « Vos challenges » (5-E5, 5-E6) : `null` sans rien lire tant que les paliers sont éteints.
     lireVosChallenges(dossier.id, maintenant),
     // Dès le 20, l'annonce du mois suivant s'AJOUTE à la prime en cours. Même interrupteur.
-    lireAnnoncePourEspace(),
+    lireAnnoncePourEspace(dossier.id),
+    lireSuiteDePremiersPas(dossier.id, maintenant),
     // « Votre page sur le site » et « Retirer ma page » : seulement pour la personne elle-même.
     enConsole ? Promise.resolve(false) : surLeSiteProposable(dossier.id),
     enConsole ? Promise.resolve(false) : pageProvisoireEnLigne(dossier.id),
@@ -264,6 +267,10 @@ export async function VueAccueilV10({
     // L'affiche éteinte, son PDF répond « introuvable » : le lien ne doit pas exister.
     fichesActives ? afficheJourneeIaActive() : Promise.resolve(false),
   ]);
+
+  const encartChallenge = encart_.vue;
+  const annonceChallenge = annonce_.vue;
+  const majEnCours = encart_.majEnCours || annonce_.majEnCours;
 
   // Identité ou RC pro refusée après la signature : redéposée ici. Le RIB passe par « Mon compte bancaire ».
   const refusees = piecesRefuseesApresSignature(dossier.pieces);
@@ -604,6 +611,13 @@ export async function VueAccueilV10({
             premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
             sansActiviteVide={activiteMontree}
           />
+        ) : null}
+
+        <SuitePremiersPas suite={suitePremiersPas} />
+        {majEnCours ? (
+          <p className="sb-bloc mt-3.5" data-fond="sable" data-maj-challenges="">
+            {TC.indisponible}
+          </p>
         ) : null}
 
         {/* La mosaïque (maquette B 1) : les entreprises et le challenge, puis « Versés » et « Mes supports ». */}
