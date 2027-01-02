@@ -95,6 +95,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const aujourdhui = jourParis(new Date());
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
+  // Étiquette « Réservé » : ce challenge n'est ouvert qu'après « Premiers pas ».
+  const titreAffiche = c.reserve ? `${c.titre} · Réservé` : c.titre;
   const lienPrimes = c.statut !== "brouillon" && c.publieAt !== null && primesOuvertes;
   // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
   // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
@@ -634,7 +636,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     return (
       <FicheDessin
         retourHref={retour}
-        titre={c.titre}
+        titre={titreAffiche}
         description={`${LIBELLE_PRODUIT[c.produit]} · ${periodeCourte(c.debutLe, c.finLe)}`}
         moment={moment}
         messageOk={messageRetour(sp.retour)}
@@ -668,7 +670,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         ← Challenges
       </Link>
       <AdminPageHeader
-        title={c.titre}
+        title={titreAffiche}
         description={`${LIBELLE_PRODUIT[c.produit]} · du ${dateFr(c.debutLe)} au ${dateFr(c.finLe)} · ${
           c.niveaux
             ? libelleNiveaux(c.niveaux.map((n) => montantEnLettres(n.montantHtCents)))

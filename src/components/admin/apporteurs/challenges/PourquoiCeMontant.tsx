@@ -8,6 +8,7 @@ import { formatDateFrShort } from "@/lib/format-date-fr";
 
 const MOTIFS: Readonly<Record<MotifEcart, string>> = {
   hors_periode: "hors de la période",
+  pendant_premiers_pas: "facturée pendant ses premiers jours : elle compte pour Premiers pas",
   auto_achat: "achat de l'apporteur pour sa propre entreprise",
   trouvee_par_axion: "vente trouvée par Axion-IA.com",
   prix_sous_minimum: "prix sous le minimum du règlement",

@@ -59,6 +59,13 @@ export interface DefinitionReglement {
   acceptationExigee?: boolean;
   /** « Premiers pas » : chacun a sa période, à partir de sa signature. Absent : la même pour tous. */
   deChacun?: PeriodeDeChacun;
+  /** Réservé à ceux qui ont fini « Premiers pas » : durée et départ au plus tôt lus sur cette référence. */
+  reserve?: Reserve | null;
+}
+
+export interface Reserve {
+  dureeJours: number;
+  departLe: string;
 }
 
 /** Les trois réglages d'un challenge de démarrage. */
@@ -126,7 +133,12 @@ export function genererReglement(d: DefinitionReglement): string {
   const derniere = d.marches.at(-1)!;
   const carence = d.carenceJours ?? 0;
   const chacun = d.deChacun;
-  const longue = chacun !== undefined || joursEntre(d.debutLe, d.finLe) >= JOURS_PERIODE_LONGUE;
+  const reserve = d.reserve ?? null;
+  // Réservé : chaque niveau a sa date, comme sur une longue période.
+  const longue =
+    chacun !== undefined ||
+    reserve !== null ||
+    joursEntre(d.debutLe, d.finLe) >= JOURS_PERIODE_LONGUE;
   const prix = d.prixNetMinimumCents;
   // L'exemple montre un nombre de Journées entre deux niveaux quand il y en a un.
   const [avant, apres] = d.marches.slice(-2);
@@ -139,7 +151,9 @@ export function genererReglement(d: DefinitionReglement): string {
     : `une prime de ${euros(premiere.montantHtCents)} en tout, aux conditions ci-dessous.`;
   const quiParticipe = chacun
     ? `tous les apporteurs dont le contrat est signé par les deux parties au plus tard le ${jourEnLettres(chacun.derniereSignatureLe, true)}`
-    : "tous les apporteurs sous contrat";
+    : reserve
+      ? `tous les apporteurs sous contrat dont les ${reserve.dureeJours} jours de Premiers pas sont terminés. Vous participez dès le lendemain de votre dernier jour, jusqu’à la fin du challenge. Ces ${reserve.dureeJours} jours partent du jour où Axion-IA.com signe à son tour votre contrat, ou du ${jourEnLettres(reserve.departLe, true)} si votre contrat est plus ancien`
+      : "tous les apporteurs sous contrat";
   const finAvenant = chacun ? `dernier de vos ${chacun.dureeJours} jours` : fin;
   const compte = chacun
     ? `facturées au client pendant vos ${chacun.dureeJours} jours et payées en entier au plus tard ${joursEntre(d.finLe, d.paiementJusquAu)} jours après le dernier d’entre eux. ${exemplesDePaiement(chacun, joursEntre(d.finLe, d.paiementJusquAu))}`
@@ -149,10 +163,10 @@ export function genererReglement(d: DefinitionReglement): string {
     chacun
       ? `Premiers pas : pendant vos ${chacun.dureeJours} premiers jours, ${annonce}`
       : annonce.replace(/^u/, "U"),
-    `Participation libre et gratuite, ${d.acceptationExigee ? "" : "sans inscription, "}sans objectif et sans classement. ${d.acceptationExigee ? "Vous acceptez ce règlement dans votre espace avant le versement d’une prime. " : ""}Cette prime s’ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions. Ne pas l’obtenir ne change rien à votre contrat ni à vos commissions.`,
+    `Participation libre et gratuite, ${d.acceptationExigee ? "" : "sans inscription, "}sans objectif et sans classement. ${d.acceptationExigee ? "Vous acceptez ce règlement dans votre espace avant le versement d’une prime. " : ""}${reserve ? "Cette prime s’ajoute à vos commissions." : "Cette prime s’ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions."} Ne pas l’obtenir ne change rien à votre contrat ni à vos commissions.`,
     `Qui participe : ${quiParticipe}. Votre contrat doit être en cours le jour où le client signe la commande de chaque Journée comptée. S’il prend fin ensuite, vous gardez la prime si les autres conditions sont remplies. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat qui prévoit ces primes, ce challenge s’ouvre à vous dès que vous l’acceptez, au plus tard le ${finAvenant}. Demandez-le-nous : nous vous le proposons de nouveau. Toutes vos Journées de la période comptent alors.`,
     ...(chacun ? [phraseDeLaPeriode(chacun)] : []),
-    `Ce qui compte : les Journées IA que vous avez apportées vous-même, ${compte} La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun.`,
+    `Ce qui compte : les Journées IA que vous avez apportées vous-même, ${compte} La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. ${reserve ? `Une Journée facturée pendant vos ${reserve.dureeJours} jours compte pour Premiers pas, pas pour ce challenge.` : "Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun."}`,
   ];
   if (prix !== null)
     blocs.push(
@@ -360,7 +374,9 @@ export const CLES_PROPRES = [
 ] as const;
 export type ClePropre = (typeof CLES_PROPRES)[number];
 
-export type TextesSaisis = Record<CleTexte, string> & Partial<Record<ClePropre, string>>;
+export type TextesSaisis = Record<CleTexte, string> &
+  /** `reserve` : la case « Réservé à ceux qui ont fini Premiers pas » (« oui »). */
+  Partial<Record<ClePropre | "reserve", string>>;
 
 /** Les règles qu'un seul type de challenge porte ; nul = sans objet pour ce type. */
 export interface ReglesPropres {

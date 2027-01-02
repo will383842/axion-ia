@@ -16,6 +16,7 @@ import {
   type LigneImport,
 } from "./challenge-import";
 import { niveauDe } from "./challenge-paliers";
+import { demarragePublie, type Reservation } from "./challenge-periode-personne";
 import { genererReglement, type TypeRecompense } from "./challenge-reglement-genere";
 import { jourParisDe } from "./challenge-regles";
 
@@ -113,7 +114,11 @@ async function lireSources() {
 
 type Source = Awaited<ReturnType<typeof lireSources>>[number];
 
-function copie({ c, paliers }: Source, mois: number): ChallengeImporte {
+function copie(
+  { c, paliers }: Source,
+  mois: number,
+  reserve: Reservation | null,
+): ChallengeImporte {
   const debutLe = decalerDeMois(enJour(c.debutLe), mois);
   const finLe = decalerDeMois(enJour(c.finLe), mois);
   const paiementJusquAu = c.paiementJusquAu
@@ -132,7 +137,9 @@ function copie({ c, paliers }: Source, mois: number): ChallengeImporte {
       marches: paliers,
       prixNetMinimumCents: c.prixNetMinimumCents,
       carenceJours: c.carenceJours,
+      reserve,
     }),
+    ...(reserve ? { reserve } : {}),
     prixNetMinimumCents: c.prixNetMinimumCents,
     carenceJours: c.carenceJours,
     dureeIndividuelleJours: c.dureeIndividuelleJours,
@@ -158,7 +165,17 @@ async function dupliquer(sources: Source[], mois: number, auteur: string): Promi
       lignes.push({ ...base, etat: "refuse", motif });
       continue;
     }
-    const v = copie(s, mois);
+    // Réservé : la copie se rattache au démarrage ouvert à SA date, jamais à celui de l'original.
+    const reserve = s.c.reserveApresId
+      ? await demarragePublie(decalerDeMois(enJour(s.c.debutLe), mois))
+      : null;
+    if (s.c.reserveApresId && !reserve) {
+      const motif =
+        "Aucun challenge « Premiers pas » publié n'est ouvert à la date de la copie : elle ne peut pas être réservée.";
+      lignes.push({ ...base, etat: "refuse", motif });
+      continue;
+    }
+    const v = copie(s, mois, reserve);
     base.titre = v.titre;
     const ecarts = controlerContenu(v);
     if (ecarts.length) {
@@ -209,7 +226,7 @@ export async function dupliquerAnnee(annee: number, auteur: string): Promise<Lig
 /** Le calendrier au schéma de l'import (aucune donnée d'apporteur). */
 export async function exporterCalendrier(): Promise<string> {
   const fiches = (await lireSources()).map(({ c, paliers }) => {
-    const champs: Record<string, string | number> = {
+    const champs: Record<string, string | number | boolean> = {
       niveau: niveauDe(c),
       titre: c.titre,
       debutLe: enJour(c.debutLe),
@@ -231,6 +248,7 @@ export async function exporterCalendrier(): Promise<string> {
     };
     for (const [k, v] of Object.entries(facultatifs))
       if (v !== null && v !== undefined) champs[k] = v;
+    if (c.reserveApresId) champs["reserve"] = true;
     return {
       id: c.id,
       importable_tel_quel: true,

@@ -99,6 +99,7 @@ export const SELECTION_CHALLENGE = {
   departAuPlusTotLe: true,
   entrantsDepuis: true,
   entrantsJusquAu: true,
+  reserveApresId: true,
 } as const;
 
 export interface ChallengeLu {
@@ -124,6 +125,7 @@ export interface ChallengeLu {
   departAuPlusTotLe?: Date | null;
   entrantsDepuis?: Date | null;
   entrantsJusquAu?: Date | null;
+  reserveApresId: string | null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
