@@ -103,7 +103,7 @@ export default async function SurLeSite({ params, searchParams }: PageProps) {
           </div>
         ) : null}
         <a href={base} className={`${LIEN} mt-4`}>
-          {T.retourEspace}
+          {espaceV10Pour(dossier.id) ? "Retour à l'accueil" : T.retourEspace}
         </a>
       </CorpsB>
     </EspaceCadre>

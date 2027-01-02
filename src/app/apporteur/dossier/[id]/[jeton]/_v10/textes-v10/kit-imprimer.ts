@@ -24,7 +24,7 @@ export const TEXTES_KIT = {
       "Un dossier compressé. Ouvrez-le : «\u00a0imprimeur\u00a0» pour commander, «\u00a0chez-moi\u00a0» pour imprimer vous-même. Chaque document se télécharge aussi un par un, plus bas.",
     sansTelephone:
       "Votre kit porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l’ajouter.",
-    ecrire: "Nous écrire",
+    ecrire: "Aide",
     erreur:
       "Le dossier n’a pas pu être préparé. Réessayez dans un moment, ou prenez les documents un par un, plus bas.",
   },

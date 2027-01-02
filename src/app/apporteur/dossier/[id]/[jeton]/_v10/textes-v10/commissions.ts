@@ -109,7 +109,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   verseTitre: "Versé",
   sansVersementTitre: "Sans versement",
   sansCommissionTitre: "Entreprises sans commission pour l'instant",
-  autresEntreprisesTitre: "Autres entreprises présentées",
+  autresEntreprisesTitre: "Autres entreprises déclarées",
   listeCoupee:
     "Votre liste est longue : vos commissions les plus anciennes et vos prochains versements ne sont pas affichés ici. Écrivez-nous pour les obtenir.",
   /** Une prime n'a pas d'encaissement client : sa date vient du règlement. */
@@ -213,7 +213,7 @@ export const TEXTES_COMMISSIONS_V10 = {
   },
   videTitre: "Aucune commission pour le moment",
   videPhrase:
-    "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+    "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez déclarée aura réglé sa facture.",
   commentTitre: "Comment lire cette page",
 } as const;
 
@@ -324,5 +324,5 @@ export const TEXTES_GRILLE_V10 = {
     `Grille publiée le ${le} ; chaque ligne indique depuis quand son montant s'applique.`,
   depuisLe: "Depuis le",
   telechargerFiche: "Télécharger la fiche des commissions",
-  retourEspace: "Retour à mon espace",
+  retourEspace: "Retour à l'accueil",
 } as const;

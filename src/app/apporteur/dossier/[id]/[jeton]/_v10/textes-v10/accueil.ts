@@ -36,7 +36,7 @@ export const TEXTES_ACCUEIL_V10 = {
     `${d} déclarée${d > 1 ? "s" : ""}, ${p} réservée${p > 1 ? "s" : ""} ou protégée${p > 1 ? "s" : ""}`,
   raccourciTrouver: "Trouver une entreprise",
   raccourciImages: "Mes images",
-  raccourciEcrire: "Écrire à l'équipe",
+  raccourciEcrire: "Aide",
   nouveautesTitre: "Nouveautés",
   questionTitre: "Une question ?",
   questionLigne: "Notre équipe vous répond.",
@@ -63,7 +63,7 @@ export const TEXTES_ACCUEIL_V10 = {
   messageCopie: "Message copié",
   etapeDeclarer:
     "C'est oui ? Déclarez son entreprise avant son premier rendez-vous. Nous prenons le relais.",
-  premierePrimeTitre: "Votre première prime",
+  premierePrimeTitre: "Ma première prime",
   premierePrimePour: "Pour votre 1ʳᵉ Journée IA, en plus de la commission.",
   /** `periode` : « entre le … et le … », les jours de la personne. */
   premierePrimeDates: (periode: string) => `Facturée ${periode} et payée en entier.`,

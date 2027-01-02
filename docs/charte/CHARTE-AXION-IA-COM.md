@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.11, 01/01/2027.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.12, 02/01/2027.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -4169,6 +4169,8 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 | **Espacements**          | gouttière 16 / 32 / 48 px ; écart 12 / 16 / 20 px ; section `clamp(2.5rem, 2rem + 5.5vw, 7rem)` ; largeur 1320 px (1520 px dès 1600 px) ; grille 4, 8 puis 12 colonnes                                                                                                                                                 |
 | **Animations**           | `onde`, `trace`, `saute`, `flotte`, `vole`, `defile`, apparition au défilement sous `@supports (animation-timeline: view())`. Zéro JavaScript.                                                                                                                                                                         |
 
+Espace apporteur : le bouton principal reste safran à texte encre (maquettes validées le 02/01/2027).
+
 ---
 
 ## 10. Photos et illustrations
@@ -4730,7 +4732,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.11 du 01/01/2027.
+- **Version en vigueur** : 3.12 du 02/01/2027.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4753,6 +4755,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
 | 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10 et 13.10 ; rien pour les challenges (§ 13.7).                                                 |
+| 3.12    | 02/01/2027 | § 9 : dans l’espace apporteur, le bouton principal reste safran à texte encre (décision du propriétaire, maquettes validées le 02/01/2027).                                                                                                                                                                                                                                                                                    |
 
 ---
 

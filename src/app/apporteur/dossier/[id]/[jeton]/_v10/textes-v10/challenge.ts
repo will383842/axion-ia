@@ -119,7 +119,7 @@ export const TEXTES_CHALLENGE_V10 = {
   faitFoi: "Le règlement fait foi.",
   /** Sous les challenges de l'Accueil, une seule fois. */
   libreEtFaitFoi: "La participation reste libre. Le règlement fait foi.",
-  titre: "Vos challenges",
+  titre: "Mes challenges",
   /** Titre de la page quand aucun challenge n'est publié. */
   titreSeul: "Challenge",
   libre: "La participation reste libre.",

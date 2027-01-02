@@ -37,7 +37,7 @@ describe("blocs V10", () => {
     expect(h).toContain('href="?x=1"');
   });
 
-  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, aucun onglet caché", () => {
+  it("OngletsSoulignes : nav, aria-current sur l'actif seul, cibles 48 px, aucun onglet retiré", () => {
     const h = html(
       <OngletsSoulignes
         etiquette="Sections"
@@ -52,7 +52,8 @@ describe("blocs V10", () => {
     expect(h.match(/aria-current="page"/g)).toHaveLength(1);
     expect(h).toContain("min-h-[48px]");
     expect(h).toContain("flex flex-wrap");
-    expect(h).not.toMatch(/overflow-x-auto|flex-nowrap/);
+    // Corrections E (audit I9) : la ligne ne glisse qu'au téléphone ; ailleurs, tout passe à la ligne.
+    expect(h).not.toMatch(/[" ](overflow-x-auto|flex-nowrap)/);
     expect(h).toContain("whitespace-nowrap");
   });
 

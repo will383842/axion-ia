@@ -20,7 +20,11 @@ import { phrasesPrimeCompriseValides } from "./challenge-prime-comprise";
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
-import { reglementDitCumul, reglementDitNonCumul } from "./challenge-encart";
+import {
+  reglementDitCumul,
+  reglementDitNonCumul,
+  reglementDitPlusieursChallenges,
+} from "./challenge-encart";
 import { etatVisibiliteChallenge, MESSAGES_GESTE, type CodeGeste } from "./challenge-etat";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import {
@@ -84,6 +88,8 @@ export interface VueEncartChallenge {
   nonCumulAuReglement?: boolean;
   /** Vrai seulement si le règlement dit que les primes de challenges différents se cumulent ; absent sinon. */
   cumulAuReglement?: true;
+  /** Vrai seulement si le règlement dit qu'une même Journée peut compter dans plusieurs challenges. */
+  plusieursChallengesAuReglement?: true;
   /** Le règlement demande un accord avant le versement (l'affiche ne dit plus « aucune inscription »). */
   acceptationRequise?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
@@ -225,6 +231,9 @@ async function versEncart(
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
     ...(reglementDitCumul(c.reglement) ? { cumulAuReglement: true as const } : {}),
+    ...(reglementDitPlusieursChallenges(c.reglement)
+      ? { plusieursChallengesAuReglement: true as const }
+      : {}),
     ...accordAffiche(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
     ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),

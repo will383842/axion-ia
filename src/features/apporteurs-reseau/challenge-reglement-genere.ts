@@ -7,6 +7,7 @@
  * ⚠️ Certaines phrases sont RECONNUES par le calcul des primes (prix minimum, attente après le
  * rapport, commande de l'apporteur lui-même) : les reformuler change ce qui est contrôlé.
  */
+import { PHRASE_PLUSIEURS_CHALLENGES } from "./challenge-encart";
 import {
   attenteApresRapport,
   eurosVersCentimes,
@@ -166,7 +167,7 @@ export function genererReglement(d: DefinitionReglement): string {
     `Participation libre et gratuite, ${d.acceptationExigee ? "" : "sans inscription, "}sans objectif et sans classement. ${d.acceptationExigee ? "Vous acceptez ce règlement dans votre espace avant le versement d’une prime. " : ""}${reserve ? "Cette prime s’ajoute à vos commissions." : "Cette prime s’ajoute à vos commissions et aux primes des autres challenges publiés, si vous en remplissez les conditions."} Ne pas l’obtenir ne change rien à votre contrat ni à vos commissions.`,
     `Qui participe : ${quiParticipe}. Votre contrat doit être en cours le jour où le client signe la commande de chaque Journée comptée. S’il prend fin ensuite, vous gardez la prime si les autres conditions sont remplies. Si vous avez refusé, avant la publication de ce règlement, l’avenant à votre contrat qui prévoit ces primes, ce challenge s’ouvre à vous dès que vous l’acceptez, au plus tard le ${finAvenant}. Demandez-le-nous : nous vous le proposons de nouveau. Toutes vos Journées de la période comptent alors.`,
     ...(chacun ? [phraseDeLaPeriode(chacun)] : []),
-    `Ce qui compte : les Journées IA que vous avez apportées vous-même, ${compte} La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. ${reserve ? `Une Journée facturée pendant vos ${reserve.dureeJours} jours compte pour Premiers pas, pas pour ce challenge.` : "Une même Journée peut compter dans plusieurs challenges, mais une seule fois dans chacun."}`,
+    `Ce qui compte : les Journées IA que vous avez apportées vous-même, ${compte} La date qui compte ${longue ? "pour la période " : ""}est celle de la facture ; s’il y en a plusieurs pour une même commande, celle de la première. Une Journée trouvée par Axion-IA.com ne compte pas pour la prime. Une Journée commandée par vous ou par votre propre entreprise non plus. ${reserve ? `Une Journée facturée pendant vos ${reserve.dureeJours} jours compte pour Premiers pas, pas pour ce challenge.` : `${PHRASE_PLUSIEURS_CHALLENGES}, mais une seule fois dans chacun.`}`,
   ];
   if (prix !== null)
     blocs.push(

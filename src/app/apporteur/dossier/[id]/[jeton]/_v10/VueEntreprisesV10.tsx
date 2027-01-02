@@ -19,6 +19,7 @@ import {
   type CommissionDeLaPresentation,
 } from "@/features/apporteurs-reseau/prestation-presentation";
 import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
+import { gesteTransmissionOuvert } from "@/features/apporteurs-reseau/interrupteur-carnet";
 import { verifierActif } from "@/features/apporteurs-reseau/interrupteur-verifier";
 import { reservationSuffitActive } from "@/features/apporteurs-reseau/interrupteur-reservation-suffit";
 import { RESERVATION_PROVISOIRE_JOURS } from "@/features/apporteurs-reseau/regle-attribution";
@@ -34,6 +35,7 @@ import { Vitrine } from "./blocs/dessins";
 import { lireDepuisCarnet } from "./carnet/depuis-carnet";
 import { lirePreremplissage } from "./declarer/lire";
 import { VueCarnet } from "./carnet/VueCarnet";
+import { CommentCaMarche } from "./entreprises/CommentCaMarche";
 import { CheminVente } from "./entreprises/CheminVente";
 import { BandeResume, filtreDepuis, grouperDeclarations } from "./entreprises/BandeResume";
 import { CompleterEntreprise } from "./entreprises/CompleterEntreprise";
@@ -111,6 +113,14 @@ export async function VueEntreprisesV10({
   const onglets = await lireOnglets(dossier, contexte);
   const montrerCarnet = vue === "carnet" && onglets.avecCarnet;
   const declarations = await lireDeclarationsDe(dossier.id);
+  const modeDEmploi =
+    contexte.mode === "apporteur" ? (
+      <CommentCaMarche
+        trouver={onglets.avecTrouver}
+        carnet={onglets.avecCarnet}
+        transmettre={onglets.avecCarnet && gesteTransmissionOuvert()}
+      />
+    ) : null;
   if (montrerCarnet && contexte.mode === "apporteur")
     return (
       <EspaceCadre
@@ -132,7 +142,12 @@ export async function VueEntreprisesV10({
             ligne,
             cherche,
             titreDansLaVue: true,
-            onglets: <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />,
+            onglets: (
+              <>
+                <OngletsEntreprises contexte={contexte} actif="carnet" {...onglets} />
+                {modeDEmploi}
+              </>
+            ),
           })}
         </div>
       </EspaceCadre>
@@ -217,6 +232,7 @@ export async function VueEntreprisesV10({
         </div>
 
         <OngletsEntreprises contexte={contexte} actif="declarations" {...onglets} />
+        {modeDEmploi}
 
         {declarations.length === 0 ? (
           <Bloc fond="safran" className="items-center gap-3 text-center">

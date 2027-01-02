@@ -371,3 +371,16 @@ describe("actions", () => {
       expect(lireRecherche(brut)).toBeNull();
   });
 });
+
+describe("filtres éteints : la page est celle d'avant le branchement", () => {
+  it.each([
+    ["ouverture", "a1", "jeton-a", null],
+    ["ouverture-sans-departement", "b2", "jeton-b", null],
+    ["recherche", "a1", "jeton-a", { departement: "38", texte: "menui", page: 2 }],
+  ] as const)("%s : instantané pris avant le code", async (nom, id, jeton, recherche) => {
+    if (recherche) h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche(recherche));
+    await expect((await page(id, jeton)).replace(/></g, ">\n<") + "\n").toMatchFileSnapshot(
+      `__instantanes__/trouver-filtres-eteints-${nom}.html`,
+    );
+  });
+});
