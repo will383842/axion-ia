@@ -113,6 +113,13 @@ export interface DepuisCarnet {
   siret: string;
   denomination: string;
   ville: string;
+  personnes?: ReadonlyArray<{
+    prenom: string | null;
+    nom: string;
+    fonction: string | null;
+    email: string | null;
+    telephone: string | null;
+  }>;
 }
 
 export function DeclarationEntreprise({
@@ -196,6 +203,19 @@ export function DeclarationEntreprise({
       ? "registre"
       : "modifiee";
   }
+  // Les personnes notées au carnet : une seule, ses champs sont déjà là ; plusieurs, l'apporteur choisit.
+  const personnes = depuisCarnet?.personnes ?? [];
+  const seule = personnes.length === 1 ? personnes[0] : undefined;
+  function reprendre(rang: string) {
+    const p = rang === "" ? undefined : personnes[Number(rang)];
+    if (!p) return;
+    ecrire("personnePrenom", p.prenom ?? "");
+    ecrire("personneNomFamille", p.nom);
+    ecrire("personneFonction", p.fonction ?? "");
+    ecrire("personneEmail", p.email ?? "");
+    ecrire("personneTelephone", p.telephone ?? "");
+  }
+
   // « Aujourd'hui » en heure de Paris, comme le serveur (et non en UTC : entre 00 h et 02 h
   // la date UTC est celle d'hier et refuserait le jour même).
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(
@@ -419,9 +439,48 @@ export function DeclarationEntreprise({
         </fieldset>
         <fieldset className="flex flex-col gap-3">
           <legend className="text-[18px] font-bold">{T.personne}</legend>
-          <Champ uid={uid} nom="personnePrenom" libelle={T.prenom} longueur={75} />
-          <Champ uid={uid} nom="personneNomFamille" libelle={T.nomFamille} longueur={75} />
-          <Champ uid={uid} nom="personneFonction" libelle={T.fonction} longueur={150} />
+          {personnes.length > 1 ? (
+            // Sans `name` : le choix remplit les champs, il ne part pas avec le formulaire.
+            <div>
+              <label htmlFor={`${uid}-carnet`} className={etiquette}>
+                {T.personneCarnet}
+              </label>
+              <select
+                id={`${uid}-carnet`}
+                className={champ}
+                defaultValue=""
+                onChange={(e) => reprendre(e.target.value)}
+              >
+                <option value="">{T.choisir}</option>
+                {personnes.map((p, i) => (
+                  <option key={i} value={i}>
+                    {[p.prenom, p.nom].filter(Boolean).join(" ")}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+          <Champ
+            uid={uid}
+            nom="personnePrenom"
+            libelle={T.prenom}
+            longueur={75}
+            defaultValue={seule?.prenom ?? undefined}
+          />
+          <Champ
+            uid={uid}
+            nom="personneNomFamille"
+            libelle={T.nomFamille}
+            longueur={75}
+            defaultValue={seule?.nom}
+          />
+          <Champ
+            uid={uid}
+            nom="personneFonction"
+            libelle={T.fonction}
+            longueur={150}
+            defaultValue={seule?.fonction ?? undefined}
+          />
           <Champ
             uid={uid}
             nom="personneEmail"
@@ -429,7 +488,7 @@ export function DeclarationEntreprise({
             longueur={254}
             type="email"
             mode="email"
-            defaultValue={prerempli?.personneEmail}
+            defaultValue={prerempli?.personneEmail ?? seule?.email ?? undefined}
           />
           <Champ
             uid={uid}
@@ -439,7 +498,7 @@ export function DeclarationEntreprise({
             type="tel"
             mode="tel"
             obligatoire={false}
-            defaultValue={prerempli?.personneTelephone}
+            defaultValue={prerempli?.personneTelephone ?? seule?.telephone ?? undefined}
           />
           <Champ
             uid={uid}

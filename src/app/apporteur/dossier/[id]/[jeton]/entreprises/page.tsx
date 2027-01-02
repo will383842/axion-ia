@@ -116,7 +116,10 @@ export default async function EntreprisesPage({
       declaration: (l, depuisCarnet, prerempli) => (
         <DeclarationEntreprise
           // Un autre préremplissage = un autre formulaire : ses champs gardent leur première valeur.
-          key={prerempli?.demandeId ?? depuisCarnet?.siret ?? "vide"}
+          key={
+            prerempli?.demandeId ??
+            (depuisCarnet ? `${depuisCarnet.siret}-${depuisCarnet.denomination}` : "vide")
+          }
           id={dossier.id}
           jeton={jeton}
           lignesComment={l}

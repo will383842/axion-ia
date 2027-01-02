@@ -11,6 +11,8 @@ export const TEXTES_DECLARATION = {
   ligne: "Tous les champs sont nécessaires, sauf le téléphone.",
   entreprise: "L'entreprise",
   personne: "La personne rencontrée",
+  personneCarnet: "Quelle personne de votre carnet ?",
+  choisir: "Choisissez",
   // Contrat 2.6 : l'attribution porte sur l'établissement visité.
   siret: "Numéro SIRET de l'établissement visité (14 chiffres)",
   denomination: "Nom de l'entreprise",

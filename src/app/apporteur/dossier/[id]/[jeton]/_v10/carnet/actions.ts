@@ -17,6 +17,7 @@ import {
   ajouterPersonne,
   effacerCarnet,
   effacerPersonne,
+  lireCarnet,
   modifierEntreprise,
   modifierPersonne,
   retirerEntreprise,
@@ -35,6 +36,7 @@ import {
   LONGUEUR_RECHERCHE,
   scellerRecherche,
 } from "./recherche";
+import { entrepriseDejaNotee, personneDejaNotee } from "./jumelle";
 import { COOKIE_SAISIE_CARNET, COOKIE_SAISIE_SECONDES, scellerSaisie } from "./saisie-refusee";
 
 /** Une saisie trop longue est bornée ici, puis par le service. */
@@ -73,7 +75,10 @@ async function acces(fd: FormData) {
 
 async function geste(
   fd: FormData,
-  agir: (apporteurId: string, jeton: string) => Promise<ReponseCarnet>,
+  agir: (
+    apporteurId: string,
+    jeton: string,
+  ) => Promise<ReponseCarnet | { reponse: ReponseCarnet; ligne: string }>,
   { plafonne = true, ligne = champ(fd, "ligne", 50) }: { plafonne?: boolean; ligne?: string } = {},
 ): Promise<never> {
   const { dossier, jeton } = await acces(fd);
@@ -89,7 +94,11 @@ async function geste(
           surPanne: "refuser",
         })
       ).allowed;
-    if (permis) reponse = await agir(dossier.id, jeton);
+    if (permis) {
+      const r = await agir(dossier.id, jeton);
+      if (typeof r === "string") reponse = r;
+      else ({ reponse, ligne } = r);
+    }
   } catch (e) {
     // Le nom de l'erreur seulement : ni saisie ni identifiant.
     const nom = e instanceof Error ? e.name : "inconnue";
@@ -141,6 +150,16 @@ export async function chercherCarnetAction(fd: FormData): Promise<void> {
 /** L'entreprise, puis la personne si un de ses champs est rempli. Seul le nom est obligatoire. */
 export async function ajouterContactAction(fd: FormData): Promise<void> {
   await geste(fd, async (apporteurId, jeton) => {
+    // Déjà notée : on propose d'ajouter la personne sur SA fiche, sans rien écrire.
+    const jumelle =
+      champ(fd, "quandMeme", 5) === "oui"
+        ? null
+        : entrepriseDejaNotee(await lireCarnet(apporteurId), entrepriseSaisie(fd));
+    if (jumelle) {
+      if (personneDejaNotee(jumelle, personneSaisie(fd))) return "ajoutee";
+      await garderLaSaisie(apporteurId, jeton, fd);
+      return { reponse: "dejaPresente", ligne: jumelle.id };
+    }
     const e = await ajouterEntreprise(apporteurId, entrepriseSaisie(fd));
     if (!e.ok) {
       await garderLaSaisie(apporteurId, jeton, fd);
