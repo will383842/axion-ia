@@ -307,6 +307,8 @@ async function challengeDuMois(mois: { debutLe: string; finLe: string }, jusquAu
   const couvrent = lus.filter(
     (c) =>
       niveauDe(c) === "mensuel" &&
+      // Un challenge réservé n'est jamais « la prime du mois » d'un démarrage.
+      !c.reserveApresId &&
       challengeConstatable({
         debutLe: jour(c.debutLe),
         finLe: jour(c.finLe),

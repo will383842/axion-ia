@@ -12,9 +12,11 @@ import { prisma } from "@/lib/prisma";
 import {
   chevaucheUnAutre,
   estLisible,
+  refusDeLaReservation,
   refusDesClauses,
   refusDesProduits,
 } from "./challenge-refus-texte";
+import { phrasesPrimeCompriseValides } from "./challenge-prime-comprise";
 import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { lireFaitsAffiche, type FaitsReglement } from "./challenge-affiche-paliers";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
@@ -480,6 +482,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   publicationProgrammeeLe?: Date;
   /** Suspendu : absent sinon. */
   suspendu?: true;
+  /** Réservé à ceux qui ont fini « Premiers pas » : absent sinon. */
+  reserve?: true;
 }
 
 type Ligne = {
@@ -505,6 +509,7 @@ type Ligne = {
   annonceDecideeAt?: Date | null;
   annonceTermineeAt?: Date | null;
   publicationProgrammeeLe?: Date | null;
+  reserveApresId?: string | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -527,6 +532,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
     ...(c.suspenduLe ? { suspendu: true as const } : {}),
+    ...(c.reserveApresId ? { reserve: true as const } : {}),
     ...(c.publicationProgrammeeLe ? { publicationProgrammeeLe: c.publicationProgrammeeLe } : {}),
     annonceDecision: c.annonceDecision ?? null,
     annonceDecideeAt: c.annonceDecideeAt ?? null,
@@ -716,6 +722,11 @@ async function publierDans(
     return refus("accord_eteint");
   const propre = refusDePublier(c, paliers, options.aujourdhui);
   if (propre) return refus(propre);
+  const reservation = await refusDeLaReservation(tx, c);
+  if (reservation) return refus(reservation);
+  // Démarrage : ses phrases de prime comprise se lisent et désignent un seul challenge du mois.
+  if (niveauDe(c) === "demarrage" && !(await phrasesPrimeCompriseValides(c.reglement, paliers)))
+    return refus("amelioration_prime_comprise_illisible");
   const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
   if (moi.finLe < options.aujourdhui) return refus("termine");
   if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
@@ -753,6 +764,7 @@ async function publierDans(
           reglement: c.reglement,
           affiche: cartes.valeur,
           produitsEligibles: c.produitsEligibles,
+          reserveApresId: c.reserveApresId,
         },
         paliers,
       ),
@@ -1210,6 +1222,7 @@ export async function remplacerChallenge(
         statut: "brouillon",
         creePar: auteur,
         niveau: c.niveau,
+        reserveApresId: c.reserveApresId,
         acceptationRequise: c.acceptationRequise,
         // Un challenge qui a des niveaux porte sa version dès sa création.
         version: paliers.length ? 1 : null,

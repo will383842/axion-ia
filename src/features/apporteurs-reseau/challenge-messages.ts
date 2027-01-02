@@ -103,6 +103,17 @@ export const MESSAGES_ERREUR = {
   pas_archivable: "Seul un challenge publié peut être archivé.",
   deja_vu: "Ce challenge a déjà pu être vu : il ne se retire qu'après sa fin.",
   plusieurs_niveaux: "Ce challenge a des niveaux : reprenez-le avec ses niveaux.",
+  reserve_phrase_manquante:
+    "Ce challenge est réservé à ceux qui ont fini « Premiers pas », mais le règlement ne le dit pas (« dont les … jours de Premiers pas sont terminés »). Générez-le de nouveau, relisez-le, puis enregistrez.",
+  reserve_phrase_sans_case:
+    "Le règlement réserve ce challenge à ceux qui ont fini « Premiers pas », mais la case n'est pas cochée. Cochez-la ou retirez la phrase.",
+  reserve_reference_differente:
+    "La durée ou la date de départ écrites au règlement ne sont pas celles du challenge « Premiers pas ». Générez le règlement de nouveau.",
+  reserve_reference_absente:
+    "Le challenge « Premiers pas » auquel ce challenge est réservé n'est pas publié ou est incomplet. Publiez-le d'abord.",
+  reserve_cumul:
+    "Le règlement d'un challenge réservé ne peut pas annoncer de cumul avec d'autres challenges. Retirez la phrase.",
+  reserve_type: "Seul un challenge mensuel ou un temps fort peut être réservé.",
   publication: "Publication impossible. Réessayez.",
   archivage: "Archivage impossible. Réessayez.",
 } as const;

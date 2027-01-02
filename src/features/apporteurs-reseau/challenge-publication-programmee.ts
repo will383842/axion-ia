@@ -14,7 +14,7 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { alerteInterne } from "./alerte-interne";
 import { publierChallenge } from "./challenge-donnees";
-import { refusDuTexteEtDeLaPeriode } from "./challenge-refus-texte";
+import { refusDeLaReservation, refusDuTexteEtDeLaPeriode } from "./challenge-refus-texte";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
@@ -64,6 +64,7 @@ interface LigneProgrammable {
   entrantsJusquAu: Date | null;
   fenetreMois: number | null;
   plafondBeneficiaires: number | null;
+  reserveApresId: string | null;
 }
 
 /**
@@ -82,6 +83,7 @@ export async function empreinteProgrammee(c: LigneProgrammable): Promise<string>
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     affiche: afficheDepuisBase(c.affiche),
+    reserveApresId: c.reserveApresId,
   });
   const paliers = await prisma.challengePalier.findMany({
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
@@ -173,6 +175,8 @@ export async function programmerPublication(
   if (c.paiementJusquAu === null) return non(MESSAGES_ERREUR.sans_date_limite);
   const propre = refusDePublier(c, (await lirePaliers([c])).get(c.id) ?? [], d.jour);
   if (propre) return non(MESSAGES_ERREUR[propre]);
+  const reservation = await refusDeLaReservation(prisma, c);
+  if (reservation) return non(MESSAGES_ERREUR[reservation]);
   if (d.jour > enJour(c.finLe)) return non(MESSAGES_ERREUR.termine);
   if (d.jour > enJour(c.debutLe) && !d.confirmeDejaCommence)
     return non(MESSAGES_ERREUR.deja_commence);

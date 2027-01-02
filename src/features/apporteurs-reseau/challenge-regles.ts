@@ -173,7 +173,7 @@ type RegleFigee = Pick<
   | "primeHtCents"
   | "reglement"
   | "affiche"
-> & { produitsEligibles?: unknown };
+> & { produitsEligibles?: unknown; reserveApresId?: string | null };
 
 /**
  * La liste des produits telle qu'elle entre dans l'empreinte : `null` sans liste ou avec la liste par
@@ -211,6 +211,8 @@ export function empreinteChallenge(
     reglement: c.reglement,
     ...(affiche ? { affiche } : {}),
     ...(produits !== null ? { produitsEligibles: produits } : {}),
+    // Absente de l'empreinte quand la case est vide : les empreintes existantes ne bougent pas.
+    ...(c.reserveApresId ? { reserveApresId: c.reserveApresId } : {}),
     ...(paliers.length > 1
       ? { paliers: paliers.map((p) => [p.marche, p.seuil, p.montantHtCents]) }
       : {}),
@@ -883,10 +885,31 @@ export interface ReglesFenetre extends Fenetre {
   departAuPlusTotLe?: string | null;
   entrantsDepuis?: string | null;
   entrantsJusquAu?: string | null;
+  /**
+   * Challenge réservé à ceux qui ont fini « Premiers pas » : le challenge de démarrage de référence, sinon
+   * `null`. Les deux champs sont obligatoires : une lecture qui oublie la colonne ne compile pas.
+   */
+  reserveApresId: string | null;
+  /** Les règles de la référence ; `null` : sans objet, ou non chargée (le challenge est alors fermé). */
+  reserveApres: ReglesFenetre | null;
 }
 
 export function aDesFenetresIndividuelles(c: ReglesFenetre): boolean {
-  return !!c.dureeIndividuelleJours || !!(c.entrantsDepuis && c.entrantsJusquAu);
+  return (
+    !!c.reserveApresId || !!c.dureeIndividuelleJours || !!(c.entrantsDepuis && c.entrantsJusquAu)
+  );
+}
+
+/**
+ * Le dernier des jours de « Premiers pas » d'une personne : départ (le plus tard de sa contresignature et du
+ * départ au plus tôt) + durée. `null` : pas de Premiers pas pour elle, ou référence incomplète.
+ */
+function finDesPremiersPas(ref: ReglesFenetre, signeLe: string): string | null {
+  if (ref.reserveApresId || !ref.dureeIndividuelleJours || !ref.departAuPlusTotLe) return null;
+  if (!ref.entrantsJusquAu || signeLe > ref.entrantsJusquAu) return null;
+  if (ref.entrantsDepuis && signeLe < ref.entrantsDepuis) return null;
+  const depart = signeLe > ref.departAuPlusTotLe ? signeLe : ref.departAuPlusTotLe;
+  return plusJours(depart, ref.dureeIndividuelleJours);
 }
 
 const joursEntre = (de: string, a: string): number =>
@@ -917,6 +940,14 @@ export function fenetreIndividuelle(c: ReglesFenetre, signeLe: string | null): F
     finLe: c.finLe,
     paiementJusquAu: c.paiementJusquAu,
   };
+  if (c.reserveApresId) {
+    // Dans le doute (pas de contresignature, référence absente ou incomplète) : fermé.
+    const fin = signeLe && c.reserveApres ? finDesPremiersPas(c.reserveApres, signeLe) : null;
+    if (fin === null) return null;
+    const entree = lendemainDe(fin);
+    const debutLe = entree > c.debutLe ? entree : c.debutLe;
+    return debutLe > c.finLe ? null : { ...publiee, debutLe };
+  }
   if (c.dureeIndividuelleJours) {
     if (signeLe === null) return null;
     if (c.entrantsDepuis && signeLe < c.entrantsDepuis) return null;
@@ -968,6 +999,8 @@ export function reglesFenetreDe(c: {
   departAuPlusTotLe?: Date | null;
   entrantsDepuis?: Date | null;
   entrantsJusquAu?: Date | null;
+  reserveApresId: string | null;
+  reserveApres: ReglesFenetre | null;
 }): ReglesFenetre {
   const j = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
   return {
@@ -978,6 +1011,8 @@ export function reglesFenetreDe(c: {
     departAuPlusTotLe: j(c.departAuPlusTotLe),
     entrantsDepuis: j(c.entrantsDepuis),
     entrantsJusquAu: j(c.entrantsJusquAu),
+    reserveApresId: c.reserveApresId ?? null,
+    reserveApres: c.reserveApres,
   };
 }
 
