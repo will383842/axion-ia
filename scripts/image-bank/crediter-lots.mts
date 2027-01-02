@@ -30,12 +30,17 @@ import { FICHIERS_PHOTOS_FONDATEUR } from "../../src/content/galerie/fichiers-ph
 import { cibleSlugGalerie } from "../../src/lib/galerie/redirections-g9-3";
 import {
   estSousDroitsReserves,
+  LICENCE_NON_ANNONCEE,
   LICENCE_TOUS_DROITS_RESERVES,
   libelleDroitsReserves,
   mentionDroitsReserves,
 } from "../../src/server/image-bank/droits-reserves";
 import { ajouterXmpAvif, lireXmpAvif } from "../../src/server/image-bank/xmp-avif";
-import { copyrightNoticeBanque, xmpBanque } from "../../src/server/image-bank/xmp-banque";
+import {
+  copyrightNoticeBanque,
+  xmpBanque,
+  xmpSansLicence,
+} from "../../src/server/image-bank/xmp-banque";
 import { ajouterXmpJpeg, lireXmpJpeg } from "../../src/server/image-bank/xmp-jpeg";
 import { ajouterXmpWebp, lireXmpWebp } from "../../src/server/image-bank/xmp-webp";
 
@@ -77,6 +82,9 @@ function xmpDe(fiche: Source, annee: number, page?: string): string {
   const { licenseType, licenseUrl } = licenceDe(fiche);
   const reservee = estSousDroitsReserves({ licenseType });
   const slug = cibleSlugGalerie(fiche.slug) ?? fiche.slug;
+  const ficheUrl = `https://axion-ia.com/fr/${page ?? `galerie/${slug}`}`;
+  // Aucune licence annoncée : crédit et source seulement.
+  if (licenseType === LICENCE_NON_ANNONCEE) return xmpSansLicence({ creditText: CREDIT, ficheUrl });
   return xmpBanque({
     creditText: CREDIT,
     createur: fiche.credit,
@@ -88,7 +96,7 @@ function xmpDe(fiche: Source, annee: number, page?: string): string {
     ...(reservee
       ? { droitsReserves: true, conditions: libelleDroitsReserves(licenseType, "fr") }
       : {}),
-    ficheUrl: `https://axion-ia.com/fr/${page ?? `galerie/${slug}`}`,
+    ficheUrl,
   });
 }
 

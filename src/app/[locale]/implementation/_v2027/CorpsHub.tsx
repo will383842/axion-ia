@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -89,6 +90,7 @@ export async function CorpsHub2027() {
             );
           })}
         </ol>
+        <ImageDeLaPage chemin="/implementation" />
       </Bande>
 
       <Bande id="deduction" etiquette="t-ded" classeIn="mp-ded">

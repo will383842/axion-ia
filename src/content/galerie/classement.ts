@@ -463,6 +463,22 @@ export const FAMILLE_DES_IMAGES_BANQUE_2026_12: Readonly<Record<string, string>>
   [`${A}transformation-ia-charges-de-personnel-allegees-banniere`]: "infographies",
 };
 
+/** Les 12 visuels du lot banque-2027-01 (module `proposition`), rangés d'après ce qu'ils montrent. */
+export const FAMILLE_DES_IMAGES_BANQUE_2027_01: Readonly<Record<string, string>> = {
+  [`${A}puzzle-valide-relier-ia-aux-outils`]: "propositions",
+  [`${A}livre-ouvert-catalogue-des-offres`]: "propositions",
+  [`${A}usine-commerce-sante-ia-par-metier`]: "propositions",
+  [`${A}page-article-blog-ia-en-entreprise`]: "propositions",
+  [`${A}echange-a-table-coaching-ia`]: "coaching-individuel",
+  [`${A}documents-classes-cas-concrets-ia`]: "propositions",
+  [`${A}question-article-liste-idees-ia-au-travail`]: "propositions",
+  [`${A}trois-fiches-offres-point-de-depart`]: "propositions",
+  [`${A}exemples-types-devis-comptes-rendus-relances`]: "propositions",
+  [`${A}prise-coche-bulle-branche-teste-explique`]: "propositions",
+  [`${A}grue-cloche-mairie-camion-votre-metier`]: "propositions",
+  [`${A}table-vue-de-dessus-vos-propres-dossiers`]: "coaching-individuel",
+};
+
 /** Phrase affichée à la place de toute licence sur un logo d'Axion IA (décision du propriétaire). */
 export const MENTION_LOGO_DROITS_RESERVES =
   "Logo Axion-IA.com : tous droits réservés, usage de presse et de citation autorisé.";
@@ -497,6 +513,7 @@ export function groupeDeProximite(slug: string | null | undefined): string | nul
   return (
     FAMILLE_DES_IMAGES_2027[slug] ??
     FAMILLE_DES_IMAGES_BANQUE_2026_12[slug] ??
+    FAMILLE_DES_IMAGES_BANQUE_2027_01[slug] ??
     THEME_DES_IMAGES[slug] ??
     null
   );

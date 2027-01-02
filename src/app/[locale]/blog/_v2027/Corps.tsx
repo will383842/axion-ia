@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
@@ -311,6 +312,7 @@ export async function CorpsBlog2027() {
                   </li>
                 ))}
               </ul>
+              <ImageDeLaPage chemin="/blog" />
             </div>
           </section>
 

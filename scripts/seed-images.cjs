@@ -971,6 +971,7 @@ const LOTS_SUPPLEMENTAIRES = [
   { dossier: "banque-transfo-2026-12", nom: "fiches-transfo-2026-12.json" },
   { dossier: "banque-archi-2026-12", nom: "fiches-archi-2026-12.json" },
   { dossier: "banque-services-2026-12", nom: "fiches-services-2026-12.json" },
+  { dossier: "banque-2027-01", nom: "fiches-banque-2027-01.json" },
   {
     dossier: "banque-cas-logos-2026-12",
     nom: "fiches-cas-logos-2026-12.json",
@@ -1683,6 +1684,8 @@ const LICENCES = {
   "cc-by-4.0": "https://creativecommons.org/licenses/by/4.0/",
   "all-rights-reserved": null,
   "all-rights-reserved-press": null,
+  // Origine non prouvée : ni licence, ni titulaire, ni « © » annoncés (seul le crédit).
+  "no-license-announced": null,
 };
 
 /**

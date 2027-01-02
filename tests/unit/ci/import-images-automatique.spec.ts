@@ -449,6 +449,7 @@ describe("import automatique : rassemblement des lots", () => {
   const SANS = [
     "fiches-archi-2026-12.json",
     "fiches-banque-2026-12.json",
+    "fiches-banque-2027-01.json",
     "fiches-services-2026-12.json",
     "fiches-transfo-2026-12.json",
     "fiches-williams-8.json",

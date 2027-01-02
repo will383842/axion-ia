@@ -37,11 +37,18 @@ describe.each(lots)("lot %s : fichiers crédités", (lot) => {
     })),
   );
 
-  it("titulaire, crédit et adresse de licence dans chaque fichier", () => {
+  it("crédit (et, si une licence est annoncée, titulaire et adresse) dans chaque fichier", () => {
     const defauts = fichiers.filter(({ f, chemin }) => {
       const octets = lire(chemin);
       const xmp = (chemin.endsWith(".avif") ? lireXmpAvif : lireXmpWebp)(octets) ?? "";
-      const { licenseUrl } = licenceDe(f);
+      const { licenseType, licenseUrl } = licenceDe(f);
+      // Origine non prouvée : crédit seul, ni titulaire ni licence dans le fichier.
+      if (licenseType === "no-license-announced") {
+        return !(
+          xmp.includes("<photoshop:Credit>Axion-IA.com</photoshop:Credit>") &&
+          !/WebStatement|creativecommons|UsageTerms|CopyrightOwner|dc:rights|©/.test(xmp)
+        );
+      }
       return !(
         xmp.includes(`${f.copyright} — `) &&
         xmp.includes("<photoshop:Credit>Axion-IA.com</photoshop:Credit>") &&

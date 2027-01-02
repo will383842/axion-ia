@@ -1,0 +1,110 @@
+[
+  {
+    "slug": "axion-ia-puzzle-valide-relier-ia-aux-outils",
+    "module": "proposition",
+    "subModule": "mise-en-place",
+    "keywordsPrimary": "relier l'IA à ses logiciels",
+    "alt": "Bannière sombre « L’IA reliée à vos outils » : quatre pièces de puzzle sur une carte claire, la dernière cochée",
+    "caption": "Quand la pièce cochée se pose, le travail circule d'un logiciel à l'autre.",
+    "keywords": "relier l'IA à ses logiciels, mise en place de l'IA, intégration aux outils métier, validation par l'équipe"
+  },
+  {
+    "slug": "axion-ia-livre-ouvert-catalogue-des-offres",
+    "module": "proposition",
+    "subModule": "catalogue",
+    "keywordsPrimary": "catalogue des offres IA",
+    "alt": "Bannière crème « Le catalogue de nos offres » : un livre ouvert à marque-page rose sous des arches orange et jaunes",
+    "caption": "Feuilleter avant de choisir : le catalogue des offres se lit comme un livre.",
+    "keywords": "catalogue des offres IA, offres pour PME, choisir une offre IA, catalogue en ligne"
+  },
+  {
+    "slug": "axion-ia-usine-commerce-sante-ia-par-metier",
+    "module": "proposition",
+    "subModule": "secteurs",
+    "keywordsPrimary": "IA par secteur d'activité",
+    "alt": "Bannière prune « L’IA, métier par métier » : une usine, une boutique à store et un bâtiment à croix sur une carte claire",
+    "caption": "Une usine, une boutique, une pharmacie : trois quotidiens qui ne se ressemblent pas.",
+    "keywords": "IA par secteur d'activité, IA pour l'industrie, IA pour le commerce, IA pour la santé"
+  },
+  {
+    "slug": "axion-ia-page-article-blog-ia-en-entreprise",
+    "module": "proposition",
+    "subModule": "blog",
+    "keywordsPrimary": "blog IA entreprise",
+    "alt": "Bannière crème « Le blog de l’IA en entreprise » : une pile de pages illustrées à signet devant une arche jaune",
+    "caption": "Un article à ouvrir entre deux rendez-vous, sur l'IA au travail.",
+    "keywords": "blog IA entreprise, articles sur l'intelligence artificielle, IA au travail, repères pour les équipes"
+  },
+  {
+    "slug": "axion-ia-echange-a-table-coaching-ia",
+    "module": "proposition",
+    "subModule": "coaching",
+    "keywordsPrimary": "coaching IA individuel",
+    "alt": "Photo « Un coaching IA en tête-à-tête » : un homme à lunettes explique, une femme l'écoute, ordinateur ouvert sur la table",
+    "caption": "Les mains parlent, l'écran attend : le coaching commence par vos questions.",
+    "keywords": "coaching IA individuel, accompagnement du dirigeant, apprendre l'IA à son rythme, travail sur ses documents"
+  },
+  {
+    "slug": "axion-ia-documents-classes-cas-concrets-ia",
+    "module": "proposition",
+    "subModule": "cas-concrets",
+    "keywordsPrimary": "cas concrets d'IA",
+    "alt": "Bannière « L’IA en cas concrets » : des feuilles éparpillées sous une arche, un document coché sous une arche rose",
+    "caption": "À gauche le vrac, à droite la pièce prête : l'idée d'un cas concret.",
+    "keywords": "cas concrets d'IA, exemples d'usage de l'IA, classement de documents, tâches administratives"
+  },
+  {
+    "slug": "axion-ia-question-article-liste-idees-ia-au-travail",
+    "module": "proposition",
+    "subModule": "blog",
+    "keywordsPrimary": "idées d'usage de l'IA",
+    "alt": "Visuel « Des idées à essayer au travail » : une bulle à point d'interrogation, une page d'article et un carnet à cocher",
+    "caption": "Une question, une lecture, une liste : de quoi tenter une première idée.",
+    "keywords": "idées d'usage de l'IA, premiers essais avec l'IA, liste de tâches à tester, blog pour les équipes"
+  },
+  {
+    "slug": "axion-ia-trois-fiches-offres-point-de-depart",
+    "module": "proposition",
+    "subModule": "catalogue",
+    "keywordsPrimary": "par où commencer avec l'IA",
+    "alt": "Affiche « Choisissez votre point de départ » : trois fiches en éventail ornées d'un soleil, d'une loupe et d'une toque",
+    "caption": "Soleil, loupe ou toque : trois portes d'entrée, une seule à pousser d'abord.",
+    "keywords": "par où commencer avec l'IA, Journée IA, audit IA, formation IA"
+  },
+  {
+    "slug": "axion-ia-exemples-types-devis-comptes-rendus-relances",
+    "module": "proposition",
+    "subModule": "cas-concrets",
+    "keywordsPrimary": "préparer des écrits avec l'IA",
+    "alt": "Carré noir « Devis, comptes rendus, relances » : trois disques avec un document, une bulle de texte et une enveloppe",
+    "caption": "Document, bulle, enveloppe : trois écrits qui reviennent dans les bureaux.",
+    "keywords": "préparer des écrits avec l'IA, devis préparés avec l'IA, comptes rendus de réunion, relances de paiement"
+  },
+  {
+    "slug": "axion-ia-prise-coche-bulle-branche-teste-explique",
+    "module": "proposition",
+    "subModule": "mise-en-place",
+    "keywordsPrimary": "mise en place accompagnée de l'IA",
+    "alt": "Affiche noire « Branché, testé, expliqué » : trois colonnes montantes avec une prise, une coche et une bulle",
+    "caption": "Trois marches pour qu'un outil serve : le raccorder, l'éprouver, le montrer.",
+    "keywords": "mise en place accompagnée de l'IA, tests avant usage, prise en main par l'équipe, raccordement aux logiciels"
+  },
+  {
+    "slug": "axion-ia-grue-cloche-mairie-camion-votre-metier",
+    "module": "proposition",
+    "subModule": "secteurs",
+    "keywordsPrimary": "IA adaptée à votre métier",
+    "alt": "Carré « Partons de votre métier » : quatre tuiles avec une grue, une cloche de service, un fronton à colonnes et un camion",
+    "caption": "Chantier, cuisine, mairie ou tournée : la première question porte sur vos journées.",
+    "keywords": "IA adaptée à votre métier, IA dans le bâtiment, IA en restauration, IA pour les collectivités"
+  },
+  {
+    "slug": "axion-ia-table-vue-de-dessus-vos-propres-dossiers",
+    "module": "proposition",
+    "subModule": "coaching",
+    "keywordsPrimary": "coaching IA pour dirigeant",
+    "alt": "Carré « Avancez sur vos propres dossiers » : une table ovale vue de dessus, un carnet coché, des tasses et des fauteuils",
+    "caption": "Un carnet ouvert, un crayon, du café : on travaille sur vos pièces à vous.",
+    "keywords": "coaching IA pour dirigeant, travailler sur ses propres dossiers, accompagnement individuel, IA pour chef d'entreprise"
+  }
+]

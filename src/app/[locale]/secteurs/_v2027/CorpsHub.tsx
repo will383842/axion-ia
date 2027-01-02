@@ -5,6 +5,7 @@
  */
 import Link from "next/link";
 
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 
@@ -139,6 +140,7 @@ export function CorpsHub2027() {
             <Link className="sc-lien-b" href="/fr/journee-ia" prefetch={false}>
               Voir la Journée IA <Fleche />
             </Link>
+            <ImageDeLaPage chemin="/secteurs" />
           </div>
         </section>
 

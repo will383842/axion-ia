@@ -258,8 +258,8 @@ describe("portée « maj-textes-lots »", () => {
     expect(seed.lireABlanc({}, [])).toBe(false);
   });
 
-  it("ne vise que les fiches des lots (pas Williams) : 68, plus 8 si le lot #4506 est là", () => {
-    expect(LOTS).toHaveLength(68 + (LOT_CAS_LOGOS ? 8 : 0));
+  it("ne vise que les fiches des lots (pas Williams) : 80, plus 8 si le lot #4506 est là", () => {
+    expect(LOTS).toHaveLength(80 + (LOT_CAS_LOGOS ? 8 : 0));
     const williams = JSON.parse(
       readFileSync(join(process.cwd(), "docs/image-bank/williams/fiches.json"), "utf8"),
     ) as Array<{ slug: string }>;
