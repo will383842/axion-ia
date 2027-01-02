@@ -6,14 +6,16 @@
 
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { JETON_EMPRUNT } from "@/features/apporteurs-reseau/emprunt/jeton-emprunt";
 import { carnetOuvertPour } from "@/features/apporteurs-reseau/carnet/ouverture";
+import { annuaireOuvert } from "@/features/apporteurs-reseau/annuaire/ouverture";
+import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 
 import { accesAnnuaire } from "../../_v10/annuaire/acces";
+import { pageFermee, pageFermeeParLien } from "../../_v10/dernieres/PageFermee";
 import { COOKIE_FICHE, COOKIE_RECHERCHE, lireRecherche } from "../../_v10/annuaire/demande";
 import { BoutonCarnet } from "../../_v10/annuaire/BoutonCarnet";
 import { VueTrouver } from "../../_v10/annuaire/VueTrouver";
@@ -34,8 +36,12 @@ export default async function TrouverPage({
   searchParams?: Promise<{ vue?: string; refus?: string }>;
 }) {
   const { id, jeton } = await params;
-  if (!annuaireActif()) notFound();
-  const dossier = await accesAnnuaire(await lireDossierOuAccueil(id, jeton));
+  if (!annuaireActif()) return pageFermeeParLien(id, jeton, "entreprises");
+  const vise = await lireDossierOuAccueil(id, jeton);
+  // Lien bon mais « Trouver » fermé pour lui : on le dit ; `accesAnnuaire` garde la règle.
+  if (!vise || !(await annuaireOuvert(vise)) || !espaceV10Pour(vise.id))
+    return pageFermee(jeton, vise, "entreprises");
+  const dossier = await accesAnnuaire(vise);
   const bocal = await cookies();
   const lu = await searchParams;
   const fiche = lu?.vue === "fiche";

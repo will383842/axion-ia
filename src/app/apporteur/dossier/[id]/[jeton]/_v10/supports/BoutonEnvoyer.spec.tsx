@@ -227,3 +227,26 @@ describe("les mots", () => {
     expect(T.preparation).toBe("Préparation…");
   });
 });
+
+describe("« 1. Téléchargez. 2. Joignez-le à votre e-mail. » (lot C, I11)", () => {
+  const ETAPES = "1. Téléchargez. 2. Joignez-le à votre e-mail.";
+
+  it("sans partage de fichier : les deux étapes", async () => {
+    poser("share", undefined);
+    render(element());
+    await act(async () => {});
+    expect(screen.queryByText(ETAPES)).not.toBeNull();
+  });
+
+  it("avec partage, même refusé au toucher : jamais", async () => {
+    partage.mockRejectedValue(Object.assign(new Error("refus"), { name: "NotAllowedError" }));
+    render(element());
+    await act(async () => {});
+    expect(screen.queryByText(ETAPES)).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: T.bouton }));
+    });
+    expect(screen.queryByText(T.telecharger)).not.toBeNull();
+    expect(screen.queryByText(ETAPES)).toBeNull();
+  });
+});

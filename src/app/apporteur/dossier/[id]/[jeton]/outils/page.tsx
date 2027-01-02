@@ -38,16 +38,27 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { VueOutilsV10 } from "../_v10/VueOutilsV10";
+import { TEXTES_CADRE } from "../_v10/textes-v10/cadre";
 
 import { OutilsCommunication } from "./OutilsCommunication";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Mes outils de communication — Axion-IA.com" },
-  robots: { index: false, follow: false, nocache: true },
-  referrer: "same-origin",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  // Nouvel espace : le nom du menu. Éteint : le titre d'aujourd'hui.
+  const nom = espaceV10Pour((await params).id)
+    ? TEXTES_CADRE.outils
+    : "Mes outils de communication";
+  return {
+    title: { absolute: `${nom} — Axion-IA.com` },
+    robots: { index: false, follow: false, nocache: true },
+    referrer: "same-origin",
+  };
+}
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
@@ -65,7 +76,7 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
           id={id}
           jeton={jeton}
           pastille="Réservé"
-          titre={dossier?.restreint ? "Mes outils de communication" : OUTILS_RESERVES.titre}
+          titre={dossier?.restreint ? TEXTES_CADRE.outils : OUTILS_RESERVES.titre}
           // Contrat terminé ou accès limité : « une fois votre contrat signé » serait faux.
           ligne={dossier?.restreint ? SUPPORTS_RESERVE.restreint.texte : OUTILS_RESERVES.texte}
           lienMort={!dossier || (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre")}
@@ -103,7 +114,7 @@ export default async function OutilsCommunicationPage({ params, searchParams }: 
       prenom={dossier.prenom}
       signeLe={dossier.signeParSocieteAt}
       surOutils={unifie}
-      titre="Mes outils de communication"
+      titre={espaceV10Pour(dossier.id) ? TEXTES_CADRE.outils : "Mes outils de communication"}
       titreDansLaVue={unifie}
       bandeau={{}}
     >

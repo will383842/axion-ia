@@ -46,6 +46,7 @@ const ATTENDU: Record<string, number> = {
   "banque-transfo-2026-12": 24,
   "banque-archi-2026-12": 8,
   "banque-services-2026-12": 8,
+  "banque-2027-01": 12,
   ...(CAS_LOGOS_PRESENT ? { [CAS_LOGOS]: 8 } : {}),
 };
 const lireLot = (dossier: string): Fiche[] =>
@@ -84,15 +85,16 @@ function fauxClient() {
 }
 
 describe("lots supplémentaires de la galerie", () => {
-  it("déclare les 5 lots, noms uniques ; seul « cas et logos » peut manquer", () => {
+  it("déclare les 6 lots, noms uniques ; seul « cas et logos » peut manquer", () => {
     expect(seed.LOTS_SUPPLEMENTAIRES.map((l) => l.dossier)).toEqual([
       "banque-2026-12",
       "banque-transfo-2026-12",
       "banque-archi-2026-12",
       "banque-services-2026-12",
+      "banque-2027-01",
       CAS_LOGOS,
     ]);
-    expect(new Set(seed.LOTS_SUPPLEMENTAIRES.map((l) => l.nom)).size).toBe(5);
+    expect(new Set(seed.LOTS_SUPPLEMENTAIRES.map((l) => l.nom)).size).toBe(6);
     expect(seed.LOTS_SUPPLEMENTAIRES.filter((l) => l.facultatif)).toEqual([
       { dossier: CAS_LOGOS, nom: "fiches-cas-logos-2026-12.json", facultatif: true },
     ]);
@@ -101,7 +103,7 @@ describe("lots supplémentaires de la galerie", () => {
     }
   });
 
-  it("le nombre de fiches de chaque lot est celui attendu (28 + 24 + 8 + 8, puis 8)", () => {
+  it("le nombre de fiches de chaque lot est celui attendu (28 + 24 + 8 + 8 + 12, puis 8)", () => {
     for (const [dossier, n] of Object.entries(ATTENDU)) expect(lireLot(dossier)).toHaveLength(n);
   });
 
@@ -284,7 +286,7 @@ describe("lots supplémentaires de la galerie", () => {
         }
       }
     }
-    expect(total).toBe(68 + 7 + (CAS_LOGOS_PRESENT ? 8 : 0));
+    expect(total).toBe(80 + 7 + (CAS_LOGOS_PRESENT ? 8 : 0));
     expect(hors).toEqual([]);
   });
 });

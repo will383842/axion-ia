@@ -1,0 +1,25 @@
+/*
+ * « Retrouver mon espace » de l'apporteur (I13) : largeur souple à 320 px, 18 px, cible de 48 px, bouton en
+ * pilule. Sous `[data-retrouver]` seulement : le formulaire commun (espace formateur) n'est pas touché.
+ */
+[data-retrouver] form {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-retrouver] input[type="email"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 18px;
+}
+[data-retrouver] button {
+  border-radius: var(--radius-full, 9999px);
+  font-size: 18px;
+}
+[data-retrouver] :is(label, p) {
+  font-size: 18px;
+}
+[data-retrouver] a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}

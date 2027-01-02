@@ -1,16 +1,12 @@
-"use client";
-// use-client: useActionState, et la case d'annonce qui change les lignes avant l'accord.
-
 // Publier plusieurs brouillons : les contrôles en haut, chaque challenge, puis UN SEUL accord (le nombre à
-// taper). Le serveur rejoue tout : rien ici ne publie à lui seul.
+// taper). Rendu par le serveur : la case d'annonce change les lignes par le style seul (`group-has`), et le
+// serveur rejoue tout à l'accord.
 
-import { startTransition, useActionState, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
-import {
-  publierPlusieursAction,
-  type ControleDuLot,
-  type EtatProgrammation,
-} from "@/features/apporteurs-reseau/actions-calendrier-console";
+import type { ControleDuLot } from "@/features/apporteurs-reseau/actions-calendrier-console";
+
+import { AccordDuLot } from "./AccordDuLot";
 
 export interface LigneDuLot {
   id: string;
@@ -28,10 +24,22 @@ export interface LigneDuLot {
 const dateFr = (iso: string) => iso.split("-").reverse().join("/");
 const caseEtTexte = "flex min-h-[48px] items-center gap-3";
 const cadre = "rounded-lg border p-3 sm:p-4";
+/** Montré tant que l'annonce est cochée, ou l'inverse. */
+const SI_ANNONCE = "group-has-[[data-annonce]:not(:checked)]/lot:hidden";
+const SANS_ANNONCE = "hidden group-has-[[data-annonce]:not(:checked)]/lot:flex";
 
-function annonceDe(l: LigneDuLot, annoncer: boolean): string {
-  if (!l.annoncable) return "Ne s’annonce pas : sa règle est propre à chacun.";
-  if (!annoncer) return "Pas d’annonce par e-mail.";
+function Controle({ c, classe = "flex" }: { c: ControleDuLot; classe?: string }) {
+  return (
+    <li className={`gap-2 break-words ${classe}`}>
+      <span aria-hidden="true">{c.etat === "oui" ? "✓" : "✗"}</span>
+      <span className={c.etat === "oui" ? "" : "text-[color:var(--color-admin-danger)]"}>
+        {c.libelle} : {c.etat}
+      </span>
+    </li>
+  );
+}
+
+function annonceDe(l: LigneDuLot): string {
   const combien =
     l.destinataires === null
       ? "destinataires inconnus"
@@ -54,41 +62,27 @@ export function RelectureDuLot({
   /** Un administrateur relit, sans pouvoir publier : ni case, ni accord, ni bouton. */
   lectureSeule?: boolean;
 }) {
-  const [etat, publier, enCours] = useActionState<EtatProgrammation, FormData>(
-    publierPlusieursAction,
-    { message: null },
-  );
-  const [annoncer, setAnnoncer] = useState(annonceDisponible);
-  const [nombre, setNombre] = useState("");
-  // Sans annonce, le contrôle de l'annonce n'a plus d'objet. Le serveur fait le même calcul.
-  const lus = controles.map((c) =>
-    c.cle === "annonce" && !annoncer ? { ...c, etat: "oui" as const } : c,
-  );
-  const ouvert = manquants === 0 && lignes.length > 0 && lus.every((c) => c.etat === "oui");
   const n = lignes.length;
+  // Le contrôle de l'annonce n'a plus d'objet si elle est décochée : il ne ferme pas le bouton, le
+  // serveur le refait avec le choix envoyé.
+  const ferme =
+    manquants > 0 || n === 0 || controles.some((c) => c.cle !== "annonce" && c.etat !== "oui");
 
-  return (
-    <form
-      action={publier}
-      // Sans cela, React vide le formulaire : la saisie serait perdue à chaque refus.
-      onSubmit={(e) => {
-        e.preventDefault();
-        const fd = new FormData(e.currentTarget);
-        startTransition(() => publier(fd));
-      }}
-      className="flex min-w-0 flex-col gap-[var(--space-admin-4)]"
-    >
+  const contenu = (
+    <>
       <section aria-label="Contrôles" className={cadre}>
         <h2 className="font-semibold">Contrôles</h2>
         <ul className="mt-2 flex flex-col gap-1">
-          {lus.map((c) => (
-            <li key={c.cle} className="flex gap-2 break-words">
-              <span aria-hidden="true">{c.etat === "oui" ? "✓" : "✗"}</span>
-              <span className={c.etat === "oui" ? "" : "text-[color:var(--color-admin-danger)]"}>
-                {c.libelle} : {c.etat}
-              </span>
-            </li>
-          ))}
+          {controles.map((c) =>
+            c.cle === "annonce" && c.etat !== "oui" ? (
+              [
+                <Controle key={c.cle} c={c} classe={`flex ${SI_ANNONCE}`} />,
+                <Controle key="sans" c={{ ...c, etat: "oui" }} classe={SANS_ANNONCE} />,
+              ]
+            ) : (
+              <Controle key={c.cle} c={c} />
+            ),
+          )}
         </ul>
         {manquants > 0 ? (
           <p role="alert" className="mt-2 text-[color:var(--color-admin-danger)]">
@@ -105,8 +99,8 @@ export function RelectureDuLot({
             type="checkbox"
             name="annoncer"
             value="oui"
-            checked={annoncer}
-            onChange={(e) => setAnnoncer(e.target.checked)}
+            data-annonce=""
+            defaultChecked
             className="size-6 shrink-0"
           />
           <span>Annoncer chaque challenge par e-mail, à sa date.</span>
@@ -121,7 +115,16 @@ export function RelectureDuLot({
           <input type="hidden" name={`version-${l.id}`} value={l.version} />
           <h2 className="font-semibold break-words">{l.titre}</h2>
           {l.fiche}
-          {lectureSeule ? null : <p className="mt-2 break-words">{annonceDe(l, annoncer)}</p>}
+          {lectureSeule ? null : !l.annoncable ? (
+            <p className="mt-2">Ne s’annonce pas : sa règle est propre à chacun.</p>
+          ) : annonceDisponible ? (
+            <>
+              <p className={`mt-2 break-words ${SI_ANNONCE}`}>{annonceDe(l)}</p>
+              <p className={`mt-2 ${SANS_ANNONCE}`}>Pas d’annonce par e-mail.</p>
+            </>
+          ) : (
+            <p className="mt-2">Pas d’annonce par e-mail.</p>
+          )}
         </section>
       ))}
 
@@ -163,26 +166,21 @@ export function RelectureDuLot({
               name="nombre"
               inputMode="numeric"
               autoComplete="off"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
+              required
               className="min-h-[48px] w-32 rounded border px-3"
             />
           </label>
-          {etat.message ? (
-            <p role="alert" className="break-words text-[color:var(--color-admin-danger)]">
-              {etat.message}
-            </p>
-          ) : null}
-          <button
-            type="submit"
-            disabled={!ouvert || nombre.trim() !== String(n) || enCours}
-            aria-busy={enCours || undefined}
-            className="admin-button min-h-[48px]! self-start disabled:opacity-50"
-          >
-            Publier {n > 1 ? `les ${n} challenges` : "le challenge"}
-          </button>
         </section>
       )}
-    </form>
+    </>
+  );
+
+  // En lecture seule : ni formulaire, ni bouton.
+  if (lectureSeule)
+    return <div className="flex min-w-0 flex-col gap-[var(--space-admin-4)]">{contenu}</div>;
+  return (
+    <AccordDuLot ferme={ferme} libelle={n > 1 ? `Publier les ${n} challenges` : "Publier"}>
+      {contenu}
+    </AccordDuLot>
   );
 }

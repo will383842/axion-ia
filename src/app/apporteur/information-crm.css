@@ -1,0 +1,44 @@
+/*
+ * La ligne d'information sur le logiciel de suivi est posée par le layout, APRÈS la page : cette feuille la
+ * place sous les liens légaux, à la largeur du contenu, sans bande d'un autre fond. Elle est à part de
+ * `espace-apporteur.css` parce qu'elle vise un élément hors du cadre ; chaque règle exige néanmoins la
+ * présence d'un cadre du nouvel espace (`[data-cadre-v10]`) : l'espace actuel n'est jamais touché.
+ */
+/* Cadre à menu : le fond continue sous le cadre avec sa dernière teinte. */
+body:has([data-cadre-v10] > aside):has(> [data-information-crm]) {
+  background: color-mix(in srgb, var(--color-sand) 60%, var(--color-bg));
+}
+/* Pages à colonne étroite (style B). */
+body:has([data-cadre-v10] > [data-page-b-tete]) > [data-information-crm] {
+  max-width: 760px;
+  padding-inline: 0.75rem;
+}
+/* Téléphone : on remonte dans la marge basse du contenu, au-dessus du menu fixé. */
+@media (min-width: 240px) and (max-width: 899px) {
+  body:has([data-cadre-v10] > aside) [data-cadre-v10]:has(> main#contenu) {
+    min-height: 0;
+  }
+  body:has([data-cadre-v10] > aside) > [data-information-crm] {
+    position: relative;
+    margin-top: calc(-8rem - env(safe-area-inset-bottom));
+  }
+}
+/* Ordinateur : à droite du menu, dans la marge basse du contenu. */
+@media (min-width: 900px) {
+  body:has([data-cadre-v10] > aside) > [data-information-crm],
+  body:has([data-cadre-v10] > div + main#contenu) > [data-information-crm] {
+    --menu: 312px;
+    position: relative;
+    width: min(64rem, calc(100% - var(--menu)));
+    margin-inline: calc(var(--menu) + max(0px, (100% - var(--menu) - 64rem) / 2)) 0;
+  }
+  body:has([data-cadre-v10] > aside) > [data-information-crm] {
+    margin-top: -3rem;
+    padding-block-end: 0;
+  }
+  /* Espace fermé ou terminé : sa colonne est plus large. */
+  body:has([data-cadre-v10] > div + main#contenu) > [data-information-crm] {
+    --menu: 304px;
+    padding-inline: 1rem;
+  }
+}

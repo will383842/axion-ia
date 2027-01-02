@@ -79,7 +79,7 @@ export function VueOutilsUnifiesV10({
     <div className="mt-4 grid gap-4" data-outils-unifies="">
       <Bloc fond="encre" className="sb-tete">
         <h1 className="sb-titre-page font-extrabold">
-          Mes outils de <em data-accent="">communication</em>
+          Mes réseaux et <em data-accent="">outils</em>
         </h1>
         <p className="text-[18px] leading-relaxed">{T.accroche}</p>
         <a
@@ -115,6 +115,7 @@ export function VueOutilsUnifiesV10({
                   aria-current={actif ? "true" : undefined}
                   className={`${PASTILLE} ${actif ? "bg-mocha text-mocha-fg font-bold" : "bg-sand"}`}
                 >
+                  {actif ? <Icone nom="coche" taille={20} className="mr-2 shrink-0" /> : null}
                   {c.nom}
                 </a>
               </li>

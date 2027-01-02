@@ -23,6 +23,7 @@ import {
   texteEtat,
   TEXTES_ANCIENS,
   TEXTES_COMMISSIONS_V10 as T,
+  TEXTES_SANS_DATE as S,
 } from "../textes-v10/commissions";
 import type { PrimeExpliquee } from "./lecture-challenges";
 import { Signe } from "./Repli";
@@ -120,6 +121,25 @@ export function texteDeLaLigne(c: CommissionVue, auDix = false): string | null {
 }
 
 /**
+ * Pour une ligne sans date de versement promise : ce qui manque. `null` : la ligne le dit déjà, porte sa pièce
+ * (et sa date), ou la raison ne se dit pas (virements gelés, examen).
+ */
+function ceQuiManque(c: CommissionVue, piecesRecues: boolean): string | null {
+  if (c.versementSansDate || c.verification?.phase === "en_cours") return null;
+  switch (c.etat) {
+    case "due":
+    case "a_preciser":
+      return S.facture;
+    case "en_attente_pieces":
+      return piecesRecues ? null : S.piece;
+    case "suspendue_paiement":
+      return S.client;
+    default:
+      return null;
+  }
+}
+
+/**
  * Une ligne de commission : une carte sur téléphone, trois colonnes au-dessus de 768 px. Montant lu de la
  * vue (jamais recalculé), état en mots avec icône, téléchargement de la facture, puis le tiroir. Serveur.
  */
@@ -169,6 +189,7 @@ export function LigneCommission({
   const attendPiece = c.piecesAttendues || c.etat === "en_attente_pieces";
   const reprise = c.etat === "reprise_a_deduire" || c.etat === "reprise_deduite";
   const pastille = pastilleDe(c);
+  const manque = ceQuiManque(c, piecesRecues);
   const href =
     c.numeroFacture && (c.etat === "facturee" || c.etat === "versee")
       ? lienDocument(contexte, `/factures/${c.numeroFacture}`)
@@ -224,6 +245,11 @@ export function LigneCommission({
       <div className={`mt-2 text-[18px] ${facade ? "min-[1200px]:mt-0" : ""}`}>
         {/* La phrase n'est pas rendue quand elle ne fait que répéter la pastille. */}
         {texte.replace(/\.$/, "") === pastille.mot ? null : <p>{texte}</p>}
+        {manque ? (
+          <p data-sans-date="" className="mt-1 font-bold">
+            {manque}
+          </p>
+        ) : null}
         {origine ? <p className="mt-1">{T.etiquetteOrigine[origine]}</p> : null}
         {c.piecesAttendues ? (
           <p className="mt-1">{piecesRecues ? V.piecesRecues : TEXTES_ANCIENS.piecesAussi}</p>

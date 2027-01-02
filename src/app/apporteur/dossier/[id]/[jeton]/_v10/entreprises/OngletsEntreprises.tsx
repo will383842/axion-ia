@@ -6,9 +6,9 @@ import { TEXTES_CARNET } from "../textes-v10/carnet";
 import { TEXTES_ENTREPRISES as T } from "../textes-v10/entreprises";
 
 /**
- * Les onglets de « Mes entreprises » : « Vos déclarations », « Trouver » et « Mes échanges » (annuaire
- * allumé seulement, `avecTrouver`), « Demandes reçues » et « Mon carnet ». Les mêmes sur chaque écran de
- * la rubrique.
+ * Les onglets de « Mes entreprises » : « Mes déclarations », « Mes échanges » (annuaire ouvert
+ * seulement, `avecTrouver`), « Demandes reçues » et « Mon carnet ». Les mêmes sur chaque écran de la
+ * rubrique. « Trouver des entreprises » a sa propre entrée de menu (`CadreV10`).
  * « Mon carnet » : interrupteur allumé et apporteur lui-même seulement.
  * « Demandes reçues » n'existe que si la page des demandes a quelque chose à montrer (`avecDemandes`,
  * calculé par la vue). En vue
@@ -22,9 +22,9 @@ export function OngletsEntreprises({
   avecCarnet = false,
 }: {
   contexte: ContexteEspace;
-  actif: "declarations" | "demandes" | "trouver" | "echanges" | "carnet";
+  actif: "declarations" | "demandes" | "echanges" | "carnet";
   avecDemandes: boolean;
-  /** Vrai seulement si « Trouver » et « Mes échanges » répondent à cet apporteur ; jamais en vue administrateur. */
+  /** Vrai seulement si l'annuaire répond à cet apporteur : « Mes échanges » ; jamais en vue administrateur. */
   avecTrouver?: boolean;
   /** `carnetOuvertPour` : interrupteur allumé et contrat en vigueur qui prévoit le carnet. */
   avecCarnet?: boolean;
@@ -37,18 +37,11 @@ export function OngletsEntreprises({
     },
   ];
   if (avecTrouver && contexte.mode !== "console")
-    onglets.push(
-      {
-        href: lienOnglet(contexte, "/entreprises/trouver"),
-        libelle: T.ongletTrouver,
-        actif: actif === "trouver",
-      },
-      {
-        href: lienOnglet(contexte, "/entreprises/echanges"),
-        libelle: T.ongletEchanges,
-        actif: actif === "echanges",
-      },
-    );
+    onglets.push({
+      href: lienOnglet(contexte, "/entreprises/echanges"),
+      libelle: T.ongletEchanges,
+      actif: actif === "echanges",
+    });
   if (avecDemandes)
     onglets.push({
       href: contexte.mode === "console" ? null : lienOnglet(contexte, "/demandes"),

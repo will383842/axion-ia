@@ -20,6 +20,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../../_v10/dernieres/PageFermee";
 import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
@@ -43,11 +44,12 @@ export default async function DemandesContactPage({
   const { id, jeton } = await params;
   const { ok, e } = await searchParams;
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
-  if (!(await accesDemandesContactAllume())) notFound();
+  if (!(await accesDemandesContactAllume())) return pageFermeeParLien(id, jeton, "mapage");
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "mapage");
 
   const base = `/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`;
   let acces: AccesDemandesContact | null = null;

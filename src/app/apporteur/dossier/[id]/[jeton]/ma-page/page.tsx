@@ -213,6 +213,8 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   const peutEnvoyer =
     vue.etat === "aucune" || vue.etat === "retiree" || vue.etat === "photo_a_refaire";
   const phrase = vue.etat === "aucune" ? null : T.etats[vue.etat];
+  // Les états que la page de retrait accepte (`ma-page/retirer`) : ailleurs, on passe par l'aide.
+  const retirable = nouvelEspace && (vue.etat === "en_ligne" || vue.etat === "en_relecture");
 
   return (
     <EspaceCadre
@@ -306,8 +308,13 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
             <h2 id="retrait-page" className="font-serif text-[20px] font-medium">
               {T.retraitTitre}
             </h2>
-            <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">{T.retraitLigne}</p>
-            <a href={`${base}/aide`} className={`${LIEN} mt-1`}>
+            <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">
+              {retirable ? T.retraitLigneDirecte : T.retraitLigne}
+            </p>
+            <a
+              href={retirable ? `${base}/ma-page/retirer` : `${base}/aide`}
+              className={`${LIEN} mt-1`}
+            >
               {T.retraitLien}
             </a>
           </section>

@@ -75,6 +75,8 @@ export interface DemandeAnnuaire {
   communesInsee?: string[];
   secteurs?: string[];
   naf?: string[];
+  /** Codes INSEE ; posés par `filtres/appliquer.ts`. Ne comptent pas comme critère. */
+  tranchesEffectif?: string[];
   texte?: string | null;
   tri?: "proximite" | "nom";
   page?: number;
@@ -99,10 +101,12 @@ export function corpsRecherche(d: DemandeAnnuaire): CorpsRecherche {
   const communes = liste(d.communesInsee, /^([0-9]{2}|2[AB])[0-9]{3}$/, 50);
   const secteurs = liste(d.secteurs, /^[a-z][a-z0-9_]{1,49}$/, 10);
   const naf = liste(d.naf, /^[0-9]{2}\.?[0-9]{2}[A-Z]$/, 20);
+  const tranches = liste(d.tranchesEffectif, /^(NN|0[0-3]|1[12]|2[12]|3[12]|4[12]|5[123])$/, 16);
   const texte = (d.texte ?? "").trim();
   const page = d.page ?? 1;
   const reference = d.departementReference || null;
-  if (!departements || !communes || !secteurs || !naf || texte.length > 80) return invalide;
+  if (!departements || !communes || !secteurs || !naf || !tranches || texte.length > 80)
+    return invalide;
   if (!Number.isInteger(page) || page < 1 || page > PAGE_MAX) return invalide;
   if (d.tri !== undefined && d.tri !== "proximite" && d.tri !== "nom") return invalide;
 
@@ -118,7 +122,7 @@ export function corpsRecherche(d: DemandeAnnuaire): CorpsRecherche {
   const corps = JSON.stringify({
     // Un département de référence mal formé ne fait que perdre le tri : il n'est pas envoyé.
     ...(reference && DEPARTEMENT.test(reference) && { departement_reference: reference }),
-    filtres,
+    filtres: { ...filtres, ...(tranches.length && { tranches_effectif: tranches }) },
     tri: d.tri ?? "proximite",
     page,
   });

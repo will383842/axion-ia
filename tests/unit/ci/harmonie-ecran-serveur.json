@@ -8,6 +8,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/[...reste]/page.tsx",
+      "ecranV10": ["dossier/[id]/[jeton]/_v10/acces/PageInconnue.tsx"],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/actions-compte.ts#demanderChangementCompteAction",
       "ecranV10": [
         "dossier/[id]/[jeton]/_v10/VueMonCompteV10.tsx",

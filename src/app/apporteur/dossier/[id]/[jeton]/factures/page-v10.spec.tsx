@@ -22,8 +22,10 @@ vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({
   lireEspaceCommissions: async () => h.vue,
 }));
 const montants = vi.hoisted(() => vi.fn(async () => new Map()));
+const etats = vi.hoisted(() => vi.fn(async () => new Map()));
 vi.mock("@/features/apporteurs-reseau/design-v10/montants-pieces", () => ({
   lireMontantsPieces: montants,
+  lireEtatsPieces: etats,
 }));
 vi.mock("@/features/apporteurs-reseau/releve-mensuel/espace", () => ({
   relevesDeLEspace: async () => [],
@@ -92,5 +94,6 @@ describe("Mes factures, aiguillage V10", () => {
     expect(html).toContain(`${BASE}/factures/AXI-APP-2026-0014`);
     // Les montants sont lus pour LE dossier du lien, sur les pièces de sa vue.
     expect(montants).toHaveBeenLastCalledWith(ID, JEUX["D-APP-03"].pieces);
+    expect(etats).toHaveBeenLastCalledWith(ID, JEUX["D-APP-03"].pieces);
   });
 });

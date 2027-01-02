@@ -1195,8 +1195,11 @@ type PageDef = {
   charger: () => Promise<{ default: (p: never) => Promise<unknown> }>;
   /** Paramètres propres à la page (hors id et jeton). */
   extra?: () => Record<string, string>;
-  /** Pour un apporteur signé sans rien de plus, la page de A sert-elle ? Sinon, redirection attendue. */
-  temoin: "rend" | { redirige: string };
+  /**
+   * Pour un apporteur signé sans rien de plus, la page de A sert-elle ? Sinon, redirection attendue ;
+   * `404` : l'adresse n'existe pour personne, lien bon compris.
+   */
+  temoin: "rend" | "404" | { redirige: string };
   /**
    * Ce que la page rend quand le lien ne désigne aucun dossier : `404` (NEXT_NOT_FOUND) ou
    * `reserve` (l'écran neutre « Réservé » : « Ce lien ne permet pas d'ouvrir cette page. Utilisez le lien personnel… », le même
@@ -1408,6 +1411,13 @@ const PAGES: PageDef[] = [
     temoin: "rend",
     neutre: "invalide",
   },
+  {
+    // Adresse inconnue : rien n'est lu, la réponse est la même pour tous.
+    nom: "[...reste]",
+    charger: () => import("@/app/apporteur/dossier/[id]/[jeton]/[...reste]/page") as never,
+    temoin: "404",
+    neutre: "404",
+  },
 ];
 
 for (const nom of ["accueil", "entreprises", "demandes"]) {
@@ -1475,6 +1485,10 @@ describe("isolation A/B : pages de l'espace", () => {
         if (typeof def.temoin === "object") {
           expect(leve).toBeInstanceOf(Error);
           expect((leve as Error).message).toBe(`NEXT_REDIRECT:${BASE(A)}${def.temoin.redirige}`);
+        } else if (def.temoin === "404") {
+          expect(sortie).toBeUndefined();
+          expect(leve).toBeInstanceOf(Error);
+          expect((leve as Error).message).toBe("NEXT_NOT_FOUND");
         } else {
           expect(leve, `la page « ${def.nom} » de A ne doit pas lever`).toBeUndefined();
           expect(sortie).toBeDefined();
@@ -1485,8 +1499,11 @@ describe("isolation A/B : pages de l'espace", () => {
         if (def.nouvelEspace) {
           // La page ne rend que « <Vue …/> » : sans rendre la vue, ses lectures ne seraient pas jouées.
           const vue = sortie as { type: (props: unknown) => Promise<unknown>; props: unknown };
-          const { renderToStaticMarkup } = await import("react-dom/server");
-          const html = renderToStaticMarkup((await vue.type(vue.props)) as never);
+          // Le cadre est asynchrone (il lit si « Trouver » est ouvert) : on attend tout le flux.
+          const { renderToReadableStream } = await import("react-dom/server");
+          const flux = await renderToReadableStream((await vue.type(vue.props)) as never);
+          await flux.allReady;
+          const html = await new Response(flux).text();
           expect(html).toContain(BASE(A));
           expect(html).not.toContain(B.id);
           expect(html).not.toContain(B.facture);
@@ -2019,6 +2036,16 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
+  {
+    nom: "effacerRechercheAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteAnnuaire(c, "effacerRechercheAction"),
+    // « Tout effacer » : retour à la page nue, sans ancre ni rien de saisi.
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver"),
+    ecrit: false,
+  },
   // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
   {
     nom: "verifierEntrepriseAction",
@@ -2053,7 +2080,9 @@ const ACTIONS: Action[] = [
       return declarerDepuisAction(formulaire({ id: c.id, jeton: c.jeton }));
     },
     attendu: (i) =>
-      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises#declarer"),
+      expect(i).toBe(
+        "LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises?declarer=vide#declarer",
+      ),
     ecrit: false,
   },
   // ── _v10/carnet/actions.ts (lot 10-D3) ─────────────────────────────────────

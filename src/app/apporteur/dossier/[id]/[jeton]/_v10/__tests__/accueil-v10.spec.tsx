@@ -829,6 +829,7 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
     expect(texte(html)).not.toContain("Une entreprise a écrit depuis votre page.");
     expect(texte(html)).not.toContain("Demandes reçues");
     h.rappel = true;
+    h.demandesAppel = [{ id: "d1" }] as never;
     html = principal(await rendre());
     expect(texte(html)).toContain("Une entreprise a écrit depuis votre page.");
     expect(texte(html)).toContain("Voir la demande");
@@ -954,7 +955,7 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(t).toMatch(/2 Journées IA/);
     expect(t).toMatch(/123 € HT|123,00 € HT/);
     expect(t).toContain("Le règlement fait foi.");
-    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
+    expect(html).toContain(`href="${BASE}/challenge"`);
   });
 
   it("allumé : le montant affiché suit la source (aucun montant en dur)", async () => {
@@ -976,7 +977,7 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     h.declarations = [];
     const html = await rendre();
     expect(html).toContain("data-prime-du-mois");
-    expect(html).toContain(`href="${BASE}/challenge/reglement/ch-1"`);
+    expect(html).toContain(`href="${BASE}/challenge"`);
   });
 
   it("toutes les entreprises terminées : « Aucune entreprise en cours », jamais « aucune déclarée »", async () => {
@@ -1022,7 +1023,7 @@ describe("Accueil V10 : « Prime du mois » derrière son interrupteur (IMP-11)"
     expect(html).toContain("data-prime-du-mois");
     expect(html).not.toContain("/challenge/reglement");
     expect(html).not.toContain("jeton");
-    expect(texte(html)).toContain("Lire le règlement");
+    expect(texte(html)).toContain("Voir le challenge");
   });
 });
 
@@ -1196,7 +1197,8 @@ describe("Accueil V10 : page web, retrait, annonces et états exacts (lot 2-C)",
     const html = principal(await rendre());
     expect(texte(html)).toContain("À venir : Prime de janvier");
     expect(html).toContain(`href="${BASE}/challenge/reglement/ch-2"`);
-    expect(html).toContain(`href="${BASE}/challenge/reglements"`);
+    // Lot D (G2) : les règlements passés quittent l'accueil (ils sont sur la page « Challenge »).
+    expect(html).not.toContain(`href="${BASE}/challenge/reglements"`);
   });
 
   it("challenges éteints : ni annonce, ni règlements passés", async () => {
@@ -1510,25 +1512,25 @@ describe("recette finale : une seule consigne par prime, et une carte à sa haut
     expect(lignesAFaire(await rendre()).join("|")).toContain("Envoyez votre facture");
   });
 
-  const carte = (html: string) =>
-    /<div class="(min-w-0 \[&amp;&gt;div\]:mt-0[^"]*)"/.exec(html)?.[1] ?? "";
+  // Lot D (G2) : plus de colonnes voisines de hauteurs différentes. Les entreprises prennent la largeur,
+  // les challenges suivent, deux par rangée (le vide est mesuré par `accueil-sans-trou.spec.tsx`).
   const autre = {
     ...REGLEMENT_A_ACCEPTER,
     vue: { ...REGLEMENT_A_ACCEPTER.vue, id: "ch-10" },
   };
 
-  it("deux challenges : « Mes entreprises en cours » ne s'étire pas", async () => {
+  it.each([
+    ["deux challenges", [REGLEMENT_A_ACCEPTER, autre]],
+    ["un seul challenge", [REGLEMENT_A_ACCEPTER]],
+  ])("%s : sous « Mes entreprises en cours », jamais à côté", async (_n, challenges) => {
     h.declarations = TROIS;
-    vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER, autre]);
-    const c = carte(await rendre());
-    expect(c).toContain("min-[1100px]:self-start");
-    expect(c).not.toContain("h-full");
-  });
-
-  it("un seul challenge : les deux colonnes gardent la même hauteur", async () => {
-    h.declarations = TROIS;
-    vos.lire.mockResolvedValue([REGLEMENT_A_ACCEPTER]);
-    expect(carte(await rendre())).toContain("h-full");
+    vos.lire.mockResolvedValue(challenges);
+    const html = await rendre();
+    expect(html.indexOf("data-vos-challenges")).toBeGreaterThan(
+      html.indexOf("Voir toutes mes entreprises"),
+    );
+    expect(html).toContain("min-[1100px]:grid-cols-2");
+    expect(html).not.toContain("min-[1100px]:col-span-8");
   });
 });
 

@@ -293,7 +293,8 @@ describe("images, feuille et JavaScript", () => {
 });
 
 describe("dessins : Google Images, plan des images et données structurées", () => {
-  const images = deType("ImageObject");
+  // L'image de page (`ImageDeLaPage`, fichier de la galerie) n'est pas un dessin : elle a ses propres essais.
+  const images = deType("ImageObject").filter((i) => !String(i.contentUrl).includes("/images/"));
   const dessins = Object.values(DESSINS_CATALOGUE);
 
   it("un ImageObject par dessin porteur d'information, complet et égal à la page", () => {

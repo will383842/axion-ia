@@ -345,22 +345,23 @@ describe("anciennes fiches et lots : ce qui manque dans le conteneur", () => {
     return { lus, erreurs: erreurs.join("\n"), sorties };
   }
 
-  it("5 lots déclarés, puis les anciennes fiches ; seul le facultatif absent n'est pas rendu", () => {
+  it("6 lots déclarés, puis les anciennes fiches ; seul le facultatif absent n'est pas rendu", () => {
     const noms = [
       "banque-2026-12",
       "banque-transfo-2026-12",
       "banque-archi-2026-12",
       "banque-services-2026-12",
+      "banque-2027-01",
       "banque-cas-logos-2026-12",
     ];
     const rendus = (s: Semis) => s.lireLotsDesLots().map((l) => l.nom);
     expect(LOTS.map((l) => l.dossier)).toEqual(noms);
     expect(FACULTATIF.dossier).toBe("banque-cas-logos-2026-12");
     expect(rendus(conteneur({ facultatif: true }))).toEqual([...noms, "anciennes-fiches"]);
-    expect(rendus(conteneur())).toEqual([...noms.slice(0, 4), "anciennes-fiches"]);
+    expect(rendus(conteneur())).toEqual([...noms.slice(0, 5), "anciennes-fiches"]);
     // Le dépôt lui-même, avant comme après la fusion de #4506.
     const present = existsSync(depot(FACULTATIF.dossier));
-    expect(rendus(seed)).toEqual([...(present ? noms : noms.slice(0, 4)), "anciennes-fiches"]);
+    expect(rendus(seed)).toEqual([...(present ? noms : noms.slice(0, 5)), "anciennes-fiches"]);
   });
 
   it.each([false, true])(
@@ -368,7 +369,7 @@ describe("anciennes fiches et lots : ce qui manque dans le conteneur", () => {
     async (facultatif) => {
       const { lus, erreurs } = await passer(conteneur({ facultatif }));
       expect(erreurs).not.toContain("REFUS");
-      expect(lus).toHaveLength(68 + FICHES.length + (facultatif ? 1 : 0));
+      expect(lus).toHaveLength(80 + FICHES.length + (facultatif ? 1 : 0));
       expect(lus.includes("axion-ia-fiche-du-lot-facultatif")).toBe(facultatif);
     },
   );

@@ -11,6 +11,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import type { PieceVue } from "@/features/apporteurs-reseau/espace-commissions-assemblage";
+import { PREFIXE_PALIER_REPRISE } from "@/features/apporteurs-reseau/releve-mensuel/calcul";
 import { piecesFigees } from "@/features/apporteurs-reseau/tva-pieces";
 
 export type MontantPiece =
@@ -78,6 +79,59 @@ export async function lireMontantsPieces(
       avoirsHtCents: avoirs,
       netHtCents: ht - avoirs,
     });
+  }
+  return out;
+}
+
+export type EtatPiece = "payee" | "a_venir";
+
+/** Mêmes préfixe et activité que le relevé (`releve-mensuel/calcul.ts`) : la ligne d'avoir qui neutralise. */
+const NEUTRALISATION = "neutralisation";
+
+/**
+ * « Payée » ou « À venir », par numéro de facture, lu sur les lignes de CET apporteur. Payée : toutes les lignes à
+ * payer de la facture sont versées. Les lignes annulées, retenues, neutralisées et les reprises ne sont pas à
+ * payer ; une facture sans ligne à payer n'a aucun état.
+ */
+export async function lireEtatsPieces(
+  apporteurId: string,
+  pieces: readonly PieceVue[],
+): Promise<ReadonlyMap<string, EtatPiece>> {
+  const factures = pieces.filter((p) => p.genre === "facture").map((p) => p.numero);
+  const out = new Map<string, EtatPiece>();
+  if (factures.length === 0) return out;
+  const lignes = await prisma.commissionApporteur.findMany({
+    where: { apporteurId, autofactureNumero: { in: factures } },
+    select: {
+      id: true,
+      autofactureNumero: true,
+      avoirNumero: true,
+      statut: true,
+      activite: true,
+      palier: true,
+      verseeAt: true,
+    },
+  });
+  const neutralisees = new Set(
+    lignes.flatMap((l) =>
+      l.activite === NEUTRALISATION && l.palier?.startsWith(PREFIXE_PALIER_REPRISE)
+        ? [l.palier.slice(PREFIXE_PALIER_REPRISE.length)]
+        : [],
+    ),
+  );
+  for (const l of lignes) {
+    if (
+      !l.autofactureNumero ||
+      l.avoirNumero !== null ||
+      l.statut === "annulee" ||
+      l.statut === "retenue" ||
+      l.statut === "reprise" ||
+      neutralisees.has(l.id)
+    )
+      continue;
+    const versee = l.statut === "versee" || l.verseeAt !== null;
+    if (!versee) out.set(l.autofactureNumero, "a_venir");
+    else if (!out.has(l.autofactureNumero)) out.set(l.autofactureNumero, "payee");
   }
   return out;
 }

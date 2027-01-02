@@ -207,6 +207,7 @@ export async function VueEntreprisesV10({
         <div data-declarer-b="">
           <FeuilleDeclaration
             contexte={contexte}
+            ouverte={Boolean(declarer)}
             formulaire={
               declaration && contexte.mode === "apporteur"
                 ? declaration(lignes, depuisCarnet ?? undefined, choisi?.prerempli)

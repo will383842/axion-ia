@@ -47,6 +47,7 @@ import { AttestationB } from "./compte/AttestationB";
 import { lireAttestationB } from "./compte/lireAttestationB";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
+import { lireNouveauCompte } from "./compte/lireNouveauCompte";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
 import { dateEspace } from "./textes-v10/challenge";
@@ -90,6 +91,13 @@ export async function VueMonCompteV10({
   const lu = await lireCompteV10(dossierId);
   const comptePanne = lu === "panne";
   const compte = lu === "panne" ? null : lu;
+  // Demande en cours : on redit le nouveau numéro (jamais en console, qui a sa propre lecture).
+  const nouveauCompte =
+    !enConsole &&
+    (compte?.etat === "a-confirmer" || compte?.etat === "confirmee") &&
+    compte.demandeId
+      ? await lireNouveauCompte(dossierId, compte.demandeId)
+      : null;
   // AC-B10 : « Mes demandes de contact », seulement réglage allumé (éteint par défaut).
   const demandesContact = !enConsole && (await accesDemandesContactAllume().catch(() => false));
   const vueEmail = await lireVueEmail(dossierId);
@@ -195,6 +203,7 @@ export async function VueMonCompteV10({
       {enConsole ? <p className="text-fg-soft text-[18px]">{T.lectureSeule}</p> : null}
 
       <CarteCompte
+        id="contrat"
         icone="fiche"
         fond="encre"
         {...(titreDansLaVue
@@ -227,6 +236,28 @@ export async function VueMonCompteV10({
       </CarteCompte>
 
       {sousOnglets ? <div>{sousOnglets}</div> : null}
+
+      {enConsole ? null : (
+        <nav aria-label={T.reperes.titre} data-reperes="">
+          <ul className="flex flex-wrap gap-2">
+            {[
+              { href: "#contrat", texte: T.reperes.contrat },
+              { href: "#compte", texte: T.reperes.banque },
+              { href: "#photo", texte: T.reperes.photo },
+              ...(vueEmail ? [{ href: "#mon-email", texte: T.reperes.email }] : []),
+            ].map((r) => (
+              <li key={r.href}>
+                <a
+                  href={r.href}
+                  className="bg-paper border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-full border px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-solid"
+                >
+                  {r.texte}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {propose ? carteAvenants : null}
 
@@ -327,6 +358,7 @@ export async function VueMonCompteV10({
               jeton={ctx.jeton}
               vue={compte}
               aConfirmer={T.compteBancaire.aConfirmer}
+              {...(nouveauCompte ? { nouveau: nouveauCompte } : {})}
             />
           )
         ) : (
@@ -401,6 +433,7 @@ export async function VueMonCompteV10({
       </CarteCompte>
 
       <CarteCompte
+        id="photo"
         icone="photo"
         titre={T.photo.titre}
         phrase={T.photo.phrase}
@@ -442,7 +475,8 @@ export async function VueMonCompteV10({
 
       {vueEmail ? (
         <details
-          className="group bg-paper rounded-3xl p-4 min-[900px]:!col-span-3"
+          id="mon-email"
+          className="group bg-paper scroll-mt-20 rounded-3xl p-4 min-[900px]:!col-span-3"
           open={vueEmail.enAttente !== null || codeEmail !== undefined || undefined}
         >
           <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-[20px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">

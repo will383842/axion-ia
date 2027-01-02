@@ -12,8 +12,10 @@ export function PiegeFeuille() {
     const p = ancre.current!.closest<HTMLElement>("[popover]")!;
     // Sans `popover`, la feuille est un bloc de la page (voir `Feuille`) : ni modale, ni clavier gardé dedans. Les messages
     // de saisie, eux, restent.
+    // Rendue ouverte par le serveur (`data-ouverte`) : même chose, c'est un bloc de la page.
     const enFeuille =
-      typeof CSS === "undefined" || CSS.supports?.("selector(:popover-open)") !== false;
+      !p.closest("[data-ouverte]") &&
+      (typeof CSS === "undefined" || CSS.supports?.("selector(:popover-open)") !== false);
     if (enFeuille) p.setAttribute("aria-modal", "true");
     const actifs = () =>
       [...p.querySelectorAll<HTMLElement>(CIBLES)].filter(

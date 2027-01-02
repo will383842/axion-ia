@@ -128,13 +128,16 @@ describe("interrupteur allumé (ou apporteur pilote)", () => {
     expect(h.lire.mock.calls[0]?.[2]).toBe(10);
     expect(html).toContain("Déjà versé");
   });
-  it("garde les accès de l'ancienne page : lien faux, mode restreint = 404 ; non signé : « bientôt »", async () => {
+  it("accès : lien faux = 404 ; mode restreint : « pas ouverte » ; non signé : « bientôt »", async () => {
     h.dossier = { ...h.dossier, statut: "dossier_en_cours" };
     expect(await rendre()).toContain("Cette page s&#x27;ouvre quand votre contrat est signé");
-    for (const d of [null, { ...h.dossier, statut: "signe", restreint: true }]) {
-      h.dossier = d as Record<string, unknown> | null;
-      await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
-    }
+    const restreint = { ...h.dossier, statut: "signe", restreint: true };
+    h.dossier = null;
+    await expect(rendre()).rejects.toThrow("NEXT_NOT_FOUND");
+    h.dossier = restreint;
+    expect((await rendre()).replace(/<[^>]+>/g, "")).toContain(
+      "Cette page n&#x27;est pas ouverte dans votre espace.",
+    );
     expect(h.lire).not.toHaveBeenCalled();
   });
 });

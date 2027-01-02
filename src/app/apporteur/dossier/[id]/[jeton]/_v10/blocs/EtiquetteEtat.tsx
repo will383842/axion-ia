@@ -4,7 +4,7 @@ const TONS = {
   fait: { icone: "coche", classes: "bg-[var(--color-pep-vert-soft)] text-[var(--color-pep-vert)]" },
   attente: { icone: "horloge", classes: "bg-[var(--color-pep-or-soft)] text-fg" },
   action: { icone: "aide", classes: "bg-terracotta-soft text-terracotta-deep" },
-  neutre: { icone: "cadenas", classes: "bg-sand text-fg-soft" },
+  neutre: { icone: "deposer", classes: "bg-sand text-fg-soft" },
 } as const satisfies Record<string, { icone: NomIcone; classes: string }>;
 
 /** Une étiquette d'état : une couleur, une icône ET un mot (jamais la couleur seule). Serveur. */

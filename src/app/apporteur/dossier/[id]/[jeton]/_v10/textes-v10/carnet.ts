@@ -36,6 +36,7 @@ export const TEXTES_CARNET = {
   ajouterAuCarnet: "Ajouter à mon carnet",
   modifierEntreprise: "Modifier l'entreprise",
   ajouterPersonne: "Ajouter une personne",
+  aPart: "C'est une autre entreprise : l'ajouter à part",
   retirer: "Retirer cette entreprise",
   avertissementRetrait:
     "Elle sortira de votre carnet. Les personnes notées dessous seront effacées, sans retour possible.",
@@ -79,6 +80,7 @@ export const TEXTES_CARNET = {
     dejaTransmis: "Ce contact est déjà transmis tel quel.",
     plafond: "Réessayez demain.",
     ajoutee: "Ajouté à votre carnet.",
+    dejaPresente: "Cette entreprise est déjà dans votre carnet : ajouter la personne ?",
     enregistree: "Fiche enregistrée.",
     effacee: "Fiche effacée.",
     retiree: "Entreprise retirée de votre carnet.",

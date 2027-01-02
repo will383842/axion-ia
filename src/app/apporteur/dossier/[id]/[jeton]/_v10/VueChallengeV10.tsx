@@ -37,6 +37,7 @@ import { Montant } from "./blocs/Montant";
 import { Case, Mosaique } from "./blocs/Mosaique";
 import { Pastille, type TonPastille } from "./blocs/Pastille";
 import { CarteChallengeV10 } from "./challenge/CarteChallengeV10";
+import { phrasesMemeJournee } from "./challenge/meme-journee";
 import type { ChallengeVu } from "./challenge/lecture";
 import { Icone } from "./icones";
 import { TEXTES_ACCUEIL_V10 as A } from "./textes-v10/accueil";
@@ -606,7 +607,10 @@ export function VueChallengeV10({
   sousOnglets,
   suite = null,
   suiteDitAucun = false,
+  reglementsPasses = true,
 }: {
+  /** Faux : aucun règlement passé, le lien vers une liste vide est caché. */
+  reglementsPasses?: boolean;
   /** La suite de « Premiers pas » (rien pour qui n'est pas concerné). */
   suite?: React.ReactNode;
   /** La suite dit déjà qu'aucun challenge n'est en cours : pas deux fois. */
@@ -656,6 +660,20 @@ export function VueChallengeV10({
       </div>
     ) : null;
 
+  const memes = phrasesMemeJournee(entrees);
+  const memeJournee =
+    memes.length > 0 ? (
+      <div className="mt-4" data-meme-journee="">
+        <Bloc fond="sable">
+          {memes.map((p) => (
+            <p key={p} className="font-bold">
+              {p}
+            </p>
+          ))}
+        </Bloc>
+      </div>
+    ) : null;
+
   return (
     <div data-vue-challenge-v10="">
       {sousOnglets !== undefined && entrees.length === 0 ? (
@@ -665,6 +683,7 @@ export function VueChallengeV10({
         </div>
       ) : null}
       {sousOnglets !== undefined && entrees.length > 0 ? null : accords}
+      {sousOnglets === undefined ? memeJournee : null}
       {entrees.map((e, i) => (
         <Challenge
           key={e.vue.id}
@@ -678,6 +697,7 @@ export function VueChallengeV10({
                   <>
                     {sousOnglets}
                     {accords}
+                    {memeJournee}
                   </>
                 ),
               }
@@ -713,11 +733,13 @@ export function VueChallengeV10({
           </div>
         </details>
       ) : null}
-      <p className="mt-3">
-        <a href={`${base}/challenge/reglements`} className={`${LIEN} text-terracotta-deep`}>
-          {A.reglementsPasses} →
-        </a>
-      </p>
+      {reglementsPasses ? (
+        <p className="mt-3">
+          <a href={`${base}/challenge/reglements`} className={`${LIEN} text-terracotta-deep`}>
+            {A.reglementsPasses} →
+          </a>
+        </p>
+      ) : null}
     </div>
   );
 }

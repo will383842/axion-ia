@@ -2,9 +2,11 @@
 // barre du bas sur téléphone. SERVEUR, zéro JavaScript client. MÊMES props que EspaceCadre, MÊME menu
 // (ongletsVisibles : les entrées actuelles, plus « Ma page web » après « Accueil », lot DS-27).
 // Affiché seulement quand `espaceV10Pour(id)` est vrai (aiguillage d'une ligne dans EspaceCadre).
+// Annuaire ouvert à la personne : « Trouver des entreprises » en deuxième place, menu et barre du bas.
 
 import { Fragment } from "react";
 
+import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ongletJourneeIaActif } from "@/features/apporteurs-reseau/interrupteur-onglet-journee-ia";
 import { outilsUnifiesActifs } from "@/features/apporteurs-reseau/supports/interrupteur-outils-communication";
@@ -26,6 +28,7 @@ import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { Insecable } from "./annuaire/Insecable";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
@@ -38,6 +41,8 @@ type PropsCadre = Parameters<typeof EspaceCadre>[0] & {
   sousOngletsParLaVue?: boolean;
   /** La vue pose elle-même le titre (h1) dans son propre bloc de tête : le cadre ne l'écrit pas. */
   titreDansLaVue?: boolean;
+  /** La page est « Trouver des entreprises » : son entrée seule est alors marquée active. */
+  surTrouver?: boolean;
   /** La page est l'onglet « La Journée IA » : lui seul est alors marqué actif. */
   surJourneeIa?: boolean;
   /** La page pose elle-même son titre (bandeau des dernières pages) : le cadre ne l'écrit pas. */
@@ -117,8 +122,8 @@ const TUILE: Partial<Record<Onglet | "journee", string>> = {
  */
 
 /**
- * Menu de gauche (ordinateur) accordé aux autres menus : lignes à 16 px, groupes et date à 14 px, prénom à 18 px.
- * La barre du bas, la feuille « Plus » et le texte des pages restent à 18 px.
+ * Menu de gauche (ordinateur) : tout à 18 px, colonne de 312 px pour que « Trouver des entreprises » tienne sur une
+ * ligne. La largeur est répétée dans `information-crm.css` (`--menu`).
  */
 
 /** La marque : le fichier officiel, jamais redessiné, seul : sa pilule blanche le protège sur mocha (charte § 3). */
@@ -171,6 +176,15 @@ function libelle(o: Onglet, court: boolean): string {
   return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
 }
 
+const BARRE_A_QUATRE =
+  "max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2";
+/**
+ * Cinq cases (avec « Trouver ») : une seule rangée dès 360 px, chaque case à la largeur de son mot. Sous 360 px,
+ * trois puis deux ; sous 240 px, une colonne. Les règles visent les cases, jamais le <dialog> de « Plus ».
+ */
+const BARRE_A_CINQ =
+  "[&>a]:flex-auto [&>a]:px-0 min-[240px]:[&>a>span:first-child]:w-12 min-[240px]:[&>button>span:first-child]:w-12 min-[240px]:[&>details>summary>span:first-child]:w-12 [&>button]:flex-auto [&>button]:px-0 [&>details]:flex-auto [&>details>summary]:px-0 max-[359px]:grid max-[359px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[359px]:grid-cols-6 max-[359px]:[&>a]:col-span-2 max-[359px]:[&>button]:col-span-2 max-[359px]:[&>details]:col-span-2 max-[359px]:[&>*:nth-child(n+4)]:col-span-3 max-[239px]:[&>a]:col-span-1! max-[239px]:[&>button]:col-span-1! max-[239px]:[&>details]:col-span-1!";
+
 /** « mars 2026 » : le mois et l'année de la contresignature, ou rien si la date manque. */
 function moisAnnee(d: Date | string | null | undefined): string | null {
   if (d === null || d === undefined) return null;
@@ -183,35 +197,49 @@ function moisAnnee(d: Date | string | null | undefined): string | null {
   }).format(date);
 }
 
-/** La déconnexion : un <details> qui demande confirmation, puis le formulaire actuel (id + jeton). */
+/**
+ * La déconnexion : un <details> qui demande confirmation, puis le formulaire actuel (id + jeton).
+ * Menu de gauche (`surMocha`) : la question s'ouvre À CÔTÉ du panneau, sans recouvrir le menu, et le bouton qui l'a
+ * ouverte s'y range sous le nom « Annuler » (il la referme, sans JavaScript).
+ */
 function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMocha: boolean }) {
   return (
-    <details className="group">
+    <details
+      className={surMocha ? "group min-h-[48px] [@media(max-height:800px)]:min-h-[44px]" : "group"}
+    >
       <summary
-        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl font-semibold [&::-webkit-details-marker]:hidden ${
-          surMocha ? "text-[16px]" : "text-[18px]"
-        } ${
+        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
-            ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
+            ? "text-mocha-fg-muted group-open:bg-paper group-open:text-fg min-h-[48px] px-2 group-open:fixed group-open:bottom-7 group-open:left-[332px] group-open:z-10 group-open:w-[288px] group-open:justify-center group-open:rounded-full hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
             : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
         {surMocha ? (
-          <span className="text-mocha-fg-muted grid size-8 shrink-0 place-items-center rounded-lg bg-white/10">
-            <Icone nom="deconnexion" taille={20} />
-          </span>
+          <>
+            <span className="contents group-open:hidden">
+              <span className="text-mocha-fg-muted grid size-8 shrink-0 place-items-center rounded-lg bg-white/10">
+                <Icone nom="deconnexion" taille={20} />
+              </span>
+              {T.deconnexion}
+            </span>
+            <span className="hidden group-open:inline">{T.deconnexionAnnuler}</span>
+          </>
         ) : (
-          <Icone nom="deconnexion" taille={22} />
+          <>
+            <Icone nom="deconnexion" taille={22} />
+            {T.deconnexion}
+          </>
         )}
-        {T.deconnexion}
       </summary>
       <div
-        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-mocha text-mocha-fg"}`}
+        className={
+          surMocha
+            ? "bg-mocha text-mocha-fg fixed bottom-4 left-[316px] w-[320px] rounded-2xl p-4 pb-[76px] shadow-[0_18px_40px_-12px_var(--color-ink)]"
+            : "bg-mocha text-mocha-fg mt-2 rounded-xl p-4 max-[239px]:p-2"
+        }
       >
-        <p className={`font-bold ${surMocha ? "text-[16px]" : "text-[18px]"}`}>
-          {T.deconnexionQuestion}
-        </p>
-        <p className={`mt-1 ${surMocha ? "text-mocha-fg-muted text-[16px]" : "text-[18px]"}`}>
+        <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : ""}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -219,7 +247,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border text-[16px]" : "text-ink bg-[var(--color-pep-safran)] text-[18px]"}`}
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "text-ink w-full justify-center bg-[var(--color-pep-safran)]" : "text-ink bg-[var(--color-pep-safran)]"}`}
           >
             {T.deconnexionConfirmer}
           </button>
@@ -243,7 +271,9 @@ function LienPanneau({
   texte?: string;
   icone?: NomIcone;
 }) {
-  const tuile = TUILE[icone === "journee" ? "journee" : o] ?? "bg-white/10";
+  const tuile =
+    TUILE[icone === "journee" ? "journee" : icone === "recherche" ? "entreprises" : o] ??
+    "bg-white/10";
   const contenu = (
     <>
       <span
@@ -255,7 +285,7 @@ function LienPanneau({
     </>
   );
   const base =
-    "relative flex min-h-[48px] items-center gap-2.5 rounded-xl px-2 text-[16px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
+    "relative flex min-h-[48px] items-center gap-2.5 rounded-xl px-2 text-[18px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -279,6 +309,8 @@ type CaseBarre = {
   icone: NomIcone;
   href: string | null;
   actif: boolean;
+  /** Le nom lu à voix haute, quand le mot affiché est trop court pour le dire. */
+  nom?: string;
 };
 
 function LienBarre({ c }: { c: CaseBarre }) {
@@ -297,6 +329,7 @@ function LienBarre({ c }: { c: CaseBarre }) {
   return (
     <a
       href={c.href}
+      aria-label={c.nom}
       aria-current={c.actif ? "page" : undefined}
       className={`${CASE_BARRE} ${c.actif ? "text-terracotta-deep font-extrabold" : "text-fg"}`}
     >
@@ -382,8 +415,31 @@ export function SousOngletsRubrique({
   ) : null;
 }
 
-/** Le cadre commun des pages de l'espace, nouveau dessin. */
+/**
+ * Le cadre commun des pages de l'espace, nouveau dessin. Annuaire éteint ou vue administrateur : rendu
+ * directement. Sinon on lit d'abord si « Trouver » est ouvert à cette personne.
+ */
 export function CadreV10(p: PropsCadre): React.JSX.Element {
+  const enConsole = p.contexte !== undefined && estConsole(p.contexte);
+  if (!annuaireActif() || enConsole || !p.jeton) return cadre(p, null);
+  return <CadreSelonAnnuaire {...p} />;
+}
+
+async function CadreSelonAnnuaire(p: PropsCadre): Promise<React.JSX.Element> {
+  // Chargé à la demande : rien de l'annuaire (« server-only ») tant qu'il est éteint.
+  const { entreeTrouverOuverte } = await import("./annuaire/acces");
+  const ouverte = await entreeTrouverOuverte(p.id, p.jeton ?? "");
+  const contexte: ContexteEspace = p.contexte ?? {
+    mode: "apporteur",
+    id: p.id,
+    jeton: p.jeton ?? "",
+    base: p.base,
+  };
+  return cadre(p, ouverte ? lienOnglet(contexte, "/entreprises/trouver") : null);
+}
+
+/** `trouver` : l'adresse de « Trouver des entreprises », `null` quand il n'est pas ouvert. */
+function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
   const { actif, id, prenom, titre, sousTitre, signeLe, ongletsSansLien = [], children } = p;
   const contexte: ContexteEspace = p.contexte ?? {
     mode: "apporteur",
@@ -404,7 +460,9 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   const simplifie = menuSimplifie();
   const surJourneeIa = p.surJourneeIa === true;
   const surOutils = p.surOutils === true;
-  const actifMenu = surJourneeIa || surOutils ? null : simplifie ? rubriqueDe(actif) : actif;
+  const surTrouver = p.surTrouver === true && trouver !== null;
+  const actifMenu =
+    surJourneeIa || surOutils || surTrouver ? null : simplifie ? rubriqueDe(actif) : actif;
   // « Mes réseaux et outils » (le moteur commun allumé) : après « Mes supports » ; jamais en console.
   const outils = !enConsole && outilsUnifiesActifs() ? lienOnglet(contexte, "/outils") : null;
   // « La Journée IA » (éteint par défaut) : juste après « Accueil » ; jamais en console.
@@ -420,6 +478,14 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   };
   if (visibles.includes("accueil"))
     poser("accueil", "accueil", T.barre.accueil, "accueil", actifMenu === "accueil");
+  if (trouver !== null)
+    casesBarre.push({
+      cle: "trouver",
+      libelle: T.barre.trouver,
+      icone: "recherche",
+      href: trouver,
+      actif: surTrouver,
+    });
   if (visibles.includes("entreprises"))
     poser(
       "entreprises",
@@ -428,14 +494,16 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
       "entreprises",
       actifMenu === "entreprises",
     );
-  if (visibles.includes("commissions"))
+  if (visibles.includes("commissions")) {
     poser(
       "commissions",
       "commissions",
-      T.barre.commissions,
+      trouver === null ? T.barre.commissions : T.barre.gains,
       ICONE.commissions,
       actifMenu === "commissions",
     );
+    if (trouver !== null) casesBarre.at(-1)!.nom = T.barre.gainsNom;
+  }
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
   // « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
   const sansAide = !visibles.includes("aide") && lien("aide") !== null;
@@ -455,11 +523,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
 
   const sousOnglets = p.sousOngletsParLaVue ? [] : ongletsDeRubrique(actif, lien);
   const depuis = moisAnnee(signeLe);
-  const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
+  const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 z-30 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-2 [@media(max-height:800px)]:mt-0.5">
-        <p className="text-mocha-fg-muted px-2 text-[14px] font-bold [@media(max-height:700px)]:sr-only">
+        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold [@media(max-height:700px)]:sr-only">
           {titreGroupe}
         </p>
         <ul className="flex flex-col">
@@ -468,6 +536,17 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               <li>
                 <LienPanneau o={o} actif={allume(o)} href={lien(o)} />
               </li>
+              {o === "accueil" && trouver !== null ? (
+                <li>
+                  <LienPanneau
+                    o={o}
+                    actif={surTrouver}
+                    href={trouver}
+                    texte={T.trouver}
+                    icone="recherche"
+                  />
+                </li>
+              ) : null}
               {o === "accueil" && journeeIa !== null ? (
                 <li>
                   <LienPanneau
@@ -570,7 +649,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
   return (
     <div
       data-cadre-v10=""
-      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[272px_minmax(0,1fr)]`}
+      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[312px_minmax(0,1fr)]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
         {T.aller}
@@ -595,8 +674,8 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
               {prenom}
             </p>
             {depuis ? (
-              <p className="text-mocha-fg-muted text-[14px] [@media(max-height:800px)]:hidden">
-                {T.depuis(depuis)}
+              <p className="text-mocha-fg-muted text-[18px] leading-tight [@media(max-height:800px)]:hidden">
+                <Insecable texte={T.depuis(depuis)} />
               </p>
             ) : null}
           </div>
@@ -604,7 +683,7 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
             <BoutonPrincipal
               variante="safran"
               href={`${lien("entreprises")}#declarer`}
-              className="mt-3 w-full gap-1! px-1! text-[15px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
+              className="mt-3 w-full gap-1! px-1! text-[18px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
             >
               <Icone nom="declarer" taille={20} className="shrink-0" />
               {T.declarer}
@@ -708,10 +787,11 @@ export function CadreV10(p: PropsCadre): React.JSX.Element {
         )}
       </main>
 
-      {/* Téléphone : la barre du bas, quatre cases. « Plus » ouvre la feuille des autres rubriques. */}
+      {/* Téléphone : la barre du bas, quatre cases (cinq avec « Trouver »). « Plus » ouvre la feuille des autres
+          rubriques. */}
       <nav
         aria-label={T.menu}
-        className={`bg-paper border-border rounded-t-3xl border-t shadow-[0_-12px_32px_-14px_color-mix(in_srgb,var(--color-mocha)_35%,transparent)] ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2 max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
+        className={`bg-paper border-border rounded-t-3xl border-t shadow-[0_-12px_32px_-14px_color-mix(in_srgb,var(--color-mocha)_35%,transparent)] ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] ${trouver === null ? BARRE_A_QUATRE : BARRE_A_CINQ} max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
       >
         {casesBarre.map((c) => (
           <LienBarre key={c.cle} c={c} />

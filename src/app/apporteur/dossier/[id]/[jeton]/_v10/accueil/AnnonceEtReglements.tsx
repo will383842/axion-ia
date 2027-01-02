@@ -1,5 +1,4 @@
-// L'annonce du challenge du MOIS SUIVANT (dès le 20) et le lien vers les règlements passés, comme sur l'accueil
-// actuel : la règle publiée seulement, ni barre, ni compte à rebours, ni classement. SERVEUR, aucune donnée
+// L'annonce du challenge du MOIS SUIVANT (dès le 20) : la règle publiée seulement, ni barre, ni compte à rebours, ni classement. SERVEUR, aucune donnée
 // d'apporteur. Interrupteur des challenges éteint : rien. Vue administrateur : mêmes textes, liens inertes.
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
@@ -55,9 +54,6 @@ export function AnnonceEtReglements({
           </section>
         );
       })}
-      <div className="mt-4">
-        <Lien href={lienDocument(contexte, "/challenge/reglements")} texte={T.reglementsPasses} />
-      </div>
     </>
   );
 }
