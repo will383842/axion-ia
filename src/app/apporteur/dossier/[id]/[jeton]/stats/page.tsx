@@ -24,7 +24,7 @@ import { TEXTES } from "../textes";
 import { PageActiviteV10 } from "../_v10/PageActiviteV10";
 import { VueStats } from "../_vues/VueStats";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

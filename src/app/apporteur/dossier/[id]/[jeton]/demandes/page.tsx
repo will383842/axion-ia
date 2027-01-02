@@ -40,7 +40,7 @@ import { TEXTES_DEMANDES } from "./textes-demandes";
 import type { DemandeEspace } from "./types";
 import { VueDemandes } from "./VueDemandes";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee } from "../_communs/page-fermee";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

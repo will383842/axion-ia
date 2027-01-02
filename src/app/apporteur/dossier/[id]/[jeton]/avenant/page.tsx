@@ -17,7 +17,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
-import { pageFermee } from "../_communs/page-fermee";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {

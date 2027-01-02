@@ -7,11 +7,11 @@ import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupt
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { EspaceCadre } from "../EspaceCadre";
-import { EcranAcces } from "../_v10/acces/EcranAcces";
-import { BoutonPrincipal } from "../_v10/blocs/BoutonPrincipal";
-import type { Onglet } from "../textes-espace";
-import { TEXTES_ACCES } from "./textes-acces";
+import { EspaceCadre } from "../../EspaceCadre";
+import { EcranAcces } from "../acces/EcranAcces";
+import { BoutonPrincipal } from "../blocs/BoutonPrincipal";
+import type { Onglet } from "../../textes-espace";
+import { TEXTES_ACCES } from "../../_communs/textes-acces";
 
 type Dossier = Pick<DossierVue, "id" | "statut" | "restreint" | "prenom" | "signeParSocieteAt">;
 

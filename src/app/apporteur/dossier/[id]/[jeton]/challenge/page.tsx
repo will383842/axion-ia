@@ -34,7 +34,7 @@ import { VueChallengeV10 } from "../_v10/VueChallengeV10";
 import { duAu, premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../_v10/textes-v10/challenge";
 import { VueChallenge } from "../_vues/VueChallenge";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

@@ -30,7 +30,7 @@ import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
 import { lireChallengesDesCommissions, VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

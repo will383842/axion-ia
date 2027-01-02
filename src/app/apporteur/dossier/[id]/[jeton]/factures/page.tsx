@@ -25,7 +25,7 @@ import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/mont
 import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

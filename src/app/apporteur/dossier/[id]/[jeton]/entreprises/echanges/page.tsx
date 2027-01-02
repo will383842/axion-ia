@@ -9,7 +9,7 @@ import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupt
 import { annuaireActif } from "@/features/apporteurs-reseau/interrupteur-annuaire";
 
 import { accesAnnuaire } from "../../_v10/annuaire/acces";
-import { pageFermee, pageFermeeParLien } from "../../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../../_v10/dernieres/PageFermee";
 import { VueEchanges } from "../../_v10/annuaire/VueEchanges";
 
 export const dynamic = "force-dynamic";

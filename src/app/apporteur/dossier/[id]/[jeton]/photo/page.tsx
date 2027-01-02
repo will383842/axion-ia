@@ -14,7 +14,7 @@ import { lireVuePhoto } from "../_v10/photo/lecture";
 import { lireResultat } from "../_communs/resultat-photo";
 import { VuePhotoV10 } from "../_v10/photo/VuePhotoV10";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee } from "../_communs/page-fermee";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

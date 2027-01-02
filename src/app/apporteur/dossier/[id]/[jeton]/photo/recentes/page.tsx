@@ -12,7 +12,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { lirePhotosRecentes } from "../../_v10/photo/lecture";
 import { VuePhotosRecentesV10 } from "../../_v10/photo/VuePhotosRecentesV10";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
-import { pageFermee } from "../../_communs/page-fermee";
+import { pageFermee } from "../../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

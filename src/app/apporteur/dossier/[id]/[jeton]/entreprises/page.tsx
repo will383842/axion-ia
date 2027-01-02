@@ -27,7 +27,7 @@ import { Coquille, EcranEtat } from "../Coquille";
 import { DeclarationEntreprise } from "../DeclarationEntreprise";
 import { TEXTES } from "../textes";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
-import { pageFermee } from "../_communs/page-fermee";
+import { pageFermee } from "../_v10/dernieres/PageFermee";
 
 export const dynamic = "force-dynamic";
 

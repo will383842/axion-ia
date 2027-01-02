@@ -20,7 +20,7 @@ import { EspaceCadre } from "../../EspaceCadre";
 import { demanderEffacementDemandesContactAction } from "./actions";
 import { TEXTES_ACCES_DEMANDES as T, libelleDemandeMasquee } from "./textes";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
-import { pageFermee, pageFermeeParLien } from "../../_communs/page-fermee";
+import { pageFermee, pageFermeeParLien } from "../../_v10/dernieres/PageFermee";
 import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
