@@ -1,6 +1,7 @@
 import { MENTION_SANS_LICENCE_IA } from "../hub-contenu";
 import { insecables } from "@/lib/galerie/typographie";
 import Link from "next/link";
+import { AFFICHES_IA_OUVERTE, CHEMIN_AFFICHES } from "@/content/affiches";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { Faq, type QuestionFaq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -178,6 +179,14 @@ export function CorpsGalerie2027(p: PropsGalerie2027) {
           </>
         ) : null}
       </Section>
+
+      {aParties && AFFICHES_IA_OUVERTE ? (
+        <p className="p27-in">
+          <Link className="gg-chip" href={`/fr${CHEMIN_AFFICHES}`} prefetch={false}>
+            Nos affiches et flyers
+          </Link>
+        </p>
+      ) : null}
 
       {aParties ? (
         <Section id="themes" etiquette="t-themes">

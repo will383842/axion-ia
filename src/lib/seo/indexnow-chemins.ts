@@ -12,4 +12,5 @@ export const STRATEGIC_PATHS = [
   "/implantations",
   "/blog",
   "/devenir-commercial-ia",
+  "/affiches-ia",
 ] as const;

@@ -416,30 +416,30 @@ describe("🔴 la fiche session charge ses données en vagues", () => {
   });
 });
 
-// 🔴 2026-09-30 — la liste « Documents générés » affichait la facture sous son
-// numéro de PIÈCE (`AXI-DOC-2026-043`) ; le client, l'OPCO et le comptable la
-// connaissent sous son numéro de FACTURE (`AXI-FACT-2026-001`).
-describe("documents générés — une facture porte son numéro de facture", () => {
-  /** Cherche dans l'arbre rendu les props du premier élément qui porte `cle`. */
-  function propsPortant(noeud: unknown, cle: string): Record<string, unknown> | null {
-    if (noeud === null || typeof noeud !== "object") return null;
-    if (Array.isArray(noeud)) {
-      for (const n of noeud) {
-        const r = propsPortant(n, cle);
-        if (r !== null) return r;
-      }
-      return null;
-    }
-    const props = (noeud as { props?: Record<string, unknown> }).props;
-    if (props === undefined) return null;
-    if (cle in props) return props;
-    for (const v of Object.values(props)) {
-      const r = propsPortant(v, cle);
+/** Cherche dans l'arbre rendu les props du premier élément qui porte `cle`. */
+function propsPortant(noeud: unknown, cle: string): Record<string, unknown> | null {
+  if (noeud === null || typeof noeud !== "object") return null;
+  if (Array.isArray(noeud)) {
+    for (const n of noeud) {
+      const r = propsPortant(n, cle);
       if (r !== null) return r;
     }
     return null;
   }
+  const props = (noeud as { props?: Record<string, unknown> }).props;
+  if (props === undefined) return null;
+  if (cle in props) return props;
+  for (const v of Object.values(props)) {
+    const r = propsPortant(v, cle);
+    if (r !== null) return r;
+  }
+  return null;
+}
 
+// 🔴 2026-09-30 — la liste « Documents générés » affichait la facture sous son
+// numéro de PIÈCE (`AXI-DOC-2026-043`) ; le client, l'OPCO et le comptable la
+// connaissent sous son numéro de FACTURE (`AXI-FACT-2026-001`).
+describe("documents générés — une facture porte son numéro de facture", () => {
   it("la pièce « facture » reçoit le numéro AXI-FACT lu par son documentId", async () => {
     m.pieces = lecture("pieces", () => [
       {
@@ -475,5 +475,38 @@ describe("documents générés — une facture porte son numéro de facture", ()
   it("sans facture parmi les pièces, aucune lecture des factures n'est lancée", async () => {
     await rendre();
     expect(journal.filter((j) => j.nom === "factures")).toHaveLength(0);
+  });
+});
+
+describe("fiche session — « Accès actif » ne montre jamais une session du portail", () => {
+  type Filtre = { revoked?: boolean; NOT?: { tokenHash: { startsWith: string } } };
+  type Lecture = {
+    select: { trainee: { select: { portailAcces: { where: Filtre; take: number } } } };
+  };
+
+  it("la ligne de session, même la plus lointaine, est écartée au profit du lien", async () => {
+    // Table simulée, déjà triée par échéance décroissante, lue avec le filtre que la page demande.
+    const table = [
+      { id: "session", tokenHash: "s:abc", revoked: false, expiresAt: new Date("2027-06-01") },
+      { id: "lien", tokenHash: "abc", revoked: false, expiresAt: new Date("2027-03-01") },
+    ];
+    const lireInscriptions = m.inscriptions!;
+    m.inscriptions = vi.fn(async (...args: unknown[]) => {
+      const { where, take } = (args[0] as Lecture).select.trainee.select.portailAcces;
+      const lignes = table.filter(
+        (l) =>
+          l.revoked === where.revoked &&
+          (where.NOT === undefined || !l.tokenHash.startsWith(where.NOT.tokenHash.startsWith)),
+      );
+      const inscriptions = (await lireInscriptions(...args)) as { trainee: object }[];
+      return inscriptions.map((i) => ({
+        ...i,
+        trainee: { ...i.trainee, portailAcces: lignes.slice(0, take) },
+      }));
+    });
+
+    const props = propsPortant(await rendre(), "revoquerPortailAction");
+    const rendues = props!["enrollments"] as { portailAcces: { id: string } | null }[];
+    expect(rendues[0]?.portailAcces?.id).toBe("lien");
   });
 });

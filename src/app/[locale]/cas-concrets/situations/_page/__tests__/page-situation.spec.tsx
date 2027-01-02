@@ -163,7 +163,10 @@ describe.each(OUVERTES)("page %s", (slug) => {
   const s = d.situation;
   const html = renderToStaticMarkup(<PageSituation {...d} />);
   const texte = texteSeul(html);
-  const g = graphe(html);
+  // Le flyer de la situation porte son propre `ImageObject` (essai `affiches-2027.spec.tsx`).
+  const g = graphe(html).filter(
+    (n) => !String((n as { contentUrl?: string }).contentUrl ?? "").includes("/images/affiches/"),
+  );
   const de = (type: string) => g.filter((n) => n["@type"] === type);
   const cas = d.parties.flatMap((p) => p.cas);
 

@@ -245,6 +245,7 @@ for (const url of [
   "/fr/a-propos",
   "/fr/equipe",
   "/fr/journee-ia",
+  "/fr/catalogue",
   "/fr/sites-web-augmentes",
   DEMO,
 ]) {
