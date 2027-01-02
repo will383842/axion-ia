@@ -34,7 +34,7 @@ import {
 import { LONGUEUR_MIN_AFFIRMATION } from "./correspondance-phrases";
 import { naturesSensibles } from "./natures-sensibles";
 import { nombresDe } from "./nombres";
-import { phrases } from "./phrases-verifiables";
+import { affirmeSurAutrui, phrases } from "./phrases-verifiables";
 import {
   analyserArticle,
   decouperSections,
@@ -225,6 +225,8 @@ const REPROCHES: Readonly<Record<string, string>> = {
 
 function reprocheDe(c: Correction): string {
   const v = c.verification;
+  if (affirmeSurAutrui(v?.affirmation ?? ""))
+    return "généralité sur des tiers ou sur nos pages sans preuve : réécris en conseil au lecteur";
   return (
     v?.nuance?.remarque ||
     REPROCHES[v?.motif ?? ""] ||

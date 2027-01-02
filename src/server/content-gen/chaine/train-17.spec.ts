@@ -1,6 +1,10 @@
 /** Train 17 : gains justes, questions répondues, affirmations prouvées. Textes inventés. */
 import { describe, expect, it } from "vitest";
 import { marquerBlocsExemple } from "../fact-check/blocs-exemple";
+import { SYSTEM_EDITEUR } from "./roles/editeur-forme";
+import { SYSTEM_EXPERT } from "./roles/expert-critique";
+import { affirmeSurAutrui, estVerifiable } from "./roles/phrases-verifiables";
+import { SYSTEM_VERIFICATEUR } from "./roles/verificateur-faits";
 import { questionsSansReponse, retirerSansReponse } from "./roles/question-sans-reponse";
 import { PROMPT_REDACTEUR_SYSTEME, segmenter } from "./roles/redacteur";
 import { SYSTEM_STRATEG } from "./roles/strateg-brief";
@@ -177,5 +181,42 @@ describe("C. retrait quand le minimum reste tenu", () => {
     );
     const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
     expect(r.article.faq).toEqual(bonnes);
+  });
+});
+
+// ── D. Affirmation non prouvée sur autrui ou sur nos pages ──────────────────────────────────────
+
+describe("D. généralité sur des tiers ou sur nos pages : à prouver", () => {
+  it.each([
+    "Les chiffres des éditeurs oublient ces deux retraits.",
+    "Nos cas de marge réelle montrent ce type d'écart.",
+    "Les guides s'arrêtent quand les deux soldes sont égaux.",
+    "La plupart des simulateurs ignorent le stock.",
+  ])("vérifiable : %s", (phrase) => {
+    expect(estVerifiable(phrase)).toBe(true);
+  });
+
+  it.each([
+    "Comparez votre calcul avec le guide de votre éditeur.",
+    "Vos éditeurs de logiciel répondent à cette question.",
+    "Les articles s'appliquent avec ou sans contrat écrit.",
+    "Notez chaque cas dans un tableau.",
+    "Faut-il croire les guides ?",
+  ])("conseil ou renvoi, pas une affirmation sur autrui : %s", (phrase) => {
+    expect(affirmeSurAutrui(phrase)).toBe(false);
+  });
+
+  it.each([
+    ["rédacteur", PROMPT_REDACTEUR_SYSTEME],
+    ["éditeur", SYSTEM_EDITEUR],
+    ["expert", SYSTEM_EXPERT],
+  ])("consigne : %s", (_role, consigne) => {
+    expect(consigne).toContain("aucune généralité critique sur des tiers");
+    expect(consigne).toContain("« exemple type », jamais « cas réel »");
+  });
+
+  it("consigne du vérificateur : ces phrases se prouvent", () => {
+    expect(SYSTEM_VERIFICATEUR).toContain("généralité sur des tiers");
+    expect(SYSTEM_VERIFICATEUR).toContain("« nos cas »");
   });
 });

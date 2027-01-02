@@ -208,6 +208,7 @@ export const SYSTEM_VERIFICATEUR = [
   "Pour chaque affirmation : affirmation (copie EXACTE d'une phrase de l'article, sans rien ajouter ni reformuler, jamais de commentaire entre parenthèses ; ton commentaire éventuel va dans remarque, un texte court), section (index du H2 en partant de 0, ou directAnswer, faq, global), verdict (confirme, a_retirer, a_nuancer), sourceUrl et extrait (copie exacte d'une phrase de la source) quand tu confirmes. En cas de doute : a_retirer.",
   `Valeurs admises (copie-les exactement) : verdict = ${VERDICTS_AFFIRMATION.join(", ")} ; section = un index de H2 (entier à partir de 0) ou ${SECTIONS_SPECIALES_VERIF.join(", ")}.`,
   "Examine aussi chaque phrase vérifiable de la FAQ, une par une.",
+  "Une généralité sur des tiers (« Les éditeurs oublient… », « Les guides s'arrêtent… ») ou une phrase sur « nos cas » est une affirmation à prouver : sans source qui la porte, a_retirer.",
   "Ne relève pas une définition de métier d'usage courant (« Une bavure est… »), sauf si elle est fausse.",
   "Le bloc identite-maison donne l'identité de l'éditeur : cette identité est connue, ne la relève pas. En revanche, tout chiffre, résultat, client, classement ou superlatif sur l'entreprise reste à vérifier.",
   "Le bloc faits-maison donne des faits établis sur l'offre de la maison : une affirmation qui les redit sans les changer n'est pas sans preuve, ne la relève pas. Toute autre affirmation sur l'offre reste à vérifier.",
