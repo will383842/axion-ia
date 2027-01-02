@@ -969,7 +969,7 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
 
     it("l'annonce du 20/05 : qui a une période, avec ses dates, une seule fois", async () => {
       const [, , etape] = await lire();
-      // Quatre : la personne dont le contrat finit plus tard n'est pas encore écartée (voir `it.todo`).
+      // Quatre : une personne dont le contrat finira plus tard reçoit encore l'annonce (limite connue, décidée).
       expect(await etape.compterDestinataires(await annonceDeA(), D("2031-05-20"))).toBe(4);
       await prisma.challengeApporteur.update({
         where: { id: a },
@@ -999,10 +999,6 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
       expect(String(pour(qui.mars)["regle"])).toContain("entre le 21 et le 30 juin 2031");
       expect(String(pour(qui.ancienne)["regle"])).toContain("entre le 10 et le 30 juin 2031");
     });
-
-    it.todo(
-      "contrat qui finit avant sa période : pas d'annonce (attend une décision sur la garde)",
-    );
 
     it("publication programmée : l'annonce seulement si l'accord le dit", async () => {
       const programmee =

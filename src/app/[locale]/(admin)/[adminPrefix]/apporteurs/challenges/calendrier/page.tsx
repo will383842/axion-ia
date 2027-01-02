@@ -182,8 +182,9 @@ export default async function CalendrierPage({
         jour passe, rien n’est publié.
       </p>
       <p>
-        Aucun e-mail d’annonce ne part, sauf si vous cochez « et l’annoncer le 20 » sur la
-        publication programmée, juste au-dessus.
+        {peutChoisirAnnonce
+          ? "Aucun e-mail d’annonce ne part, sauf si vous cochez « et l’annoncer le 20 », ici ou sur la publication programmée."
+          : "Aucun e-mail d’annonce ne part."}
       </p>
       {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
       {brouillons.map(({ c, empreinte }) => (
@@ -198,6 +199,7 @@ export default async function CalendrierPage({
             version={c.majAt.toISOString()}
             empreinte={empreinte}
             accordMax={MOTIF_ACCORD_MAX}
+            peutAnnoncer={peutChoisirAnnonce && !regleProprePourChacun(c)}
           />
         </AdminCard>
       ))}
