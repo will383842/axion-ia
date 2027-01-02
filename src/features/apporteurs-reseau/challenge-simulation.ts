@@ -18,8 +18,10 @@ import {
   avoirSurAutrePrestation,
   compteDuChallenge,
   lireJournees,
+  lireVentes,
   niveauxPubliesIntacts,
   produitsDuConstat,
+  recompterPrime,
   reglesDuConstat,
   repartirEntreChallenges,
   sansFormationsNonConfirmees,
@@ -28,16 +30,26 @@ import {
   type RecomptePrime,
 } from "./challenge-constat";
 import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
-import { lirePaliers, niveauDe, palierDu, paliersCouverts, type Palier } from "./challenge-paliers";
+import {
+  lirePaliers,
+  niveauDe,
+  niveauxDeLaPersonne,
+  palierDu,
+  paliersCouverts,
+  type Palier,
+} from "./challenge-paliers";
+import { lirePrimeCompriseDe, primeComprisePertinente } from "./challenge-prime-comprise";
 import {
   challengeConstatable,
   dernierJourDeCreation,
   derniereFenetre,
+  estPrimeCompriseLue,
   estPrimeRetablie,
   fenetreDeCreation,
   finEffective,
   jourParisDe,
   lireConditionDePrix,
+  lirePrimeComprise,
   periodesSeChevauchent,
   reglementExclutLAutoAchat,
   reglementExclutVentesAxion,
@@ -56,6 +68,7 @@ import {
   dejaEngageCents,
   MOTIF_COMPLEMENT_RETIRE,
   MOTIF_EFFACEMENT_RGPD,
+  niveauxSurs,
   STATUTS_COMMISSION_ETEINTE,
 } from "./prime-challenge";
 
@@ -86,6 +99,7 @@ export const SELECTION_CHALLENGE = {
   departAuPlusTotLe: true,
   entrantsDepuis: true,
   entrantsJusquAu: true,
+  reserveApresId: true,
 } as const;
 
 export interface ChallengeLu {
@@ -111,6 +125,7 @@ export interface ChallengeLu {
   departAuPlusTotLe?: Date | null;
   entrantsDepuis?: Date | null;
   entrantsJusquAu?: Date | null;
+  reserveApresId: string | null;
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -281,12 +296,55 @@ export function ventesDesRetablies(
   return lues.map((l) => (ids.has(l.apporteurId) ? avoirSurAutrePrestation(l) : l));
 }
 
+/**
+ * Les niveaux d'UNE personne, comme le constat les lit (prime du mois comprise, attente comprise), sans son
+ * alerte. Sans les phrases au règlement : les niveaux publiés, sans aucune lecture.
+ */
+async function niveauxSimules(
+  c: ChallengeLu,
+  publies: readonly Palier[],
+  apporteurId: string,
+  prime: PrimeEnBase | undefined,
+  nbJournees: number,
+  aujourdhui: string,
+  ventes: () => ReturnType<typeof lireVentes>,
+): Promise<{ pourVerser: readonly Palier[]; comprise: boolean }> {
+  const publie = { pourVerser: publies, comprise: false };
+  const lue = lirePrimeComprise(c.reglement);
+  if (niveauDe(c) !== "demarrage" || (!estPrimeCompriseLue(lue) && lue.etat === "aucune"))
+    return publie;
+  const versements = prime
+    ? await prisma.challengePrimeVersement.findMany({
+        where: { primeId: prime.id },
+        select: { palierRang: true },
+      })
+    : [];
+  const rangs = [prime?.palierRang, ...versements.map((v) => v.palierRang)].filter(
+    (r): r is number => typeof r === "number",
+  );
+  if (!primeComprisePertinente(c, publies, nbJournees, rangs)) return publie;
+  const comprise = await lirePrimeCompriseDe({
+    challenge: c,
+    apporteurId,
+    aujourdhui,
+    recompter: recompterPrime,
+    ventes,
+  });
+  const surs = comprise.etat === "illisible" ? niveauxSurs(c.reglement, publies) : null;
+  return {
+    pourVerser: niveauxDeLaPersonne(publies, comprise, surs).pourVerser,
+    comprise: true,
+  };
+}
+
 /** Le complément que le constat mettrait à valider sur une prime validée ou à reprendre (mêmes refus que lui), sinon 0. */
 async function complementDu(
   prime: PrimeEnBase,
   paliers: readonly Palier[],
   brut: RecomptePrime,
   reglement: string,
+  /** Le premier seuil publié : les niveaux de la personne peuvent ne pas en avoir. */
+  seuil: number,
 ): Promise<number> {
   // Créée à la main ou montant corrigé : le constat ne crée aucun complément.
   if (!prime.commissionId || prime.creeePar || prime.montantCorrigeHtCents != null) return 0;
@@ -301,7 +359,6 @@ async function complementDu(
   });
   if (!fiche) return 0;
   // Les deux mêmes lectures que le constat : le compte sous contrat, puis les preuves et le contrat regardés.
-  const seuil = paliers[0]!.seuil;
   const recompte = await recompteDeLaPrimeValidee(brut, prime.apporteurId, reglement, seuil);
   const vu = await preuvesSousContrat(recompte, fiche, reglement, seuil);
   const du = paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier;
@@ -419,6 +476,8 @@ export async function simulerChallenge(
   );
   const lignes: LigneSimulation[] = [];
   let totalHtCents = 0;
+  let lues: ReturnType<typeof lireVentes> | null = null;
+  const ventes = () => (lues ??= lireVentes(true, true, true));
   // Créées à la main : le constat n'y touche pas. Leur ligne vient de la prime, même hors période ou sous le seuil.
   for (const p of aLaMain) {
     if (essais.has(p.apporteurId)) continue;
@@ -438,9 +497,29 @@ export async function simulerChallenge(
   }
   for (const [apporteurId, r] of comptes) {
     if (aLaMain.some((p) => p.apporteurId === apporteurId)) continue;
-    const du = essais.has(apporteurId) ? null : palierDu(paliers, r);
-    if (!du) continue;
+    if (essais.has(apporteurId)) continue;
     const prime = primes.find((p) => p.apporteurId === apporteurId);
+    const personne = await niveauxSimules(
+      c,
+      paliers,
+      apporteurId,
+      prime,
+      r.nbJournees,
+      aujourdhui,
+      ventes,
+    );
+    let du = palierDu(personne.pourVerser, r);
+    // Aucun niveau à verser aujourd'hui : une prime à valider garde la somme que le constat lui a laissée.
+    if (!du && personne.comprise && prime?.statut === "a_valider" && prime.montantHtCents !== null)
+      du = {
+        palier: {
+          marche: prime.palierRang ?? 1,
+          seuil: paliers[0]!.seuil,
+          montantHtCents: prime.montantHtCents,
+        },
+        atteintLe: jour(prime.atteintLe),
+      };
+    if (!du) continue;
     const autrePrimeSurLaPeriode = !prime && occupes.has(apporteurId);
     const sansCreation = creationPassee(compte.fenetreDe(apporteurId));
     // Corrigée à la main : le constat ne réécrit pas son montant.
@@ -448,7 +527,9 @@ export async function simulerChallenge(
     let aValiderHtCents = 0;
     // « À reprendre » et compte remonté : le constat la remet « validée » et la complète au même passage.
     if (prime?.statut === "validee" || prime?.statut === "a_reprendre")
-      aValiderHtCents = c.paiementJusquAu ? await complementDu(prime, paliers, r, c.reglement) : 0;
+      aValiderHtCents = c.paiementJusquAu
+        ? await complementDu(prime, personne.pourVerser, r, c.reglement, paliers[0]!.seuil)
+        : 0;
     else if (prime?.statut === "a_valider") aValiderHtCents = fige ?? du.palier.montantHtCents;
     else if (
       !sansCreation &&

@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 
 import { CLE_AFFICHE_JOURNEE_IA } from "../catalogue";
 import { FLYERS_2027 } from "../flyers-2027/modele";
+import { CLES_SITUATIONS, FLYERS_A5 } from "../flyers-a5/modele";
 import { tiroirsSupportsActifs } from "../interrupteur-tiroirs";
 import { RANGEMENT, ranger, TIROIRS, type Rangement } from "../rangement";
 
@@ -40,8 +41,28 @@ describe("la seule liste", () => {
     }
   });
 
-  it("« Un problème » n'a encore aucun support : rien n'y est inventé", () => {
-    expect(RANGEMENT.filter((r) => r.tiroir === "probleme")).toEqual([]);
+  it("« Un problème » : les huit situations, chacune avec sa phrase, et rien d'autre", () => {
+    const situations = RANGEMENT.filter((r) => r.tiroir === "probleme");
+    expect(situations.map((r) => r.cle)).toEqual([...CLES_SITUATIONS]);
+    for (const r of situations) expect(r.phrase, r.cle).toBeTruthy();
+    expect(situations.filter((r) => r.public === "entreprises").map((r) => r.cle)).toEqual([
+      "masse-salariale",
+      "chiffre-affaires",
+      "marges",
+      "recrutement",
+      "clients-perdus",
+    ]);
+  });
+
+  it("chaque flyer à remplir a sa place ; un sujet nouveau retire l'ancien", () => {
+    for (const f of FLYERS_A5) expect(RANGEMENT.map((r) => r.cle)).toContain(f.cle);
+    const cles = (d: string[]) =>
+      ranger(dispo(...d), "entreprise").flatMap((t) => t.supports.map((s) => s.cle));
+    expect(cles(["global", "offres", "ce-que-l-ia-apporte", "apports-ia"])).toEqual([
+      "apports-ia",
+      "offres",
+    ]);
+    expect(cles(["global", "ce-que-l-ia-apporte"])).toEqual(["ce-que-l-ia-apporte", "global"]);
   });
 });
 

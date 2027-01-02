@@ -23,6 +23,7 @@ import {
   type PreuveJournee,
 } from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
+import { chargerReferences, premiersJoursDeLaPersonne } from "./challenge-periode-personne";
 import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import {
   estPrimeRetablie,
@@ -45,7 +46,11 @@ import {
 } from "./challenge-simulation";
 import { OBJET_HISTORIQUE_ORIGINE, type OrigineVente } from "./origine-vente";
 import { PREFIXE_PALIER_COMPLEMENT } from "./commandes";
-import { ACTIVITE_PRIME_CHALLENGE, commissionsDeLaPrime } from "./prime-challenge";
+import {
+  ACTIVITE_PRIME_CHALLENGE,
+  commissionsDeLaPrime,
+  primeCompriseEnregistree,
+} from "./prime-challenge";
 import { analyserLignesJourneeIa } from "./regles";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
@@ -55,6 +60,7 @@ export const JOURS_AUTOUR_DE_LA_PERIODE = 31;
 
 export type MotifEcart =
   | "hors_periode"
+  | "pendant_premiers_pas"
   | "auto_achat"
   | "trouvee_par_axion"
   | "prix_sous_minimum"
@@ -123,6 +129,8 @@ export interface ExplicationPrime {
   challenge: { id: string; titre: string; debutLe: Date; finLe: Date };
   palier: { marche: number; seuil: number; montantHtCents: number } | null;
   montantHtCents: number;
+  /** La prime d'un challenge du mois comprise dans ce niveau ; absent : aucune. */
+  primeComprise?: { mois: string; primeHtCents: number };
   nbJournees: number;
   atteintLe: Date;
   regle: {
@@ -360,24 +368,33 @@ async function annuleesDe(
   });
 }
 
-/** La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. */
+/**
+ * La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. « aucune » :
+ * ce challenge ne lui est pas ouvert.
+ */
 async function periodeDeLaPersonne(
   c: ChallengeLu,
   prime: { apporteurId: string } & Parameters<typeof fenetreDeLaPrime>[0],
   commune: Periode,
-): Promise<Periode> {
+): Promise<{
+  periode: Periode | "aucune";
+  premiersJours: ReturnType<typeof premiersJoursDeLaPersonne>;
+}> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: prime.apporteurId },
     select: { signeParSocieteAt: true },
   });
   const signeLe = a?.signeParSocieteAt ? jourParisDe(a.signeParSocieteAt) : null;
+  const [avecReference] = await chargerReferences([c]);
   const f = reunirFenetres(
     fenetreDeLaPrime(prime),
-    fenetreIndividuelle(reglesFenetreDe(c), signeLe),
+    fenetreIndividuelle(reglesFenetreDe(avecReference!), signeLe),
   );
-  if (!f) return commune;
+  const premiersJours = premiersJoursDeLaPersonne(reglesFenetreDe(avecReference!), signeLe);
+  if (!f) return { periode: "aucune", premiersJours };
   const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
-  return { ...commune, ...f, finLe: arret !== null && arret < f.finLe ? arret : f.finLe };
+  const finLe = arret !== null && arret < f.finLe ? arret : f.finLe;
+  return { periode: { ...commune, ...f, finLe }, premiersJours };
 }
 
 async function comparer(
@@ -395,6 +412,8 @@ async function comparer(
   const commune = periodeDuChallenge(c, seuil);
   if (!commune) return null;
   let periode: Periode;
+  let droit = true;
+  let premiersJours: ReturnType<typeof premiersJoursDeLaPersonne> = null;
   let tenues: ReadonlyMap<string, number>;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   let aujourdhui: Awaited<ReturnType<typeof recompterPrime>>;
@@ -417,7 +436,11 @@ async function comparer(
     if (prime.statut === "validee" || prime.statut === "a_reprendre")
       aujourdhui = await recompteDeLaPrimeValidee(aujourdhui, apporteurId, c.reglement, seuil);
     lu = { ...brut, lues: ventesDesRetablies(brut.lues, [prime]) };
-    periode = await periodeDeLaPersonne(c, prime, commune);
+    // Sans période à elle, la période publiée ne sert qu'à choisir les ventes voisines à montrer.
+    const laSienne = await periodeDeLaPersonne(c, prime, commune);
+    droit = laSienne.periode !== "aucune";
+    periode = laSienne.periode === "aucune" ? commune : laSienne.periode;
+    premiersJours = laSienne.premiersJours;
     tenues = await journeesTenuesAilleurs(prisma, c, apporteurId);
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
@@ -483,7 +506,8 @@ async function comparer(
       .map(commeALEpoque)
       .filter((l) => l.etaitComptee || proche(l.jourFacture))
       .map((l) =>
-        !l.etaitComptee && (l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
+        !l.etaitComptee &&
+        (!droit || l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
           ? { ...l, motif: "hors_periode" as const }
           : l,
       ),
@@ -497,6 +521,15 @@ async function comparer(
       )
     ).map((l) => ({ ...l, etaitComptee: photographiees.has(l.factureId) })),
   );
+  // Réservé : « hors période » entre son départ et son entrée veut dire facturée pendant « Premiers pas ».
+  for (const [i, e] of ecartees.entries())
+    if (
+      e.motif === "hors_periode" &&
+      premiersJours !== null &&
+      e.jourFacture >= premiersJours.departLe &&
+      e.jourFacture < premiersJours.entreeLe
+    )
+      ecartees[i] = { ...e, motif: "pendant_premiers_pas" };
   ecartees.sort(
     (a, b) => a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
   );
@@ -574,6 +607,27 @@ export async function expliquerPrime(
     ? prime.preuves
     : []) as unknown as readonly PreuveJournee[];
   const manuelle = !!prime.creeePar;
+  // Des niveaux AJOUTÉS ne changent rien à la prime : le détail reste si les siens sont à l'identique.
+  const courants = memeVersion ? paliers : await lirePaliersDeLaVersion(c.id, c.version ?? 1);
+  const memesNiveaux =
+    memeVersion ||
+    (!!paliers &&
+      !!courants &&
+      paliers.every((p) =>
+        courants.some(
+          (q) =>
+            q.marche === p.marche && q.seuil === p.seuil && q.montantHtCents === p.montantHtCents,
+        ),
+      ));
+  const comprise =
+    memesNiveaux && niveauDe(c) === "demarrage" && prime.montantCorrigeHtCents == null
+      ? await primeCompriseEnregistree(
+          c.reglement,
+          paliers,
+          prime.palierRang,
+          prime.montantHtCents ?? 0,
+        )
+      : null;
   const origines = await originesDe(photo.map(cle));
   const decisions = await decisionsDe(c, prime.apporteurId, photo, options.lireVentes);
   const versements = await prisma.challengePrimeVersement.findMany({ where: { primeId } });
@@ -587,12 +641,15 @@ export async function expliquerPrime(
       statut: prime.statut,
       manuelle,
       // Règlement changé depuis : celui qui fonde la prime n'est plus lisible ici, on ne montre aucun nombre.
-      decompteInterdit: !memeVersion || reglementExclutToutDecompte(c.reglement),
+      decompteInterdit: !memesNiveaux || reglementExclutToutDecompte(c.reglement),
       challenge: { id: c.id, titre: c.titre, debutLe: c.debutLe, finLe: c.finLe },
       palier: palier
         ? { marche: palier.marche, seuil: palier.seuil, montantHtCents: palier.montantHtCents }
         : null,
       montantHtCents: prime.montantCorrigeHtCents ?? prime.montantHtCents ?? c.primeHtCents,
+      ...(comprise?.etat === "lue"
+        ? { primeComprise: { mois: comprise.mois, primeHtCents: comprise.primeHtCents } }
+        : {}),
       nbJournees: prime.nbJournees,
       atteintLe: prime.atteintLe,
       regle: {
@@ -613,7 +670,7 @@ export async function expliquerPrime(
       })),
       // Jamais comparée aux conditions d'une AUTRE version : les motifs seraient faux.
       comparaison:
-        manuelle || !memeVersion
+        manuelle || !memesNiveaux
           ? null
           : await comparer(
               c,
@@ -667,6 +724,7 @@ export interface ExplicationPrimeEspace {
   /** `seuil` absent quand le règlement exclut tout décompte. */
   palier: { marche: number; seuil?: number; montantHtCents: number } | null;
   montantHtCents: number;
+  primeComprise?: ExplicationPrime["primeComprise"];
   atteintLe: Date;
   regle: ExplicationPrime["regle"];
   /** Les trois champs suivants sont absents quand le règlement exclut tout décompte. */
@@ -761,6 +819,7 @@ export async function expliquerPrimePourApporteur(
       },
       palier,
       montantHtCents: x.montantHtCents,
+      ...(x.primeComprise ? { primeComprise: x.primeComprise } : {}),
       atteintLe: x.atteintLe,
       regle: {
         version: x.regle.version,

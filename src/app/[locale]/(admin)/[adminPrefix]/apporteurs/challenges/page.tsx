@@ -88,7 +88,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
         peutPublier={peutEngager(acces.role, "publier_challenge")}
         challenges={tous.map((c) => ({
           id: c.id,
-          titre: c.titre,
+          titre: c.reserve ? `${c.titre} · Réservé` : c.titre,
           produit: LIBELLE_PRODUIT[c.produit],
           statut: c.statut,
           suspendu: Boolean(c.suspendu),
@@ -227,6 +227,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {c.statut === "brouillon" ? (
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
+                  {c.reserve ? <AdminBadge>Réservé</AdminBadge> : null}
                   {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
                   {enAttente?.has(c.id) ? (
                     <Link

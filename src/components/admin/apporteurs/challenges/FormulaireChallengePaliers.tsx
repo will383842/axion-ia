@@ -31,6 +31,8 @@ interface Props {
   depuis?: string | undefined;
   /** Modifier un challenge existant que personne n'a vu, au lieu d'en créer un. */
   modification?: Modification & { id: string };
+  /** La case « réservé » : absente à la modification (un challenge réservé le reste). */
+  reserve?: { possible: boolean } | undefined;
   /** Nouveau dessin : trois étapes (Quand, Quoi, Relire). Absent : le formulaire d'un seul tenant. */
   dessin?: boolean;
 }
@@ -127,6 +129,7 @@ function Champs({
   marchesMax,
   enCours,
   modification,
+  reserve,
   dessin,
   etape,
   setEtape,
@@ -253,6 +256,30 @@ function Champs({
             </>
           ) : null}
         </div>
+        {reserve && (type === "mensuel" || type === "temps_fort") ? (
+          <div className="flex flex-col gap-1">
+            <label className="flex min-h-[44px] items-center gap-2">
+              <input
+                type="checkbox"
+                name="reserve"
+                value="oui"
+                disabled={!reserve.possible}
+                defaultChecked={reserve.possible && v("reserve") === "oui"}
+                className="h-5 w-5 shrink-0"
+              />
+              <span>
+                Réservé à ceux qui ont fini Premiers pas. Chacun y entre le lendemain de son dernier
+                jour.
+              </span>
+            </label>
+            {reserve.possible ? null : (
+              <p className="text-[length:var(--text-admin-sm)]">
+                Case indisponible : il faut exactement un challenge « Premiers pas » publié et
+                complet.
+              </p>
+            )}
+          </div>
+        ) : null}
       </Etape>
       <Etape n={1} {...cadre}>
         <fieldset className="flex min-w-0 flex-col gap-[var(--space-admin-3)] rounded-lg border p-3">
