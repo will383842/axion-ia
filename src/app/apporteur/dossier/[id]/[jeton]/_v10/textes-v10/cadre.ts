@@ -25,6 +25,9 @@ export const TEXTES_CADRE = {
     journee: "Journée",
     entreprises: "Entreprises",
     commissions: "Commissions",
+    /** À la place de « Commissions » quand « Trouver » est là : cinq mots tiennent sur une rangée. */
+    gains: "Gains",
+    gainsNom: "Gains : mes commissions",
     plus: "Plus",
   },
   /** La feuille « Plus » : ce que la barre du bas ne porte pas. */

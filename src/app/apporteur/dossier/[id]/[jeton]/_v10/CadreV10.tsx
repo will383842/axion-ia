@@ -177,9 +177,12 @@ function libelle(o: Onglet, court: boolean): string {
 
 const BARRE_A_QUATRE =
   "max-[379px]:grid max-[379px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[379px]:grid-cols-2";
-/** Sous 600 px : trois cases, puis deux. `*:` vise aussi « Plus » ; sous 240 px, une colonne. */
+/**
+ * Cinq cases (avec « Trouver ») : une seule rangée dès 360 px, chaque case à la largeur de son mot. Sous 360 px,
+ * trois puis deux ; sous 240 px, une colonne. Les règles visent les cases, jamais le <dialog> de « Plus ».
+ */
 const BARRE_A_CINQ =
-  "max-[599px]:grid max-[599px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[599px]:grid-cols-6 max-[599px]:[&>*]:col-span-2 max-[599px]:[&>*]:px-0 max-[599px]:[&>*:nth-child(n+4)]:col-span-3 max-[239px]:[&>*]:col-span-1!";
+  "[&>a]:flex-auto [&>a]:px-0 min-[240px]:[&>a>span:first-child]:w-12 min-[240px]:[&>button>span:first-child]:w-12 min-[240px]:[&>details>summary>span:first-child]:w-12 [&>button]:flex-auto [&>button]:px-0 [&>details]:flex-auto [&>details>summary]:px-0 max-[359px]:grid max-[359px]:min-h-[calc(112px+env(safe-area-inset-bottom))] max-[359px]:grid-cols-6 max-[359px]:[&>a]:col-span-2 max-[359px]:[&>button]:col-span-2 max-[359px]:[&>details]:col-span-2 max-[359px]:[&>*:nth-child(n+4)]:col-span-3 max-[239px]:[&>a]:col-span-1! max-[239px]:[&>button]:col-span-1! max-[239px]:[&>details]:col-span-1!";
 
 /** « mars 2026 » : le mois et l'année de la contresignature, ou rien si la date manque. */
 function moisAnnee(d: Date | string | null | undefined): string | null {
@@ -294,6 +297,8 @@ type CaseBarre = {
   icone: NomIcone;
   href: string | null;
   actif: boolean;
+  /** Le nom lu à voix haute, quand le mot affiché est trop court pour le dire. */
+  nom?: string;
 };
 
 function LienBarre({ c }: { c: CaseBarre }) {
@@ -312,6 +317,7 @@ function LienBarre({ c }: { c: CaseBarre }) {
   return (
     <a
       href={c.href}
+      aria-label={c.nom}
       aria-current={c.actif ? "page" : undefined}
       className={`${CASE_BARRE} ${c.actif ? "text-terracotta-deep font-extrabold" : "text-fg"}`}
     >
@@ -476,14 +482,16 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
       "entreprises",
       actifMenu === "entreprises",
     );
-  if (visibles.includes("commissions"))
+  if (visibles.includes("commissions")) {
     poser(
       "commissions",
       "commissions",
-      T.barre.commissions,
+      trouver === null ? T.barre.commissions : T.barre.gains,
       ICONE.commissions,
       actifMenu === "commissions",
     );
+    if (trouver !== null) casesBarre.at(-1)!.nom = T.barre.gainsNom;
+  }
   const horsBarre = visibles.filter((o) => !enBarre.includes(o));
   // « Aide » reste atteignable même quand le menu simplifié ne la liste pas.
   const sansAide = !visibles.includes("aide") && lien("aide") !== null;
@@ -768,7 +776,7 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
       </main>
 
       {/* Téléphone : la barre du bas, quatre cases (cinq avec « Trouver »). « Plus » ouvre la feuille des autres
-          rubriques. Cinq mots à 18 px ne tiennent pas sur une rangée étroite : trois, puis deux. */}
+          rubriques. */}
       <nav
         aria-label={T.menu}
         className={`bg-paper border-border rounded-t-3xl border-t shadow-[0_-12px_32px_-14px_color-mix(in_srgb,var(--color-mocha)_35%,transparent)] ${enConsole ? "sticky" : "fixed max-[239px]:static"} inset-x-0 bottom-0 z-20 flex min-h-[calc(64px+env(safe-area-inset-bottom))] flex-wrap items-stretch justify-around pb-[env(safe-area-inset-bottom)] ${trouver === null ? BARRE_A_QUATRE : BARRE_A_CINQ} max-[239px]:h-auto max-[239px]:grid-cols-1 min-[900px]:hidden`}
