@@ -45,6 +45,7 @@ import {
 } from "@/content/score-ia-pme/textes";
 import { ScoreFlow, type SnapshotComparaison } from "@/components/score-ia-pme/ScoreFlow";
 import { RetraitBloc } from "@/components/score-ia-pme/RetraitBloc";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -68,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: isEnLocaleDisabled() ? "/fr/diagnostic" : `/${locale}/diagnostic`,
     },
     // Un outil citable : la page est désormais INDEXÉE (elle était `noindex` en page publicitaire).
-    robots: { index: true, follow: true },
+    robots: ROBOTS_INDEXABLE,
   };
 }
 

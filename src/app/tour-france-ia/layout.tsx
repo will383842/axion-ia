@@ -21,6 +21,7 @@ import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
 import { SITE_URL } from "@/lib/site-url";
 
 import "../globals.css";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 const manrope = localFont({
   src: [
@@ -56,7 +57,7 @@ const ORIGINE = SITE_URL.startsWith("http://localhost") ? "https://axion-ia.com"
 export const metadata: Metadata = {
   metadataBase: new URL(ORIGINE),
   // Fermé : ni indexé, ni suivi. Ouvert (`TOUR_PUBLIC`) : indexable.
-  robots: TOUR_PUBLIC ? { index: true, follow: true } : { index: false, follow: false },
+  robots: TOUR_PUBLIC ? ROBOTS_INDEXABLE : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
