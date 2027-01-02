@@ -1357,7 +1357,7 @@ li[aria-busy] p.truncate {
  * formulaire à la liste « departement ») appartient à une autre équipe : elle reste telle quelle.
  * La couleur ne change pas au focus ni sur un champ refusé.
  */
-body[data-espace-v10]
+[data-cadre-v10]
   :is(
     input:not(
       [type="checkbox"],
@@ -1375,7 +1375,7 @@ body[data-espace-v10]
   border-width: 2px;
   border-style: solid;
 }
-body[data-espace-v10]
+[data-cadre-v10]
   :is(
     input:not(
       [type="checkbox"],
@@ -1389,6 +1389,6 @@ body[data-espace-v10]
     ),
     select,
     textarea
-  ):not(:focus, [aria-invalid="true"], form:has(select[name="departement"]) *) {
+  ):not(:focus):not([aria-invalid="true"]):not(form:has(select[name="departement"]) *) {
   border-color: var(--color-border-field);
 }

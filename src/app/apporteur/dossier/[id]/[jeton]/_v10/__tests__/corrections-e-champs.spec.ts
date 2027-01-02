@@ -39,12 +39,12 @@ describe("contour des champs de l'espace", () => {
 
   it("2 px, au jeton des champs, sur les saisies, listes et zones de texte du nouvel espace", () => {
     const largeur = regle("border-width: 2px;\n  border-style: solid;");
-    expect(largeur.selecteur).toContain("body[data-espace-v10]");
+    expect(largeur.selecteur).toContain("[data-cadre-v10]");
     expect(largeur.selecteur).toContain("textarea");
     const couleur = regle("border-color: var(--color-border-field);");
-    expect(couleur.selecteur).toContain("body[data-espace-v10]");
+    expect(couleur.selecteur).toContain("[data-cadre-v10]");
     // La couleur du focus reste celle du champ.
-    expect(couleur.selecteur).toContain(":not(:focus,");
+    expect(couleur.selecteur).toContain(":not(:focus)");
   });
 
   it("la recherche de l'annuaire est laissée telle quelle", () => {
