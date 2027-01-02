@@ -1,6 +1,7 @@
 /** Train 17 : gains justes, questions répondues, affirmations prouvées. Textes inventés. */
 import { describe, expect, it } from "vitest";
 import { marquerBlocsExemple } from "../fact-check/blocs-exemple";
+import { questionsSansReponse, retirerSansReponse } from "./roles/question-sans-reponse";
 import { PROMPT_REDACTEUR_SYSTEME, segmenter } from "./roles/redacteur";
 import { SYSTEM_STRATEG } from "./roles/strateg-brief";
 
@@ -91,5 +92,90 @@ describe("B. phrase de lecture sous le tableau", () => {
     expect(PROMPT_REDACTEUR_SYSTEME).toContain(
       "« Dans cet exemple, la ligne « LIGNE » donne MONTANT",
     );
+  });
+});
+
+// ── C. Question sans réponse ────────────────────────────────────────────────────────────────────
+
+const Q = "Faut-il recalculer son seuil de rentabilité chaque année ?";
+const RESTE = "<p>Le dirigeant valide chaque hypothèse avant de décider.</p>";
+const section = (titre: string, corps: string) => `<h2>${titre}</h2>${corps}`;
+const PLEINE = "<p>Première réponse. Seconde précision utile.</p>";
+const art = (sections: string[], faq: Array<{ question: string; answer: string }> = []) => ({
+  directAnswer: "Réponse.",
+  bodyHtml: sections.join(""),
+  faq,
+  h1DansSortieBrute: false,
+});
+
+describe("C. détection d'une question restée sans réponse", () => {
+  it.each([
+    ["cas réel : une phrase sans mot commun", RESTE],
+    ["aucune phrase", "<p></p>"],
+  ])("%s", (_nom, corps) => {
+    expect(questionsSansReponse(art([section(Q, corps)]))).toEqual([
+      expect.objectContaining({ lieu: "h2", rang: 0, question: Q }),
+    ]);
+  });
+
+  it.each([
+    ["deux phrases", PLEINE],
+    ["réponse par oui ou non", "<p>Oui, dès que vos charges bougent.</p>"],
+    ["un mot de la question", "<p>Le seuil bouge avec vos charges.</p>"],
+    ["un nombre", "<p>Une fois tous les 12 mois suffit.</p>"],
+    ["une liste", "<ul><li>Vos charges.</li></ul>"],
+    ["un renvoi lié", "<p><a href='/fr/guide'>Notre guide</a>.</p>"],
+  ])("au doute, garde : %s", (_nom, corps) => {
+    expect(questionsSansReponse(art([section(Q, corps)]))).toEqual([]);
+  });
+
+  it("un intertitre qui n'est pas une question n'est pas jugé", () => {
+    expect(questionsSansReponse(art([section("Vos chiffres", RESTE)]))).toEqual([]);
+  });
+
+  it("FAQ : même critère", () => {
+    const faq = [{ question: Q, answer: "Le dirigeant valide chaque hypothèse avant de décider." }];
+    expect(questionsSansReponse(art([], faq))).toEqual([
+      expect.objectContaining({ lieu: "faq", rang: 0 }),
+    ]);
+  });
+});
+
+describe("C. retrait quand le minimum reste tenu", () => {
+  const pleines = ["Quoi ?", "Quand ?", "Comment ?"].map((t) => section(t, PLEINE));
+
+  it("retire la section", () => {
+    const a = art([pleines[0]!, section(Q, RESTE), pleines[1]!, pleines[2]!]);
+    const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
+    expect(r.sectionsRetirees).toEqual([1]);
+    expect(r.article.bodyHtml).toBe(pleines.join(""));
+    expect(r.gardees).toEqual([]);
+  });
+
+  it("sous le minimum de H2 : gardée et signalée", () => {
+    const a = art([pleines[0]!, section(Q, RESTE), pleines[1]!]);
+    const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
+    expect(r.article).toEqual(a);
+    expect(r.gardees).toHaveLength(1);
+  });
+
+  it("section qui porte un apport : gardée et signalée", () => {
+    const a = art([section(Q, `<!--apport:C-->${RESTE}<!--/apport-->`), ...pleines]);
+    const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
+    expect(r.sectionsRetirees).toEqual([]);
+    expect(r.gardees).toHaveLength(1);
+  });
+
+  it("FAQ : question retirée si le minimum reste tenu", () => {
+    const bonnes = Array.from({ length: 5 }, (_, i) => ({
+      question: `Question ${i} ?`,
+      answer: "Une réponse. Et sa précision.",
+    }));
+    const a = art(
+      [],
+      [...bonnes, { question: Q, answer: "Le dirigeant valide chaque hypothèse." }],
+    );
+    const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
+    expect(r.article.faq).toEqual(bonnes);
   });
 });

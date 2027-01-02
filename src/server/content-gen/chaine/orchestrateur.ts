@@ -111,6 +111,8 @@ import {
   reparerDefautsDuVerificateur,
   retirerLiensMorts,
   PROBLEME_REPRISE_ORPHELINE,
+  FAQ_MIN_APRES_RETRAIT,
+  FAQ_MIN_APRES_RETRAIT_GABARIT_FAQ,
   type CumulRetraits,
   type ResultatReparationFond,
 } from "./reparation-fond";
@@ -130,7 +132,13 @@ import { CODE_NON_EXAMINEE, MOTIF_NUANCE_SENSIBLE } from "./roles/natures-sensib
 import { decouperEnPhrases } from "./roles/abreviations";
 import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
-import { normaliserTitre } from "./roles/structure-hn";
+import { GABARITS_REGLES, normaliserTitre, type Gabarit } from "./roles/structure-hn";
+import {
+  longueurSousQuestion,
+  questionsSansReponse,
+  retirerSansReponse,
+  type QuestionSansReponse,
+} from "./roles/question-sans-reponse";
 
 const COUT_MAX_PORTE_DEFAUT_USD = 0.5;
 
@@ -1613,6 +1621,99 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     return article;
   }
 
+  /**
+   * Questions restées sans réponse À CAUSE des réparations : des phrases ont été retirées, ou un jet
+   * antérieur en disait davantage sous la même question.
+   */
+  function questionsVidees(article: ArticleRedige): QuestionSansReponse[] {
+    return questionsSansReponse(article).filter(
+      (c) =>
+        phrasesRetirees ||
+        jets.some(
+          (j) =>
+            longueurSousQuestion(j.article, c.question) > longueurSousQuestion(article, c.question),
+        ),
+    );
+  }
+
+  const noterSansReponse = (c: QuestionSansReponse) => {
+    const motif = `Question restée sans réponse après les réparations : « ${c.question.slice(0, 200)} »`;
+    if (avertissements.some((a) => a.attendu === motif)) return;
+    noter(
+      avertissements,
+      {
+        section: c.lieu === "h2" ? c.rang : "faq",
+        probleme: "question_sans_reponse",
+        attendu: motif,
+      },
+      "orchestrateur",
+      true,
+      { motif },
+    );
+  };
+
+  /**
+   * Après toutes les réparations : la correction ciblée d'abord (un seul appel par contenu, plafonds
+   * inchangés), sinon retrait si le minimum de H2 ou de questions reste tenu, sinon doute.
+   */
+  async function traiterQuestionsSansReponse(
+    article: ArticleRedige,
+    entree: EntreeRedaction,
+    gabarit: Gabarit,
+    intertitresDuPlan: ReadonlyArray<string>,
+  ): Promise<ArticleRedige> {
+    let cas = questionsVidees(article);
+    if (cas.length === 0) return article;
+    const aCorriger = cas.flatMap((c) =>
+      c.phrase === null
+        ? []
+        : [
+            {
+              section: c.lieu === "h2" ? c.rang : ("faq" as const),
+              probleme: "question_sans_reponse",
+              attendu: `Répondre à « ${c.question.slice(0, 200)} »`,
+              verification: { affirmation: c.phrase, motif: "question_sans_reponse" },
+            },
+          ],
+    );
+    let courant = article;
+    if (aCorriger.length > 0) {
+      const r = await corrigerAvantEdition(courant, aCorriger, entree);
+      if (r.article !== courant) {
+        courant = await verifierApresEdition(r.article, r.article, entree, intertitresDuPlan);
+        cas = questionsVidees(courant);
+      }
+    }
+    const r = retirerSansReponse(courant, cas, {
+      h2Min: GABARITS_REGLES[gabarit].h2Min,
+      faqMin: gabarit === "faq" ? FAQ_MIN_APRES_RETRAIT_GABARIT_FAQ : FAQ_MIN_APRES_RETRAIT,
+    });
+    // Les avis notés par rang de H2 suivent leur section.
+    for (let i = avertissements.length - 1; i >= 0; i--) {
+      const a = avertissements[i]!;
+      const s = a.section;
+      if (typeof s !== "number") continue;
+      if (r.sectionsRetirees.includes(s)) avertissements.splice(i, 1);
+      else {
+        const avant = r.sectionsRetirees.filter((x) => x < s).length;
+        if (avant > 0) avertissements[i] = { ...a, section: s - avant };
+      }
+    }
+    for (const c of r.retirees) {
+      phrasesRetirees = true;
+      const detail = `question sans réponse retirée : « ${c.question.slice(0, 280)} »`;
+      await journal("edite", `réparation sans appel : ${detail}`);
+      avertissements.push({
+        section: "global",
+        probleme: "phrase_retiree",
+        attendu: detail,
+        demandeePar: "orchestrateur",
+      });
+    }
+    for (const c of r.gardees) noterSansReponse(c);
+    return r.article;
+  }
+
   /** Posé dès que le dossier est établi sous l'objectif de sources. */
   let manqueSources: ManqueDeSources | null = null;
 
@@ -1635,6 +1736,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     const article = sansMorts.article;
     articleCourant = article;
     noterLiensMorts(avertissements, sansMorts.liens);
+    // Issue qui ne passe plus par la porte : rien n'est retiré ici, la question est signalée.
+    for (const q of questionsVidees(article)) noterSansReponse(q);
     noterManqueDeSources(avertissements, manqueSources);
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
@@ -2705,6 +2808,20 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         }
       }
       auPorte = false;
+
+      {
+        const juge = article;
+        article = await traiterQuestionsSansReponse(
+          article,
+          entreeRedaction,
+          structure.gabaritCible,
+          structure.planHn.map((p) => p.intitule),
+        );
+        if (article !== juge) {
+          articleCourant = article;
+          nuancesDe.set(article, avertissements.filter(estAvisANuancer));
+        }
+      }
 
       // Liens morts retirés AVANT la mémorisation : une reprise ne les connaîtrait plus.
       const sansMorts = retirerLiensMorts(article, new Set(liensMortsVus));

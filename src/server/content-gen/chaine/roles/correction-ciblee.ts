@@ -219,6 +219,8 @@ const REPROCHES: Readonly<Record<string, string>> = {
   extrait_introuvable:
     "la source citée ne porte pas tout ce que la phrase affirme (un nombre, une date ou un fait manque)",
   source_non_reconnue: "la source citée n'est pas au dossier",
+  question_sans_reponse:
+    "la phrase reste seule sous une question et n'y répond pas : écris la réponse que l'extrait donne",
 };
 
 function reprocheDe(c: Correction): string {
