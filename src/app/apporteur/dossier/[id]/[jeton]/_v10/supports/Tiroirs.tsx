@@ -18,7 +18,7 @@ import { TEXTES_KIT } from "../textes-v10/kit-imprimer";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
 import { CarteSupport } from "./CarteSupport";
 import { BlocGuides } from "./Guides";
-import { adresse, LIEN_RETOUR, type Adresse, type SupportDispo } from "./PageSupport";
+import { adresse, apercuA5, LIEN_RETOUR, type Adresse, type SupportDispo } from "./PageSupport";
 
 const HABILLAGE: Readonly<Record<CleTiroir, { fond: Fond; icone: NomIcone }>> = {
   "premiere-rencontre": { fond: "peche", icone: "clients" },
@@ -31,7 +31,8 @@ const TUILE =
   "bg-paper border-border text-fg flex min-h-[56px] items-center gap-4 rounded-2xl border p-3 text-[20px] font-bold";
 
 /** L'image déjà en ligne d'un support (jamais les images en `data:`, trop lourdes pour une vignette). */
-function vignette(s: SupportDispo): string | null {
+function vignette(ctx: ContexteEspace, s: SupportDispo): string | null {
+  if (s.genre === "a5") return apercuA5(ctx, s.cle, "recto");
   return s.genre === "flyer" && s.flyer.recto.startsWith("/") ? s.flyer.recto : null;
 }
 
@@ -72,7 +73,7 @@ export function TiroirOuvert({
           {tiroir.supports
             .filter((s) => s.genre !== "catalogue")
             .map((s) => {
-              const image = vignette(s);
+              const image = vignette(ctx, s);
               return (
                 <li key={s.cle}>
                   <a
@@ -85,8 +86,8 @@ export function TiroirOuvert({
                       <img
                         src={image}
                         alt=""
-                        width={640}
-                        height={898}
+                        width={s.genre === "a5" && s.flyer.format === "depliant" ? 1280 : 640}
+                        height={s.genre === "a5" && s.flyer.format === "depliant" ? 912 : 898}
                         loading="lazy"
                         className="h-auto w-14 shrink-0 rounded-md"
                       />
@@ -96,9 +97,16 @@ export function TiroirOuvert({
                       </span>
                     )}
                     <span className="min-w-0 [overflow-wrap:anywhere]">
-                      {tiroir.cle === "probleme" && s.phrase
-                        ? `«\u00a0${s.phrase}\u00a0»`
-                        : s.titre}
+                      {tiroir.cle === "probleme" && s.phrase ? (
+                        <>
+                          <span className="block">{`«\u00a0${s.phrase}\u00a0»`}</span>
+                          <span className="text-fg-soft block text-[18px] font-normal">
+                            {s.titre}
+                          </span>
+                        </>
+                      ) : (
+                        s.titre
+                      )}
                     </span>
                   </a>
                 </li>
@@ -110,19 +118,38 @@ export function TiroirOuvert({
   );
 }
 
+type Format = "a5" | "depliant" | "a4";
+
 /** « Bien imprimer » de cet écran, quand le kit à imprimer est éteint. */
 function Impression({
   liens,
+  formats,
 }: {
   liens: readonly { cle: string; titre: string; lien: string }[];
+  /** Les formats des supports à imprimer montrés. */
+  formats: ReadonlySet<Format>;
 }): React.JSX.Element {
-  const [chezMoi, ...conseils] = T.imprimer.conseils;
+  const [a4ChezMoi, ...conseils] = T.imprimer.conseils;
+  // Tout en A4 : les consignes d'aujourd'hui, mot pour mot. Sinon, chaque format montré est dit.
+  const aRemplir = formats.has("a5") || formats.has("depliant");
+  const parFormat = aRemplir
+    ? (["a5", "depliant", "a4"] as const)
+        .filter((f) => formats.has(f))
+        .map((f) => T.a5.parFormat[f])
+    : [];
+  const chezMoi = aRemplir ? T.a5.imprimerChezMoi : a4ChezMoi;
+  const etapes = aRemplir ? [...parFormat, ...T.impression.etapes.slice(1)] : T.impression.etapes;
   return (
     <section id="bien-imprimer" aria-label={T.imprimer.titre} className="sb-ancre mt-8">
       <EnTeteSection titre={T.imprimer.titre} />
       <Bloc fond="peche" className="mt-3">
         <h3 className="text-[20px] font-extrabold">{T.chezMoi}</h3>
         <p className="text-[18px] leading-relaxed">{chezMoi}</p>
+        {parFormat.map((p) => (
+          <p key={p} className="text-[18px] leading-relaxed">
+            {p}
+          </p>
+        ))}
       </Bloc>
       <details
         id="commander-mes-fiches"
@@ -132,7 +159,7 @@ function Impression({
           {T.chezImprimeur}
         </summary>
         <ol className="mt-2 list-decimal pl-6 text-[18px] leading-relaxed">
-          {T.impression.etapes.map((e) => (
+          {etapes.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ol>
@@ -192,15 +219,20 @@ export function Tiroirs({
   const supports = tiroirs.flatMap((t) => t.supports);
   const carte = supports.find((s) => s.genre === "carte");
   const outils = lienDocument(ctx, "/outils");
+  const formats = new Set<Format>();
   const imprimables = supports.flatMap((s) => {
     const chemin =
-      s.genre === "affiche"
-        ? `/supports/fiche/${s.cle}/pdf`
-        : s.genre === "flyer" && s.personne
-          ? `/supports/flyer/${s.cle}/pdf`
-          : null;
+      s.genre === "a5" && s.flyer.telephone
+        ? `/supports/flyer-a5/${s.cle}/pdf`
+        : s.genre === "affiche"
+          ? `/supports/fiche/${s.cle}/pdf`
+          : s.genre === "flyer" && s.personne
+            ? `/supports/flyer/${s.cle}/pdf`
+            : null;
     const lien = chemin ? lienDocument(ctx, chemin) : null;
-    return lien ? [{ cle: s.cle, titre: s.titre, lien }] : [];
+    if (!lien) return [];
+    formats.add(s.genre === "a5" ? s.flyer.format : "a4");
+    return [{ cle: s.cle, titre: s.titre, lien }];
   });
   const choix: readonly ChoixPublic[] = ["entreprise", "association"];
 
@@ -305,7 +337,7 @@ export function Tiroirs({
           {kit}
         </section>
       ) : (
-        <Impression liens={imprimables} />
+        <Impression liens={imprimables} formats={formats} />
       )}
 
       <section id="pour-moi" aria-labelledby="titre-pour-vous" className="sb-ancre mt-8">

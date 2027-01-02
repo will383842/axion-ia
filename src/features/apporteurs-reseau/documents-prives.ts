@@ -57,6 +57,17 @@ export const CLE_R2_CATALOGUE_2027 = `${PREFIXE_DOCUMENTS_APPORTEURS}catalogue-2
 export const cleFondFlyerA5 = (cle: string): string =>
   `${PREFIXE_DOCUMENTS_APPORTEURS}${cle}-fond.pdf`;
 
+/** Les deux faces d'aperçu d'un flyer à remplir. */
+export const FACES_APERCU_A5 = ["recto", "verso"] as const;
+export type FaceApercuA5 = (typeof FACES_APERCU_A5)[number];
+
+/**
+ * L'aperçu d'un flyer à remplir (WebP, zone de contact vide), rangé à côté du fond et servi seulement par la
+ * route `…/supports/flyer-a5/<clé>/apercu/<face>`. Jamais dans `public/` : certains montrent un prix.
+ */
+export const cleApercuFlyerA5 = (cle: string, face: FaceApercuA5): string =>
+  `${PREFIXE_DOCUMENTS_APPORTEURS}${cle}-${face}.webp`;
+
 /**
  * Lit un PDF d'apporteur sur le stockage privé : `null` s'il est absent, vide, pas un PDF, ou si
  * R2 est indisponible. Ne lève jamais ; l'absence est journalisée (alerte, sans donnée perso).

@@ -7,7 +7,6 @@ import "server-only";
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
-import { cheminsQr } from "../flyers-2027/rendu/qr";
 import { choisirPoliceNom } from "../police-nom/choisir";
 import {
   COULEUR_QR,
@@ -19,6 +18,7 @@ import {
   type ZonesFace,
   type ZoneTexte,
 } from "./modele";
+import { modulesQr } from "./qr";
 
 const MM = 72 / 25.4;
 /** Écart admis entre la page du fond et le format attendu. */
@@ -48,21 +48,13 @@ function ecrire(page: PDFPage, o: Origine, police: PDFFont, texte: string, zone:
 
 /** Les modules sombres seuls, sur tout le côté : la carte blanche (zone calme) est déjà dans le fond. */
 function dessinerQr(page: PDFPage, o: Origine, url: string, zone: ZonesFace["qr"]): void {
-  // Le traceur des flyers 2027 garde une marge d'un module dans son carré : on la retire et on étire les
-  // modules sur tout le côté. Le premier module (coin du QR) donne la largeur de cette marge.
-  const rects = cheminsQr(url, 1);
-  const marge = Math.min(...rects.map((r) => r.x));
-  const echelle = (zone.cote * MM) / (1 - 2 * marge);
   const encre = couleur(COULEUR_QR);
-  for (const r of rects) {
-    const dessus = (r.y - marge) * echelle;
-    // Le recouvrement des lignes ne déborde pas sous la dernière.
-    const h = Math.min(r.h * echelle, zone.cote * MM - dessus);
+  for (const r of modulesQr(url, zone.cote)) {
     page.drawRectangle({
-      x: o.x + zone.x * MM + (r.x - marge) * echelle,
-      y: o.haut - zone.haut * MM - dessus - h,
-      width: r.l * echelle,
-      height: h,
+      x: o.x + (zone.x + r.x) * MM,
+      y: o.haut - (zone.haut + r.y + r.h) * MM,
+      width: r.l * MM,
+      height: r.h * MM,
       color: encre,
     });
   }

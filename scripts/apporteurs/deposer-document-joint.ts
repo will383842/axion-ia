@@ -46,6 +46,10 @@
  * LES FLYERS À REMPLIR : un fichier à clé fixe par flyer (`<clé>-fond.pdf`), fond perdu de 3 mm compris
  * (154 × 216 mm, 2 pages ; dépliant 303 × 216 mm). Même règle d'archive que le catalogue.
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./fond.pdf --appliquer
+ * et leurs deux aperçus (`<clé>-recto.webp`, `<clé>-verso.webp`) : WebP, zone de contact vide, fond perdu
+ * compris, 640 px de large (dépliant 1280). L'écran ne montre un flyer que si les TROIS fichiers sont là.
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./recto.webp --recto --appliquer
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./verso.webp --verso --appliquer
  *
  * Sans `--appliquer` (essai à blanc), RIEN n'est écrit et il n'y a aucun accès à la base ni à R2.
  * Avec `--appliquer` : `DATABASE_URL` et les variables R2 de l'application (`R2_ACCOUNT_ID`,
@@ -74,7 +78,10 @@ import {
 } from "@/features/apporteurs-reseau/documents-joints";
 import {
   CLE_R2_CATALOGUE_2027,
+  cleApercuFlyerA5,
   cleFondFlyerA5,
+  FACES_APERCU_A5,
+  type FaceApercuA5,
 } from "@/features/apporteurs-reseau/documents-prives";
 import {
   CLE_R2_CATALOGUE_2027_IMPRIMEUR,
@@ -134,18 +141,24 @@ async function main(): Promise<void> {
       );
     }
     for (const f of FLYERS_A5) {
-      const cle = cleFondFlyerA5(f.cle);
-      const entete = await enteteObjetR2(cle);
-      console.log(
-        `${ID_FLYER_A5.padEnd(20)} ${cle.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent"}`,
-      );
+      for (const cle of [
+        cleFondFlyerA5(f.cle),
+        ...FACES_APERCU_A5.map((face) => cleApercuFlyerA5(f.cle, face)),
+      ]) {
+        const entete = await enteteObjetR2(cle);
+        console.log(
+          `${ID_FLYER_A5.padEnd(20)} ${cle.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent"}`,
+        );
+      }
     }
     return;
   }
 
   if (id === ID_FLYER_A5) {
     // `chemin` est ici la clé du flyer, le fichier vient après.
-    await deposerFlyerA5(chemin, troisieme, appliquer);
+    const face = FACES_APERCU_A5.find((f) => args.includes(`--${f}`));
+    if (face) await deposerApercuA5(chemin, troisieme, face, appliquer);
+    else await deposerFlyerA5(chemin, troisieme, appliquer);
     return;
   }
 
@@ -320,6 +333,46 @@ async function deposerFlyerA5(
   await remplacerFond(cleFondFlyerA5(flyer.cle), chemin, pdf, `${flyer.cle}-fond`, appliquer);
 }
 
+/** Un aperçu de flyer à remplir : WebP aux dimensions de la page avec fond perdu, vérifiées avant dépôt. */
+async function deposerApercuA5(
+  cleFlyer: string | undefined,
+  chemin: string | undefined,
+  face: FaceApercuA5,
+  appliquer: boolean,
+): Promise<void> {
+  const flyer = flyerA5(cleFlyer ?? "");
+  if (!flyer) {
+    console.error(`Flyer inconnu. Connus : ${FLYERS_A5.map((f) => f.cle).join(", ")}.`);
+    process.exit(1);
+  }
+  if (!chemin || !existsSync(chemin)) {
+    console.error(`Fichier introuvable : ${chemin ?? "(aucun chemin donné)"}.`);
+    process.exit(1);
+  }
+  const image = readFileSync(chemin);
+  const { default: sharp } = await import("sharp");
+  const meta = await sharp(image).metadata();
+  const largeur = flyer.format === "depliant" ? 1280 : 640;
+  const hauteur = Math.round((largeur * flyer.page.hauteur) / flyer.page.largeur);
+  // La zone de contact est dessinée par-dessus en mm : un autre cadrage la décalerait.
+  if (
+    meta.format !== "webp" ||
+    meta.width !== largeur ||
+    Math.abs((meta.height ?? 0) - hauteur) > 2
+  ) {
+    console.error(`Refusé : il faut un WebP de ${largeur} × ${hauteur} px (fond perdu compris).`);
+    process.exit(1);
+  }
+  await remplacerFond(
+    cleApercuFlyerA5(flyer.cle, face),
+    chemin,
+    image,
+    `${flyer.cle}-${face}`,
+    appliquer,
+    { type: "image/webp", extension: "webp" },
+  );
+}
+
 /** Écrit un fond à sa clé fixe ; le fichier remplacé est d'abord copié sous `archives/`. */
 async function remplacerFond(
   cle: string,
@@ -327,6 +380,7 @@ async function remplacerFond(
   pdf: Buffer,
   nomArchive: string,
   appliquer: boolean,
+  { type, extension } = { type: "application/pdf", extension: "pdf" },
 ): Promise<void> {
   const sha256 = createHash("sha256").update(pdf).digest("hex");
   console.log(`Clé R2    : ${cle}`);
@@ -338,16 +392,18 @@ async function remplacerFond(
   exigerR2();
   const ancien = await getObjectBufferR2(cle);
   if (!ancien?.byteLength && (await enteteObjetR2(cle))) {
-    console.error("PDF en place présent mais illisible : rien n'est déposé. Relancez plus tard.");
+    console.error(
+      "Fichier en place présent mais illisible : rien n'est déposé. Relancez plus tard.",
+    );
     process.exit(1);
   }
   if (ancien?.byteLength) {
     const shaAncien = createHash("sha256").update(ancien).digest("hex");
-    const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${nomArchive}-${shaAncien.slice(0, 16)}.pdf`;
-    await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
+    const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${nomArchive}-${shaAncien.slice(0, 16)}.${extension}`;
+    await uploadToR2(cleArchive, ancien, type, { sha256: shaAncien });
     console.log(`Version remplacée gardée : ${cleArchive}`);
   }
-  await uploadToR2(cle, pdf, "application/pdf", { sha256 });
+  await uploadToR2(cle, pdf, type, { sha256 });
   console.log("Déposé.");
 }
 

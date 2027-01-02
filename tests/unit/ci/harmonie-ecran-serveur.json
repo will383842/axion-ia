@@ -590,6 +590,12 @@
       "lot": null
     },
     {
+      "surface": "dossier/[id]/[jeton]/supports/flyer-a5/[cle]/apercu/[face]/route.ts",
+      "ecranV10": [],
+      "etat": "present",
+      "lot": null
+    },
+    {
       "surface": "dossier/[id]/[jeton]/supports/flyer-a5/[cle]/pdf/route.ts",
       "ecranV10": [],
       "etat": "present",
