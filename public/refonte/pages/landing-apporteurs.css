@@ -408,6 +408,12 @@
   padding: 0;
   list-style: none;
 }
+/* Sous 360 px, trois colonnes ne tiennent pas (« personne » débordait de 10 px à 320 px) : une seule. */
+@media (max-width: 359px) {
+  .p27 .lap-trois {
+    grid-template-columns: 1fr;
+  }
+}
 .p27 .lap-trois li {
   display: grid;
   place-items: center;
@@ -462,6 +468,13 @@
 }
 .p27 .lap-cadre--tel img {
   border-radius: 34px;
+}
+/* Captures de l'espace : leur barre de navigation touche les coins bas, moins arrondis pour ne rogner aucun libellé. */
+.p27 #espace .lap-cadre--tel {
+  border-radius: 44px 44px 24px 24px;
+}
+.p27 #espace .lap-cadre--tel img {
+  border-radius: 34px 34px 14px 14px;
 }
 .p27 .lap-cadre--pc {
   padding: 10px 10px 14px;
