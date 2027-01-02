@@ -11,10 +11,15 @@ export interface Recherche {
   departement: string;
   texte: string;
   page: number;
+  /** Filtres allumés seulement : la famille de métiers et la taille choisies. */
+  metier?: string;
+  taille?: string;
 }
 
 export function ecrireRecherche(r: Recherche): string {
-  return JSON.stringify([r.departement, r.texte, r.page]);
+  const base = [r.departement, r.texte, r.page];
+  const filtres = [r.metier ?? "", r.taille ?? ""];
+  return JSON.stringify(filtres.some(Boolean) ? [...base, ...filtres] : base);
 }
 
 /** `null` : cookie absent ou abîmé. Le contenu est de toute façon revérifié avant l'appel. */
@@ -23,10 +28,16 @@ export function lireRecherche(brut: string | undefined): Recherche | null {
   try {
     const v: unknown = JSON.parse(brut);
     if (!Array.isArray(v)) return null;
-    const [departement, texte, page] = v as unknown[];
+    const [departement, texte, page, metier, taille] = v as unknown[];
     if (typeof departement !== "string" || typeof texte !== "string") return null;
     if (typeof page !== "number" || !Number.isInteger(page) || page < 1) return null;
-    return { departement, texte, page };
+    return {
+      departement,
+      texte,
+      page,
+      ...(typeof metier === "string" && metier && { metier }),
+      ...(typeof taille === "string" && taille && { taille }),
+    };
   } catch {
     return null;
   }

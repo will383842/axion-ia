@@ -9,6 +9,7 @@
 
 import type { ReactNode } from "react";
 
+import { FILTRES_DISPONIBLES } from "@/features/apporteurs-reseau/annuaire/filtres/disponibles";
 import type { EntrepriseAnnuaire } from "@/features/apporteurs-reseau/annuaire/format";
 import {
   lireFicheEntreprise,
@@ -26,12 +27,11 @@ import type { ContexteEspace } from "../../_vues/contexte";
 import { Bloc } from "../blocs/Bloc";
 import { Carte } from "../blocs/Carte";
 import { TEXTES_VERIFIER } from "../entreprises/textes-verifier";
-import { chercherEntreprisesAction, voirFicheAction } from "./actions";
+import { chercherEntreprisesAction, effacerRechercheAction, voirFicheAction } from "./actions";
 import { ancreResultats, cheminTrouver, type Recherche } from "./demande";
 import { DeclarerOuVoir } from "../declarer/DeclarerOuVoir";
 import { libelleEffectif } from "./effectif";
 import { FiltresTrouver } from "./Filtres";
-import { CANAL_SAIT_FILTRER } from "./filtres-canal";
 import { activiteDe, CarteResultat, departementDe, Etat } from "./Resultat";
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -41,6 +41,7 @@ const ANNEAU =
   "focus-visible:outline-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 const PLEIN = `text-ink bg-[var(--color-pep-safran)] min-h-[56px] w-full rounded-full px-6 text-[19px] font-extrabold ${ANNEAU}`;
 const CONTOUR = `border-terracotta-deep text-terracotta-deep min-h-[56px] w-full rounded-full border-2 px-6 text-[19px] font-bold ${ANNEAU}`;
+const EFFACER = `inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 ${ANNEAU}`;
 const CHAMP = `border-border-strong bg-paper text-fg mt-1 min-h-[56px] w-full rounded-2xl border-2 px-4 text-[18px] ${ANNEAU}`;
 
 const DEPARTEMENTS = Object.keys(NOMS_DEPARTEMENTS)
@@ -79,7 +80,11 @@ function Formulaire({
         <em data-accent="">{T.titre.slice(T.titre.lastIndexOf(" ") + 1)}</em>
       </h1>
       <p>{T.sousTitre}</p>
-      <form action={chercherEntreprisesAction} className="space-y-4 text-[18px]">
+      <form
+        key={JSON.stringify(recherche)}
+        action={chercherEntreprisesAction}
+        className="space-y-4 text-[18px]"
+      >
         <Caches {...lien} />
         <div className="grid gap-4 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] min-[700px]:items-end">
           <label className="block">
@@ -112,10 +117,20 @@ function Formulaire({
             {T.chercher}
           </button>
         </div>
-        {CANAL_SAIT_FILTRER ? <FiltresTrouver /> : null}
+        {FILTRES_DISPONIBLES ? (
+          <FiltresTrouver metier={recherche?.metier ?? ""} taille={recherche?.taille ?? ""} />
+        ) : null}
         <p>{T.attente}</p>
         <p>{T.note}</p>
       </form>
+      {FILTRES_DISPONIBLES && recherche ? (
+        <form action={effacerRechercheAction}>
+          <Caches {...lien} />
+          <button type="submit" className={EFFACER}>
+            {T.effacer}
+          </button>
+        </form>
+      ) : null}
     </Bloc>
   );
 }
@@ -132,6 +147,8 @@ function AutrePage({
       <input type="hidden" name="departement" value={recherche.departement} />
       <input type="hidden" name="texte" value={recherche.texte} />
       <input type="hidden" name="page" value={page} />
+      {recherche.metier ? <input type="hidden" name="metier" value={recherche.metier} /> : null}
+      {recherche.taille ? <input type="hidden" name="taille" value={recherche.taille} /> : null}
       <button type="submit" className={CONTOUR}>
         {libelle}
       </button>
@@ -158,11 +175,25 @@ async function Resultats({
       {pres ? T.pres : T.resultats}
     </h2>
   );
+  const metier = FILTRES_DISPONIBLES ? recherche.metier : undefined;
+  const taille = FILTRES_DISPONIBLES ? recherche.taille : undefined;
+  // La taille seule n'est pas un critère pour l'annuaire : on demande un lieu avant de lire.
+  if (taille && !metier && !recherche.departement && recherche.texte.length < 3)
+    return (
+      <>
+        {titre}
+        <p role="status" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
+          {T.tailleSansLieu}
+        </p>
+      </>
+    );
+  const filtres = { ...(metier && { metier }), ...(taille && { taille }) };
   const r = await rechercherEntreprises(dossier.id, {
     departementReference: reference,
     ...(recherche.departement && { departements: [recherche.departement] }),
     texte: recherche.texte,
     page: recherche.page,
+    ...(Object.keys(filtres).length > 0 && { filtres }),
   });
   if (r.etat !== "ok")
     return (

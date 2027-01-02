@@ -11,6 +11,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { FILTRES_DISPONIBLES } from "@/features/apporteurs-reseau/annuaire/filtres/disponibles";
+import { nafDuMetier } from "@/features/apporteurs-reseau/annuaire/filtres/metiers";
+import { TAILLES } from "@/features/apporteurs-reseau/annuaire/filtres/tailles";
 import { refusActeEnEmprunt } from "@/features/apporteurs-reseau/emprunt/garde-acte";
 
 import { accesParLien } from "./acces";
@@ -47,6 +50,17 @@ async function refuserEnEmprunt(id: string, jeton: string, chemin: string) {
     redirect(`${chemin}?refus=emprunt`);
 }
 
+/** Métier et taille, seulement s'ils sont dans les listes et que les filtres sont allumés. */
+function filtresChoisis(fd: FormData) {
+  if (!FILTRES_DISPONIBLES) return {};
+  const metier = champ(fd, "metier", 20);
+  const taille = champ(fd, "taille", 20);
+  return {
+    ...(nafDuMetier(metier) && { metier }),
+    ...(Object.hasOwn(TAILLES, taille) && { taille }),
+  };
+}
+
 export async function chercherEntreprisesAction(fd: FormData): Promise<void> {
   const jeton = champ(fd, "jeton", 500);
   const dossier = await accesParLien(champ(fd, "id"), jeton);
@@ -60,6 +74,7 @@ export async function chercherEntreprisesAction(fd: FormData): Promise<void> {
       departement: champ(fd, "departement", 3),
       texte: champ(fd, "texte", 80).trim(),
       page,
+      ...filtresChoisis(fd),
     }),
     chemin,
   );
@@ -73,4 +88,14 @@ export async function voirFicheAction(fd: FormData): Promise<void> {
   await refuserEnEmprunt(dossier.id, jeton, chemin);
   await poser(COOKIE_FICHE, champ(fd, "siret", 20), chemin);
   redirect(`${chemin}?vue=fiche`);
+}
+
+/** « Tout effacer » : la recherche est oubliée, la page revient comme à l'ouverture. */
+export async function effacerRechercheAction(fd: FormData): Promise<void> {
+  const jeton = champ(fd, "jeton", 500);
+  const dossier = await accesParLien(champ(fd, "id"), jeton);
+  const chemin = cheminTrouver(dossier.id, jeton);
+  await refuserEnEmprunt(dossier.id, jeton, chemin);
+  (await cookies()).set(COOKIE_RECHERCHE, "", { path: chemin, maxAge: 0 });
+  redirect(chemin);
 }
