@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.10, 31/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.11, 01/01/2027.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -135,6 +135,7 @@ Le slogan d'Axion-IA.com existe en deux longueurs, mot pour mot. Court, là où 
 - **Taille** : en-tête du site 44 px de haut (hub) ; 96 px de large au moins à l'écran ; 25 mm de large au moins à l'impression ; 160 px de large au moins dans un e-mail (120 px dans la version légère des e-mails, § 13.2).
 - **Zone de protection** : un vide égal à la hauteur de la pastille tout autour.
 - **Interdits** : déformer, recolorer, ajouter une ombre, un contour ou un effet, pivoter, poser sur une photo chargée ou sur un aplat d'appoint vif (safran, braise, framboise), découper la pastille, reprendre le `#F03000` comme couleur d'interface.
+- **Exception** : au verso des flyers, le logo couleur se pose sur le bandeau du sujet ; sa pilule blanche le protège.
 - Le « A » dessiné de certains visuels du Studio est un motif, pas le logo.
 - **Couleur du navigateur** (`theme-color`) : encre `#14100e` sur le hub ; le site porte encore `#c24a1b` (point n° 3 du § 21).
 
@@ -212,6 +213,15 @@ Sombres de famille, pour dégradés et halos seulement : nuit prune `#2a0d22`, e
 
 Jetons sourds hérités, valides mais **à ne plus choisir pour une page neuve** : prune sourde `--color-plum` `#7c4a63` ; sauge `--color-sage` `#5e6c54` (gardée par décision du 08/11/2026).
 
+### 5.2 bis Grenat et rouge vif : flyers « problèmes » seulement (décision de Will, 01/01/2027)
+
+| Couleur       | Valeur    | Usage                                                                                                                                                        |
+| ------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Grenat**    | `#85111f` | **uniquement** les imprimés et images de la famille « problèmes » (§ 13.12), en fondu dans le mocha ou l'encre, jamais en aplat                              |
+| **Rouge vif** | `#d0112b` | le problème lui-même, en petite touche, **au recto seulement** des supports « problèmes » ; jamais en aplat, jamais sur la solution, une offre ou un contact |
+
+Ni l'un ni l'autre ne va sur le site, les e-mails, les documents ni la famille « offres » (§ 13.11).
+
 ### 5.3 Couleurs de rôle (carte et tuiles du hub)
 
 Toujours **avec une forme et un libellé** (WCAG 1.4.1), jamais seules.
@@ -273,6 +283,7 @@ Couples utiles hors tableau :
 - jaune clair `#ffd27a` sur orange brique **4,08** (24 px et plus seulement) ; `#ffe3c9` sur orange brique 4,72 ;
 - blanc sur `#e2491a` 4,04 et sur `#c24a1b` 4,90 : le texte se pose sur la partie foncée d'un dégradé vedette, jamais sur son bout clair ;
 - ivoire chaud sur prune 7,73 ; sur vert 7,29 ; sur orange brique 5,24 ; `#e6dfd2` sur encre 14,28.
+- flyers « problèmes » seulement (§ 13.12) : ivoire `#faf8f3` sur grenat `#85111f` **9,43** ; jaune `#ffd27a` sur grenat **7,03** ; rouge vif `#d0112b` sur ivoire 5,21 ; **rouge vif sur grenat interdit** (1,81).
 
 **En une phrase** : les couleurs **sombres** portent du texte clair et s'écrivent sur ivoire ou sable ; les couleurs **claires** (corail, or, anis, safran, braise, versions claires) portent du texte `#1a1815` et s'écrivent sur mocha ou encre, **jamais en texte sur ivoire**. L'ocre `#b06a12` ne passe 4,5:1 nulle part : icônes et grands titres seulement ; en texte, `#7d4a0a`.
 
@@ -301,45 +312,47 @@ La maquette du hub (`final/maquette-hub.html`) emploie des teintes qui ne sont p
 
 **Règle de texte** : la plupart servent de **décor** (aplats, dégradés) et ne portent jamais de texte. Cinq servent de **couleur de texte**, et seulement sur le fond indiqué : `ivoire-doux`, `corail-clair`, `peche-claire`, `sable-clair` (fond sombre : mocha `#2a2520`, `carte-region`) et `vert-lien` (fond clair).
 
-| Jeton                      | Valeur    | Usage                                                             | Nature                       |
-| -------------------------- | --------- | ----------------------------------------------------------------- | ---------------------------- |
-| `--color-hm-braise-vive`   | `#e2491a` | fin du dégradé du soleil (arrière-plan) et de la pastille d'angle | décor                        |
-| `--color-hm-brique-pale`   | `#f9c4a8` | début du dégradé d'une tuile de rôle claire                       | décor                        |
-| `--color-hm-carte-bas`     | `#241f1b` | bas du fond sombre de la carte de France                          | décor                        |
-| `--color-hm-carte-haut`    | `#3b312a` | centre éclairé du fond sombre de la carte de France               | décor                        |
-| `--color-hm-carte-region`  | `#352e28` | fond de la liste par région (sur mocha)                           | décor                        |
-| `--color-hm-corail-clair`  | `#ffb08f` | liens de la liste par région, sur `carte-region` (≈ 7,5:1)        | texte, fond sombre seulement |
-| `--color-hm-peche-chaude`  | `#f5b08f` | début du dégradé du galet chaud (variante douce)                  | décor                        |
-| `--color-hm-france-bas`    | `#f7cfb4` | bas du dégradé de la silhouette de la France                      | décor                        |
-| `--color-hm-france-haut`   | `#fffdf8` | haut du dégradé de la silhouette de la France                     | décor                        |
-| `--color-hm-france-milieu` | `#fdeadb` | milieu du dégradé de la silhouette de la France                   | décor                        |
-| `--color-hm-ivoire-doux`   | `#e6dfd2` | texte courant et règle de la maquette, sur mocha ou carte sombre  | texte, fond sombre seulement |
-| `--color-hm-jaune-pale`    | `#fff0bd` | début du dégradé de la tuile safran                               | décor                        |
-| `--color-hm-mocha-clair`   | `#4a4038` | haut des arches « mocha » de la mosaïque                          | décor                        |
-| `--color-hm-mocha-tuile`   | `#3a322b` | début du dégradé des tuiles sombres                               | décor                        |
-| `--color-hm-ocre-brun`     | `#744300` | milieu du dégradé des arches ocre                                 | décor                        |
-| `--color-hm-ocre-fonce`    | `#8a5000` | début du dégradé des arches ocre                                  | décor                        |
-| `--color-hm-ocre-nuit`     | `#4f2e00` | fin du dégradé des arches ocre                                    | décor                        |
-| `--color-hm-ocre-sombre`   | `#33220a` | début du dégradé de la tuile ocre sombre                          | décor                        |
-| `--color-hm-orange-pale`   | `#ffe2c2` | début du dégradé des galets orange                                | décor                        |
-| `--color-hm-orange-vif`    | `#ff7a1a` | fin du dégradé des galets orange ; accent `--ma-vif`              | décor                        |
-| `--color-hm-peche-claire`  | `#ffe3c9` | intitulé de fonction des cartes de direction, sur mocha           | texte, fond sombre seulement |
-| `--color-hm-rose-pale`     | `#ffd3de` | début du dégradé de la tuile framboise                            | décor                        |
-| `--color-hm-sable-clair`   | `#d8cfc0` | valeur secondaire de la liste par région, sur mocha               | texte, fond sombre seulement |
-| `--color-hm-vert-lien`     | `#0d5538` | texte des liens de la tuile « développement », sur fond clair     | texte, fond clair seulement  |
-| `--color-hm-vert-nuit`     | `#0a3f2c` | fin du dégradé des arches vertes                                  | décor                        |
-| `--color-hm-vert-profond`  | `#0f5c40` | milieu du dégradé des arches vertes                               | décor                        |
-| `--color-hm-vert-sombre`   | `#0f2a20` | début du dégradé de la tuile verte sombre                         | décor                        |
-| `--color-hm-violet-nuit`   | `#4e1a62` | fin du dégradé des arches violettes                               | décor                        |
-| `--color-hm-violet-sombre` | `#2b1433` | début du dégradé de la tuile violette sombre                      | décor                        |
-| `--color-hm-violet-vif`    | `#9a3bbd` | début du dégradé des arches violettes                             | décor                        |
+| Jeton                      | Valeur    | Usage                                                                                                                | Nature                       |
+| -------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `--color-hm-braise-vive`   | `#e2491a` | fin du dégradé du soleil (arrière-plan) et de la pastille d'angle                                                    | décor                        |
+| `--color-hm-brique-pale`   | `#f9c4a8` | début du dégradé d'une tuile de rôle claire                                                                          | décor                        |
+| `--color-hm-carte-bas`     | `#241f1b` | bas du fond sombre de la carte de France                                                                             | décor                        |
+| `--color-hm-carte-haut`    | `#3b312a` | centre éclairé du fond sombre de la carte de France                                                                  | décor                        |
+| `--color-hm-carte-region`  | `#352e28` | fond de la liste par région (sur mocha)                                                                              | décor                        |
+| `--color-hm-corail-clair`  | `#ffb08f` | liens de la liste par région, sur `carte-region` (≈ 7,5:1)                                                           | texte, fond sombre seulement |
+| `--color-hm-peche-chaude`  | `#f5b08f` | début du dégradé du galet chaud (variante douce)                                                                     | décor                        |
+| `--color-hm-france-bas`    | `#f7cfb4` | bas du dégradé de la silhouette de la France                                                                         | décor                        |
+| `--color-hm-france-haut`   | `#fffdf8` | haut du dégradé de la silhouette de la France                                                                        | décor                        |
+| `--color-hm-france-milieu` | `#fdeadb` | milieu du dégradé de la silhouette de la France                                                                      | décor                        |
+| `--color-hm-ivoire-doux`   | `#e6dfd2` | texte courant et règle de la maquette, sur mocha ou carte sombre                                                     | texte, fond sombre seulement |
+| `--color-hm-jaune-pale`    | `#fff0bd` | début du dégradé de la tuile safran                                                                                  | décor                        |
+| `--color-hm-mocha-clair`   | `#4a4038` | haut des arches « mocha » de la mosaïque ; fond du sujet « Audit » sur les imprimés (texte blanc 10,09:1, § 13.11.3) | décor                        |
+| `--color-hm-mocha-tuile`   | `#3a322b` | début du dégradé des tuiles sombres                                                                                  | décor                        |
+| `--color-hm-ocre-brun`     | `#744300` | milieu du dégradé des arches ocre                                                                                    | décor                        |
+| `--color-hm-ocre-fonce`    | `#8a5000` | début du dégradé des arches ocre                                                                                     | décor                        |
+| `--color-hm-ocre-nuit`     | `#4f2e00` | fin du dégradé des arches ocre                                                                                       | décor                        |
+| `--color-hm-ocre-sombre`   | `#33220a` | début du dégradé de la tuile ocre sombre                                                                             | décor                        |
+| `--color-hm-orange-pale`   | `#ffe2c2` | début du dégradé des galets orange                                                                                   | décor                        |
+| `--color-hm-orange-vif`    | `#ff7a1a` | fin du dégradé des galets orange ; accent `--ma-vif`                                                                 | décor                        |
+| `--color-hm-peche-claire`  | `#ffe3c9` | intitulé de fonction des cartes de direction, sur mocha                                                              | texte, fond sombre seulement |
+| `--color-hm-rose-pale`     | `#ffd3de` | début du dégradé de la tuile framboise                                                                               | décor                        |
+| `--color-hm-sable-clair`   | `#d8cfc0` | valeur secondaire de la liste par région, sur mocha                                                                  | texte, fond sombre seulement |
+| `--color-hm-vert-lien`     | `#0d5538` | texte des liens de la tuile « développement », sur fond clair                                                        | texte, fond clair seulement  |
+| `--color-hm-vert-nuit`     | `#0a3f2c` | fin du dégradé des arches vertes                                                                                     | décor                        |
+| `--color-hm-vert-profond`  | `#0f5c40` | milieu du dégradé des arches vertes                                                                                  | décor                        |
+| `--color-hm-vert-sombre`   | `#0f2a20` | début du dégradé de la tuile verte sombre                                                                            | décor                        |
+| `--color-hm-violet-nuit`   | `#4e1a62` | fin du dégradé des arches violettes                                                                                  | décor                        |
+| `--color-hm-violet-sombre` | `#2b1433` | début du dégradé de la tuile violette sombre                                                                         | décor                        |
+| `--color-hm-violet-vif`    | `#9a3bbd` | début du dégradé des arches violettes                                                                                | décor                        |
+
+**Teintes de dessin des flyers** : les peaux, ombres et lumières des personnages (§ 13.11.5) et le halo vert `#1c6e42` du pied (§ 13.11.6) ne servent que là. Une autre teinte presque pareille se ramène à celles du § 13.11.5 quand un flyer est repris.
 
 ## 6. Règles d'usage et proportions
 
-- **Proportion par page** : 60 % de fonds du socle ; 25 % d'orange brique et de texte ; **15 % de couleurs d'appoint au plus**, avec **deux aplats de section d'appoint au plus**.
+- **Proportion par page** : 60 % de fonds du socle ; 25 % d'orange brique et de texte ; **15 % de couleurs d'appoint au plus**, avec **deux aplats de section d'appoint au plus**. **Flyers et affiches (§ 13.11)** : la couleur du sujet peut aller jusqu'à 40 % de la page ; l'ivoire et le socle gardent la moitié au moins. **Flyers « problèmes » (§ 13.12)** : ces parts ne s'appliquent pas à la tête sombre du recto (mocha à motifs fondu vers le grenat), où du texte de moins de 24 px est permis, au contraste mesuré au pire point.
 - **Orange brique visible sur chaque écran** : bouton, chiffre, souligné, mot d'accent ou lien.
 - **Une page de personne porte une seule famille** (`data-palette="elle|lui"` sur `<html>`).
-- **Une page neutre** (hub, service, article, contact) ne porte aucune famille, ou jamais deux dans le même écran. Elle prend les touches du § 5.2.
+- **Une page neutre** (hub, service, article, contact) ne porte aucune famille, ou jamais deux dans le même écran. Elle prend les touches du § 5.2. Exception : sur les flyers et affiches, prune, or, vert et anis désignent un **sujet** et non une personne (§ 13.11.3).
 - **Ne vont JAMAIS aux couleurs d'appoint** : le logo ; le bouton principal (orange brique, texte blanc ; ivoire à texte brique foncé sur un aplat brique ; encre sur safran) ; les liens courants ; le texte courant ; le fond entier d'un héros de page de personne.
 - **Vont aux couleurs d'appoint** : halos, soleils, cachets, étiquettes, cartes et tuiles, bandeaux, pastilles, icônes, illustrations, avis, une ou deux sections en aplat, graphiques.
 - **Rythme d'une page longue** : héros, ivoire, mocha ou encre, ivoire, sable, aplat d'appoint, ivoire, mocha, pêche, aplat d'appoint, sable, mocha, ivoire, appel final en mocha ou dégradé vedette. **Hub** : héros ivoire + aplat brique, carte sur encre, personnes sur ivoire, « Qui dirige » sur aplat brique, tuiles sur ivoire, méthode sur mocha, « Rejoindre » sur ivoire, pied mocha.
@@ -365,7 +378,8 @@ La maquette du hub (`final/maquette-hub.html`) emploie des teintes qui ne sont p
 | Citations, grands guillemets   | Fraunces italique              | —                                                                                                                    |
 | Code (site seulement)          | Inconsolata                    | `--font-mono`                                                                                                        |
 
-- **Mot d'accent (correction de la v1.0)** : la maquette du hub met **un mot de chaque H1 et H2 en Fraunces italique de couleur** (« L'_équipe_ », « Vos _questions_ »). C'est la référence : la v1.0, tirée des pages v4, disait l'inverse. Un mot par titre au plus, jamais dans le corps ni dans un bouton. Le mot en couleur sans italique (`em`, corail sur sombre) reste permis dans le texte courant.
+- **Mot d'accent (correction de la v1.0)** : la maquette du hub met **un mot de chaque H1 et H2 en Fraunces italique de couleur** (« L'_équipe_ », « Vos _questions_ »). C'est la référence : la v1.0, tirée des pages v4, disait l'inverse. Un mot par titre au plus, jamais dans le corps ni dans un bouton. Flyers et affiches : la dernière ligne du titre, entière (§ 13.11.2). Le mot en couleur sans italique (`em`, corail sur sombre) reste permis dans le texte courant.
+- **Imprimés** : le mot d'accent en Fraunces italique se compose en graisse 500, sans réglage `opsz` ni `SOFT`.
 - **Interdits** : Montserrat, Inter, Poppins, Anton, Archivo Black, Bricolage Grotesque, Playfair, Georgia en titre. Polices manuscrites (Caveat, Kalam) : seulement en annotation des vidéos « tableau ».
 - Pas de capitales espacées (sauf le tampon de lieu, D11) ; pas de texte justifié ; graisses 400, 500 (Fraunces), 600, 700, 800.
 - Le site applique aujourd'hui l'échelle « v3.2 » (ADR 0007, H1 plafonné à 80 ou 88 px). Une page refaite suit la maquette ; ce choix n'a aucun coût de performance.
@@ -424,7 +438,7 @@ Inventaire **un par un** des détails de la maquette du hub (et du contact). Cha
 ![Italique serif de couleur](apercus/d03.webp)
 
 - **Usage** : UN mot par titre. Couleurs : brique (ou framboise) sur clair ; corail, safran ou or clair sur sombre ; jaune clair `#ffd27a` sur aplat brique ; brique foncé sur safran ; blanc sur dégradé vedette.
-- **Maximum** : 1 mot par titre.
+- **Maximum** : 1 mot par titre. Flyers et affiches : la dernière ligne du titre, entière (§ 13.11.2). Au recto des flyers « problèmes » seulement, le rouge vif `#d0112b` sur une étiquette ivoire (§ 13.12).
 
 ```css
 .accent {
@@ -672,7 +686,7 @@ h1 .accent {
 
 ![Cachets ronds](apercus/d10.webp)
 
-- **Usage** : un chiffre clé ou une promesse de 6 mots au plus, dans un disque incliné posé à cheval sur un bord. Trois variantes : safran à double liseré (−11°), safran à pointillé intérieur (+9°, se redresse à −4° au survol), framboise à liseré ivoire (+12°).
+- **Usage** : un chiffre clé ou une promesse de 6 mots au plus, dans un disque incliné posé à cheval sur un bord. Quatre variantes : safran à double liseré (−11°), safran à pointillé intérieur (+9°, se redresse à −4° au survol), framboise à liseré ivoire (+12°) ; safran dentelé, texte à +5°, 7 mots au plus : flyers et affiches seulement (§ 13.11.4).
 - **Maximum** : 1 par écran, 3 par page.
 
 ```css
@@ -820,6 +834,7 @@ h1 .accent {
 
 - **Usage** : deux taches de lumière aux coins d'une section sombre (braise en haut à gauche, framboise en bas à droite), ou très pâles sur le héros ivoire.
 - **Maximum** : 2 halos par section ; aucun texte de moins de 24 px dessus.
+- **Exception imprimée** : sur les flyers « problèmes » (§ 13.12), les deux lueurs sont grenat et portent du texte plus petit, au contraste mesuré au pire point.
 
 ```css
 .carte-sec::before {
@@ -1028,6 +1043,7 @@ h1 .accent {
 
 - **Usage** : fond d'une carte ou d'un schéma sur sombre (points ivoire tous les 22 px sur dégradé mocha) ; cadre en pointillés pour un encart (« à venir ») ; sur clair, séparateur en pointillés de 3 px.
 - **Maximum** : 1 trame par écran.
+- **Exception imprimée** : sur les flyers « problèmes » (§ 13.12), la trame est fine et serrée (points de 0,6 mm tous les 1,6 mm), comme sur les héros des pages apporteurs.
 
 ```css
 .carte {
@@ -4164,7 +4180,7 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 - **Ajouter une photo à la banque du fondateur** : la direction fournit l’image ; on retire logo, bandes et titres par rognage (la photo seule) ; nom `williams-jullin-NN-description-courte.jpg`, avec le numéro suivant de la banque et jamais de nom d’outil dans le nom ; largeur de 1 200 px au moins ; rangée dans la banque ; importée sur le site par la banque d’images (jamais par git) au moment où elle est placée sur une page.
 - **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
 - **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier) — **seule exception : les photos Unsplash créditées des articles** (blog, guides, actualités), jamais sur les autres pages ni dans les cartes générées —, 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
-- **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
+- **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide (cartes et pages ; pas les scènes des flyers, § 13.11.5). Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
 - **Formats** : AVIF puis WebP par `next/image` ; 16:9 (héros), 1:1, 4:5 (portrait), 1200 × 630 (partage). Texte alternatif qui dit ce qu'on voit, ou `alt=""` si décoratif.
 - **Articles (v3.7)** : les **nouveaux** articles (blog, guides, actualités) reprennent des **photos Unsplash** (décision de la direction du 19/12/2026, elle remplace la règle v3.4 « fin des photos Unsplash »), dans le respect des conditions de l'API Unsplash : image servie depuis l'URL Unsplash, crédit « Photo : Nom sur Unsplash » avec liens sur chaque article (en-tête et corps), texte simple sur une carte déjà cliquable, lien de téléchargement signalé à Unsplash. **L'illustration de rubrique reste le repli** quand aucune photo ne convient, et reste l'image de partage (OG). Choisir des photos sobres et pertinentes : **éviter les photos clichés** (poignée de main, réunion souriante, mains sur clavier) et **les personnes reconnaissables mises en avant** ; au plus 2 photos dans le corps, jamais celle de l'en-tête, jamais la même photo dans deux articles. Texte alternatif **en français**, 125 signes au plus.
@@ -4207,6 +4223,8 @@ Chaque carte porte UN motif, dessiné en aplats de la touche (§ 10.3) sur son d
 | automatisation        | braise    | `#ff5a1f` | `#ff5a1f`                     | `#b23f16`      | safran, encre                          |
 | conseil               | ocre      | `#e5a419` | `#f2c867`                     | `#7d4a0a`      | brique, jaune clair                    |
 | métiers, événements   | safran    | `#ffb000` | `#ffb000`                     | `#8c3010`      | brique, jaune clair                    |
+
+Ce tableau vaut pour les **cartes d'articles** seulement. Sur un imprimé, la couleur est celle du § 13.11.3.
 
 Pour une série de cartes sur un même sujet, on peut se limiter à brique, mandarine et safran (famille chaude) afin de garder l'harmonie ; framboise, ocre et braise restent permises. Le vert n'est jamais une touche de rubrique.
 
@@ -4355,6 +4373,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 - Un challenge est une **invitation libre** : jamais de compte à rebours, de rareté, de reproche, de classement publié ni de compteur de progression (§ 2 ; filtre `formulesInterdites`).
 - **Format** : carré 1080 × 1080 et story 1080 × 1920, même gabarit que les réseaux (§ 13.5) **[À VALIDER]**.
 - **Fond** : ivoire ou safran ; un cachet rond (D10) avec la récompense en 6 mots au plus ; jamais de rouge d'alerte, de chronomètre ou de jauge.
+- Le rouge vif et le grenat des flyers « problèmes » (§ 13.12) ne valent **pas** pour les challenges.
 - **Logo** : en pied ; prénom de la personne au plus, jamais de nom de famille.
 - **Mini-grille** : le texte passe `formulesInterdites` ; pas de « ! » ; aucune somme hors grille de `pricing.ts`.
 
@@ -4382,8 +4401,201 @@ Base : la signature e-mail actuelle, mise à la charte :
 
 - **Cartes de visite** : plus tard, sur demande. Règles le moment venu : 85 × 55 mm, fond perdu 1,5 mm (PDF 88 × 58 mm, gabarit Vistaprint), socle et logo de la charte, « Axion-IA.com » en brique.
 - **Kakémonos** : pas prévus pour l'instant.
-- **Flyers** (existants, `src/content/imprimes.ts`) : A5, 148 × 210 mm, 3 mm de fond perdu ; fichier à convertir en CMJN Fogra39 avant impression.
+- **Flyers et affiches** : famille « offres » au § 13.11, famille « problèmes » au § 13.12. Les anciens flyers listés dans `src/content/imprimes.ts` ne servent plus de modèle.
 - **Mini-grille** : épreuve imprimée vérifiée ; aucun bleu ; aucune revendication de certification non délivrée.
+
+### 13.11 Flyers et affiches : la famille « offres »
+
+Dix supports validés le 01/01/2027 : neuf flyers A5 recto verso et un dépliant trois volets. Tout nouveau flyer ou toute nouvelle affiche qui présente une offre suit cette section. Les cotes sont **mesurées** dans les fichiers, sur la page coupée.
+
+**En une phrase** : le sujet en grand dans un bandeau de couleur, toujours à la même place ; un titre compris en trois secondes ; une seule grande scène dessinée qui dit ce titre ; un cachet safran ; un pied identique partout.
+
+#### 13.11.1 Formats
+
+| Support               | Page coupée               | Page avec fond perdu  | Règle                                                                                                                                                                           |
+| --------------------- | ------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flyer A5              | 148 × 210 mm              | 154 × 216 mm          | portrait, recto et verso                                                                                                                                                        |
+| Dépliant trois volets | 297 × 210 mm (A4 paysage) | 303 × 216 mm          | pli roulé. Extérieur, de gauche à droite : rabat 97, dos 100, couverture 100. Intérieur : 100, 100, 97                                                                          |
+| Affiche A4, A3        | 210 × 297, 297 × 420 mm   | + 3 mm de chaque côté | même dessin que le recto A5, agrandi 1,414 fois (A4) ou 2 fois (A3). Le fond perdu reste à 3 mm. **[À ESSAYER : aucune affiche de la famille n'est encore au format A4 ou A3]** |
+
+- Fond perdu : 3 mm sur les quatre côtés. Le bandeau, la scène et le pied vont jusqu'au bord du fond perdu.
+- **Zone sûre** : viser 8 mm du bord coupé pour les textes courants. Les très grandes lettres du sujet et du titre commencent à 7,5 mm, pour paraître alignées avec le reste. Minimums mesurés sur les fichiers validés : 6 mm pour les textes et les titres, 4,5 mm pour la ligne de pied (slogan court et ligne légale). Dans le dépliant : 7 mm et 6 mm. Hors de ces minimums : le petit onglet de rappel du sujet, en haut du verso des flyers « problèmes » (§ 13.12), est entre 1,7 et 2,1 mm du bord. Et quelques mots écrits dans un dessin descendent à 3 mm.
+- Fond de page : ivoire `#faf8f3`.
+
+#### 13.11.2 Le recto A5, de haut en bas
+
+| Élément                     | Place (gauche ; haut)                 | Taille                                        | Texte                                                                                                          |
+| --------------------------- | ------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Bandeau de sujet**        | 0 ; 0                                 | toute la largeur × **30 mm** (1/7 de la page) | couleur du sujet (§ 13.11.3)                                                                                   |
+| **Sujet**                   | 7,5 ; 6,6                             | boîte de 16,7 mm de haut, une seule ligne     | Manrope 800, **43 pt**, interligne 1,1, `letter-spacing: -.045em`                                              |
+| **Logo** couleur            | 8 ; 34,5                              | 27 mm de large                                | version pilule blanche (§ 3)                                                                                   |
+| **Public**                  | 39 ; 37,7                             | une ligne                                     | Manrope 800, 10,5 pt, `-.01em` : « Entreprises, associations, collectivités »                                  |
+| **Titre**                   | 7,5 ; **48,5**                        | 2 ou 3 lignes                                 | Manrope 800, **34 à 47 pt**, interligne .99, `-.045em`, `#1a1815`                                              |
+| **Dernière ligne du titre** | sous le titre, + 0,9 mm               | une ligne                                     | Fraunces italique **500**, même corps, `-.03em`, orange brique `#b23f16`                                       |
+| **Phrase sous le titre**    | 8 ; 81 à 92,5 selon le titre          | 2 lignes (3 au plus), 130 mm de large         | Manrope 700, 10,8 pt, interligne 1,25 ; trait vertical de 0,8 mm de la couleur du sujet, texte à 3 mm du trait |
+| **Cachet**                  | en haut à droite, 106 à 114 ; 45 à 71 | 34 mm (29 mm si le titre est long)            | voir § 13.11.4                                                                                                 |
+| **Scène**                   | 0 ; 95 à 102                          | toute la largeur ; 66 à 73 mm visibles        | voir § 13.11.5                                                                                                 |
+| **Pied**                    | 0 ; 168 au centre, 175 aux bords      | jusqu'en bas                                  | colline sombre, voir § 13.11.6                                                                                 |
+
+- Le sujet tient sur **une ligne**. S'il est trop long à 43 pt, on réduit le corps, sans descendre sous 37 pt en A5 (30,5 pt sur un volet de 100 mm). Jamais deux lignes, jamais un bandeau plus haut.
+- Le titre dit l'intérêt du lecteur. Il ne répète pas le sujet du bandeau.
+- **Recto : 60 mots au plus**, bandeau et pied compris (mesuré : 42 à 57).
+- Le nom d'une offre s'écrit comme au catalogue.
+
+#### 13.11.3 Une couleur par sujet
+
+Une couleur ne sert qu'à un sujet, sur tous les supports de la famille. Elle revient au verso.
+
+| Sujet                                           | Bandeau                                                   | Texte du bandeau | Contraste          | Mot d'accent au verso   | Contraste          |
+| ----------------------------------------------- | --------------------------------------------------------- | ---------------- | ------------------ | ----------------------- | ------------------ |
+| La Journée IA                                   | jaune or `#e5a419`                                        | encre `#14100e`  | 8,70               | encre `#14100e`         | 8,70               |
+| Formations IA                                   | vert profond `#1c5b38`                                    | blanc            | 8,07               | jaune clair `#ffd27a`   | 5,67               |
+| Automatisations                                 | orange brique `#b23f16`                                   | blanc            | 5,81               | `#ffe3c9`               | 4,72               |
+| Audit IA approfondi                             | mocha clair `#4a4038`                                     | blanc            | 10,09              | jaune clair `#ffd27a`   | 7,09               |
+| Ce que l'IA apporte                             | corail `#eb8560`                                          | encre `#14100e`  | 7,26               | encre `#14100e`         | 7,26               |
+| Dirigeants                                      | prune `#8c1d5e`                                           | blanc            | 8,56               | jaune clair `#ffd27a`   | 6,02               |
+| Loi sur l'IA                                    | encre `#14100e` avec points et halos                      | blanc            | 5,88 au pire point | jaune clair `#ffd27a`   | 5,61 au pire point |
+| Après votre Journée IA                          | sable profond `#e6dcc4`, filet `#e5a419` de 1,8 mm en bas | encre `#14100e`  | 13,87              | brique foncé `#8c3010`  | 6,05               |
+| Toutes nos offres                               | blanc, encadré de cinq segments                           | encre `#14100e`  | 18,92              | orange brique `#b23f16` | 5,81               |
+| Mise en place de l'IA (**pas encore de flyer**) | anis `#bcc93c`, réservé                                   | encre `#14100e`  | 10,41              | encre `#14100e`         | 10,41              |
+
+- **« Toutes nos offres »** : cinq segments égaux, toujours dans cet ordre : Journée IA, Audit, Mise en place, Automatisations, Formations. Au recto, une rangée en haut (4,5 mm visibles) et une en bas (7,5 mm) ; au verso, une seule en haut (4 mm visibles). Le sujet s'écrit sur le blanc, jamais sur les segments.
+- **« Loi sur l'IA »** : points `#ffd27a` à 30 % (16 % au verso), tous les 3 mm ; halo brique en haut à droite, halo vert en bas à gauche. Le contraste se mesure au pire point, motif compris.
+- **Orange brique** : la dernière ligne du titre est toujours brique, quel que soit le sujet. C'est elle qui garde la marque sur chaque recto.
+- **Nouveau sujet** : choisir une couleur de la charte encore libre. Elle doit s'écarter d'au moins 15 (ΔE 2000) de toutes celles du tableau. Parmi les couleurs validées, un seul couple est sous ce seuil : les deux bandeaux clairs « Après votre Journée IA » (`#e6dcc4`) et « Toutes nos offres » (blanc), à 12,4. Ils se distinguent par autre chose que le fond : un filet or en bas pour le premier, cinq segments de couleur en haut et en bas pour le second. Le couple le plus proche ensuite est Audit et Loi (15,9). Le bandeau, son texte et son mot d'accent atteignent 4,5:1. Ajouter la ligne ici **avant** de dessiner.
+- **Aucun bleu. Aucun aplat noir uni** : l'encre porte toujours un motif ou des halos.
+
+#### 13.11.4 Le cachet
+
+- **Un seul par recto.** Disque safran à bord dentelé (54 crans), dégradé rond `#ffd27a` → `#ffb000` (70 %) → `#ffa000`, fin cercle pointillé à l'intérieur. Fichier maison, jamais redessiné.
+- Diamètre : 34 mm ; 29 mm à côté d'un titre long ; 25 mm sur la couverture du dépliant.
+- Texte encre `#14100e`, Manrope 800, penché de **+5°** : 8,6 à 9,6 pt, mot fort de 13,5 à 21 pt. Contraste mesuré par couleur du dégradé : 9,26 au moins. Sur la couverture du dépliant, texte de 8 pt au moins.
+- **Un fait, 7 mots au plus**, compris sans lire le reste. Jamais un slogan, une urgence ou une remise.
+- Place : en haut à droite, à côté du titre, à 5 mm au moins du bord coupé. Il peut descendre dans la scène si le titre prend toute la largeur. Il ne couvre ni un texte ni un visage.
+
+#### 13.11.5 La scène dessinée et les personnages
+
+- **Une seule scène, qui dit le titre.** Un objet très grand porte l'idée (une loupe, un écran, une machine, un meuble à tiroirs, des portes, un calendrier, un livre, un poteau à flèches, un tableau de clés). La personne qui ne lit pas comprend quand même de quoi il s'agit.
+- **Jamais deux fois la même scène ni le même objet** dans la famille, versos compris.
+- Dessin vectoriel maison, en aplats, sur toute la largeur. Repère de dessin : 770 unités pour 154 mm. Le bas de la scène passe derrière la colline du pied.
+- Textes dans le dessin : 8 pt au moins une fois imprimés, 4,5:1 au moins, peu nombreux.
+- **Personnages** : 1 à 4 par scène, le plus souvent 2, de 35 à 57 mm de haut. Un plan rapproché peut aller plus haut (76 mm, coupés par une table). Ils sont en action : ils montrent, tiennent, écrivent, valident.
+  - Tête ronde **sans traits du visage**, cou, buste à épaules rondes, bras et jambes en traits à bouts ronds, pantalon `#3d362f`, chaussures encre.
+  - Peaux variées, d'une personne à l'autre : `#5c3a28`, `#8c5a3c`, `#c98a5e`, `#f0c19c`.
+  - Coiffures variées : chignon, court, boucles, long, casque de chantier pour un métier de terrain.
+  - Hauts, avec leur teinte d'ombre et leur teinte claire : prune `#8c1d5e` (`#6b1447`, `#a3306f`) ; vert `#1c5b38` (`#14492c`, `#2f7d50`) ; or `#e5a419` (`#b9800d`, `#f2b93a`) ; brique `#b23f16` (`#8c3010`, `#c9562b`) ; corail `#eb8560`.
+  - Ces teintes d'ombre, de lumière et de peau servent **seulement dans un dessin**, jamais en fond ni en texte.
+- **Interdits** : photo, portrait, personne reconnaissable, image faite par IA, robot, cerveau, ampoule, fusée, engrenage, drapeau, logo d'un tiers.
+
+#### 13.11.6 Le pied : identique partout
+
+Fond : mocha `#2a2520`, trame de points blancs à 10 % tous les 1,6 mm, halo brique `#b23f16` à droite, halo vert `#1c6e42` en bas à gauche, léger halo anis en haut au centre. Au recto, le haut est une **colline** (`ellipse(136mm 45mm at 50% 100%)`) ; au verso, le haut est droit.
+
+| Élément                                                            | Recto A5                            | Verso A5                               | Couleur                     | Contraste le plus bas mesuré |
+| ------------------------------------------------------------------ | ----------------------------------- | -------------------------------------- | --------------------------- | ---------------------------- |
+| « Un premier échange »                                             | 16,5 pt, 800                        | 13 pt                                  | `#faf8f3`                   | 8,26                         |
+| « gratuit. » (Fraunces italique)                                   | 16,5 pt                             | 13 pt                                  | `#ffd27a`                   | 5,90                         |
+| Téléphone                                                          | 21 pt, 800                          | 17 pt                                  | `#faf8f3`                   | 9,38                         |
+| Nom                                                                | 10,5 pt, 700 (15 pt sans téléphone) | 9,5 pt (13 pt)                         | `#faf8f3`                   | 7,56                         |
+| « Visez le code avec votre téléphone. » (seulement sans téléphone) | 11 pt                               | 10 pt                                  | `#ffd27a`                   | 6,53                         |
+| **QR**                                                             | **25 mm**, à droite : 115 ; 174,3   | **24 mm** : 116 ; 174,2                | pavé blanc, coins de 2 mm   |                              |
+| Slogan court                                                       | 9,8 pt, 700, à 200,6 mm du haut     | 9,4 pt, à 193,9 mm                     | `#faf8f3`, fin en `#ffd27a` | 6,21                         |
+| Ligne légale                                                       | absente                             | 8 pt, 500, interligne 1,22, à 198,4 mm | `#f0e9da`                   | 6,91                         |
+
+- **Slogan court, mot pour mot** : « Nous transformons votre entreprise. _L'IA est le moyen._ » (§ 2). Aucun autre.
+- **QR** : toujours en bas à droite, au recto **et** au verso. Le pavé blanc comprend la marge blanche du code (4 modules de chaque côté). Essai de lecture sur une épreuve papier, avant tirage.
+- **Nom, téléphone, QR** : emplacements remplis par le programme (`data-auto="nom"`, `"telephone"`, `"qr"`). Sans téléphone, `class="sans-tel"` sur `body` : le nom grandit et la phrase du QR apparaît. Les deux versions sont rendues et regardées. Sur les modèles, on laisse [Téléphone], [Nom], [QR] : jamais un faux numéro ni un code d'exemple.
+- **Ligne légale** : au verso de chaque flyer et au dos du dépliant, la même sur toute la famille. Raison sociale AXION IA SAS, ville du siège, numéro RCS, « Conditions générales sur Axion-IA.com. », « Ne pas jeter sur la voie publique. » Elle vient d'une seule constante. C'est le seul endroit où la ville du siège s'écrit.
+- L'imprimeur dit quelles mentions il ajoute (son nom, le tri).
+
+#### 13.11.7 Le verso
+
+| Élément        | Place et taille                                                                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bandeau        | même couleur que le recto, **27 mm**                                                                                                                                   |
+| Titre du verso | 8 ; 7 mm. Manrope 800, 18,5 à 25 pt, interligne 1,04, `-.04em`, sur deux lignes ; la seconde en Fraunces italique 500, `-.02em`, couleur « mot d'accent » du § 13.11.3 |
+| Logo couleur   | en haut à droite, 25 mm de large, à 8 mm du bord                                                                                                                       |
+| Public         | sous le logo, aligné à droite, 8 pt, deux lignes                                                                                                                       |
+| Corps          | entre 28 et 172,5 mm                                                                                                                                                   |
+| Pied           | à partir de 172,5 mm                                                                                                                                                   |
+
+- Le verso **répond** au recto : ce qu'on obtient, comment ça se passe, pour qui.
+- La couleur du sujet revient au moins une fois dans le corps (bande, liseré, tuile).
+- Cartes douces permises : `#d9ecdf`, `#fbeccb`, `#f5e3d8`, `#e6dcc4`, `#eef2c4`, `#f6dcea`. Pictogrammes au trait (§ 11), un seul par idée, le même partout : calendrier pour La Journée IA, loupe pour l'audit, couches pour la mise en place, flèches qui tournent pour les automatisations, équipe pour les formations.
+- **Aucun texte sous 8 pt.** Le texte qui se lit vise 10,5 pt ; 8 à 9 pt est réservé aux conditions et aux détails de cartes.
+- Viser **220 mots au plus** (mesuré : 114 à 324). Au-delà, on retire du texte avant de réduire le corps.
+
+#### 13.11.8 Le dépliant
+
+Couverture : même bandeau de 30 mm, même logique que le recto A5. Sujet à 30,5 pt, public à 8,7 pt, titre à 36 pt (haut à 45,5 mm), cachet de 25 mm, logo de **25 mm au moins**. Pas de contact sur la couverture : il est au dos, avec un QR de 31 mm et la ligne légale. À l'intérieur, chaque offre garde sa couleur et son pictogramme.
+
+#### 13.11.9 Textes : ce qui est interdit
+
+- Nom : « Axion-IA.com » (§ 0). Vouvoiement. Aucun point d'exclamation, aucun tiret long.
+- **Prix** : seulement celui que la charte et le catalogue autorisent (§ 13 bis), lu dans sa source, jamais retapé. Tout le reste : « sur devis, après un échange ».
+- **Garantie** : seulement si le support parle de La Journée IA, une fois, avec sa condition juste à côté, texte de la source (§ 13 bis).
+- Jamais : promesse chiffrée sans source, délai, durée de l'échange, faux avis, client non autorisé, certification ou financement, « obligatoire » ou « conformité » à propos de la loi, suppression de postes, urgence, rareté.
+- Aucune ville hors de la ligne légale.
+
+#### 13.11.10 L'épreuve de la table
+
+On pose **tous** les rectos de la famille côte à côte sur une seule image, le nouveau compris. Une personne qui les découvre doit dire en un coup d'œil ce que chacun concerne. Le support est à refaire si :
+
+1. son sujet ne se lit pas en petit (planche à 389 px de large par A5) ;
+2. sa couleur ou sa scène se confond avec une autre ;
+3. son bandeau, son logo ou son pied n'est pas à la même place que les autres.
+
+Même épreuve pour les versos.
+
+#### 13.11.11 Créer un nouveau support, pas à pas
+
+1. **Sujet** : un nom court, celui du catalogue. Vérifier qu'aucun support n'en parle déjà.
+2. **Couleur** : la prendre au § 13.11.3, ou y ajouter une ligne (écart et contrastes calculés).
+3. **Titre** : deux ou trois lignes, la dernière en italique brique. Le faire lire trois secondes à quelqu'un.
+4. **Scène** : un objet géant jamais utilisé, une à quatre personnes qui agissent.
+5. **Cachet** : un fait.
+6. **Verso** : la réponse, avec la source de chaque fait notée à part.
+7. **Fabriquer** à partir du socle commun (bandeau, polices, pied et ligne légale y sont écrits une fois). Ne jamais recopier un ancien flyer à la main.
+8. **Contrôler** : mots interdits, bleu, contrastes, débordements, tailles, avec et sans téléphone.
+9. **Épreuve de la table**, recto et verso.
+10. **Validation de la direction**, puis fichier d'impression : PDF vectoriel, fond perdu de 3 mm, conversion CMJN Fogra39, épreuve papier.
+
+#### 13.11.12 Liste de contrôle
+
+- [ ] Page de 154 × 216 mm, fond perdu rempli sur les quatre côtés ; aucun texte à moins de 6 mm du bord coupé, ligne de pied à 4,5 mm au moins, hors les deux écarts nommés au § 13.11.1
+- [ ] Bandeau de 30 mm au recto, 27 mm au verso, même couleur, sujet sur une ligne
+- [ ] Couleur propre à ce sujet, contrastes de 4,5:1 au moins au pire point
+- [ ] Titre compris en trois secondes ; dernière ligne en italique brique
+- [ ] Une scène, un objet nouveau, des personnages variés et sans visage
+- [ ] Un seul cachet, un fait, 7 mots au plus
+- [ ] Logo de 25 mm au moins, non modifié
+- [ ] Pied, slogan et ligne légale identiques aux autres
+- [ ] QR de 25 mm au recto et 24 mm au verso, lu sur papier
+- [ ] Aucun texte sous 8 pt, dessins compris ; recto de 60 mots au plus
+- [ ] Aucun bleu, aucun aplat noir uni, aucune photo
+- [ ] Versions avec et sans téléphone regardées, avec un nom long
+- [ ] Épreuve de la table réussie, recto et verso
+- [ ] Épreuve papier regardée, surtout l'anis, le corail et les textes de 8 pt
+
+### 13.12 Flyers et affiches : la famille « problèmes » (décision de Will, 01/01/2027)
+
+Un flyer « problèmes » part d'une difficulté du dirigeant. Dosage retenu : **« franc »** (variante R2 des maquettes). La famille « offres » (§ 13.11) ne change pas. Formats, fond perdu, zone sûre, logo, personnages, pied, ligne légale et textes interdits : ceux du § 13.11.
+
+**Recto**
+
+- **Titre** : il nomme un **vrai problème de dirigeant** (trésorerie, marges, ventes, recrutement…), pas une tâche. La réponse est au dos.
+- **Tête**, du bord haut à la courbe de la scène : fond sombre mocha `#2a2520` ou encre `#14100e` **à motifs**, les mêmes que les héros des pages apporteurs (trame de petits points clairs `#f7f3ea` à 28 %, grandes lueurs en ellipse parties des bords), fondu vers le grenat `#85111f`.
+- **Dosage**, tête de 154 × 106 mm avec fond perdu : lueur principale centrée à 160 ; 112 mm (rayons 150 × 104 mm, opacité 1, pleine sur 20 %), seconde à 158 ; 14 mm (rayons 78 × 66 mm, opacité 0,88, pleine sur 5 %), fondu à plusieurs arrêts. La trame s'efface derrière les petits textes.
+- **Sujet** : un onglet de la couleur du sujet, en haut à gauche, à la place du bandeau pleine largeur.
+- **Textes** : ivoire. La fin du titre, en Fraunces italique, se pose en rouge vif `#d0112b` sur une étiquette ivoire légèrement inclinée, soulignée d'un trait de feutre.
+- **Rouge vif** : en petite touche (ce mot, un détail du dessin), moins de 5 % de la surface.
+- **Renvoi** : pastille ivoire « La réponse au dos ».
+
+**Verso** : la solution, dans les couleurs habituelles (§ 13.11.7). En tête seulement, la même trame et un coin de grenat (moins de 3 % de la page), titre ivoire et `#ffd27a`. **Aucun rouge vif.**
+
+**Jamais** : aplat noir uni, aplat de rouge vif, rouge vif posé sur le grenat, urgence ou panneau d'alerte, bleu.
+
+**Épreuve de la table** (§ 13.11.10) : les deux familles posées ensemble se distinguent d'un coup d'œil. Avant tout tirage, une épreuve papier (fondus, points, rouge vif).
 
 ---
 
@@ -4518,7 +4730,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.10 du 31/12/2026.
+- **Version en vigueur** : 3.11 du 01/01/2027.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4540,6 +4752,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.8     | 23/12/2026 | § 2 et exemple du bloc B2 : l’équipe d’Axion-IA.com suit le dossier ; plus de « un seul interlocuteur » (AU28).                                                                                                                                                                                                                                                                                                                |
 | 3.9     | 30/12/2026 | Mise à jour : § 13.2, e-mails en version plus légère (à compter de la mise en ligne de la PR #5671) ; § 13.4, formule de tête des devis, factures et avoirs ; § 13.9 et § 13 bis alignés sur les décisions du 29/12/2026 (accroche de signature, Grenoble, nombre de gains non annoncé, garantie en vigueur) ; accords internes (logo d’e-mail, « Réserver un appel » en signature, Grenoble, trait de la signature manuelle). |
 | 3.10    | 31/12/2026 | § 13.8 : espaces connectés, barre à gauche sur ordinateur, pas d'en-tête en haut (Will, 29/12/2026).                                                                                                                                                                                                                                                                                                                           |
+| 3.11    | 01/01/2027 | § 13.11 : flyers et affiches, famille « offres » (formats, bandeau, couleur par sujet, cachet, scène, pied, épreuve de la table). § 13.12 : famille « problèmes », avec le grenat `#85111f` et le rouge vif `#d0112b` qui lui sont réservés (§ 5.2 bis, 5.4). Exceptions imprimées aux § 3, 5.5, 6, 7, 8 (D3, D10, D14, D20), 10 et 13.10 ; rien pour les challenges (§ 13.7).                                                 |
 
 ---
 
