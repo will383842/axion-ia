@@ -18,7 +18,9 @@ import {
   type NiveauChallenge,
 } from "./challenge-paliers";
 import type { Marche } from "./challenge-reglement-genere";
-import { colonnesPropres, erreursDuReglement } from "./challenge-regles-propres";
+import { MESSAGES_ERREUR } from "./challenge-messages";
+import { demarragePublie, type Reservation } from "./challenge-periode-personne";
+import { colonnesPropres, erreursDuReglement, refusDuReserve } from "./challenge-regles-propres";
 import { lireReglagesChallenges } from "./challenge-reglages";
 import {
   clauseNonLue,
@@ -56,6 +58,7 @@ const CHAMPS_CONNUS = new Set([
   "entrantsJusquAu",
   "fenetreMois",
   "plafondBeneficiaires",
+  "reserve",
 ]);
 const CHAMPS_PALIER = new Set(["rang", "seuil", "type", "cumul_ht_cents", "libelle"]);
 
@@ -78,6 +81,8 @@ export interface ChallengeImporte {
   fenetreMois: number | null;
   plafondBeneficiaires: number | null;
   paliers: PalierImporte[];
+  /** Réservé à ceux qui ont fini « Premiers pas » : rattaché au démarrage ouvert à sa date. */
+  reserve?: Reservation | null;
 }
 
 export type EtatFiche = "a_creer" | "cree" | "deja_present" | "refuse";
@@ -240,6 +245,10 @@ export function controlerContenu(v: ChallengeImporte): string[] {
   )
     return ["Ce type de challenge ne se crée pas encore ici."];
   const deChacun = v.niveau === "demarrage";
+  const refusReserve = refusDuReserve(
+    { niveau: v.niveau, reglement: v.reglement, reserveApresId: v.reserve?.apresId ?? null },
+    v.reserve?.reference,
+  );
   const erreurs = erreursDuReglement(v.titre, v.reglement, {
     niveau: v.niveau,
     marches: v.paliers,
@@ -250,6 +259,7 @@ export function controlerContenu(v: ChallengeImporte): string[] {
     carenceJours: v.carenceJours,
     propres: v,
   });
+  if (refusReserve) erreurs.push(MESSAGES_ERREUR[refusReserve]);
   if (
     prixCiteSansEtreLu(
       v.reglement,
@@ -266,7 +276,13 @@ export function controlerContenu(v: ChallengeImporte): string[] {
 }
 
 type Lecture =
-  | { ok: true; situation: Situation; reste: () => ReturnType<typeof lireComplet> }
+  | {
+      ok: true;
+      situation: Situation;
+      /** La ligne demande à être réservée. */
+      reserve: boolean;
+      reste: (reserve: Reservation | null) => ReturnType<typeof lireComplet>;
+    }
   | { ok: false; motif: string };
 
 /** La situation d'abord (pour « déjà présent »), puis le contrôle complet. */
@@ -297,7 +313,15 @@ function lireFiche(f: Record<string, unknown>, marchesMax: number): Lecture {
   )
     return { ok: false, motif: "Période illisible." };
   const situation = { niveau: niveau as NiveauChallenge, debutLe, finLe };
-  return { ok: true, situation, reste: () => lireComplet(f, c, situation, marchesMax) };
+  const reserve = c["reserve"];
+  if (reserve !== undefined && typeof reserve !== "boolean")
+    return { ok: false, motif: "Réservation illisible : « reserve » vaut true ou false." };
+  return {
+    ok: true,
+    situation,
+    reserve: reserve === true,
+    reste: (r) => lireComplet(f, c, situation, marchesMax, r),
+  };
 }
 
 function lireComplet(
@@ -305,6 +329,7 @@ function lireComplet(
   c: Record<string, unknown>,
   situation: Situation,
   marchesMax: number,
+  reserve: Reservation | null,
 ): { ok: true; valeur: ChallengeImporte } | { ok: false; motif: string } {
   const erreurs: string[] = [];
   const titre = c["titre"];
@@ -356,6 +381,7 @@ function lireComplet(
     fenetreMois: fenetre,
     plafondBeneficiaires: plafond,
     paliers,
+    ...(reserve ? { reserve } : {}),
   };
   const ecarts = controlerContenu(valeur);
   return ecarts.length ? { ok: false, motif: ecarts.join(" ") } : { ok: true, valeur };
@@ -382,7 +408,8 @@ async function preparer(texte: string): Promise<{ plans: Plan[] } | { erreur: st
   const marchesMax = typeof max === "number" ? max : 1;
   const existants = await lireSituations();
 
-  const plans = fiches.map((f, i): Plan => {
+  const plans: Plan[] = [];
+  const preparerFiche = async (f: unknown, i: number): Promise<Plan> => {
     const id = estObjet(f) && typeof f["id"] === "string" ? f["id"].slice(0, 60) : `n° ${i + 1}`;
     const c = estObjet(f) && estObjet(f["champs_import"]) ? f["champs_import"] : null;
     const titre = c && typeof c["titre"] === "string" ? c["titre"].slice(0, 120) : "";
@@ -407,12 +434,19 @@ async function preparer(texte: string): Promise<{ plans: Plan[] } | { erreur: st
     }
     if (place === "recoupe")
       return refus("Un challenge de même niveau couvre déjà une partie de cette période.");
-    const complet = lu.reste();
+    const reservation = lu.reserve ? await demarragePublie(lu.situation.debutLe) : null;
+    if (lu.reserve && !reservation)
+      return refus(
+        "Aucun challenge « Premiers pas » publié n'est ouvert à la date de ce challenge.",
+      );
+    const complet = lu.reste(reservation);
     if (!complet.ok) return refus(complet.motif);
     // Deux fiches du même fichier ne doivent pas se recouper non plus.
     existants.push(lu.situation);
     return { ligne: { id, titre, etat: "a_creer", motif: null }, valeur: complet.valeur };
-  });
+  };
+  // Une à une : chaque fiche se compare à celles déjà retenues.
+  for (const [i, f] of fiches.entries()) plans.push(await preparerFiche(f, i));
   return { plans };
 }
 
@@ -469,6 +503,7 @@ async function ecrireBrouillon(
           statut: "brouillon",
           creePar: auteur,
           niveau: v.niveau,
+          ...(v.reserve ? { reserveApresId: v.reserve.apresId } : {}),
           version: 1,
           ...colonnesPropres(v.niveau, v),
           produitsEligibles: ["journee-ia"],

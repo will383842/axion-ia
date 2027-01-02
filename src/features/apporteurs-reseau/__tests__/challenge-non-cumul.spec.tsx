@@ -51,13 +51,13 @@ const AVEC =
 const SANS = "Article 4. La prime est versée après vérification.";
 
 const lectures: Array<[string, () => Promise<VueEncartChallenge | null>]> = [
-  ["encart", () => lireEncartChallenge("2027-04-10")],
-  ["annonce", () => lireAnnonceChallenge("2027-03-25")],
+  ["encart", () => lireEncartChallenge("2027-04-10", null)],
+  ["annonce", () => lireAnnonceChallenge("2027-03-25", null)],
   ["affiche", () => lireAfficheChallenge("c1", "2027-04-10")],
   [
     "console",
     async () => {
-      const lue = (await lireEncartChallenge("2027-04-10"))!;
+      const lue = (await lireEncartChallenge("2027-04-10", null))!;
       return vueDeChallenge({ ...lue, reglement: h.reglement } as unknown as ChallengeConsole);
     },
   ],

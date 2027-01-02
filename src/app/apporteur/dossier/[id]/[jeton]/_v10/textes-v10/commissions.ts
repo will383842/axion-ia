@@ -194,6 +194,7 @@ export const TEXTES_COMMISSIONS_V10 = {
       "Prime pour une personne que vous avez présentée, aux conditions du règlement du challenge.",
     motifs: {
       hors_periode: "hors de la période du challenge",
+      pendant_premiers_pas: "facturée pendant vos premiers jours : elle compte pour Premiers pas",
       auto_achat: "commandée par vous ou votre propre entreprise",
       trouvee_par_axion: "trouvée par Axion-IA.com",
       prix_sous_minimum: "prix sous le minimum du règlement",

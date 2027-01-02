@@ -22,6 +22,7 @@ import {
 import { naitAuFranchissement } from "./challenge-carte-annee";
 import { etatDesJournees } from "./challenge-controle-comptage";
 import { datePromise } from "./echeance-prime";
+import { chargerReferences } from "./challenge-periode-personne";
 import { periodePremiersPas } from "./challenge-premiers-pas";
 import {
   attenteApresRapport,
@@ -483,11 +484,14 @@ async function calculer(
       entrantsDepuis: true,
       entrantsJusquAu: true,
       acceptationRequise: true,
+      reserveApresId: true,
     },
   });
   if (!c) return { etat: "absent" };
   const niveau = niveauDe(c);
   const premiersPas = niveau === "demarrage";
+  // « Premiers pas » et les challenges réservés : chacun a SA période.
+  const saPeriode = premiersPas || !!c.reserveApresId;
   // La prime naît au franchissement, et chaque niveau a sa propre date de versement.
   const auFranchissement = premiersPas || naitAuFranchissement(c);
   if (
@@ -525,15 +529,15 @@ async function calculer(
       fenetrePaiementJusquAu: true,
     },
   });
-  // Premiers pas : SA période (contresignature, ou la fenêtre écrite sur sa prime).
-  const propre = premiersPas
+  // SA période (contresignature, ou la fenêtre écrite sur sa prime).
+  const propre = saPeriode
     ? periodePremiersPas(
-        c,
+        (await chargerReferences([c]))[0]!,
         apporteur.signeParSocieteAt ? jourParisDe(apporteur.signeParSocieteAt) : null,
         enBase,
       )
     : null;
-  if (premiersPas && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
+  if (saPeriode && (!propre || aujourdhui < propre.debutLe)) return { etat: "absent" };
   const debutLe = propre?.debutLe ?? enJour(c.debutLe);
   const finLe = propre?.finLe ?? enJour(c.finLe);
   // Le délai de versement part de la date limite commune. Premiers pas et Carte de l'année : chaque niveau a sa propre date, comptée

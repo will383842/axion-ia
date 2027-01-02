@@ -12,6 +12,7 @@ import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
   montantEnLettres,
+  periodeEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
 
 import { LienInerte } from "../../_vues/LienInerte";
@@ -118,6 +119,9 @@ export function ChallengeCourt({
     <div className="sb-bloc h-full" data-fond="safran" data-challenge-court={vue.id}>
       <h2 className="font-extrabold">{vue.titre}</h2>
       {etat ? <p>{etat}</p> : null}
+      {vue.reserve && !fini ? (
+        <p className="font-bold">{C.votrePeriode(periodeEnLettres(vue.debutLe, vue.finLe))}</p>
+      ) : null}
       {premiersPas && ligne ? (
         <p className="font-bold">
           {periodeDeLaPersonne(c.dureeJours, ligne.periode.debutLe, finPrevue)}

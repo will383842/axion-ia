@@ -36,6 +36,9 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané / 1`] =
       "max-video-preview": -1,
     },
     "index": true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
   },
   "title": {
     "absolute": "Axion-IA.com",
@@ -87,6 +90,9 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /blog/x
       "max-video-preview": -1,
     },
     "index": true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
   },
   "title": "Un article de blog",
   "twitter": {
@@ -136,6 +142,9 @@ exports[`pages sans champ « profil » : sortie inchangée > instantané /equipe
       "max-video-preview": -1,
     },
     "index": true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+    "max-video-preview": -1,
   },
   "title": {
     "absolute": "Williams Jullin, fondateur d'Axion-IA.com",

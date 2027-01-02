@@ -71,7 +71,8 @@ function texteDuPalier(
   const n = virables.length;
   const totalCents = totalAVirer(virables);
   const mois = nomDuMois(lu.mois);
-  const suite = "La liste est dans la console, page Commissions.";
+  // La liste prête (premier jour ouvré) ouvre le rendez-vous du mois ; les relances mènent aux virements.
+  const suite = `La liste est dans la console, page ${palier === "pret" ? "Mon mois" : "Commissions"}.`;
   if (palier === "pret") {
     if (n === 0 && aDecider === 0) return null;
     const titre = `Versement de ${mois} prêt : ${personnes(n)}, ${euros(totalCents)}`;
@@ -168,7 +169,7 @@ export async function passerAlertesVersement(
     ...texte,
     cibleType: "ApporteurReseau",
     cibleId: "versement-mensuel",
-    chemin: "apporteurs/commissions",
+    chemin: palier === "pret" ? "apporteurs/mon-mois" : "apporteurs/commissions",
     maintenant,
   });
   if (envoyee) bilan.mois += 1;

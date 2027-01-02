@@ -27,6 +27,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { env } from "@/env";
 import type { Locale } from "@/i18n/routing";
 import "../public.css";
+import { APERCUS_LARGES } from "@/lib/seo/apercus-larges";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Fontes auto-hébergées DEPUIS LE DÉPÔT (`next/font/local`), plus depuis Google.
@@ -241,6 +242,7 @@ export async function generateMetadata({
     robots: {
       index: true,
       follow: true,
+      ...APERCUS_LARGES,
       googleBot: {
         index: true,
         follow: true,

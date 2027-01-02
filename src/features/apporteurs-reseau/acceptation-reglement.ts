@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 
 import { accordDuReglement, jourParisDe } from "./challenge-regles";
 import { lireReglementChallenge } from "./challenge-donnees";
+import { periodeDeLaPersonne } from "./challenge-periode-personne";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 
 export interface ChallengeAccepte {
@@ -102,6 +103,7 @@ export async function accordsManquants(
 /**
  * Les challenges dont CET apporteur doit encore accepter le règlement : ceux en cours ou annoncés,
  * et ceux passés pour lesquels une prime à lui attend. Ne lit que ses propres lignes.
+ * Réservé : jamais sans période à lui, sauf si une prime à lui y attend.
  */
 export async function reglementsAAccepter(
   apporteurId: string,
@@ -123,6 +125,7 @@ export async function reglementsAAccepter(
       finLe: true,
       paiementJusquAu: true,
       suspenduLe: true,
+      reserveApresId: true,
     },
     take: 100,
   });
@@ -150,6 +153,9 @@ export async function reglementsAAccepter(
     const jusquAu = (c.paiementJusquAu ?? c.finLe).toISOString().slice(0, 10);
     // Suspendu : demandé seulement à celui dont une prime attend.
     if ((jusquAu < aujourdhui || c.suspenduLe) && !enAttente.has(c.id)) continue;
+    if (c.reserveApresId && !enAttente.has(c.id)) {
+      if (!(await periodeDeLaPersonne(c.id, apporteurId))) continue;
+    }
     // Même règle de lecture que la page : jamais un challenge pas encore annoncé ou jamais en vigueur.
     const vue = await lireReglementChallenge(c.id, aujourdhui);
     if (vue) liste.push({ id: c.id, titre: vue.titre });

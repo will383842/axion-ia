@@ -5,7 +5,8 @@
  * date : la programmation l'enregistre (empreinte de la règle, niveaux compris, et ligne
  * d'historique). L'étape du passage quotidien ne publie que le jour dit, seulement si la règle est
  * encore exactement celle de l'accord, et repasse par les contrôles de la publication. Éteinte, elle
- * ne lit rien. Elle n'annonce jamais : aucun e-mail. Module sans `server-only` (worker).
+ * ne lit rien. Elle n'envoie rien : l'annonce n'est DÉCIDÉE avec la publication que si l'accord enregistré
+ * le dit (`annoncer`, faux par défaut). Module sans `server-only` (worker).
  */
 import { createHash } from "node:crypto";
 
@@ -14,11 +15,12 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { alerteInterne } from "./alerte-interne";
 import { publierChallenge } from "./challenge-donnees";
-import { refusDuTexteEtDeLaPeriode } from "./challenge-refus-texte";
+import { refusDeLaReservation, refusDuTexteEtDeLaPeriode } from "./challenge-refus-texte";
 import { rafraichirPagePubliqueChallenges } from "./challenge-public-rafraichir";
 import { afficheDepuisBase } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR } from "./challenge-messages";
 import { lirePaliers, niveauDe, niveauPubliable } from "./challenge-paliers";
+import { regleProprePourChacun } from "./challenge-niveaux";
 import { refusDePublier } from "./challenge-regles-propres";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
 import {
@@ -64,6 +66,7 @@ interface LigneProgrammable {
   entrantsJusquAu: Date | null;
   fenetreMois: number | null;
   plafondBeneficiaires: number | null;
+  reserveApresId: string | null;
 }
 
 /**
@@ -82,6 +85,7 @@ export async function empreinteProgrammee(c: LigneProgrammable): Promise<string>
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
     affiche: afficheDepuisBase(c.affiche),
+    reserveApresId: c.reserveApresId,
   });
   const paliers = await prisma.challengePalier.findMany({
     where: { challengeId: c.id, versionReglement: c.version ?? 1 },
@@ -147,6 +151,8 @@ export interface DemandeProgrammation {
   aujourdhui: string;
   confirmeDejaCommence: boolean;
   confirmeAffiche: boolean;
+  /** « et l'annoncer le 20 » : absent = non. */
+  annoncer?: boolean;
 }
 
 export async function programmerPublication(
@@ -173,6 +179,8 @@ export async function programmerPublication(
   if (c.paiementJusquAu === null) return non(MESSAGES_ERREUR.sans_date_limite);
   const propre = refusDePublier(c, (await lirePaliers([c])).get(c.id) ?? [], d.jour);
   if (propre) return non(MESSAGES_ERREUR[propre]);
+  const reservation = await refusDeLaReservation(prisma, c);
+  if (reservation) return non(MESSAGES_ERREUR[reservation]);
   if (d.jour > enJour(c.finLe)) return non(MESSAGES_ERREUR.termine);
   if (d.jour > enJour(c.debutLe) && !d.confirmeDejaCommence)
     return non(MESSAGES_ERREUR.deja_commence);
@@ -209,6 +217,7 @@ export async function programmerPublication(
             empreinte: d.empreinte,
             cartes,
             dejaCommence: d.confirmeDejaCommence,
+            annoncer: d.annoncer === true,
           },
           auteur: d.auteur,
           motif: accord,
@@ -274,7 +283,43 @@ export async function detailProgrammation(c: {
   const accord = historique.find(
     (h) => (h.apres as Record<string, unknown> | null)?.["geste"] === ACCORD,
   );
-  return { accord: accord?.motif ?? null, auteur: auteur?.name ?? null, niveaux };
+  const annoncer = (accord?.apres as Record<string, unknown> | null)?.["annoncer"] === true;
+  return { accord: accord?.motif ?? null, auteur: auteur?.name ?? null, niveaux, annoncer };
+}
+
+/**
+ * « et l'annoncer le 20 », sur une publication déjà programmée : un nouvel accord, identique, qui ne change
+ * que ce choix. L'historique est en ajout seul ; un accord d'avant ce champ vaut « non ».
+ */
+export async function choisirAnnonceProgrammee(
+  id: string,
+  annoncer: boolean,
+  auteur: string,
+): Promise<ResultatProgrammation> {
+  const c = await prisma.challengeApporteur.findUnique({ where: { id } });
+  if (!c || c.statut !== "brouillon" || !c.publicationProgrammeeLe || !c.programmeeEmpreinte)
+    return non("Aucune publication programmée.");
+  if (annoncer && regleProprePourChacun(c)) return non(MESSAGES_ERREUR.annonce_regle_propre);
+  const jour = jourParisDe(c.publicationProgrammeeLe);
+  const accord = await lireAccord(id, jour, c.programmeeEmpreinte);
+  if (!accord) return non("Aucun accord enregistré pour cette date.");
+  await prisma.challengeHistorique.create({
+    data: {
+      objetType: "challenge",
+      objetId: id,
+      apres: {
+        geste: ACCORD,
+        jour,
+        empreinte: c.programmeeEmpreinte,
+        cartes: accord.cartes,
+        dejaCommence: accord.dejaCommence,
+        annoncer,
+      },
+      auteur,
+      motif: accord.motif,
+    },
+  });
+  return { ok: true };
 }
 
 /** Vrai si l'historique porte un accord pour ce jour et cette règle, non annulé depuis. */
@@ -282,19 +327,29 @@ async function lireAccord(
   id: string,
   jour: string,
   empreinte: string,
-): Promise<{ cartes: boolean; dejaCommence: boolean } | null> {
+): Promise<{
+  cartes: boolean;
+  dejaCommence: boolean;
+  annoncer: boolean;
+  motif: string;
+} | null> {
   const dernier = await prisma.challengeHistorique.findMany({
     where: { objetType: "challenge", objetId: id },
     orderBy: { creeAt: "desc" },
     take: 50,
-    select: { apres: true, auteur: true },
+    select: { apres: true, auteur: true, motif: true },
   });
   for (const h of dernier) {
     const a = h.apres as Record<string, unknown> | null;
     if (a?.["geste"] === "programmation_annulee") return null;
     if (a?.["geste"] !== ACCORD) continue;
     return a["jour"] === jour && a["empreinte"] === empreinte && h.auteur
-      ? { cartes: a["cartes"] === true, dejaCommence: a["dejaCommence"] === true }
+      ? {
+          cartes: a["cartes"] === true,
+          dejaCommence: a["dejaCommence"] === true,
+          annoncer: a["annoncer"] === true,
+          motif: h.motif ?? "",
+        }
       : null;
   }
   return null;
@@ -390,7 +445,7 @@ export async function etapePublicationProgrammee(maintenant: Date): Promise<numb
         aujourdhui,
         confirmeDejaCommence: accord.dejaCommence,
         confirmeAffiche: accord.cartes,
-        annoncer: false,
+        annoncer: accord.annoncer,
       });
       if (!r.ok) {
         if (await plusRienADire(c.id)) continue;

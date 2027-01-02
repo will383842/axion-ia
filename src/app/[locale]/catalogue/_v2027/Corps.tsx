@@ -37,7 +37,7 @@ function Scene({ d, classe, tete }: { d: C.Dessin; classe?: string; tete?: boole
     />
   );
   return d.jpeg ? (
-    <picture>
+    <picture className="cat-img">
       <source type="image/svg+xml" srcSet={d.src} />
       {img}
     </picture>

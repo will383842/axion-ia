@@ -41,10 +41,11 @@ vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
+import { SuitePremiersPas } from "../_vues/VueChallenge";
 import { EncartChallenge, lireEncartPourEspace } from "./EncartChallenge";
 
 const rendre = async () =>
-  EncartChallenge({ vue: await lireEncartPourEspace(), id: ID, jeton: "jeton-valide" });
+  EncartChallenge({ vue: (await lireEncartPourEspace(ID)).vue, id: ID, jeton: "jeton-valide" });
 import Page from "./reglement/[challengeId]/page";
 import PagePassees from "./reglements/page";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
@@ -127,6 +128,31 @@ describe("encart", () => {
     };
     h.lectureEchoue = true;
     expect(await rendre()).toBeNull();
+  });
+});
+
+describe("challenge réservé : la période de la personne, et rien d'autre de personnel", () => {
+  it("ses dates sont dites ; aucun nombre de ventes d'elle, aucun « N sur M », aucun classement", async () => {
+    h.encart = { ...h.encart, reserve: true, debutLe: "2026-12-21" };
+    const encart = texte(renderToStaticMarkup(await rendre()));
+    expect(encart).toContain("entre le 21 et le 31 décembre 2026");
+    const suite = texte(
+      renderToStaticMarkup(
+        <SuitePremiersPas
+          suite={{
+            phrases: ["Premiers pas est terminé. Vous gardez les primes déjà gagnées."],
+            nouveaux: [
+              { id: CH, titre: "Challenge de test", debutLe: "2026-12-21", finLe: "2026-12-31" },
+            ],
+          }}
+        />,
+      ),
+    );
+    expect(suite).toContain("du 21 décembre au 31 décembre 2026");
+    expect(suite).toContain("Une Journée IA compte dans un seul challenge.");
+    for (const t of [encart, suite])
+      expect(t).not.toMatch(/\d+ sur \d+|classement|il vous reste|plus que|encore \d|J-\d/i);
+    expect(suite.match(/\d+/g)).toEqual(["21", "31", "2026"]);
   });
 });
 

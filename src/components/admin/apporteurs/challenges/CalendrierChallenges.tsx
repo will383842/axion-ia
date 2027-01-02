@@ -166,11 +166,14 @@ export function ProgrammerPublication({
   version,
   empreinte,
   accordMax,
+  peutAnnoncer = false,
 }: {
   id: string;
   version: string;
   empreinte: string;
   accordMax: number;
+  /** Faux : annonces éteintes, droit absent ou règle propre à chacun. La case n'existe pas. */
+  peutAnnoncer?: boolean;
 }) {
   const [etat, programmer, enCours] = useActionState<EtatProgrammation, FormData>(
     programmerPublicationAction,
@@ -210,6 +213,12 @@ export function ProgrammerPublication({
         <input type="checkbox" name="affiche" value="oui" className={caseACocher} /> Chaque carte de
         l’affiche correspond à un article du règlement (si le challenge en a).
       </label>
+      {peutAnnoncer ? (
+        <label>
+          <input type="checkbox" name="annoncer" value="oui" className={caseACocher} /> et
+          l’annoncer le 20
+        </label>
+      ) : null}
       {etat.message ? (
         <p role="alert" className="text-[color:var(--color-admin-danger)]">
           {etat.message}

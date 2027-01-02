@@ -23,6 +23,7 @@ import {
   type PreuveJournee,
 } from "./challenge-constat";
 import { lirePaliersDeLaVersion, niveauDe } from "./challenge-paliers";
+import { chargerReferences, premiersJoursDeLaPersonne } from "./challenge-periode-personne";
 import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import {
   estPrimeRetablie,
@@ -59,6 +60,7 @@ export const JOURS_AUTOUR_DE_LA_PERIODE = 31;
 
 export type MotifEcart =
   | "hors_periode"
+  | "pendant_premiers_pas"
   | "auto_achat"
   | "trouvee_par_axion"
   | "prix_sous_minimum"
@@ -366,24 +368,33 @@ async function annuleesDe(
   });
 }
 
-/** La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. */
+/**
+ * La période du challenge, élargie à la fenêtre propre de cette personne : celle du constat. « aucune » :
+ * ce challenge ne lui est pas ouvert.
+ */
 async function periodeDeLaPersonne(
   c: ChallengeLu,
   prime: { apporteurId: string } & Parameters<typeof fenetreDeLaPrime>[0],
   commune: Periode,
-): Promise<Periode> {
+): Promise<{
+  periode: Periode | "aucune";
+  premiersJours: ReturnType<typeof premiersJoursDeLaPersonne>;
+}> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: prime.apporteurId },
     select: { signeParSocieteAt: true },
   });
   const signeLe = a?.signeParSocieteAt ? jourParisDe(a.signeParSocieteAt) : null;
+  const [avecReference] = await chargerReferences([c]);
   const f = reunirFenetres(
     fenetreDeLaPrime(prime),
-    fenetreIndividuelle(reglesFenetreDe(c), signeLe),
+    fenetreIndividuelle(reglesFenetreDe(avecReference!), signeLe),
   );
-  if (!f) return commune;
+  const premiersJours = premiersJoursDeLaPersonne(reglesFenetreDe(avecReference!), signeLe);
+  if (!f) return { periode: "aucune", premiersJours };
   const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
-  return { ...commune, ...f, finLe: arret !== null && arret < f.finLe ? arret : f.finLe };
+  const finLe = arret !== null && arret < f.finLe ? arret : f.finLe;
+  return { periode: { ...commune, ...f, finLe }, premiersJours };
 }
 
 async function comparer(
@@ -401,6 +412,8 @@ async function comparer(
   const commune = periodeDuChallenge(c, seuil);
   if (!commune) return null;
   let periode: Periode;
+  let droit = true;
+  let premiersJours: ReturnType<typeof premiersJoursDeLaPersonne> = null;
   let tenues: ReadonlyMap<string, number>;
   let lu: Awaited<ReturnType<typeof lireVentesDuChallenge>>;
   let aujourdhui: Awaited<ReturnType<typeof recompterPrime>>;
@@ -423,7 +436,11 @@ async function comparer(
     if (prime.statut === "validee" || prime.statut === "a_reprendre")
       aujourdhui = await recompteDeLaPrimeValidee(aujourdhui, apporteurId, c.reglement, seuil);
     lu = { ...brut, lues: ventesDesRetablies(brut.lues, [prime]) };
-    periode = await periodeDeLaPersonne(c, prime, commune);
+    // Sans période à elle, la période publiée ne sert qu'à choisir les ventes voisines à montrer.
+    const laSienne = await periodeDeLaPersonne(c, prime, commune);
+    droit = laSienne.periode !== "aucune";
+    periode = laSienne.periode === "aucune" ? commune : laSienne.periode;
+    premiersJours = laSienne.premiersJours;
     tenues = await journeesTenuesAilleurs(prisma, c, apporteurId);
   } catch (err) {
     signalerErreurReseau("challenges : relecture d'une prime pour l'expliquer", err);
@@ -489,7 +506,8 @@ async function comparer(
       .map(commeALEpoque)
       .filter((l) => l.etaitComptee || proche(l.jourFacture))
       .map((l) =>
-        !l.etaitComptee && (l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
+        !l.etaitComptee &&
+        (!droit || l.jourFacture < periode.debutLe || l.jourFacture > periode.finLe)
           ? { ...l, motif: "hors_periode" as const }
           : l,
       ),
@@ -503,6 +521,15 @@ async function comparer(
       )
     ).map((l) => ({ ...l, etaitComptee: photographiees.has(l.factureId) })),
   );
+  // Réservé : « hors période » entre son départ et son entrée veut dire facturée pendant « Premiers pas ».
+  for (const [i, e] of ecartees.entries())
+    if (
+      e.motif === "hors_periode" &&
+      premiersJours !== null &&
+      e.jourFacture >= premiersJours.departLe &&
+      e.jourFacture < premiersJours.entreeLe
+    )
+      ecartees[i] = { ...e, motif: "pendant_premiers_pas" };
   ecartees.sort(
     (a, b) => a.jourFacture.localeCompare(b.jourFacture) || a.factureId.localeCompare(b.factureId),
   );

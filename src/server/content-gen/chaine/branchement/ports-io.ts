@@ -333,6 +333,7 @@ async function memoriserArticle(
   reecritures: number,
   avis?: ReadonlyArray<CorrectionARelire>,
   autreMotif?: true,
+  preuves?: RepriseApresEcriture["preuves"],
 ): Promise<void> {
   // Un nouvel article invalide le verdict d'avant : on repart d'une reprise sans verdict.
   await fusionnerReprise(jobId, () => ({
@@ -341,6 +342,7 @@ async function memoriserArticle(
     reecritures,
     ...(avis && avis.length > 0 ? { avis } : {}),
     ...(autreMotif ? { autreMotif } : {}),
+    ...(preuves && preuves.length > 0 ? { preuves } : {}),
   }));
 }
 
@@ -473,7 +475,14 @@ export function repriseDepuisJson(brief: unknown): RepriseApresEcriture | null {
   // Avis mémorisés : une forme abîmée invalide la reprise (on repaie, l'avis n'est pas perdu).
   const avis = r["avis"];
   if (avis !== undefined && !(Array.isArray(avis) && avis.every(estAvisRelu))) return null;
+  // Preuves abîmées ou absentes : la liste « Sources » est plus courte, et le doute le dit.
+  const preuves = (Array.isArray(r["preuves"]) ? r["preuves"] : []).filter(
+    (x: unknown): x is { phrase: string; url: string } =>
+      typeof (x as Record<string, unknown> | null)?.["phrase"] === "string" &&
+      typeof (x as Record<string, unknown> | null)?.["url"] === "string",
+  );
   return {
+    ...(preuves.length > 0 ? { preuves } : {}),
     ...(avis !== undefined ? { avis: avis as ReadonlyArray<CorrectionARelire> } : {}),
     ...(r["autreMotif"] === true ? { autreMotif: true as const } : {}),
     article: a as unknown as ArticleRedige,
@@ -838,8 +847,8 @@ export async function creerPortsChaine(jobId: string, contentType: string): Prom
     executionAbandonnee,
     memoriserBrief: (_id, brief) => memoriserBrief(jobId, brief),
     memoriserFaits: (_id, faits) => memoriserFaits(jobId, faits),
-    memoriserArticle: (_id, article, reecritures, avis, autreMotif) =>
-      memoriserArticle(jobId, article, reecritures, avis, autreMotif),
+    memoriserArticle: (_id, article, reecritures, avis, autreMotif, preuves) =>
+      memoriserArticle(jobId, article, reecritures, avis, autreMotif, preuves),
     memoriserVerdict: (_id, sortie) => memoriserVerdict(jobId, sortie),
     relireReprise: () => relireReprise(jobId),
     memoriserCorrectionAppelee: () => memoriserCorrectionAppelee(jobId),

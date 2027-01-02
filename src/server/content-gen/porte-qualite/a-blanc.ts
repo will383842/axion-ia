@@ -9,6 +9,7 @@
 
 import { extraireApports, lireApportsConserves } from "./apports";
 import { LIBELLES_CRITERES } from "./libelles";
+import { prixEnCause } from "./criteres/doctrine";
 import { decider } from "./decision-unique";
 import { contenuDepuisSortie, contexteDepuisEnv } from "./observation";
 import { evaluerPorte } from "./porte";
@@ -90,6 +91,11 @@ export function evaluerTexteABlanc(entree: {
   readonly inexploitable: boolean;
   /** Défauts de forme notés (« À améliorer (non bloquant) : … ») : ne retiennent jamais. */
   readonly notesForme?: ReadonlyArray<string>;
+  /** Phrases et montants en cause quand B03 échoue. */
+  readonly prix?: ReadonlyArray<{
+    readonly phrase: string;
+    readonly montants: ReadonlyArray<string>;
+  }>;
 } {
   const { jugee } = preparerSortiePourPorte(
     entree.contentType,
@@ -128,7 +134,13 @@ export function evaluerTexteABlanc(entree: {
     const id = d.criteresFond.find((c) => m.startsWith(`${c} : `)) ?? `F${i}`;
     return { id, raison: m.startsWith(`${id} : `) ? m.slice(id.length + 3) : m };
   });
-  return { echecs, inexploitable: false, notesForme: d.notesForme };
+  const prix = echecs.some((e) => e.id === "B03") ? prixEnCause(contenu) : [];
+  return {
+    echecs,
+    inexploitable: false,
+    notesForme: d.notesForme,
+    ...(prix.length > 0 ? { prix } : {}),
+  };
 }
 
 const LIMITE = 600;
@@ -150,4 +162,34 @@ export function messageRetenue(echecs: ReadonlyArray<EchecTexte>): string {
     texte = (dernier > entete.length ? coupe.slice(0, dernier) : coupe).trimEnd();
   }
   return texte + FIN;
+}
+
+const FIN_RETENUE = " Rien n'est approuvé.";
+
+/**
+ * Message de retenue complet. Avec des prix en cause : 600 signes au plus (adresse et cookie de
+ * retour), les montants d'abord, puis les phrases et les raisons, coupées entre deux mots.
+ */
+export function messageAvecPrix(
+  echecs: ReadonlyArray<EchecTexte>,
+  prix: ReadonlyArray<{ phrase: string; montants: ReadonlyArray<string> }>,
+): string {
+  if (prix.length === 0) return `${messageRetenue(echecs)}${FIN_RETENUE}`;
+  const entete = `Retenue par la porte qualité : ${echecs.map((e) => e.id).join(", ")}. `;
+  const place = LIMITE - entete.length - FIN.length - FIN_RETENUE.length;
+  const montants = [...new Set(prix.flatMap((p) => p.montants))];
+  const liste = (n: number) =>
+    `Montants en cause : ${montants.slice(0, n).join(", ")}${
+      n < montants.length ? ` et ${montants.length - n} autre(s)` : ""
+    }.`;
+  let n = montants.length;
+  while (n > 1 && liste(n).length > place) n -= 1;
+  let texte = `${liste(n)} Dans : ${prix.map((p) => `« ${p.phrase} »`).join(" ; ")}. ${echecs
+    .map((e) => `${e.id} : ${e.raison}`)
+    .join(" ; ")}`;
+  if (texte.length > place) {
+    const coupe = texte.slice(0, place - 1);
+    texte = `${coupe.slice(0, Math.max(coupe.lastIndexOf(" "), liste(n).length)).trimEnd()}…`;
+  }
+  return entete + texte + FIN + FIN_RETENUE;
 }

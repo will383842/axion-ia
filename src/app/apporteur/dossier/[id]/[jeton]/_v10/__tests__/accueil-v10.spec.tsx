@@ -307,6 +307,9 @@ const vueAvecPrime = (sur: Record<string, unknown>) => ({
   tronque: false,
 });
 
+/** Contresigné depuis plus de 30 jours : sans entreprise, c'est l'accueil normal, plus le premier jour. */
+const ANCIEN = { signeParSocieteAt: new Date("2025-01-01T10:00:00Z") };
+
 const texte = (x: string) =>
   x
     .replace(/<[^>]+>/g, " ")
@@ -685,12 +688,11 @@ describe("Accueil V10 : le contenu", () => {
     expect(principal(await rendre())).toContain(`href="${BASE}/entreprises"`);
   });
 
-  it("aucune entreprise : phrase vide de l'ancien accueil", async () => {
+  it("aucune entreprise, passé le premier jour : « Vos entreprises s'afficheront ici. »", async () => {
+    h.dossier = { ...SIGNE, ...ANCIEN };
     h.declarations = [];
     await sansVirement();
-    expect(texte(principal(await rendre()))).toContain(
-      "Vous n'avez encore déclaré aucune entreprise.",
-    );
+    expect(texte(principal(await rendre()))).toContain("Vos entreprises s'afficheront ici.");
   });
 
   it("Pour mes clients : « Imprimer » mène au PDF de la fiche Journée IA (0 geste)", async () => {
@@ -861,6 +863,7 @@ describe("Accueil V10 : parité avec l'ancien accueil (PARITE-V10, lot DS-3)", (
 
   it("« Pour démarrer » après la tête (l'argent d'abord), trois étapes ; coche de la page en ligne", async () => {
     h.pageEnLigne = true;
+    h.dossier = { ...SIGNE, ...ANCIEN };
     h.declarations = [];
     const html = principal(await rendre());
     expect(html).toContain("data-pour-demarrer");
@@ -1350,6 +1353,7 @@ describe("Accueil V10 : demandes et informations reliées (lot 2-B)", () => {
 
   it("affiche éteinte : aucun lien vers son PDF, les fiches restent proposées", async () => {
     h.affiche = false;
+    h.dossier = { ...SIGNE, ...ANCIEN };
     for (const declarations of [TROIS, []]) {
       h.declarations = declarations;
       const html = await rendre();

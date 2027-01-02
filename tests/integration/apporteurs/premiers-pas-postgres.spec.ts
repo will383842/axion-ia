@@ -273,7 +273,7 @@ describe.skipIf(!jetable)("premiers pas sur Postgres réel", () => {
       },
     });
     try {
-      expect(await donnees.lireEncartChallenge(jour)).toBeNull();
+      expect(await donnees.lireEncartChallenge(jour, null)).toBeNull();
     } finally {
       await prisma.challengePalier.deleteMany({ where: { challengeId: second } });
       await prisma.challengeApporteur.update({

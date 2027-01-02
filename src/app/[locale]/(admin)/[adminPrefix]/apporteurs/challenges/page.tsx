@@ -24,6 +24,8 @@ import { moisSuivantSansChallenge } from "@/features/apporteurs-reseau/challenge
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { lireComplementsAValider } from "@/features/apporteurs-reseau/complements-a-valider";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { lireDernierPassage } from "@/features/apporteurs-reseau/surveillance-passages";
+import { etatDuPassage } from "@/features/apporteurs-reseau/veille-annonce";
 import { peutVoirLesEchanges } from "@/features/dossier-client/roles-echanges";
 import { prisma } from "@/lib/prisma";
 import { peutEngager, peutOuvrirRubriqueApporteurs } from "@/server/auth/habilitations";
@@ -78,49 +80,55 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
   // Carte réservée aux administrateurs.
   const moisSansChallenge = peutEcrire ? await moisSuivantSansChallenge() : null;
 
+  const maintenant = new Date();
+  const passage = etatDuPassage(await lirePassageBorne(), maintenant);
+
   if (consoleDessinActif()) {
     const enJour = (d: string) => d.slice(0, 10);
     return (
-      <ListeDessin
-        base={base}
-        aujourdhui={aujourdhui}
-        peutEcrire={peutEcrire}
-        peutPublier={peutEngager(acces.role, "publier_challenge")}
-        challenges={tous.map((c) => ({
-          id: c.id,
-          titre: c.titre,
-          produit: LIBELLE_PRODUIT[c.produit],
-          statut: c.statut,
-          suspendu: Boolean(c.suspendu),
-          debutLe: enJour(c.debutLe),
-          finLe: enJour(c.finLe),
-          niveaux: niveaux.get(c.id) ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
-          primes: enAttente?.get(c.id),
-        }))}
-        liens={
-          liensProgramme
-            ? [
-                { libelle: "État du programme", href: `${base}/etat` },
-                { libelle: "Réglages", href: `${base}/reglages` },
-                ...(peutEcrire ? [{ libelle: "Budget des primes", href: `${base}/budget` }] : []),
-                ...(peutEngager(acces.role, "valider_prime")
-                  ? [
-                      {
-                        libelle: "Origine des ventes",
-                        href: `/fr/${adminPrefix}/apporteurs/ventes-origine`,
-                      },
-                    ]
-                  : []),
-              ]
-            : etatSeul
-              ? [{ libelle: "État du programme", href: `${base}/etat` }]
-              : []
-        }
-        retour={messageRetour(sp.retour)}
-        erreur={messageErreur(sp.erreur)}
-        moisSansChallenge={moisSansChallenge}
-        primesIndisponibles={enAttente === null}
-      />
+      <>
+        <EtatDuPassage {...passage} />
+        <ListeDessin
+          base={base}
+          aujourdhui={aujourdhui}
+          peutEcrire={peutEcrire}
+          peutPublier={peutEngager(acces.role, "publier_challenge")}
+          challenges={tous.map((c) => ({
+            id: c.id,
+            titre: c.reserve ? `${c.titre} · Réservé` : c.titre,
+            produit: LIBELLE_PRODUIT[c.produit],
+            statut: c.statut,
+            suspendu: Boolean(c.suspendu),
+            debutLe: enJour(c.debutLe),
+            finLe: enJour(c.finLe),
+            niveaux: niveaux.get(c.id) ?? [{ seuil: c.seuil, montantHtCents: c.primeHtCents }],
+            primes: enAttente?.get(c.id),
+          }))}
+          liens={
+            liensProgramme
+              ? [
+                  { libelle: "État du programme", href: `${base}/etat` },
+                  { libelle: "Réglages", href: `${base}/reglages` },
+                  ...(peutEcrire ? [{ libelle: "Budget des primes", href: `${base}/budget` }] : []),
+                  ...(peutEngager(acces.role, "valider_prime")
+                    ? [
+                        {
+                          libelle: "Origine des ventes",
+                          href: `/fr/${adminPrefix}/apporteurs/ventes-origine`,
+                        },
+                      ]
+                    : []),
+                ]
+              : etatSeul
+                ? [{ libelle: "État du programme", href: `${base}/etat` }]
+                : []
+          }
+          retour={messageRetour(sp.retour)}
+          erreur={messageErreur(sp.erreur)}
+          moisSansChallenge={moisSansChallenge}
+          primesIndisponibles={enAttente === null}
+        />
+      </>
     );
   }
 
@@ -145,6 +153,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
           ) : null
         }
       />
+      <EtatDuPassage {...passage} />
       <AdminCard as="section">
         <p>
           Un challenge est une information mise à disposition. Aucune relance, aucun classement,
@@ -227,6 +236,7 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
                   {c.statut === "brouillon" ? (
                     <AdminBadge>Non visible des apporteurs</AdminBadge>
                   ) : null}
+                  {c.reserve ? <AdminBadge>Réservé</AdminBadge> : null}
                   {c.suspendu ? <AdminBadge tone="warning">Suspendu</AdminBadge> : null}
                   {enAttente?.has(c.id) ? (
                     <Link
@@ -244,6 +254,30 @@ export default async function ChallengesPage({ params, searchParams }: PageProps
       })}
     </div>
   );
+}
+
+/** Le passage du matin du worker a-t-il eu lieu ? C'est lui qui annonce et prévient. */
+function EtatDuPassage({ texte, orange }: { texte: string; orange: boolean }) {
+  return (
+    <p className="text-[length:var(--text-admin-sm)]">
+      {orange ? <AdminBadge tone="warning">{texte}</AdminBadge> : texte}
+    </p>
+  );
+}
+
+/** Redis muet ne retient pas la page : au-delà d'une seconde et demie, « inconnu ». */
+async function lirePassageBorne(): Promise<Date | null> {
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  const delai = new Promise<null>((rendre) => {
+    minuteur = setTimeout(rendre, 1500, null);
+  });
+  try {
+    return await Promise.race([lireDernierPassage("reseau-quotidien"), delai]);
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(minuteur);
+  }
 }
 
 // Placée après la page : l'essai des gardes lit l'ordre du fichier (rôle consulté avant lecture).
