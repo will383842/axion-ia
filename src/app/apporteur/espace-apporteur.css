@@ -700,6 +700,13 @@ li[aria-busy] p.truncate {
   width: min(60%, 14rem);
   bottom: 0;
 }
+/* Accueil à l'ordinateur : la vitrine grandit avec la tuile « Déclarer », qui suit la hauteur de la tête. */
+@media (min-width: 1100px) {
+  [data-cadre-v10] .sb-tuile-declarer .sb-decor-vitrine {
+    width: 100%;
+    height: max(7rem, min(calc(100% - 12.5rem), 14rem));
+  }
+}
 [data-cadre-v10] .sb-decor-trophee {
   width: 7rem;
 }

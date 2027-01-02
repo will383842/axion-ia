@@ -49,8 +49,10 @@ describe("challenge en bref", () => {
   ] as const)("%s : la prime publiée suit la page du challenge", (_n, c, publiee, dit) => {
     expect(court(c).includes("1 234 €")).toBe(publiee);
     expect(page(c).includes("1 234 €")).toBe(publiee);
+    // Lot D (G2) : « Le règlement fait foi. » est écrit une fois sous les challenges de l'Accueil, plus
+    // dans chaque carte (`accueil-sans-trou.spec.tsx`).
     expect(court(c)).toContain(dit);
-    expect(court(c)).toContain("Le règlement fait foi.");
+    expect(court(c)).toContain("Voir le challenge");
   });
 
   it("montant corrigé : le total enregistré, jamais la prime publiée", () => {

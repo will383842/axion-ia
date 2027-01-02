@@ -367,13 +367,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Décision de Will : dans le nouvel espace, les flyers 2027 remplacent les anciennes fiches à remettre.",
   },
   {
-    manque: "accueil | date | 2026-12-31",
-    ligne: "FORME",
-    depuis: "2026-12-29",
-    dossiers: ["preavis", "sansSiren", "signe"],
-    note: "Challenge en bref sur l'Accueil : ses conditions et dates restent sur la page du challenge et son règlement.",
-  },
-  {
     manque: "accueil | information | motif de refus d'une pièce (illisible)",
     ligne: "FORME",
     depuis: "2026-12-29",

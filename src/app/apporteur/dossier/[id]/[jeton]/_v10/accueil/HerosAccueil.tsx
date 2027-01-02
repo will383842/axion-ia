@@ -68,7 +68,7 @@ export function HerosAccueil({
               fond="safran"
               href={`${contexte.base}/entreprises#declarer`}
               decor={<Vitrine />}
-              className="min-h-[132px] max-[599px]:min-h-[88px]"
+              className="sb-tuile-declarer min-h-[132px] max-[599px]:min-h-[88px]"
             >
               <h2 className="max-w-[70%] font-extrabold">{T.declarer}</h2>
               <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">

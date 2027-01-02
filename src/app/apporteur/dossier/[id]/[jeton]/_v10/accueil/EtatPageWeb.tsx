@@ -26,6 +26,24 @@ export function EtatPageWeb({
   const courante = etapeDePage(etat);
   const rang = courante === null ? -1 : ETAPES_PAGE_WEB.indexOf(courante);
   const texteLien = T.liens[etat];
+  // En ligne : plus aucun geste attendu, une ligne suffit.
+  if (etat === "en_ligne")
+    return (
+      <section className="mt-3.5" data-etat-page-web={courante} data-etat-page={etat}>
+        <p className="flex flex-wrap items-center gap-x-4 text-[18px]" data-page-en-ligne="">
+          <span>{phraseDePage(etat, false)}</span>
+          {href ? (
+            <a href={href} className={LIEN}>
+              {texteLien} →
+            </a>
+          ) : (
+            <span className="inline-flex min-h-[48px] items-center font-bold">
+              <LienInerte texte={texteLien!} />
+            </span>
+          )}
+        </p>
+      </section>
+    );
   return (
     <section className="mt-3.5" data-etat-page-web={courante ?? "aucune"} data-etat-page={etat}>
       <div className="sb-bloc" data-fond="blanc">

@@ -64,7 +64,7 @@ export function MesSupports({
   return (
     <Bloc fond="encre" className="h-full">
       <h2 className="font-extrabold">{T.supportsTitre}</h2>
-      <ul className="grid gap-3">
+      <ul className="flex flex-wrap gap-x-10 gap-y-3">
         {entrees.map((e) => (
           <li key={e.cle} className="flex min-w-0 items-center gap-3">
             {e.cle === fiche || e.miniature ? (
