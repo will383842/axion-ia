@@ -11,6 +11,13 @@ import {
   GARANTIE_PHRASE,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+import {
+  DESSINS_CATALOGUE as DESSINS,
+  DOSSIER_DESSINS,
+  srcJpegDessin,
+  srcSvgDessin,
+  type DessinCatalogue,
+} from "@/content/catalogue-dessins";
 import { SLOGAN_AXION_COURT } from "@/lib/marque/slogan";
 import type { NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
@@ -26,29 +33,37 @@ const t = (texte: string): string =>
 
 export const DATE_MAJ_ISO = "2027-01-01";
 
-const VISUELS = "/refonte/pages/catalogue";
 export interface Dessin {
+  /** SVG affiché par le navigateur. */
   src: string;
+  /** JPEG de 1600 px (`<img src>`) : plan des images, données structurées, partage. Vide pour le décor. */
+  jpeg: string;
   largeur: number;
   hauteur: number;
   /** Texte alternatif : les mots du dessin, en une phrase. Vide pour le seul décor. */
   alt: string;
 }
-const dessin = (nom: string, largeur: number, hauteur: number, alt: string): Dessin => ({
-  src: `${VISUELS}/${nom}.svg`,
-  alt: t(alt),
-  largeur,
-  hauteur,
+const dessin = (d: DessinCatalogue): Dessin => ({
+  src: srcSvgDessin(d),
+  jpeg: srcJpegDessin(d),
+  alt: d.alt,
+  largeur: d.largeur,
+  hauteur: d.hauteur,
 });
-export const COUVERTURE = dessin(
-  "couverture",
-  960,
-  636,
-  "Votre entreprise vue en coupe : des équipes au travail, des tableaux « Marge », « Charges » et « Heures », des camions devant le bâtiment",
-);
+/** Décor : aucun mot, aucune information. */
+const DECOR: Dessin = {
+  src: `${DOSSIER_DESSINS}/questions.svg`,
+  jpeg: "",
+  alt: "",
+  largeur: 770,
+  hauteur: 318,
+};
+export const COUVERTURE = dessin(DESSINS.couverture);
+/** Seule légende écrite pour un dessin : ailleurs, le titre voisin dit déjà ce qu'il montre. */
+export const LEGENDE_COUVERTURE = t("Votre entreprise vue en coupe : marge, charges et heures.");
 
 export const META = {
-  titre: "Catalogue IA 2027 : audit, formations, automatisations",
+  titre: "Catalogue IA 2027 : audit et formations | Axion-IA.com",
   description:
     "Le catalogue 2027 d'Axion-IA.com : La Journée IA, formations, automatisations, audit et mise en place de l'IA, puis votre situation. Partout en France.",
 } as const;
@@ -153,12 +168,7 @@ export const ENTREES_SITUATIONS: ReadonlyArray<Entree> = [
 export const PUBLICS = {
   titre: { avant: "Tous les secteurs, partout en ", accent: "France" },
   intro: "Votre métier, vos locaux, votre façon de travailler.",
-  image: dessin(
-    "secteurs",
-    1200,
-    750,
-    "Une rue avec un chantier, une pharmacie, des commerces, un bâtiment public et un atelier : tous les secteurs",
-  ),
+  image: dessin(DESSINS.secteurs),
   liste: [
     [
       "Associations, fédérations",
@@ -202,12 +212,7 @@ export const JOURNEE = {
   titre: { avant: "Trouvez où gagner plus, en une ", accent: "journée" },
   sous: t("Nous regardons toute votre entreprise. Puis nous formons vos équipes."),
   prix: t("{{PRIX}} la journée"),
-  image: dessin(
-    "journee",
-    864,
-    390,
-    "Une loupe sur l’entreprise montre les charges, les heures et les achats, avec des repères en euros",
-  ),
+  image: dessin(DESSINS.journee),
   moments: tuiles([
     [
       "oeil",
@@ -227,12 +232,7 @@ export const JOURNEE = {
   ]),
   lieu: "Dans vos locaux, partout en France. Déplacement compris, pour une personne seule ou pour plusieurs services.",
   recevez: "Ce que vous recevez",
-  plan: dessin(
-    "plan",
-    322,
-    276,
-    "« Votre plan » : trois actions numérotées de 1 à 3, avec le signe euro",
-  ),
+  plan: dessin(DESSINS.plan),
   garantie: {
     seuil: t("Au moins {{SEUIL}} HT de gains identifiés par an."),
     sinon: "Sinon, la journée est remboursée intégralement.",
@@ -264,12 +264,7 @@ export const FORMATIONS: Offre = {
   teinte: "vert",
   titre: { avant: "Vos équipes apprennent en ", accent: "faisant" },
   sous: t("Sur leur travail de la semaine, pas sur un exemple d’école."),
-  image: dessin(
-    "formations",
-    770,
-    412,
-    "Des équipes devant un écran : un e-mail délicat, un rapport à résumer, une note à clarifier",
-  ),
+  image: dessin(DESSINS.formations),
   tuiles: tuiles([
     ["equipe", "Pour tous les services", "Bien commencer, puis aller plus loin."],
     ["stylo", "Par métier", "Commerciaux, finance, achats, production."],
@@ -305,12 +300,7 @@ export const AUTOMATISATIONS: Offre = {
   teinte: "brique",
   titre: { avant: t("L’IA prend les tâches répétitives. "), accent: "Vous", apres: " décidez." },
   sous: "Nous automatisons la tâche, et nous la faisons tourner.",
-  image: dessin(
-    "automatisations",
-    812,
-    334,
-    "Planning, relance, facture et devis passent par l’IA, sortent prêts, et une personne appuie sur « Valider »",
-  ),
+  image: dessin(DESSINS.automatisations),
   tuiles: tuiles([
     ["courrier", "Service client", "Une réponse, jour et nuit."],
     ["courbe", "Ventes", "Des devis qui partent à l’heure."],
@@ -331,12 +321,7 @@ export const AUDIT: Offre = {
   teinte: "mocha",
   titre: { avant: "Décidez où investir, chiffres en ", accent: "main" },
   sous: "Votre entreprise passée en revue, service par service.",
-  image: dessin(
-    "audit",
-    864,
-    484,
-    "Un meuble à tiroirs : accueil, ventes, achats, production, comptabilité, stocks. À côté, un plan chiffré en heures et en euros",
-  ),
+  image: dessin(DESSINS.audit),
   tuiles: tuiles([
     [
       "cible",
@@ -362,12 +347,7 @@ export const MISE_EN_PLACE: Offre = {
   teinte: "anis",
   titre: { avant: t("L’IA branchée sur "), accent: "vos", apres: " outils." },
   sous: "Nous l’installons dans ce que vous utilisez déjà, et nous accompagnons vos équipes.",
-  image: dessin(
-    "mise-en-place",
-    850,
-    478,
-    "Messages, factures, planning et dossiers reliés à l’IA : la réponse client et le devis sont prêts à relire, puis à valider",
-  ),
+  image: dessin(DESSINS.miseEnPlace),
   tuiles: tuiles([
     ["recherche", "Classer", "Vos tâches, des plus utiles aux moins utiles."],
     ["stylo", "Écrire", "Ce qui sera installé, noir sur blanc."],
@@ -387,12 +367,7 @@ export const DIRIGEANT = {
   nom: "Aux côtés du dirigeant",
   titre: { avant: "Nous accompagnons la transformation de votre ", accent: "entreprise" },
   sous: t("L’objectif : de meilleures marges, plus d’argent sur le compte."),
-  image: dessin(
-    "dirigeant",
-    928,
-    354,
-    "Trois marches : 1, repérer ; 2, mettre en place ; 3, faire durer",
-  ),
+  image: dessin(DESSINS.dirigeant),
   temps: [
     {
       nom: "Repérer",
@@ -453,12 +428,7 @@ export const ARGENT = {
       phrase: { avant: "Du travail. ", accent: "Pas d’argent sur le compte." },
       texte:
         "L’objectif : facturer dès que c’est terminé, suivre ce qui n’est pas payé. Vous validez.",
-      image: dessin(
-        "tresorerie",
-        770,
-        514,
-        "Des colis « Livré », « Posé », « Réparé », « Monté », « Fini », et un coffre « Votre compte » resté vide",
-      ),
+      image: dessin(DESSINS.tresorerie),
       offre: { ancre: "automatisations", nom: "Automatisations" },
     }),
     cas({
@@ -466,12 +436,7 @@ export const ARGENT = {
       phrase: { avant: "Vos ventes ", accent: "baissent." },
       texte:
         "L’objectif : une réponse à chaque demande, un signal quand un client commande moins. Vous validez.",
-      image: dessin(
-        "ventes",
-        770,
-        522,
-        "Un tableau « Vos ventes » : les barres baissent, une flèche rouge descend",
-      ),
+      image: dessin(DESSINS.ventes),
       offre: { ancre: "automatisations", nom: "Automatisations" },
     }),
     cas({
@@ -479,12 +444,7 @@ export const ARGENT = {
       phrase: { avant: "Vous vendez plus. ", accent: "Vous gagnez moins." },
       texte:
         "Produit par produit, chantier par chantier : nous cherchons avec vous où part la marge.",
-      image: dessin(
-        "marges",
-        770,
-        530,
-        "Le prix de vente en tranches : achats, sous-traitance, frais, remises, et une mince tranche « Votre marge »",
-      ),
+      image: dessin(DESSINS.marges),
       offre: { ancre: "journee-ia", nom: "La Journée IA" },
     }),
   ],
@@ -508,12 +468,7 @@ export const TRAVAIL = {
       famille: "Recrutement",
       phrase: { avant: "Des commandes. ", accent: "Pas assez de bras." },
       texte: "L’objectif : plus de chiffre d’affaires sans embaucher au même rythme.",
-      image: dessin(
-        "recrutement",
-        770,
-        522,
-        "Six commandes « À livrer », deux personnes au travail et deux places vides avec un point d’interrogation",
-      ),
+      image: dessin(DESSINS.recrutement),
       offre: { ancre: "formations", nom: "Formations IA" },
     }),
     cas({
@@ -521,12 +476,7 @@ export const TRAVAIL = {
       phrase: { avant: "Tout passe par vous. ", accent: "Tout attend." },
       texte:
         "Nous cherchons ce qui peut être prêt avant d’arriver sur votre bureau. Vous gardez les choix qui engagent.",
-      image: dessin(
-        "organisation",
-        770,
-        522,
-        "Une personne à un bureau « En attente » ; ses collègues demandent : le planning, le devis, l’achat, les congés",
-      ),
+      image: dessin(DESSINS.organisation),
       offre: { ancre: "coaching", nom: "Coaching IA" },
     }),
     cas({
@@ -534,12 +484,7 @@ export const TRAVAIL = {
       phrase: { avant: "La même facture, ", accent: "saisie trois fois." },
       texte:
         "L’objectif : une information saisie une seule fois, et des équipes sur ce qui compte.",
-      image: dessin(
-        "productivite",
-        770,
-        522,
-        "La même facture saisie trois fois : tableur, logiciel, comptabilité",
-      ),
+      image: dessin(DESSINS.productivite),
       offre: { ancre: "mise-en-place", nom: "Mise en place de l’IA" },
     }),
   ],
@@ -549,12 +494,7 @@ export const TRAVAIL = {
 export const TRAVAILLER_PLUS = {
   titre: { avant: "Travailler plus, sans gagner ", accent: "plus" },
   sous: t("Vous travaillez plus. Il ne vous reste pas plus."),
-  image: dessin(
-    "reste",
-    980,
-    376,
-    "Des pièces en piles : « Ce qui rentre » et « Ce qui sort » sont hautes, « Ce qui reste » est très bas",
-  ),
+  image: dessin(DESSINS.reste),
   regarde: "Nous regardons vos chiffres avec vous",
   lignes: tuiles([
     ["courbe", "Marges", "Ce qui reste sur chaque vente, une fois tout payé."],
@@ -595,7 +535,7 @@ export const COMMENT = {
 
 export const QUESTIONS = {
   titre: { avant: "Vos questions, nos réponses ", accent: "franches" },
-  image: dessin("questions", 770, 318, "" /* décor : aucun mot */),
+  image: DECOR,
   liste: [
     [
       "Trop petits pour ça ?",
@@ -635,3 +575,30 @@ export const PAGES_OFFRES = [
   { nom: "Mise en place de l’IA", href: MISE_EN_PLACE.lien.href },
   { nom: "Coaching IA", href: DIRIGEANT.coaching.lien.href },
 ] as const;
+
+const phrase = (x: { avant: string; accent: string; apres?: string }) =>
+  `${x.avant}${x.accent}${x.apres ?? ""}`;
+
+/** Chaque dessin porteur d'information, avec le texte VISIBLE à côté de lui (légende des données structurées). */
+export const DESSINS_LEGENDES: ReadonlyArray<{
+  d: DessinCatalogue;
+  legende: string;
+  principale?: boolean;
+}> = [
+  { d: DESSINS.couverture, legende: LEGENDE_COUVERTURE, principale: true },
+  { d: DESSINS.secteurs, legende: phrase(PUBLICS.titre) },
+  { d: DESSINS.journee, legende: phrase(JOURNEE.titre) },
+  { d: DESSINS.plan, legende: JOURNEE.liste[2]!.nom },
+  { d: DESSINS.formations, legende: phrase(FORMATIONS.titre) },
+  { d: DESSINS.automatisations, legende: phrase(AUTOMATISATIONS.titre) },
+  { d: DESSINS.audit, legende: phrase(AUDIT.titre) },
+  { d: DESSINS.miseEnPlace, legende: phrase(MISE_EN_PLACE.titre) },
+  { d: DESSINS.dirigeant, legende: phrase(DIRIGEANT.titre) },
+  { d: DESSINS.tresorerie, legende: phrase(ARGENT.cas[0]!.phrase) },
+  { d: DESSINS.ventes, legende: phrase(ARGENT.cas[1]!.phrase) },
+  { d: DESSINS.marges, legende: phrase(ARGENT.cas[2]!.phrase) },
+  { d: DESSINS.recrutement, legende: phrase(TRAVAIL.cas[0]!.phrase) },
+  { d: DESSINS.organisation, legende: phrase(TRAVAIL.cas[1]!.phrase) },
+  { d: DESSINS.productivite, legende: phrase(TRAVAIL.cas[2]!.phrase) },
+  { d: DESSINS.reste, legende: phrase(TRAVAILLER_PLUS.titre) },
+];

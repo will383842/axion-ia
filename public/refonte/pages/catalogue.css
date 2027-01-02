@@ -8,6 +8,17 @@
   max-width: 100%;
   height: auto;
 }
+.p27[data-page="catalogue"] picture {
+  display: contents;
+}
+.p27[data-page="catalogue"] .cat-fig {
+  margin: 0;
+}
+.p27[data-page="catalogue"] .cat-fig figcaption {
+  margin-block-start: var(--s-1);
+  font-size: 1rem;
+  text-align: center;
+}
 .p27[data-page="catalogue"] section[id],
 .p27[data-page="catalogue"] #coaching {
   scroll-margin-top: 5rem;

@@ -93,15 +93,17 @@ export const PAGE_CATALOGUE_EN_BREF: PageEnBref = {
   enBref: SOMMAIRE_CATALOGUE.intro,
 };
 
+export const PAGE_AFFICHES_EN_BREF: PageEnBref = {
+  cle: "affiches",
+  chemin: CHEMIN_AFFICHES,
+  titre: nomDuFil(FIL_AFFICHES),
+  enBref: EN_BREF_AFFICHES,
+};
+
 /** Les pages de référence : catalogue, affiches, méthode, simulateur, outils, transparence, charte éditoriale. */
 export const PAGES_REFERENCE_EN_BREF: readonly PageEnBref[] = [
   PAGE_CATALOGUE_EN_BREF,
-  {
-    cle: "affiches",
-    chemin: CHEMIN_AFFICHES,
-    titre: nomDuFil(FIL_AFFICHES),
-    enBref: EN_BREF_AFFICHES,
-  },
+  PAGE_AFFICHES_EN_BREF,
   {
     cle: "methodologie",
     chemin: CHEMIN_METHODOLOGIE,

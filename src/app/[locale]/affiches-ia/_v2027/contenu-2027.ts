@@ -10,6 +10,10 @@ export const EN_BREF =
   "Axion-IA.com présente ici ses affiches et flyers, une image pour chaque offre et pour chaque situation de dirigeant : La Journée IA, l’audit, les formations, les automatisations, la trésorerie, les marges. Pour les entreprises, les associations et les collectivités, partout en France.";
 export const TITRE_EN_BREF = "En bref";
 
+/** La ligne de `/llms.txt`, fichier plafonné : une seule phrase. */
+export const PHRASE_LLMS =
+  "Une image pour chaque offre et chaque situation de dirigeant, sous licence CC BY 4.0.";
+
 export const FIL = [
   { nom: "Accueil", href: "/" },
   { nom: "Affiches et flyers", href: "/affiches-ia" },
@@ -26,11 +30,19 @@ export const PRIX_JOURNEE = `La Journée IA est à ${formatTierPrice(JOURNEE_IA_
 /** Retour vers le catalogue (posé seulement s'il est ouvert). */
 export const LIEN_CATALOGUE = "Lire le catalogue 2027";
 
-export const TITRE_FAQ = "Deux questions";
+export const TITRE_FAQ = "Vos questions";
 export const FAQ = [
   {
     q: "Puis-je réutiliser ces affiches ?",
     r: "Oui, en citant Axion-IA.com et en donnant le lien vers la licence CC BY 4.0. Le logo reste protégé.",
+  },
+  {
+    q: "Puis-je imprimer ces affiches gratuitement ?",
+    r: "Oui, vous pouvez les imprimer sans rien payer, y compris dans votre entreprise, avec le crédit « Axion-IA.com » et le lien vers la licence CC BY 4.0.",
+  },
+  {
+    q: "Comment télécharger une affiche ?",
+    r: "Cliquez sur l’affiche : l’image s’ouvre en grand, prête à enregistrer.",
   },
   {
     q: "Comment parler de mon projet ?",

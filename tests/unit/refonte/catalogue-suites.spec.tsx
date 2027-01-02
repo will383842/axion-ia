@@ -41,7 +41,7 @@ describe("textes alternatifs des dessins du catalogue", () => {
       .map((m) => m[0])
       .filter((i) => i.includes("/refonte/pages/catalogue/"))
       .map((i) => ({
-        nom: /\/catalogue\/([\w-]+)\.svg/.exec(i)![1]!,
+        nom: /\/catalogue\/([\w-]+)\.(?:jpg|svg)/.exec(i)![1]!,
         alt: /\salt="([^"]*)"/.exec(i)![1]!,
       }));
     expect(images.length).toBe(17);
@@ -50,7 +50,7 @@ describe("textes alternatifs des dessins du catalogue", () => {
     expect(new Set(alts).size).toBe(alts.length);
     for (const a of alts) {
       expect(a.length, a).toBeGreaterThan(30);
-      expect(a.length, a).toBeLessThanOrEqual(160);
+      expect(a.length, a).toBeLessThanOrEqual(125);
       expect(a).not.toMatch(/—|\d\s?€|Axion-IA(?!\.com)/);
     }
   });

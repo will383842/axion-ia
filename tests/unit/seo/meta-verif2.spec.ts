@@ -32,6 +32,7 @@ describe("sitemap-images-services : seulement des pages qui répondent et se can
       [
         ...new Set([
           "/fr/a-propos",
+          "/fr/catalogue",
           "/fr/equipe/williams",
           "/fr/guide-ia",
           "/fr/presse/kit-media",

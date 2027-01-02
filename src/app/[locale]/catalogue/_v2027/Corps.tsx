@@ -18,17 +18,30 @@ import { AFFICHES_IA_OUVERTE, CHEMIN_AFFICHES } from "@/content/affiches";
 import * as C from "./contenu-2027";
 import { grapheCatalogue2027 } from "./jsonld-2027";
 
-function Scene({ d, classe }: { d: C.Dessin; classe?: string }) {
-  return (
+/**
+ * Un dessin. Le navigateur prend le SVG de `<source>` (léger, net) ; `<img src>` porte le JPEG que lisent Google
+ * Images et Bing, jamais téléchargé. Le décor reste un SVG seul.
+ */
+function Scene({ d, classe, tete }: { d: C.Dessin; classe?: string; tete?: boolean }) {
+  const img = (
     <img
       className={classe ?? "cat-scene"}
-      src={d.src}
+      src={d.jpeg || d.src}
       alt={d.alt}
       width={d.largeur}
       height={d.hauteur}
-      loading="lazy"
-      decoding="async"
+      {...(tete
+        ? { fetchPriority: "high" as const }
+        : { loading: "lazy" as const, decoding: "async" as const })}
     />
+  );
+  return d.jpeg ? (
+    <picture>
+      <source type="image/svg+xml" srcSet={d.src} />
+      {img}
+    </picture>
+  ) : (
+    img
   );
 }
 
@@ -218,14 +231,10 @@ export function CorpsCatalogue2027() {
               </a>
             </div>
           </div>
-          <img
-            className="cat-couv"
-            src={C.COUVERTURE.src}
-            alt={C.COUVERTURE.alt}
-            width={C.COUVERTURE.largeur}
-            height={C.COUVERTURE.hauteur}
-            fetchPriority="high"
-          />
+          <figure className="cat-fig">
+            <Scene d={C.COUVERTURE} classe="cat-couv" tete />
+            <figcaption>{C.LEGENDE_COUVERTURE}</figcaption>
+          </figure>
         </div>
       </section>
 

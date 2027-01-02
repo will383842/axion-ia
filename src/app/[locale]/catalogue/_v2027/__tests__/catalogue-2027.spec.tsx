@@ -15,6 +15,8 @@ import {
   SEUIL_DEVIS_DEDUCTION_EUR,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+import { CREDIT_AFFICHES } from "@/content/affiches-credit";
+import { DESSINS_CATALOGUE, srcJpegDessin, srcSvgDessin } from "@/content/catalogue-dessins";
 import { formatAmount } from "@/content/pricing";
 import { HUB } from "../../../formations/_v2027/contenu-2027";
 import { resoudre } from "../../../_v2027/contenu-2027";
@@ -127,7 +129,8 @@ describe("textes et montants", () => {
   });
 
   it("aucun mot interdit, dans la page comme dans les données structurées", () => {
-    const tout = `${visible} ${blocsJson.join(" ")}`;
+    // La mention de droits écrite dans les fichiers (et comme pour les affiches) porte un tiret long.
+    const tout = `${visible} ${blocsJson.join(" ")}`.replaceAll(CREDIT_AFFICHES.droits, "");
     for (const motif of [
       /qualiopi/i,
       /\bcpf\b/i,
@@ -250,7 +253,7 @@ describe("images, feuille et JavaScript", () => {
     const prioritaires = images.filter((i) => !i.includes('loading="lazy"'));
     // Le bandeau de fin porte son image dans `<picture>` : elle est différée, comme les autres.
     expect(prioritaires).toHaveLength(1);
-    expect(prioritaires[0]).toContain("couverture.svg");
+    expect(prioritaires[0]).toContain(srcJpegDessin(DESSINS_CATALOGUE.couverture));
   });
 
   it("aucun « use client » dans _v2027 ; feuille ≤ 20 Ko, sans couleur en dur, cantonnée à la page", () => {
@@ -267,5 +270,40 @@ describe("images, feuille et JavaScript", () => {
     for (const s of selecteurs) {
       expect(s.startsWith('.p27[data-page="catalogue"]'), s).toBe(true);
     }
+  });
+});
+
+describe("dessins : Google Images, plan des images et données structurées", () => {
+  const images = deType("ImageObject");
+  const dessins = Object.values(DESSINS_CATALOGUE);
+
+  it("un ImageObject par dessin porteur d'information, complet et égal à la page", () => {
+    expect(images).toHaveLength(dessins.length);
+    const texte = visible.replace(/\s+/g, " ");
+    for (const d of dessins) {
+      const n = images.find((i) => String(i.contentUrl).endsWith(srcJpegDessin(d)))!;
+      expect(n, d.fichier).toBeTruthy();
+      expect(n.description).toBe(d.alt);
+      for (const champ of ["name", "caption", "width", "height", "license", "acquireLicensePage"]) {
+        expect(n[champ], `${d.fichier} ${champ}`).toBeTruthy();
+      }
+      for (const champ of ["creditText", "copyrightNotice", "creator", "author"]) {
+        expect(n[champ], `${d.fichier} ${champ}`).toBeTruthy();
+      }
+      // La légende est un texte que la page montre.
+      expect(texte, d.fichier).toContain(String(n.caption).replace(/\s+/g, " "));
+    }
+  });
+
+  it("le navigateur prend le SVG, `<img src>` porte le JPEG ; le décor reste un SVG seul", () => {
+    for (const d of dessins) {
+      expect(sansScripts).toContain(`<source type="image/svg+xml" srcSet="${srcSvgDessin(d)}"/>`);
+      expect(sansScripts).toContain(`src="${srcJpegDessin(d)}"`);
+      expect(d.fichier).toMatch(/^[a-z0-9-]+-axion-ia$/);
+      for (const src of [srcSvgDessin(d), srcJpegDessin(d)]) {
+        expect(existsSync(resolve(RACINE, "public", src.slice(1))), src).toBe(true);
+      }
+    }
+    expect(images.filter((i) => i.representativeOfPage === true)).toHaveLength(1);
   });
 });

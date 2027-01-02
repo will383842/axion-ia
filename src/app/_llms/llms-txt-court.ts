@@ -52,7 +52,10 @@ import {
 import { casPourLlms, mentionCasLlms } from "@/app/_llms/cas";
 import { mentionSituationsLlms, situationsPourLlms } from "@/app/_llms/situations";
 import { videosPubliees } from "@/server/videos/lecture";
+import { PHRASE_LLMS } from "@/app/[locale]/affiches-ia/_v2027/contenu-2027";
+import { AFFICHES_IA_OUVERTE } from "@/content/affiches";
 import {
+  PAGE_AFFICHES_EN_BREF,
   PAGE_CATALOGUE_EN_BREF,
   PAGES_PUBLICS_ET_SECTEURS,
   lignesEnBrefLlms,
@@ -125,8 +128,14 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
       ? `- [Cas concrets](${SITE_URL}/fr/cas-concrets): exemples types de tâches préparées par l'IA, non tirés de clients réels.${mentionSituationsLlms(await situationsPourLlms())}${mentionCasLlms(await casPourLlms())}\n`
       : "";
 
-  // Le catalogue, seulement quand il est ouvert.
-  const ligneCatalogue = lignesEnBrefLlms([PAGE_CATALOGUE_EN_BREF], SITE_URL)
+  // Le catalogue et les affiches, seulement quand ils sont ouverts.
+  const ligneCatalogue = lignesEnBrefLlms(
+    [
+      PAGE_CATALOGUE_EN_BREF,
+      ...(AFFICHES_IA_OUVERTE ? [{ ...PAGE_AFFICHES_EN_BREF, enBref: PHRASE_LLMS }] : []),
+    ],
+    SITE_URL,
+  )
     .map((l) => `${l}\n`)
     .join("");
 
