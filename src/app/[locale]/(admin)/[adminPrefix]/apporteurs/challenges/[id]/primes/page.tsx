@@ -244,6 +244,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
     "Le montant de cette prime a changé depuis l'affichage : rien n'a été écrit. Rechargez la page, vérifiez la somme, puis validez.",
   prime_comprise_en_attente:
     "Une vente de ce mois attend encore son paiement : ce niveau se valide plus tard. Les autres niveaux restent possibles.",
+  prime_comprise_illisible:
+    "Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas : ce niveau ne se verse pas tant que ce n'est pas corrigé.",
   montant_plus_haut:
     "Cette personne atteint aujourd'hui une somme plus haute que celle affichée : rien n'a été écrit. Relancez le constat ou attendez son prochain passage, rechargez la page, puis validez.",
   paliers_eteints:

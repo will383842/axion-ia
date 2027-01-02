@@ -22,10 +22,10 @@ import {
 } from "./challenge-constat";
 import {
   lirePaliers,
-  lirePaliersDeLaVersion,
   niveauDe,
   niveauxDeLaPersonne,
   palierAtteint,
+  paliersCouverts,
   rangsVisesPar,
   type Palier,
 } from "./challenge-paliers";
@@ -38,6 +38,9 @@ import {
   jourParisDe,
   journeesDesPreuves,
   lirePrimeComprise,
+  MOTIF_REFUS_RECOMPTE,
+  PREFIXE_MOTIF_REPRISE_ABANDONNEE,
+  seuilsVisesEcrits,
   type StatutChallenge,
 } from "./challenge-regles";
 import { compteDansLaCommande, netDeLaCommande } from "./commandes";
@@ -46,10 +49,13 @@ import { horsGesteCommercial } from "./geste-commercial";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import {
   ACTIVITE_PRIME_CHALLENGE,
+  commissionsDeLaPrime,
+  MOTIF_COMPLEMENT_RETIRE,
+  MOTIF_EFFACEMENT_RGPD,
   PREFIXE_PALIER_CHALLENGE,
   STATUTS_COMMISSION_ETEINTE,
 } from "./prime-challenge";
-import { recompteDeLaPrimeValidee } from "./prime-contrat-commande";
+import { preuvesSousContrat, recompteDeLaPrimeValidee } from "./prime-contrat-commande";
 import { analyserLignesJourneeIa } from "./regles";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { signalerErreurReseau } from "./signaler";
@@ -87,17 +93,23 @@ export function primeComprisePertinente(
   return nbJournees >= lue.seuilsVises[0] || rangsVerses.some((r) => vises.includes(r));
 }
 
-/** Alerte critique, une par jour et par challenge : la prime du mois ne se lit pas. */
+/**
+ * Alerte critique, une par jour et par challenge : la prime du mois ne se lit pas. `retenus` : les seuils
+ * qui ne sont pas versés ; `null` : ils ne se lisent pas non plus, tout nouveau niveau est retenu.
+ */
 export async function alerterPrimeCompriseIllisible(
   challengeId: string,
   maintenant: Date,
+  retenus: readonly number[] | null = null,
 ): Promise<void> {
+  const effet = retenus
+    ? `Les niveaux à ${retenus.join(" et à ")} Journées ne sont pas versés ; les autres niveaux le restent.`
+    : "Les niveaux concernés ne se lisent pas non plus : aucun niveau de plus que ceux déjà validés n'est versé.";
   await alerteInterne({
     jobId: `challenge-prime-comprise-illisible-${challengeId}-${jourParisDe(maintenant)}`,
     code: "challenge_prime_comprise_illisible",
     titre: "Challenge de démarrage : la prime du mois ne se lit pas",
-    message:
-      "Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas (phrases, autre challenge ou lecture). Seuls les niveaux de la première version sont versés. À corriger sur le challenge.",
+    message: `Le règlement dit que des niveaux comprennent la prime d'un challenge du mois, mais elle ne se lit pas (phrases, autre challenge ou lecture). ${effet} À corriger sur le challenge.`,
     cibleType: "challenge",
     cibleId: challengeId,
     niveau: "critique",
@@ -339,7 +351,77 @@ async function resteVire(apporteurId: string, challengeId: string): Promise<numb
   }, 0);
 }
 
-/** J : ce que vaut la prime du mois pour cette personne ; `null` si ses niveaux ne se lisent pas. */
+type PrimeDuMois = NonNullable<Awaited<ReturnType<typeof prisma.challengePrime.findFirst>>>;
+
+/**
+ * Le constat peut-il encore proposer ce niveau en complément ? Les mêmes refus que lui (`ajusterComplement`) :
+ * prime créée à la main, première commission éteinte, niveau refusé ou repris par une personne, effacement.
+ */
+async function complementPossible(
+  prime: PrimeDuMois,
+  premiereVivante: boolean,
+  marche: number,
+): Promise<boolean> {
+  if (prime.creeePar || !premiereVivante) return false;
+  const versements = await prisma.challengePrimeVersement.findMany({
+    where: { primeId: prime.id },
+  });
+  const existant = versements.find((v) => v.palierRang === marche);
+  if (existant?.statut === "a_valider") return true;
+  const retireParLeConstat =
+    existant?.motif === MOTIF_COMPLEMENT_RETIRE &&
+    (existant.statut === "reprise" ||
+      (existant.statut === "refusee" && existant.decideePar === null));
+  if (existant && !retireParLeConstat) return false;
+  if (
+    (prime.motif ?? "").includes(MOTIF_EFFACEMENT_RGPD) ||
+    versements.some((v) => v.motif === MOTIF_EFFACEMENT_RGPD)
+  )
+    return false;
+  const fiche = await prisma.apporteurReseau.findUnique({
+    where: { id: prime.apporteurId },
+    select: { effaceLe: true },
+  });
+  return !fiche?.effaceLe;
+}
+
+/**
+ * Ce que la personne touchera sur une prime du mois DÉJÀ validée (une commission existe) : `atteint` est le
+ * niveau que ses ventes valent aujourd'hui. Gardée par une personne, ou « à reprendre » sans décision : toutes
+ * ses commissions non éteintes. Niveau baissé : ce niveau, même si la ligne est suspendue sur autofacture.
+ * Niveau monté : lui seulement si un complément peut encore le payer.
+ */
+async function resteraDu(
+  prime: PrimeDuMois,
+  atteint: Palier | null,
+  vire: number,
+): Promise<number> {
+  const vivantes = (await commissionsDeLaPrime(prisma, prime)).filter(
+    (l) => !STATUTS_COMMISSION_ETEINTE.includes(l.commission.statut),
+  );
+  const engage =
+    vire +
+    vivantes
+      .filter((l) => l.commission.statut !== "versee")
+      .reduce((n, l) => n + (l.commission.montantCents ?? 0), 0);
+  if (!atteint) return engage;
+  const gardee = (prime.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE);
+  if (atteint.montantHtCents <= engage) {
+    // Corrigée à la main : la somme décidée tient tant que le niveau payé reste atteint.
+    const tenue = prime.montantCorrigeHtCents !== null && atteint.marche >= (prime.palierRang ?? 1);
+    return gardee || tenue ? engage : Math.max(vire, atteint.montantHtCents);
+  }
+  if (prime.montantCorrigeHtCents !== null) return engage;
+  const premiereVivante = vivantes.some((l) => l.commission.id === prime.commissionId);
+  return (await complementPossible(prime, premiereVivante, atteint.marche))
+    ? atteint.montantHtCents
+    : engage;
+}
+
+/**
+ * J : ce que la personne a reçu ou recevra vraiment pour ce mois, ni plus ni moins ; `null` si ses niveaux ne
+ * se lisent pas.
+ */
 async function primeDuMois(
   autre: ChallengeDuMois,
   apporteurId: string,
@@ -351,7 +433,11 @@ async function primeDuMois(
   });
   const vire = await resteVire(apporteurId, autre.id);
   if (prime && primeFermeeParUnePersonne(prime)) return vire;
-  if (prime && prime.montantCorrigeHtCents !== null)
+  // Une commission existe : ce qui est engagé compte, plus seulement ce que les ventes valent.
+  const engagee =
+    !!prime?.commissionId && (prime.statut === "validee" || prime.statut === "a_reprendre");
+  const refuseeParLeConstat = prime?.statut === "refusee" && prime.motif === MOTIF_REFUS_RECOMPTE;
+  if (prime && prime.montantCorrigeHtCents !== null && !engagee && !refuseeParLeConstat)
     return Math.max(prime.montantCorrigeHtCents, vire);
   const paliers = (await lirePaliers([autre])).get(autre.id);
   if (!paliers) return null;
@@ -361,9 +447,15 @@ async function primeDuMois(
     seuil,
     fenetreEnregistree: prime ? fenetreDeLaPrime(prime) : null,
   };
-  // Une prime créée à la main compte aussi sur ses pièces : le plus haut des deux comptes.
+  const fiche = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { signeParSocieteAt: true, resilieAt: true },
+  });
+  if (!fiche) throw new Error("prime du mois : apporteur introuvable");
+  // Une prime créée à la main compte aussi sur ses pièces : le plus haut des deux comptes. Validée, elle ne
+  // suit plus que ses pièces.
   const pieces = prime?.creeePar ? [...journeesDesPreuves(prime.preuves).keys()] : null;
-  const comptes = [regle];
+  const comptes = engagee && pieces ? [] : [regle];
   if (pieces) {
     const numeros = (
       await prisma.factureFormation.findMany({
@@ -373,13 +465,19 @@ async function primeDuMois(
     ).map((f) => f.numero);
     comptes.push({ ...regle, pieces: numeros } as typeof regle);
   }
-  let niveau = 0;
+  let atteint: Palier | null = null;
   for (const c of comptes) {
     const brut = await recompter(c, apporteurId, estPrimeRetablie(prime?.motif), ventes);
     const r = await recompteDeLaPrimeValidee(brut, apporteurId, autre.reglement, seuil);
-    niveau = Math.max(niveau, palierAtteint(paliers, r.nbJournees)?.montantHtCents ?? 0);
+    // Comme à la validation et au complément : seulement un niveau franchi pendant le contrat.
+    const vu = await preuvesSousContrat(r, fiche, autre.reglement, seuil);
+    const couvert = paliersCouverts(paliers, vu.preuves, vu.contrat).at(-1)?.palier ?? null;
+    if (couvert && couvert.montantHtCents > (atteint?.montantHtCents ?? 0)) atteint = couvert;
   }
-  return Math.max(vire, niveau);
+  if (prime && engagee) return resteraDu(prime, atteint, vire);
+  // Corrigée puis refusée par le constat : le montant corrigé ne revient qu'avec le compte.
+  const attendu = atteint ? (prime?.montantCorrigeHtCents ?? atteint.montantHtCents) : 0;
+  return Math.max(vire, attendu);
 }
 
 /**
@@ -449,6 +547,24 @@ export async function finAttenteDeLaPersonne(
   return finDeLAttente(commandes, lue.jusquAu);
 }
 
+/**
+ * À « Améliorer pour tous » : les deux phrases se lisent ET désignent un seul challenge du mois, payé au plus
+ * tard le jour écrit. Sans aucune phrase : rien à vérifier.
+ */
+export async function phrasesPrimeCompriseValides(
+  reglement: string,
+  paliers: readonly Palier[],
+): Promise<boolean> {
+  const lue = lirePrimeComprise(reglement);
+  if (!estPrimeCompriseLue(lue)) return lue.etat === "aucune";
+  const mois = bornesDuMois(lue.mois);
+  return (
+    !!mois &&
+    !!rangsVisesPar(lue.seuilsVises, paliers) &&
+    (await challengeDuMois(mois, lue.jusquAu)) !== null
+  );
+}
+
 /** Les niveaux d'une personne aujourd'hui, et ce qui reste interdit. */
 export interface NiveauxLus {
   comprise: PrimeComprise;
@@ -456,7 +572,7 @@ export interface NiveauxLus {
   pourVerser: readonly Palier[];
   /** Ce à quoi un versement déjà fait se compare. */
   pourGarder: readonly Palier[];
-  /** Cette marche ne se verse pas aujourd'hui : attente, ou lecture illisible au-delà de la première version. */
+  /** Cette marche ne se verse pas aujourd'hui : attente, ou lecture illisible et rang visé (ou inconnu). */
   interdit: (marche: number | null | undefined) => boolean;
   /** Le niveau publié atteint par ce compte est-il interdit ? */
   interditPour: (nbJournees: number) => boolean;
@@ -465,16 +581,16 @@ export interface NiveauxLus {
 function niveaux(
   publies: readonly Palier[],
   comprise: PrimeComprise,
-  version1: readonly Palier[] | null,
+  surs: readonly Palier[] | null,
 ): NiveauxLus {
   const interdit = (marche: number | null | undefined): boolean => {
     if (marche === null || marche === undefined) return false;
     if (comprise.etat === "lue") return comprise.attente && comprise.rangsVises.includes(marche);
-    return comprise.etat === "illisible" && !version1?.some((p) => p.marche === marche);
+    return comprise.etat === "illisible" && !surs?.some((p) => p.marche === marche);
   };
   return {
     comprise,
-    ...niveauxDeLaPersonne(publies, comprise, version1),
+    ...niveauxDeLaPersonne(publies, comprise, surs),
     interdit,
     interditPour: (n) => interdit(palierAtteint(publies, n)?.marche),
   };
@@ -518,8 +634,15 @@ export async function lireNiveauxDeLaPersonne(o: {
     ...(o.ventes ? { ventes: o.ventes } : {}),
   });
   if (comprise.etat !== "illisible") return niveaux(o.publies, comprise, null);
-  await alerterPrimeCompriseIllisible(o.challenge.id, o.maintenant);
-  return niveaux(o.publies, comprise, await lirePaliersDeLaVersion(o.challenge.id, 1));
+  // Jamais un rang visé, quelle que soit la version qui l'a publié. Rangs visés inconnus : rien de plus.
+  const ecrits = seuilsVisesEcrits(o.challenge.reglement);
+  const vises = ecrits ? rangsVisesPar(ecrits, o.publies) : null;
+  await alerterPrimeCompriseIllisible(o.challenge.id, o.maintenant, vises ? ecrits : null);
+  return niveaux(
+    o.publies,
+    comprise,
+    vises ? o.publies.filter((p) => !vises.includes(p.marche)) : null,
+  );
 }
 
 /** La prime du mois ou l'attente ont-elles changé entre deux lectures ? */
