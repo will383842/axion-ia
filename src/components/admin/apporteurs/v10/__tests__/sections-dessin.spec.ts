@@ -41,7 +41,7 @@ describe("barre de section : nouveau dessin", () => {
       "Photos",
     ]);
     expect(libelles(s, "argent")).toEqual({
-      pages: ["Versement du mois", "Commissions", "Relevés", "Comptes bancaires"],
+      pages: ["Versement du mois", "Commissions", "Relevés", "Comptes bancaires", "Mon mois"],
       autres: ["Journal des autofactures", "Paiements sortants (DAS2)"],
     });
     expect(libelles(s, "challenges")).toEqual({
@@ -94,6 +94,7 @@ describe("barre de section : nouveau dessin", () => {
     const s = sectionsConsoleV10({ ...BASE, dessin: TOUTES });
     expect(resoudre(s, "/apporteurs/challenges/primes").page?.cle).toBe("primes");
     expect(resoudre(s, "/apporteurs/versement").page?.cle).toBe("versement");
+    expect(resoudre(s, "/apporteurs/mon-mois").page?.cle).toBe("mon-mois");
     expect(resoudre(s, "/apporteurs/commissions").page?.cle).toBe("commissions");
     expect(resoudre(s, "/apporteurs/abc-123").page?.cle).toBe("liste");
   });

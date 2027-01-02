@@ -62,6 +62,7 @@ const ligne = (id: string, plus: Ligne = {}): Ligne => ({
   niveau: null,
   version: null,
   suspenduLe: null,
+  reserveApresId: null,
   ...plus,
 });
 const aVenir = { debutLe: j("2031-05-01"), finLe: j("2031-05-31") };
@@ -83,9 +84,9 @@ describe.each(["false", "true"])("réglage des niveaux : %s", (paliers) => {
 
   it("« À venir » : jamais un suspendu, l'autre reste annoncé", async () => {
     h.challenges = [ligne("suspendu", { ...aVenir, ...SUSPENDU })];
-    expect(await lireAnnonceChallenge(AUJOURDHUI)).toBeNull();
+    expect(await lireAnnonceChallenge(AUJOURDHUI, null)).toBeNull();
     h.challenges.push(ligne("valable", aVenir));
-    const vue = await lireAnnonceChallenge(AUJOURDHUI);
+    const vue = await lireAnnonceChallenge(AUJOURDHUI, null);
     expect(vue?.titre).toBe("valable");
     expect(vue?.suivants).toBeUndefined();
   });
@@ -123,7 +124,7 @@ describe.each(["false", "true"])("réglage des niveaux : %s", (paliers) => {
 
   it("encart (et donc la pièce jointe après échange) : marqué suspendu", async () => {
     h.challenges = [ligne("suspendu", SUSPENDU)];
-    expect((await lireEncartChallenge(AUJOURDHUI))?.suspendu).toBe(true);
+    expect((await lireEncartChallenge(AUJOURDHUI, null))?.suspendu).toBe(true);
   });
 
   it("page du règlement : la suspension est dite", async () => {
@@ -137,5 +138,5 @@ describe.each(["false", "true"])("réglage des niveaux : %s", (paliers) => {
 it("niveaux allumés : un suspendu ne passe jamais devant un challenge en vigueur", async () => {
   vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
   h.challenges = [ligne("suspendu", SUSPENDU), ligne("valable")];
-  expect((await lireEncartChallenge(AUJOURDHUI))?.titre).toBe("valable");
+  expect((await lireEncartChallenge(AUJOURDHUI, null))?.titre).toBe("valable");
 });

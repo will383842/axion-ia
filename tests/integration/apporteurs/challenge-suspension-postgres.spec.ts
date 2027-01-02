@@ -218,9 +218,9 @@ describe.skipIf(!jetable)("suspension sur Postgres réel", () => {
         finLe: d("2031-06-30"),
         paiementJusquAu: d("2031-07-31"),
       });
-      expect((await d_.lireEncartChallenge(auj))?.suspendu).toBeUndefined();
+      expect((await d_.lireEncartChallenge(auj, null))?.suspendu).toBeUndefined();
       expect((await d_.lireChallengeDuMois(auj))?.titre).toBeTruthy();
-      expect((await d_.lireAnnonceChallenge("2031-04-25"))?.titre).toBeTruthy();
+      expect((await d_.lireAnnonceChallenge("2031-04-25", null))?.titre).toBeTruthy();
     });
   it("suspendu puis terminé et archivé : état lisible", async () => {
     const c = await creer({ debutLe: j(-40), finLe: j(-3), suspenduLe: new Date() });

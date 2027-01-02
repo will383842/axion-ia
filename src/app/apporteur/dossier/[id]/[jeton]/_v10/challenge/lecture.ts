@@ -104,7 +104,7 @@ export async function lireVosChallenges(
     });
     const lus = await Promise.all(
       lignes.map(async (l) => {
-        const vue = await lireAfficheChallenge(l.id, aujourdhui, true, true);
+        const vue = await lireAfficheChallenge(l.id, aujourdhui, true, true, apporteurId, true);
         return vue ? { ligne: l, vue } : null;
       }),
     );

@@ -47,7 +47,7 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   let lignes: LigneReglementPasse[] = [];
   try {
-    lignes = await listerReglementsPasses(jourParis(new Date()));
+    lignes = await listerReglementsPasses(jourParis(new Date()), dossier.id);
   } catch (err) {
     signalerErreurReseau("challenge : lecture des règlements passés", err);
     notFound();

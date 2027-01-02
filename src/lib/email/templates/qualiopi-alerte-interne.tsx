@@ -166,7 +166,15 @@ export function QualiopiAlerteInterneEmail({
       )}
 
       {occurrences.map((o, i) => (
-        <Text key={`${o.cibleId ?? "sans-cible"}-${i}`} style={emailStyles.paragraphStyle}>
+        <Text
+          key={`${o.cibleId ?? "sans-cible"}-${i}`}
+          /* Message à plusieurs lignes : de vraies lignes. Une seule ligne : style inchangé. */
+          style={
+            o.message?.includes("\n")
+              ? { ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }
+              : emailStyles.paragraphStyle
+          }
+        >
           {occurrences.length > 1 ? `${i + 1}. ` : ""}
           {o.message ?? titre}
           {/*

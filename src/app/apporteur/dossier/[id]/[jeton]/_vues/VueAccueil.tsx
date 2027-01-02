@@ -47,6 +47,7 @@ import {
   lireAnnoncePourEspace,
   lireEncartPourEspace,
 } from "../challenge/EncartChallenge";
+import { lireSuiteDePremiersPas, MAJ_EN_COURS, SuitePremiersPas } from "./VueChallenge";
 import { ContratLisible } from "../ContratLisible";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import {
@@ -627,8 +628,9 @@ export async function VueAccueil({
     const [
       vigilance,
       fin,
-      encartChallenge,
-      annonceChallenge,
+      encart_,
+      annonce_,
+      suitePremiersPas,
       sectionCompte,
       declarations,
       espaceCommissions,
@@ -644,9 +646,10 @@ export async function VueAccueil({
       vigilanceDemandeeA(dossier.id),
       // Préavis de résiliation en cours (lot L1b) : une ligne d'information, rien à faire.
       lireResiliationEnCours(dossier.id),
-      lireEncartPourEspace(),
+      lireEncartPourEspace(dossier.id),
       // Dès le 20, l'annonce du mois suivant s'AJOUTE à l'encart en cours (elle ne le remplace pas).
-      lireAnnoncePourEspace(),
+      lireAnnoncePourEspace(dossier.id),
+      lireSuiteDePremiersPas(dossier.id, maintenant),
       vueSectionCompte(dossier.id),
       lireDeclarationsDe(dossier.id),
       // Lecture impossible : l'accueil s'affiche et dit « indisponible », jamais « aucun virement ».
@@ -678,6 +681,19 @@ export async function VueAccueil({
         ? lireAccueilAppel(dossier.id, maintenant)
         : Promise.resolve(null),
     ]);
+    const encartChallenge = encart_.vue;
+    const annonceChallenge = annonce_.vue;
+    // « Premiers pas » puis la suite ; une lecture en panne se dit, elle ne se tait pas.
+    const blocSuite = (
+      <>
+        <SuitePremiersPas suite={suitePremiersPas} />
+        {encart_.majEnCours || annonce_.majEnCours ? (
+          <p data-maj-challenges="" className="mt-4 text-[18px]">
+            {MAJ_EN_COURS}
+          </p>
+        ) : null}
+      </>
+    );
     const blocEmail = vueEmail ? (
       <MonAdresseEmail
         id={dossier.id}
@@ -798,6 +814,7 @@ export async function VueAccueil({
               ) : null
             }
           />
+          {blocSuite}
           {contexte.mode === "apporteur" ? (
             <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
           ) : (
@@ -1109,6 +1126,7 @@ export async function VueAccueil({
         </section>
 
         {/* 6. Challenge publié : la règle seulement (invitation libre). */}
+        {blocSuite}
         {contexte.mode === "apporteur" ? (
           <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
         ) : (

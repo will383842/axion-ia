@@ -61,6 +61,7 @@ describe("sections de la barre (liste fermée, § 1.2 de la maquette)", () => {
       "Journal des autofactures",
       "Relevés",
       "Comptes bancaires",
+      "Mon mois",
       "Paiements sortants (DAS2)",
     ]);
   });
@@ -124,6 +125,7 @@ describe("aucune adresse inventée ni changée", () => {
         "/fr/x/apporteurs/commissions/journal",
         "/fr/x/apporteurs/releves",
         "/fr/x/apporteurs/changements-de-compte",
+        "/fr/x/apporteurs/mon-mois",
         "/fr/x/paiements-sortants/das2/export?annee=2026",
         "/fr/x/apporteurs/challenges",
       ].sort(),

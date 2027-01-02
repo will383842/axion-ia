@@ -2,13 +2,16 @@
  * Challenges d'apporteurs — l'ÉTAPE du worker qui envoie l'annonce d'un challenge (fiche A3).
  *
  * Appelée par le passage quotidien (worker), hors de Next : aucun import qui tire le module réservé au serveur. ÉTEINTE tant que
- * `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` ne vaut pas exactement « true ». Le site DÉCIDE (colonne
+ * `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` ne vaut pas exactement « true » (seule la veille de l'équipe tourne alors). Le site DÉCIDE (colonne
  * `annonce_decision`), le worker ENVOIE : seul un challenge publié dont la décision est `a_envoyer` est
  * lu. Une décision vide (tout challenge d'avant la fonction) n'envoie jamais rien.
  *
  * Une seule fois par personne, trois barrières : la ligne `challenges_annonces`, la clé du journal
  * d'e-mails, la vague fermée (`envoyee`). Aucune relance : aucune branche ne renvoie à une personne déjà
  * traitée. Ce fichier est l'UNIQUE émetteur du gabarit.
+ *
+ * Challenge réservé à ceux qui ont fini « Premiers pas » : seul qui y a une période reçoit l'annonce, même si
+ * elle s'ouvre plus tard, et la règle citée porte SES dates.
  *
  * Plusieurs challenges dus en même temps : une personne reçoit AU PLUS UNE annonce par jour (de Paris). Le
  * challenge dû le plus tôt passe d'abord ; les autres attendent un passage suivant, sans rien perdre.
@@ -20,10 +23,15 @@ import { alerteInterne } from "./alerte-interne";
 import { estDossierEssaiParIdentite } from "./dossier-essai";
 import {
   annonceDansSaFenetre,
+  fenetreIndividuelle,
   jourAnnonce,
+  jourEnLettres,
   jourParisDe,
+  reglesFenetreDe,
   type ProduitChallenge,
+  type ReglesFenetre,
 } from "./challenge-regles";
+import { chargerReferences } from "./challenge-periode-personne";
 import { phrasesDeLEncart, reglementDitNonCumul } from "./challenge-encart";
 import { formulesInterdites } from "./challenge-textes-interdits";
 import { dejaEnvoye } from "./commissions";
@@ -33,6 +41,7 @@ import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { urlDossier } from "./jeton";
 import { idsRetires } from "./retrait";
+import { signalerErreurReseau } from "./signaler";
 
 /** Destinataires traités par passage (le plafond du site est de 40 e-mails par heure, voir l'étalement). */
 export const PLAFOND_ANNONCES_PAR_PASSAGE = 30;
@@ -64,6 +73,9 @@ export interface ChallengeAAnnoncer {
   annonceDecideeAt: Date | null;
   version?: number | null;
   niveau?: string | null;
+  /** Réservé : le démarrage de référence. Absent : il est relu en base par le compteur. */
+  reserveApresId?: string | null;
+  accrocheEmail?: string | null;
 }
 
 interface Destinataire {
@@ -71,11 +83,36 @@ interface Destinataire {
   prenom: string;
   email: string;
   versionLien: number;
+  /** Premier jour de SA période (le premier jour du challenge, sauf s'il est réservé). */
+  debutLe: string;
+}
+
+const RESERVE = "Il est réservé aux apporteurs qui ont fini Premiers pas.";
+const ouvertureDite = (jour: string): string =>
+  `Il s'ouvre pour vous le ${jourEnLettres(jour, true).replace(/^1er /, "1ᵉʳ ")}.`;
+
+/** La période de chacun sur un réservé ; `null` : référence absente ou illisible, personne n'est servi. */
+async function periodesDuReserve(c: ChallengeAAnnoncer, apresId: string) {
+  const [lu] = await chargerReferences([{ reserveApresId: apresId }]);
+  const reference: ReglesFenetre | null = lu!.reserveApres;
+  if (!reference) return null;
+  const regles = reglesFenetreDe({
+    debutLe: new Date(`${jourDe(c.debutLe)}T00:00:00.000Z`),
+    finLe: new Date(`${jourDe(c.finLe)}T00:00:00.000Z`),
+    paiementJusquAu: c.paiementJusquAu
+      ? new Date(`${jourDe(c.paiementJusquAu)}T00:00:00.000Z`)
+      : null,
+    reserveApresId: apresId,
+    reserveApres: reference,
+  });
+  return (signeLe: string) => fenetreIndividuelle(regles, signeLe);
 }
 
 /** `null` : niveaux illisibles ou règle propre à chacun, l'annonce est retenue. */
 async function regleDe(
   c: ChallengeAAnnoncer,
+  /** Le premier jour de la personne. */
+  debutLe: string = jourDe(c.debutLe),
 ): Promise<{ principale: string; rassurance: string } | null> {
   const niveaux = await lireNiveauxMontres(c);
   if (niveaux === "a_taire") return null;
@@ -84,7 +121,7 @@ async function regleDe(
     produit: c.produit as ProduitChallenge,
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
-    debutLe: jourDe(c.debutLe),
+    debutLe,
     finLe: jourDe(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? jourDe(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
@@ -96,7 +133,7 @@ async function regleDe(
  * ligne pour ce challenge. Contrat en cours, signé avant le jour d'annonce, non retiré, fiche non effacée,
  * entreprise non fermée ni introuvable, pas le dossier d'essai, pas opposé à l'animation du réseau.
  */
-async function destinatairesDe(
+export async function destinatairesDe(
   c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
   illisibles: string[] = [],
 ): Promise<Destinataire[]> {
@@ -135,6 +172,7 @@ async function destinatairesDe(
     versionLien: number;
   }>;
   const retires = await idsRetires();
+  const periodeDe = c.reserveApresId ? await periodesDuReserve(c, c.reserveApresId) : undefined;
   let exclus = new Set<string>();
   try {
     const registre = await prisma.apporteurControleRegistre.findMany({
@@ -193,6 +231,11 @@ async function destinatairesDe(
       opposes.has(a.id)
     )
       continue;
+    // Réservé : seulement qui a une période, même si elle s'ouvre plus tard.
+    const periode =
+      periodeDe === undefined ? null : (periodeDe?.(jourParisDe(a.signeParSocieteAt)) ?? null);
+    if (periodeDe !== undefined && !periode) continue;
+    const debutLe = periode?.debutLe ?? jourDe(c.debutLe);
     const clair = lire(a);
     if (!clair) continue;
     if (
@@ -209,6 +252,7 @@ async function destinatairesDe(
       prenom: clair.prenom ?? "",
       email: clair.email ?? "",
       versionLien: a.versionLien,
+      debutLe,
     });
   }
   return retenus;
@@ -219,8 +263,22 @@ export async function compterDestinataires(
   c: ChallengeAAnnoncer,
   maintenant: Date,
 ): Promise<number> {
-  return (await destinatairesDe({ ...c, annonceDecideeAt: c.annonceDecideeAt ?? maintenant }))
-    .length;
+  const reserveApresId =
+    c.reserveApresId !== undefined
+      ? c.reserveApresId
+      : ((
+          await prisma.challengeApporteur.findUnique({
+            where: { id: c.id },
+            select: { reserveApresId: true },
+          })
+        )?.reserveApresId ?? null);
+  return (
+    await destinatairesDe({
+      ...c,
+      reserveApresId,
+      annonceDecideeAt: c.annonceDecideeAt ?? maintenant,
+    })
+  ).length;
 }
 
 const ISSUE: Record<string, string> = {
@@ -271,7 +329,26 @@ async function ecrireLigne(
 }
 
 export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
-  if (!challengesAnnonceActifs()) return;
+  // Éteinte : rien n'est envoyé, mais la veille part : c'est l'oubli qu'elle doit signaler.
+  if (!challengesAnnonceActifs()) return veiller(maintenant);
+  try {
+    await envoyerLesAnnonces(maintenant);
+  } finally {
+    await veiller(maintenant);
+  }
+}
+
+/** La veille de l'équipe, après l'envoi : son échec n'empêche ni ne défait rien. */
+async function veiller(maintenant: Date): Promise<void> {
+  try {
+    const { etapeVeilleAnnonce } = await import("./challenge-alerte-annonce");
+    await etapeVeilleAnnonce(maintenant);
+  } catch (err) {
+    signalerErreurReseau("veille de l'annonce", err);
+  }
+}
+
+async function envoyerLesAnnonces(maintenant: Date): Promise<void> {
   let challenges: Array<ChallengeAAnnoncer & { statut: string; reglement: string }>;
   try {
     challenges = (await prisma.challengeApporteur.findMany({
@@ -357,6 +434,21 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         });
       continue;
     }
+    if (c.reserveApresId && !(await periodesDuReserve(c, c.reserveApresId))) {
+      // Référence illisible : la vague ne se ferme pas sur zéro destinataire.
+      await alerteInterne({
+        jobId: `challenge-annonce-reference-${c.id}-${aujourdhui}`,
+        code: "challenge_annonce_reference",
+        titre: "Annonce d'un challenge retenue : « Premiers pas » introuvable",
+        message:
+          "Ce challenge est réservé, et « Premiers pas » ne se lit pas. Aucun e-mail n'est parti pour ce challenge.",
+        cibleType: "ChallengeApporteur",
+        cibleId: c.id,
+        maintenant,
+      });
+      continue;
+    }
+    const accroche = c.accrocheEmail?.trim() ?? "";
     const regle = await regleDe(c);
     if (!regle) {
       await alerteInterne({
@@ -372,14 +464,16 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
       continue;
     }
     if (
-      [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
+      [c.titre, regle.principale, regle.rassurance, accroche].some(
+        (t) => formulesInterdites(t).length > 0,
+      )
     ) {
       await alerteInterne({
         jobId: `challenge-annonce-texte-refuse-${c.id}`,
         code: "challenge_annonce_texte_refuse",
         titre: "Annonce d'un challenge retenue : texte refusé",
         message:
-          "Le titre ou la règle contient une formule de pression ou interdite. Aucun e-mail n'est parti pour ce challenge.",
+          "Le titre, la règle ou l'accroche contient une formule de pression ou interdite. Aucun e-mail n'est parti pour ce challenge.",
         cibleType: "ChallengeApporteur",
         cibleId: c.id,
         maintenant,
@@ -416,6 +510,8 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
 
     const compteurs: Record<string, number> = {};
     let indisponibles = 0;
+    // Une règle par premier jour : la même pour tous ceux qui commencent ce jour-là.
+    const regles = new Map([[jourDe(c.debutLe), regle]]);
     for (const a of lot) {
       // Suspendu pendant la vague : plus rien ne part.
       const encore = await prisma.challengeApporteur.findUnique({
@@ -429,6 +525,13 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         issue = "deja_au_journal";
       } else {
         const lien = urlDossier(a.id, a.versionLien);
+        const sienne = regles.get(a.debutLe) ?? (await regleDe(c, a.debutLe));
+        // Les niveaux ont été lus juste avant : un échec ici est traité comme une indisponibilité.
+        if (!sienne) {
+          indisponibles += 1;
+          continue;
+        }
+        regles.set(a.debutLe, sienne);
         const resultat = await envoyer({
           gabarit: GABARIT,
           destinataire: a.email,
@@ -439,8 +542,11 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
           payload: {
             prenom: a.prenom,
             titre: c.titre,
-            regle: regle.principale,
-            rassurance: regle.rassurance,
+            regle: sienne.principale,
+            rassurance: sienne.rassurance,
+            ...(accroche ? { accroche } : {}),
+            ...(a.debutLe !== jourDe(c.debutLe) ? { periode: ouvertureDite(a.debutLe) } : {}),
+            ...(c.reserveApresId ? { reserve: RESERVE } : {}),
             ...(accordAffiche(c.reglement).acceptationRequise ? { accordDemande: true } : {}),
             gabaritRepli: "apporteur-lien-espace",
             ...(lien ? { lien } : {}),
