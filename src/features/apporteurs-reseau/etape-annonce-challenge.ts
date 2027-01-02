@@ -41,6 +41,7 @@ import { envoyer } from "./envois";
 import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { urlDossier } from "./jeton";
 import { idsRetires } from "./retrait";
+import { signalerErreurReseau } from "./signaler";
 
 /** Destinataires traités par passage (le plafond du site est de 40 e-mails par heure, voir l'étalement). */
 export const PLAFOND_ANNONCES_PAR_PASSAGE = 30;
@@ -132,7 +133,7 @@ async function regleDe(
  * ligne pour ce challenge. Contrat en cours, signé avant le jour d'annonce, non retiré, fiche non effacée,
  * entreprise non fermée ni introuvable, pas le dossier d'essai, pas opposé à l'animation du réseau.
  */
-async function destinatairesDe(
+export async function destinatairesDe(
   c: ChallengeAAnnoncer & { annonceDecideeAt: Date },
   illisibles: string[] = [],
 ): Promise<Destinataire[]> {
@@ -329,6 +330,24 @@ async function ecrireLigne(
 
 export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
   if (!challengesAnnonceActifs()) return;
+  try {
+    await envoyerLesAnnonces(maintenant);
+  } finally {
+    await veiller(maintenant);
+  }
+}
+
+/** La veille de l'équipe, après l'envoi : son échec n'empêche ni ne défait rien. */
+async function veiller(maintenant: Date): Promise<void> {
+  try {
+    const { etapeVeilleAnnonce } = await import("./challenge-alerte-annonce");
+    await etapeVeilleAnnonce(maintenant);
+  } catch (err) {
+    signalerErreurReseau("veille de l'annonce", err);
+  }
+}
+
+async function envoyerLesAnnonces(maintenant: Date): Promise<void> {
   let challenges: Array<ChallengeAAnnoncer & { statut: string; reglement: string }>;
   try {
     challenges = (await prisma.challengeApporteur.findMany({
