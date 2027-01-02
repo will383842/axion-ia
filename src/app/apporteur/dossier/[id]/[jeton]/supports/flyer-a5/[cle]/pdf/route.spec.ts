@@ -158,11 +158,33 @@ describe("flyers à remplir : la route", () => {
   it.each([
     ["non signé", { statut: "contrat_envoye" }],
     ["restreint", { restreint: true }],
-    ["sans téléphone", { telephone: null }],
   ])("refuse un dossier %s", async (_n, changement) => {
     etat.dossiers.set(ID, { ...etat.dossiers.get(ID), ...changement });
     expect((await appel()).status).toBe(404);
     expect(etat.cles).toEqual([]);
+  });
+
+  it("sans téléphone : le flyer est rendu, le nom une seule fois par face", async () => {
+    etat.dossiers.set(ID, { ...etat.dossiers.get(ID), telephone: null });
+    const r = await appel();
+    expect(r.status).toBe(200);
+    for (const face of await textes(r)) {
+      expect(face.split("Camille Martin")).toHaveLength(2);
+      expect(face).not.toContain("06 00");
+    }
+  });
+
+  it("ni téléphone ni nom écrivable : pas disponible, journal sans donnée personnelle", async () => {
+    etat.dossiers.set(ID, dossier(ID, "王", "小明", ""));
+    const journal = [
+      vi.spyOn(console, "error").mockImplementation(() => {}),
+      vi.spyOn(console, "warn").mockImplementation(() => {}),
+    ];
+    const r = await appel();
+    expect(r.status).toBe(404);
+    expect(await r.text()).toBe("Ce document n'est pas disponible.");
+    expect(JSON.stringify(journal.flatMap((j) => j.mock.calls))).not.toMatch(/王|小明|jeton/);
+    journal.forEach((j) => j.mockRestore());
   });
 
   it("refuse un lien faux, le lien d'exemple, et sans code de carte", async () => {

@@ -106,6 +106,7 @@ export type SortieFlyerA5 = "bureau" | "imprimeur";
 
 export interface ModeleFlyerA5 {
   readonly nom: string;
+  /** Vide : le nom prend sa place sur le flyer. */
   readonly telephone: string;
   readonly urlQr: string;
 }

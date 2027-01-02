@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import fontkit from "@pdf-lib/fontkit";
 import jsQR from "jsqr";
 import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
@@ -13,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { choisirPoliceNom } from "../../police-nom/choisir";
 import { assemblerFlyerA5 } from "../assemblage";
 import {
   CLES_OFFRES,
@@ -226,4 +228,97 @@ describe("flyers à remplir : noms et fonds difficiles", () => {
     const fond = await fabriquerFondA5(a5, options);
     await expect(assemblerFlyerA5(a5, fond, modele, "bureau")).rejects.toThrow(/flyer/);
   });
+});
+
+// Dossier SANS téléphone : le nom prend sa place (zone, ligne de base, largeur, 800) ; rien dans la zone du nom.
+describe.each([
+  ["A5", a5],
+  ["dépliant", depliant],
+] as const)("flyers à remplir sans téléphone : %s", (_n, flyer) => {
+  const sans = async (nom: string, sortie: SortieFlyerA5 = "imprimeur") =>
+    assemblerFlyerA5(
+      flyer,
+      await fabriquerFondA5(flyer),
+      { ...modele, telephone: "", nom },
+      sortie,
+    );
+
+  /** Largeur en mm d'un texte en Manrope 800 : ce qui distingue sa graisse de celle du nom (700). */
+  const largeur800 = async (texte: string, corps: number) => {
+    // La police 800 retenue pour ce texte : celle du dépôt, ou la complète (nom étranger).
+    const police = fontkit.create((await choisirPoliceNom(texte, 800)).police) as unknown as {
+      unitsPerEm: number;
+      layout: (t: string) => { glyphs: { advanceWidth: number }[] };
+    };
+    // Sans crénage : le PDF avance d'un signe à l'autre.
+    const avance = police.layout(texte).glyphs.reduce((s, g) => s + g.advanceWidth, 0);
+    return (avance * corps) / police.unitsPerEm / MM;
+  };
+
+  /** Chaque face écrite porte le nom, seul, à la place du téléphone. */
+  async function verifier(pdf: Uint8Array, nom: string) {
+    for (const [i, face] of ATTENDU[flyer.format].entries()) {
+      const t = await textes(pdf, i + 1, flyer);
+      expect(t.map((v) => v.texte).sort()).toEqual([`fond ${i + 1}`, nom].sort());
+      const item = t.find((v) => v.texte === nom)!;
+      const [x, base, corps] = face.tel;
+      expect(Math.abs(item.x - x)).toBeLessThan(0.1);
+      expect(Math.abs(item.base - base)).toBeLessThan(0.1);
+      const zone = flyer.faces[i]!.telephone.largeur;
+      expect(item.l).toBeLessThanOrEqual(zone + 0.1);
+      expect(item.corps).toBeLessThanOrEqual(corps + 0.01);
+      expect(item.l).toBeCloseTo(await largeur800(nom, item.corps), 1);
+    }
+    if (flyer.format === "depliant") {
+      expect((await textes(pdf, 2, flyer)).map((v) => v.texte)).toEqual(["fond 2"]);
+    }
+  }
+
+  it.each(SORTIES)("%s : le nom dans la zone du téléphone, au même corps", async (sortie) => {
+    const pdf = await sans("Léa Roy", sortie);
+    await verifier(pdf, "Léa Roy");
+    const t = await textes(pdf, 1, flyer);
+    expect(t.find((v) => v.texte === "Léa Roy")!.corps).toBeCloseTo(
+      ATTENDU[flyer.format][0]!.tel[2],
+      2,
+    );
+  });
+
+  it("nom très long : une seule ligne, corps réduit à la largeur du téléphone", async () => {
+    const long = "Marie-Alexandrine de la Rochemartin-Duprétoile Vandenberghe-Castellane";
+    const pdf = await sans(long);
+    await verifier(pdf, long);
+    for (const [i, face] of ATTENDU[flyer.format].entries()) {
+      const item = (await textes(pdf, i + 1, flyer)).find((v) => v.texte === long)!;
+      expect(item.corps).toBeLessThan(face.tel[2]);
+    }
+  });
+
+  it("nom étranger : écrit avec ses signes", async () => {
+    await verifier(await sans("Łukasz Şahin-Nguyễn"), "Łukasz Şahin-Nguyễn");
+  });
+
+  it.each([["王小明"], [""]])("ni téléphone ni nom écrivable (« %s ») : refusé", async (nom) => {
+    const muet = vi.spyOn(console, "warn").mockImplementation(() => {});
+    await expect(sans(nom)).rejects.toThrow(/flyer/);
+    muet.mockRestore();
+  });
+
+  it.skipIf(!poppler).each(SORTIES)(
+    "%s : le QR ne change pas",
+    async (sortie) => {
+      const pdf = await sans("Camille Martin", sortie);
+      const rogne = sortie === "bureau" ? 3 : 0;
+      for (const [i, face] of ATTENDU[flyer.format].entries()) {
+        const vu = await qrDeLaPage(pdf, i + 1, face.qr, rogne);
+        const [x, haut, cote] = face.qr;
+        expect(vu.contenu).toBe(modele.urlQr);
+        expect(Math.abs(vu.gauche - x)).toBeLessThan(0.1);
+        expect(Math.abs(vu.haut - haut)).toBeLessThan(0.1);
+        expect(Math.abs(vu.droite - x - cote)).toBeLessThan(0.1);
+        expect(Math.abs(vu.bas - haut - cote)).toBeLessThan(0.1);
+      }
+    },
+    60_000,
+  );
 });

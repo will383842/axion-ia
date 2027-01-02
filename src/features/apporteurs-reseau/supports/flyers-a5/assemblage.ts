@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Pose le nom, le téléphone et le QR sur le fond d'un flyer. Le fond n'est ni redessiné ni recompressé :
+ * Pose le nom, le téléphone et le QR sur le fond d'un flyer (sans téléphone : le nom à sa place). Le fond n'est ni redessiné ni recompressé :
  * mêmes octets pour les deux sorties, seules les boîtes de page changent. Chargé par la route PDF (pdf-lib).
  */
 import fontkit from "@pdf-lib/fontkit";
@@ -99,7 +99,10 @@ function poserBoites(page: PDFPage, sortie: SortieFlyerA5): void {
   page.setTrimBox(...fini);
 }
 
-/** Lève si le fond est illisible ou n'a pas le bon format. */
+/**
+ * Lève si le fond est illisible ou n'a pas le bon format, ou s'il n'y a ni téléphone ni nom écrivable.
+ * Sans téléphone, le nom prend sa place (zone, ligne de base, 800) et la zone du nom reste vide.
+ */
 export async function assemblerFlyerA5(
   flyer: FlyerA5,
   fond: Uint8Array,
@@ -109,18 +112,21 @@ export async function assemblerFlyerA5(
   const doc = await PDFDocument.load(fond, { updateMetadata: false });
   verifierFond(doc, flyer);
   doc.registerFontkit(fontkit);
-  const choixNom = await choisirPoliceNom(modele.nom, 700);
-  const choixTel = await choisirPoliceNom(modele.telephone, 800);
+  const sansTelephone = !modele.telephone;
+  // La « grande » ligne (zone du téléphone) : le téléphone, à défaut le nom.
+  const grand = await choisirPoliceNom(modele.telephone || modele.nom, 800);
+  if (sansTelephone && !grand.nom) throw new Error("flyer : ni téléphone ni nom à écrire");
+  const petit = sansTelephone ? null : await choisirPoliceNom(modele.nom, 700);
   // Polices entières : le découpage de fontkit peut perdre des signes.
-  const policeNom = await doc.embedFont(choixNom.police);
-  const policeTel = await doc.embedFont(choixTel.police);
+  const policeNom = petit && (await doc.embedFont(petit.police));
+  const policeGrande = await doc.embedFont(grand.police);
   doc.getPages().forEach((page, i) => {
     const zones = flyer.faces[i];
     if (zones) {
       const m = page.getMediaBox();
       const o: Origine = { x: m.x, haut: m.y + m.height };
-      if (choixNom.nom) ecrire(page, o, policeNom, choixNom.nom, zones.nom);
-      ecrire(page, o, policeTel, choixTel.nom, zones.telephone);
+      if (petit?.nom && policeNom) ecrire(page, o, policeNom, petit.nom, zones.nom);
+      ecrire(page, o, policeGrande, grand.nom, zones.telephone);
       dessinerQr(page, o, modele.urlQr, zones.qr);
     }
     poserBoites(page, sortie);
