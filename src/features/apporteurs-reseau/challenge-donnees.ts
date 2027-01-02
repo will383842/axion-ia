@@ -815,6 +815,44 @@ export async function publierChallenge(
   );
 }
 
+export type ResultatLot =
+  { ok: true } | { ok: false; id: string; code: CodeErreur; message: string; cause?: unknown };
+
+/**
+ * Publie plusieurs brouillons d'un seul geste : tous, ou aucun. Chacun passe par les contrôles de la
+ * publication seule, avec SA version relue, dans une seule transaction sérialisable ; le premier refus
+ * annule les publications déjà écrites et dit quel challenge. Un conflit d'écriture est levé tel quel.
+ */
+export async function publierPlusieurs(
+  lot: ReadonlyArray<{ id: string; version: string }>,
+  auteur: string,
+  options: OptionsPublication,
+): Promise<ResultatLot> {
+  const etat: { enCours?: string; refus?: ResultatLot } = {};
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        for (const { id, version } of lot) {
+          etat.enCours = id;
+          const r = await publierDans(tx, id, auteur, version, options);
+          if (!r.ok) {
+            etat.refus = { ...r, id };
+            throw new Error("lot annulé");
+          }
+          if (challengesPaliersActifs())
+            await historiser(tx, id, auteur, "publication", { statut: "brouillon" });
+        }
+      },
+      { isolationLevel: "Serializable", timeout: 30_000 },
+    );
+    return { ok: true };
+  } catch (err) {
+    if (etat.refus) return etat.refus;
+    if (!etat.enCours || (err as { code?: string }).code === "P2034") throw err;
+    return { ...refus("publication"), id: etat.enCours, cause: err };
+  }
+}
+
 /** Les contrôles et l'écriture de la publication, dans la transaction de l'appelant. */
 async function publierDans(
   tx: Prisma.TransactionClient,
