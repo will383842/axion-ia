@@ -90,6 +90,11 @@ export default function ApporteurLayout({ children }: { children: React.ReactNod
       >
         {/* AVANT les pages : il doit être rendu même quand la page échoue. */}
         <MessageSansScript {...messageLienIntrouvable()} />
+        <MessageSansScript
+          repere="axion-page-inconnue"
+          titre={TEXTES_ACCES.inconnue.titre}
+          texte={TEXTES_ACCES.inconnue.phrase}
+        />
         {children}
         <AideMailto />
       </body>

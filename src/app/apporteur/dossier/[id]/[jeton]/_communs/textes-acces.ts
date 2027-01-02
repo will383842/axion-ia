@@ -45,6 +45,13 @@ export const TEXTES_ACCES = {
     phrase: "Votre accès fonctionne.",
     accueil: "Retour à l'accueil",
   },
+  /** Adresse inconnue sous un lien personnel : la même pour tous, rien n'est lu. */
+  inconnue: {
+    pastille: "Adresse inconnue",
+    titre: "Cette page n'existe pas.",
+    phrase: "Vérifiez l'adresse, ou revenez à l'accueil de votre espace.",
+    accueil: "Retour à l'accueil",
+  },
   nousEcrire: "Nous écrire",
   besoinAide: "Besoin d'aide ?",
 } as const;

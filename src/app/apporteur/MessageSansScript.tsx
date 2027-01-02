@@ -8,12 +8,17 @@
 import { useServerInsertedHTML } from "next/navigation";
 import { useRef } from "react";
 
-/** Posé par `not-found.tsx` dans la tête du document : une panne (500) ne le porte pas. */
-const CIBLE = 'html#__next_error__:has(meta[name="axion-lien-introuvable"]) body';
+/** Le repère posé par un `not-found.tsx` dans la tête du document : une panne (500) ne le porte pas. */
+const cible = (repere: string) => `html#__next_error__:has(meta[name="${repere}"]) body`;
 
 const enCss = (t: string) => t.replace(/[\\"<>\n]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `);
 
-export function regleSansScript(titre: string, texte: string): string {
+export function regleSansScript(
+  titre: string,
+  texte: string,
+  repere = "axion-lien-introuvable",
+): string {
+  const CIBLE = cible(repere);
   const commun =
     "display:block;padding:0 16px;overflow-wrap:anywhere;font-family:system-ui,sans-serif";
   return (
@@ -23,7 +28,15 @@ export function regleSansScript(titre: string, texte: string): string {
   );
 }
 
-export function MessageSansScript({ titre, texte }: { titre: string; texte: string }) {
+export function MessageSansScript({
+  titre,
+  texte,
+  repere,
+}: {
+  titre: string;
+  texte: string;
+  repere?: string;
+}) {
   // Next rappelle cette fonction à chaque envoi d'un morceau de page : on n'écrit qu'une fois. Le
   // document d'erreur est un autre rendu, avec son propre repère.
   const ecrit = useRef(false);
@@ -34,7 +47,7 @@ export function MessageSansScript({ titre, texte }: { titre: string; texte: stri
       <noscript>
         {/* Le document d'erreur de Next n'a pas de `lang` : sans lui, lecture dans la mauvaise voix. */}
         <meta httpEquiv="content-language" content="fr" />
-        <style>{regleSansScript(titre, texte)}</style>
+        <style>{regleSansScript(titre, texte, repere)}</style>
       </noscript>
     );
   });

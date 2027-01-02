@@ -55,6 +55,12 @@ const REFERENCES: Record<string, { spec: string; refs: string[] }[]> = {
     ),
   ],
   [`${J}/not-found.tsx`]: [acces],
+  [`${J}/[...reste]/not-found.tsx`]: [
+    {
+      spec: `${T}/adresse-inconnue-eteint-identique.spec.tsx`,
+      refs: [`${I}/adresse-inconnue-eteint.html`],
+    },
+  ],
   [`${J}/aide/page.tsx`]: [compte("aide")],
   [`${J}/challenge/page.tsx`]: [activite("challenge-vide", "challenge")],
   [`${J}/commissions/page.tsx`]: [compte("grille")],
