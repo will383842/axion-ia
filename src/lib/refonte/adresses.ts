@@ -473,6 +473,7 @@ export const ADRESSES_REFONTE: Readonly<Record<PageRefonte, AdresseRefonte>> = {
     libelle: "Pages de département (exemple : Ille-et-Vilaine)",
     modifiable: true,
   },
+  catalogue: { chemin: "/fr/catalogue", libelle: "Catalogue", modifiable: true },
 } satisfies Record<PageRefonte, AdresseRefonte>;
 
 /** En-tête et pied du site : deux interrupteurs hors de `REFONTE.pages`, jamais modifiables depuis la console. */

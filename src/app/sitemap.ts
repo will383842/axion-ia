@@ -9,7 +9,6 @@ import {
   isQualiopiPublicDisclosureEnabled,
   isQualiopiCertificationObtenue,
 } from "@/server/qualiopi/config/flag";
-import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { DB_BLOG_CATEGORY_SLUGS } from "@/server/content-gen/blog/category-loader";
 import {
   isRoutableArticleSlug,
@@ -1002,11 +1001,6 @@ function buildPagesSitemap(
       (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
     )
       continue;
-    // Catalogue : redirige vers /fr/formations tant que la certification n'est
-    // pas délivrée (feuilletoir avec logo Qualiopi, 2026-10-14) → hors sitemap.
-    // R7 (08/11/2026) : la page redirige aussi tant que les prix publics sont masqués.
-    if (key === "/catalogue" && !isQualiopiCertificationObtenue()) continue;
-    if (key === "/catalogue" && !PRIX_PUBLICS_AFFICHES) continue;
     // Date PAR ROUTE (audit SEO 2026-11-11, I2) : avant, les 87 URL portaient
     // toutes `now` (date de la famille `pages`). `dateRoute` est la fonction que
     // lit aussi le `dateModified` JSON-LD de la page (`buildWebPageJsonLd`) ;

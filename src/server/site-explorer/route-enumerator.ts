@@ -66,7 +66,6 @@ import {
   isQualiopiPublicDisclosureEnabled,
 } from "@/server/qualiopi/config/flag";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
-import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
 import { isGalleryPageIndexable, slugCanoniqueJumelle } from "@/server/image-bank/indexabilite";
 import {
   buildKnowledgeSitemapChunk,
@@ -711,7 +710,7 @@ export async function appliquerInterrupteurs(
   cles: Readonly<Record<PageRefonte, ChoixRefonte>> = REFONTE.pages,
   passages: number = passagesVisibles().length,
 ): Promise<EnumeratedRoute[]> {
-  const { eteinte, fermee, redirigee } = RAISONS_HORS_INDEX;
+  const { eteinte, fermee } = RAISONS_HORS_INDEX;
   const raisons = new Map<string, RaisonHorsIndex>();
   if (!CAS_CONCRETS_AFFICHES) raisons.set("/fr/cas-concrets/[slug]", eteinte);
   if (!videosSiteActives()) raisons.set("/fr/videos", eteinte);
@@ -720,8 +719,6 @@ export async function appliquerInterrupteurs(
   raisons.set("/fr/components", eteinte);
   if (!isQualiopiPublicDisclosureEnabled() || !isQualiopiCertificationObtenue())
     raisons.set("/fr/certification-qualiopi", eteinte);
-  if (!isQualiopiCertificationObtenue() || !PRIX_PUBLICS_AFFICHES)
-    raisons.set("/fr/catalogue", redirigee);
   // « Ils parlent de nous » : même ouverte, 404 sans aucun passage, puis `noindex` sous le seuil.
   if (passages === 0) raisons.set("/fr/ils-parlent-de-nous", eteinte);
   else if (passages < SEUIL_INDEXATION) raisons.set("/fr/ils-parlent-de-nous", fermee);
