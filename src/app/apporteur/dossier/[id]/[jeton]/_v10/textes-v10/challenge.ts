@@ -1,4 +1,8 @@
 /** Textes de « Vos challenges » sur l'Accueil V10 (lots 5-E5 et 5-E6). Aucun montant ni date écrits ici. */
+import type {
+  LigneAvancement,
+  MarcheAvancement,
+} from "@/features/apporteurs-reseau/challenge-avancement";
 import type { LigneDeNiveau } from "@/features/apporteurs-reseau/challenge-lignes";
 import {
   jourEnLettres,
@@ -24,6 +28,58 @@ const unite = (produit: ProduitChallenge, n: number) =>
 /** « 8e Journée IA : + X » : ce que cette vente ajoute. */
 export const ligneVente = (produit: ProduitChallenge, l: LigneDeNiveau): string =>
   `${l.seuil === 1 ? "1re" : `${l.seuil}e`} ${unite(produit, 1)}\u00a0: +\u00a0${montantSolide(l.ajoutHtCents)}`;
+
+/** La prime du mois comprise, telle que l'avancement la rend ; absente : les textes d'avant. */
+type Comprise = LigneAvancement["primeComprise"];
+
+const nomDuMois = (mois: string) => mois.split(" ")[0] ?? mois;
+const primeComprise = (mois: string) => {
+  const nom = nomDuMois(mois);
+  return `prime ${/^[ao]/.test(nom) ? "d'" : "de "}${nom} comprise`;
+};
+
+/**
+ * La ligne d'un niveau. Un niveau qui comprend la prime du mois dit son total et ce qu'il ajoute pour la
+ * personne ; un niveau dont la prime du mois ne se lit pas ne dit aucun montant. Les autres : `ligneVente`.
+ */
+export function ligneNiveau(
+  produit: ProduitChallenge,
+  l: LigneDeNiveau,
+  marche: MarcheAvancement | undefined,
+  comprise: Comprise,
+): string {
+  const ordinal = (e: string) => `${l.seuil}${e} ${unite(produit, 1)}`;
+  if (marche?.sansMontant) return ordinal("e");
+  if (!marche || !comprise?.rangsVises.includes(marche.marche)) return ligneVente(produit, l);
+  const tete = `${ordinal("ᵉ")}\u00a0: ${montantSolide(l.totalHtCents)} de primes en tout, ${primeComprise(comprise.mois)}.`;
+  return marche.ajouteHtCents
+    ? `${tete} Pour vous\u00a0: +\u00a0${montantSolide(marche.ajouteHtCents)}.`
+    : `${tete} Vous avez déjà ${montantSolide(marche.dejaHtCents ?? 0)}\u00a0: rien ne s'ajoute.`;
+}
+
+/** Une vente du mois attend son paiement : dit une fois, sous les niveaux. */
+export const attenteDesNiveaux = (comprise: Comprise): string | null => {
+  if (!comprise?.attente) return null;
+  const nom = nomDuMois(comprise.mois);
+  return premierDuMois(
+    `Nous vérifions ces niveaux quand vos ventes ${/^[ao]/.test(nom) ? "d'" : "de "}${nom} sont toutes payées, au plus tard après le ${jourEnLettres(comprise.jusquAu, false)}.`,
+  );
+};
+
+/** La ligne du total, avec la mention quand le dernier niveau comprend la prime du mois. */
+export function totalDesNiveaux(
+  produit: ProduitChallenge,
+  l: LigneDeNiveau,
+  marche: MarcheAvancement | undefined,
+  comprise: Comprise,
+): string | null {
+  if (marche?.sansMontant) return null;
+  const mention =
+    marche && comprise?.rangsVises.includes(marche.marche)
+      ? `, ${primeComprise(comprise.mois)}`
+      : "";
+  return `${ligneTotal(produit, l)}${mention}`;
+}
 
 /** « 12 Journées IA : X de primes en tout » : le dernier niveau. */
 export const ligneTotal = (produit: ProduitChallenge, l: LigneDeNiveau): string =>
