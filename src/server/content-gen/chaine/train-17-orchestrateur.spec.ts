@@ -184,4 +184,46 @@ describe("section vidée par la réparation mécanique", () => {
     expect(jugees.at(-1)).not.toContain(Q);
     expect(journal.join("\n")).toContain("question sans réponse retirée");
   });
+
+  it("une réponse courte d'origine survit quand la phrase est retirée AILLEURS", async () => {
+    const COURTE = "Le lendemain de l'échéance, puis chaque semaine.";
+    const SEULE = "Le dirigeant valide chaque hypothèse avant de décider.";
+    const texte = (): ArticleRedige => ({
+      ...article(),
+      bodyHtml: TITRES.map((t) => {
+        if (t === "Quand compter ?") return `<h2>${t}</h2><p>${COURTE}</p>`;
+        // Réponse faible, mais écrite ainsi dès l'origine : la réparation n'y a rien pris.
+        if (t === Q) return `<h2>${t}</h2><p>${SEULE}</p>`;
+        return t === "Qui regarde ?"
+          ? `<h2>${t}</h2><p>${pleine} Cela représente 58 % des dossiers.</p>`
+          : `<h2>${t}</h2><p>${pleine}</p>`;
+      }).join(""),
+    });
+    const problemes = analyserArticle(
+      {
+        brief,
+        structure,
+        faits,
+        maintenant: new Date("2026-12-26T00:00:00Z"),
+      } as unknown as EntreeRedaction,
+      texte(),
+    );
+    const jet = { verdict: "redige", article: texte(), problemes } as never;
+    vi.mocked(redigerArticle).mockResolvedValue(jet);
+    vi.mocked(reecrireSections).mockResolvedValue(jet);
+    const { p, journal } = ports();
+    const jugees: string[] = [];
+    await lancerContenu(besoin, {
+      ...p,
+      appelerPorte: async (e) => {
+        jugees.push(e.corps);
+        return porteOk;
+      },
+    });
+    expect(journal.join("\n")).toContain("phrase retirée");
+    expect(jugees.at(-1)).not.toContain("58 %");
+    expect(jugees.at(-1)).toContain(COURTE);
+    expect(jugees.at(-1)).toContain(SEULE);
+    expect(journal.join("\n")).not.toContain("question sans réponse");
+  });
 });

@@ -134,9 +134,11 @@ import { CODE_A_NUANCER } from "./roles/nuance-sans-risque";
 import { critereDe, motifDe, motifIncomplet, phraseDe } from "./doutes";
 import { GABARITS_REGLES, normaliserTitre, type Gabarit } from "./roles/structure-hn";
 import {
-  longueurSousQuestion,
-  questionsSansReponse,
+  noterAmputationDeSection,
+  noterAmputations,
+  questionsVideesParRetrait,
   retirerSansReponse,
+  type Amputations,
   type QuestionSansReponse,
 } from "./roles/question-sans-reponse";
 
@@ -1048,6 +1050,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   /** Retraits seuls après la vérification : critique et vérificateur ne sont pas rappelés (une fois). */
   let sautVerification = false;
   let phrasesRetirees = false;
+  /** Par question, les phrases retirées par les réparations : elles seules font juger une section. */
+  const amputations: Amputations = new Map();
   /** Dernière vérification ciblée : un seul appel par contenu. */
   let verificationCibleeFaite = false;
   /** Correction ciblée : un seul appel par contenu. */
@@ -1417,6 +1421,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     }
     cumulRetraits = reparation.cumul;
     phrasesRetirees = true;
+    noterAmputations(amputations, article, reparation.article);
     for (const r of reparation.retraits) {
       const geste = r.nature === "phrase" ? "phrase retirée" : "lien retiré, texte gardé";
       const detail = `${geste} (${r.motif}) : « ${r.texte.slice(0, 280)} »`;
@@ -1621,20 +1626,9 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     return article;
   }
 
-  /**
-   * Questions restées sans réponse À CAUSE des réparations : des phrases ont été retirées, ou un jet
-   * antérieur en disait davantage sous la même question.
-   */
-  function questionsVidees(article: ArticleRedige): QuestionSansReponse[] {
-    return questionsSansReponse(article).filter(
-      (c) =>
-        phrasesRetirees ||
-        jets.some(
-          (j) =>
-            longueurSousQuestion(j.article, c.question) > longueurSousQuestion(article, c.question),
-        ),
-    );
-  }
+  /** Questions à qui une réparation a retiré une phrase, et auxquelles rien ne répond plus. */
+  const questionsVidees = (article: ArticleRedige): QuestionSansReponse[] =>
+    questionsVideesParRetrait(article, amputations);
 
   const noterSansReponse = (c: QuestionSansReponse) => {
     const motif = `Question restée sans réponse après les réparations : « ${c.question.slice(0, 200)} »`;
@@ -2063,6 +2057,11 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         ),
       );
       nuancesDe.set(article, [...(reprise.avis ?? [])]);
+      for (const a of reprise.avis ?? []) {
+        const phrase = /^phrase retirée [\s\S]*? : « ([\s\S]*) »$/.exec(a.attendu)?.[1];
+        if (a.probleme === "phrase_retiree" && typeof a.section === "number" && phrase)
+          noterAmputationDeSection(amputations, article, a.section, phrase);
+      }
       if (reprise.autreMotif) fondNonCorrige = true;
       auPorte = true;
       etat = "redige";
@@ -2333,6 +2332,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           if (!reparation.ok) {
             await journal(etat, `réparation sans appel impossible : ${reparation.raison}`);
           } else {
+            noterAmputations(amputations, article, reparation.article);
             article = reparation.article;
             articleCourant = article;
             cumulRetraits = reparation.cumul;

@@ -5,7 +5,15 @@ import { SYSTEM_EDITEUR } from "./roles/editeur-forme";
 import { SYSTEM_EXPERT } from "./roles/expert-critique";
 import { affirmeSurAutrui, estVerifiable } from "./roles/phrases-verifiables";
 import { SYSTEM_VERIFICATEUR } from "./roles/verificateur-faits";
-import { questionsSansReponse, retirerSansReponse } from "./roles/question-sans-reponse";
+import {
+  noterAmputationDeSection,
+  noterAmputations,
+  questionsSansReponse,
+  questionsVideesParRetrait,
+  retirerSansReponse,
+  type Amputations,
+} from "./roles/question-sans-reponse";
+import { buildToc } from "@/lib/knowledge/article-enrich";
 import { PROMPT_REDACTEUR_SYSTEME, segmenter } from "./roles/redacteur";
 import { SYSTEM_STRATEG } from "./roles/strateg-brief";
 
@@ -269,5 +277,92 @@ describe("relecture : l'exemple ne ressemble pas à une prestation de la maison"
     expect(admise("L'écart de 240 € vient de 40 dossiers à 6 € chacun.")).toBe(true);
     expect(admise("L'écart de 240 € représente 6 € par dossier.")).toBe(true);
     expect(admise("Il reste à vérifier les 40 dossiers.")).toBe(true);
+  });
+});
+
+describe("relecture : une section n'est jugée que si une phrase y a été retirée", () => {
+  const QUAND = "Quand lancer la relance ?";
+  const COURTE = "<p>Le lendemain de l'échéance, puis chaque semaine.</p>";
+  const videes = (avant: ReturnType<typeof art>, apres: ReturnType<typeof art>) => {
+    const registre: Amputations = new Map();
+    noterAmputations(registre, avant, apres);
+    return questionsVideesParRetrait(apres, registre).map((c) => c.question);
+  };
+  const longue = RESTE.replace("</p>", " Oui, à chaque clôture, car vos charges bougent.</p>");
+
+  it("phrase retirée ailleurs : aucune réponse courte d'origine n'est touchée", () => {
+    const apres = art([section(QUAND, COURTE), section(Q, RESTE), section("Quoi ?", PLEINE)]);
+    const avant = art([
+      section(QUAND, COURTE),
+      section(Q, RESTE),
+      section("Quoi ?", PLEINE.replace("</p>", " Soit 58 % des cas.</p>")),
+    ]);
+    expect(videes(avant, apres)).toEqual([]);
+  });
+
+  it("phrase retirée dans la section : elle n'a plus de réponse", () => {
+    expect(videes(art([section(Q, longue)]), art([section(Q, RESTE)]))).toEqual([Q]);
+  });
+
+  it("phrase retirée dans la section, mais le reste répond à « Quand »", () => {
+    const avant = art([section(QUAND, COURTE.replace("</p>", " Soit 58 % des cas.</p>"))]);
+    expect(videes(avant, art([section(QUAND, COURTE)]))).toEqual([]);
+  });
+
+  it("« Quand » réduit à une phrase qui ne dit aucun moment", () => {
+    const avant = art([
+      section(QUAND, COURTE.replace("</p>", " Le dirigeant valide le texte.</p>")),
+    ]);
+    const apres = art([section(QUAND, "<p>Le dirigeant valide le texte.</p>")]);
+    expect(videes(avant, apres)).toEqual([QUAND]);
+  });
+
+  it("phrase revenue depuis : la section n'est plus jugée", () => {
+    const registre: Amputations = new Map();
+    noterAmputations(registre, art([section(Q, longue)]), art([section(Q, RESTE)]));
+    expect(questionsVideesParRetrait(art([section(Q, longue)]), registre)).toEqual([]);
+  });
+
+  it("FAQ : même règle, question par question", () => {
+    const court = { question: QUAND, answer: "Le lendemain de l'échéance, puis chaque semaine." };
+    const pleine = { question: Q, answer: longue.replace(/<\/?p>/g, "") };
+    const vide = { question: Q, answer: RESTE.replace(/<\/?p>/g, "") };
+    expect(videes(art([], [court, pleine]), art([], [court, vide]))).toEqual([Q]);
+  });
+
+  it("reprise : l'avis « phrase retirée » désigne sa section", () => {
+    const registre: Amputations = new Map();
+    const a = art([section(QUAND, COURTE), section(Q, RESTE)]);
+    noterAmputationDeSection(registre, a, 1, "Oui, à chaque clôture.");
+    expect(questionsVideesParRetrait(a, registre).map((c) => c.question)).toEqual([Q]);
+  });
+});
+
+describe("relecture : sommaire et ancres après le retrait d'une section", () => {
+  const ANCRE = "faut-il-recalculer-son-seuil-de-rentabilite-chaque-annee";
+  const pleines = ["Quoi noter ?", "Quand compter ?", "Comment décider ?"];
+  const sommaire = `<ul><li><a href="#quoi-noter">Quoi noter ?</a></li><li><a href="#${ANCRE}">${Q}</a></li></ul>`;
+  const a = {
+    ...art([
+      sommaire + section(pleines[0]!, `<p>Un début. Voir <a href="#${ANCRE}">le seuil</a>.</p>`),
+      section(Q, RESTE),
+      ...pleines.slice(1).map((t) => section(t, PLEINE)),
+    ]),
+    directAnswer: `Réponse, <a href='#${ANCRE}'>plus bas</a>.`,
+  };
+  const r = retirerSansReponse(a, questionsSansReponse(a), { h2Min: 3, faqMin: 5 });
+
+  it("le sommaire de la page ne nomme plus la question", () => {
+    expect(r.sectionsRetirees).toEqual([1]);
+    expect(buildToc(r.article.bodyHtml).toc.map((t) => t.text)).toEqual(pleines);
+  });
+
+  it("aucun lien ne mène à l'ancre disparue, les autres restent", () => {
+    expect(JSON.stringify(r.article)).not.toContain(ANCRE);
+    expect(r.article.bodyHtml).toContain(
+      `<ul><li><a href="#quoi-noter">Quoi noter ?</a></li></ul>`,
+    );
+    expect(r.article.bodyHtml).toContain("Voir le seuil.");
+    expect(r.article.directAnswer).toBe("Réponse, plus bas.");
   });
 });
