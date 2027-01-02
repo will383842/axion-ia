@@ -228,3 +228,10 @@ describe("chauffe de toute la surface : elle freine quand le site peine", () => 
     expect(etape).toMatch(/000\|5\*\)[^\n]*sleep 20/);
   });
 });
+
+describe("deploy-coolify.yml — kit média (REFONTE-584)", () => {
+  it("le kit média est revalidé ET purgé après mise en ligne", () => {
+    expect(listeJson("PATHS")).toContain("/fr/presse/kit-media");
+    expect(listeJson("FILES")).toContain(`${ORIGINE}/fr/presse/kit-media`);
+  });
+});
