@@ -24,18 +24,23 @@ export const PAIEMENT =
  * Des tiers pris en sujet pluriel : « Les guides s'arrêtent… », « Les chiffres des éditeurs… ».
  * « articles » en est absent : ce sont aussi les articles d'une loi.
  */
-const TIERS =
-  "(?:éditeurs|guides|sites|comparatifs|concurrents|prestataires|vendeurs|simulateurs|blogs|tutoriels|pages concurrentes)";
+const SITES_WEB =
+  "sites(?!\\s+(?:de\\s+(?!conseil|comparaison|vente)|du\\s|des\\s|d['’](?!éditeurs)|industriels|logistiques|distants|secondaires|pilotes|classés))";
+const TIERS = `(?:éditeurs|guides|${SITES_WEB}|comparatifs|concurrents|prestataires|vendeurs|simulateurs|blogs|tutoriels|pages concurrentes)`;
 const SUR_LES_TIERS = new RegExp(
-  `^[«"“\\s]*(?:(?:et|mais|or|car)\\s+)?(?:les|des|certains|beaucoup de|la plupart des|bien des)\\s+(?:(?:chiffres|calculs|exemples|modèles|promesses|démonstrations)\\s+des\\s+)?(?:autres\\s+)?${TIERS}(?![\\p{L}-])`,
+  `^[«"“\\s]*(?:(?:et|mais|or|car)\\s+)?(?:(?:les|des|certains|plusieurs|(?:de\\s+)?nombreux|la plupart des|la majorité des|bien des)\\s+|(?:beaucoup|nombre|trop|peu)\\s+(?:de\\s+|d['’]))(?:(?:chiffres|calculs|exemples|modèles|promesses|démonstrations)\\s+des\\s+)?(?:autres\\s+)?${TIERS}(?![\\p{L}-])`,
   "iu",
 );
-/** Nos pages citées comme preuve. */
+/** Nos pages citées comme preuve ; un simple renvoi (« Voir nos exemples ») n'affirme rien. */
 const SUR_NOS_PAGES = /(?<![\p{L}])nos (?:cas|exemples|études de cas)(?![\p{L}])/iu;
+const RENVOI =
+  /^[«"“\s]*(?:voir|voyez|consulte[rz]|lire|lisez|retrouve[rz]|découvr(?:ez|ir)|parcour(?:ez|ir)|regarde[rz])(?![\p{L}])(?![\s\S]*(?:montr|prouv|confirm|attest|révèl|illustr))/iu;
+const citeNosPages = (phrase: string): boolean =>
+  SUR_NOS_PAGES.test(phrase) && !RENVOI.test(phrase);
 
 /** Généralité sur des tiers ou sur nos pages : une affirmation à prouver. Une question n'en est pas une. */
 export const affirmeSurAutrui = (phrase: string): boolean =>
-  !/\?\s*$/u.test(phrase) && (SUR_LES_TIERS.test(phrase) || SUR_NOS_PAGES.test(phrase));
+  !/\?\s*$/u.test(phrase) && (SUR_LES_TIERS.test(phrase) || citeNosPages(phrase));
 
 export function estVerifiable(phrase: string): boolean {
   return (

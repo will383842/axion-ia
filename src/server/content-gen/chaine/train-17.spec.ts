@@ -220,3 +220,54 @@ describe("D. généralité sur des tiers ou sur nos pages : à prouver", () => {
     expect(SYSTEM_VERIFICATEUR).toContain("« nos cas »");
   });
 });
+
+// ── Relecture : motifs de D et consignes de l'exemple ───────────────────────────────────────────
+
+describe("relecture : D ne prend que les vraies généralités sur autrui", () => {
+  it.each([
+    "Les sites de production tournent en deux équipes.",
+    "Les sites industriels ferment en août.",
+    "Voir nos exemples.",
+    "Consultez nos cas par métier.",
+  ])("laissée : %s", (phrase) => {
+    expect(affirmeSurAutrui(phrase)).toBe(false);
+  });
+
+  it.each([
+    "Beaucoup d'éditeurs oublient le stock.",
+    "Beaucoup d’éditeurs oublient le stock.",
+    "De nombreux prestataires oublient ce coût.",
+    "Les sites oublient ce coût.",
+    "Les sites d'éditeurs oublient ce coût.",
+    "Voyez nos exemples : ils prouvent cet écart.",
+  ])("à prouver : %s", (phrase) => {
+    expect(affirmeSurAutrui(phrase)).toBe(true);
+  });
+});
+
+describe("relecture : l'exemple ne ressemble pas à une prestation de la maison", () => {
+  it.each([
+    ["rédacteur", PROMPT_REDACTEUR_SYSTEME],
+    ["stratège", SYSTEM_STRATEG],
+  ])("%s", (_role, consigne) => {
+    for (const mot of [
+      "mise en place",
+      "automatisation",
+      "offre",
+      "formation",
+      "accompagnement",
+      "demi-journée",
+    ]) {
+      expect(consigne).toContain(`« ${mot} »`);
+    }
+    expect(consigne).toContain("« coût de démarrage »");
+    expect(consigne).toContain("Aucun montant de l'exemple n'est égal à un tarif de la maison.");
+  });
+
+  it("les formes de lecture montrées au rédacteur sont celles que le contrôle admet", () => {
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("N fois P donne EXACTEMENT X");
+    expect(admise("L'écart de 240 € vient de 40 dossiers à 6 € chacun.")).toBe(true);
+    expect(admise("L'écart de 240 € représente 6 € par dossier.")).toBe(true);
+    expect(admise("Il reste à vérifier les 40 dossiers.")).toBe(true);
+  });
+});
