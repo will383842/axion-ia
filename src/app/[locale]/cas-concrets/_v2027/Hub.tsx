@@ -355,7 +355,7 @@ export function HubCasConcrets(d: DonneesHub) {
                 </li>
               ))}
             </ol>
-            <ImageDeLaPage chemin="/cas-concrets" />
+            {estHub ? <ImageDeLaPage chemin="/cas-concrets" /> : null}
           </Section>
           <Section fond="sable" id="questions" etiquette="ch-t-faq">
             <div className="cc-faq">
