@@ -22,6 +22,11 @@
  */
 
 import { MOTIFS_AUTORITE, motifsAutorite } from "../fact-check/autorites-sans-source";
+import {
+  CONSEIL_DE_VERIFICATION,
+  domaineDeRegle,
+  estMotifDeRegle,
+} from "../fact-check/regles-en-vigueur";
 import { extraireApports } from "../porte-qualite/apports";
 import { baliseEquilibree } from "../quality/faits-avant-publication";
 import { decouperEnPhrases } from "./roles/abreviations";
@@ -649,6 +654,8 @@ function appliquer(
   liensMorts: ReadonlySet<string>,
   dejaGardes: ReadonlyArray<Garde>,
   controler: (repare: ArticleRedige, retenues: ReadonlySet<string>) => void = () => undefined,
+  /** Phrases (clés) qui ne se retirent qu'ensemble : la même règle dans le corps et la FAQ. */
+  jumelles: ReadonlyMap<string, string> = new Map(),
 ): ResultatReparationFond {
   const gardes: Garde[] = [...dejaGardes];
   const candidats: Candidat[] = [];
@@ -700,7 +707,12 @@ function appliquer(
   };
   for (const c of candidats) {
     if (retenues.has(c.cle)) continue;
-    const essai = new Set([...retenues, c.cle]);
+    const groupe = jumelles.get(c.cle);
+    const ensemble =
+      groupe === undefined
+        ? [c.cle]
+        : candidats.map((x) => x.cle).filter((cle) => jumelles.get(cle) === groupe);
+    const essai = new Set([...retenues, ...ensemble]);
     const propre = (r: ReturnType<typeof essayer>) =>
       r.motif === null && r.orphelines <= orphelinesRetenues;
     // D'abord sans nouvelle orpheline (avec la reprise, puis seule) ; à défaut la phrase fautive
@@ -714,7 +726,7 @@ function appliquer(
       else sansReprise = avecReprise;
     }
     if (choisi.motif === null) {
-      retenues.add(c.cle);
+      for (const cle of ensemble) retenues.add(cle);
       orphelinesRetenues = choisi.orphelines;
     } else
       gardes.push({ section: c.section, probleme: c.motif, phrase: c.texte, motif: choisi.motif });
@@ -1046,6 +1058,95 @@ function controlerApports(avant: ArticleRedige, apres: ArticleRedige): void {
   }
 }
 
+/** Case d'un tableau qui portait une règle non confirmée. */
+const CASE_A_VERIFIER = "À vérifier sur le site officiel";
+
+/**
+ * Règle de droit que le retrait n'a pas pu ôter (FAQ au minimum, paragraphe d'une phrase, tableau) :
+ * un conseil de vérification sans chiffre prend sa place. Un intertitre reste signalé.
+ */
+function reglesEnConseils(
+  e: EntreeRedaction,
+  avant: ArticleRedige,
+  corrections: ReadonlyArray<Correction>,
+  resultat: ResultatReparationFond,
+  cumul: CumulRetraits | undefined,
+): ResultatReparationFond {
+  const regles = corrections
+    .filter((c) => estMotifDeRegle(c.verification?.motif))
+    .map((c) => c.verification!.affirmation ?? "")
+    .filter((a) => normaliserTitre(a).length >= LONGUEUR_MIN_AFFIRMATION);
+  if (regles.length === 0) return resultat;
+  const cles = [...new Set(regles.map(normaliserTitre))];
+  const retraits: Retrait[] = [];
+  const dans = (contenu: string, section: Correction["section"], lisible = sansBalises) => {
+    const toutes = phrasesDe(contenu);
+    if (!toutes.some((p) => cles.some((k) => contient(norme(p), k)))) return contenu;
+    const sortie: string[] = [];
+    let remplacee = false;
+    for (const p of toutes) {
+      const texte = lisible(p);
+      const visee = cles.some((k) => contient(norme(p), k));
+      if (!visee && !(remplacee && REPRISE.test(texte))) {
+        sortie.push(p);
+        remplacee = false;
+        continue;
+      }
+      if (!baliseEquilibree(p) || /<[^>]*$/.test(p) || /^[^<]*>/.test(p)) return contenu;
+      const conseil = CONSEIL_DE_VERIFICATION[domaineDeRegle(texte) ?? "droit"];
+      const marqueurs = (p.match(MARQUEURS_APPORT) ?? []).join("");
+      const neuf = visee && !sortie.some((x) => x.includes(conseil)) ? conseil : "";
+      if (marqueurs || neuf) sortie.push(`${marqueurs}${neuf}`);
+      retraits.push({
+        section,
+        motif: "règle de droit non confirmée, remplacée par un conseil",
+        nature: "phrase",
+        texte,
+      });
+      remplacee = visee;
+    }
+    return sortie.join(" ").trim();
+  };
+  const editeurs = e.faits.map((f) => f.editeur);
+  const fragment = (html: string, section: Correction["section"]) => {
+    const segments = segmenter(html);
+    const hypotheses = marquerBlocsExemple(segments, editeurs);
+    return segments
+      .map((seg, k) => {
+        const bloc = /^(<(p|li|td)(?:\s[^>]*)?>)([\s\S]*?)(<\/\2>)/i.exec(seg);
+        if (!bloc || hypotheses[k]) return seg;
+        const [entier, ouvre, balise, contenu, ferme] = bloc as unknown as string[];
+        const neuf = dans(contenu!, section);
+        if (neuf === contenu) return seg;
+        const texte = balise!.toLowerCase() === "td" ? CASE_A_VERIFIER : neuf;
+        return `${ouvre}${texte}${ferme}${seg.slice(entier!.length)}`;
+      })
+      .join("");
+  };
+  const base = resultat.ok ? resultat.article : avant;
+  const { avant: intro, sections } = decouperSections(base.bodyHtml);
+  const article: ArticleRedige = {
+    ...base,
+    directAnswer: dans(base.directAnswer, "directAnswer", texteAffiche),
+    bodyHtml: fragment(intro, "global") + sections.map((s, i) => fragment(s, i)).join(""),
+    faq: base.faq.map((f) => ({ ...f, answer: dans(f.answer, "faq", texteAffiche) })),
+  };
+  if (retraits.length === 0) return resultat;
+  const reste = ` ${norme(texteDeLArticle(article).join(" "))} `;
+  const gardes = resultat.gardes.filter((g) => {
+    const k = normaliserTitre(g.phrase ?? "");
+    return !cles.some((cle) => contient(k, cle)) || contient(reste, k);
+  });
+  return {
+    ok: true,
+    article,
+    gardes,
+    retraits: [...(resultat.ok ? resultat.retraits : []), ...retraits],
+    problemes: analyserArticle(e, article),
+    cumul: resultat.ok ? resultat.cumul : (cumul ?? { motsReference: mots(avant), motsRetires: 0 }),
+  };
+}
+
 /**
  * Retire les phrases que le vérificateur n'a pas confirmées et la balise des liens morts qu'il a
  * trouvés. Lit seulement les champs structurés `verification`. Défaut par défaut : une cible
@@ -1072,9 +1173,25 @@ export function reparerDefautsDuVerificateur(
     const cherches = new Map<string, string>();
     const morts = new Set<string>();
     const gardes: Garde[] = [];
+    const jumelles = new Map<string, string>();
+    /** Une règle de droit sort de PARTOUT : chaque phrase qui la porte mot pour mot est visée. */
+    const viserLaRegle = (c: Correction): boolean => {
+      const v = c.verification!;
+      const cherche = normaliserTitre(v.affirmation ?? "");
+      if (!estMotifDeRegle(v.motif) || cherche.length < LONGUEUR_MIN_AFFIRMATION) return false;
+      const portent = unites.filter((u) => u.retirable && contient(u.texte, cherche));
+      for (const u of portent) {
+        const cle = `${String(u.section)}|${u.texte}`;
+        vises.set(cle, `verificateur, ${v.motif}`);
+        cherches.set(cle, cherche);
+        jumelles.set(cle, cherche);
+      }
+      return portent.length > 0;
+    };
     for (const c of corrections) {
       const v = c.verification;
       if (v?.url) morts.add(v.url);
+      else if (v?.affirmation && viserLaRegle(c)) continue;
       else if (v?.affirmation) {
         try {
           const { unite, cherche } = localiser(article, unites, v.affirmation, c.section);
@@ -1107,13 +1224,15 @@ export function reparerDefautsDuVerificateur(
       motifLien: "lien_mort",
       viser: (texte, section) => vises.get(cleDe(section, texte)) ?? null,
     };
-    return appliquer(x, article, cumul, morts, gardes, (repare, retenues) => {
+    const controler = (repare: ArticleRedige, retenues: ReadonlySet<string>) => {
       // Rien de ce qui est retiré ne doit survivre ailleurs dans l'article.
       const restantes = unitesDe(repare, editeurs);
       const cibles = [...cherches].filter(([cle]) => retenues.has(cle)).map(([, a]) => a);
       if (cibles.some((a) => restantes.some((u) => contient(u.texte, a) || correspond(u.texte, a))))
         throw new Renoncer("affirmation encore présente ailleurs dans l'article");
-    });
+    };
+    const resultat = appliquer(x, article, cumul, morts, gardes, controler, jumelles);
+    return reglesEnConseils(e, article, corrections, resultat, cumul);
   } catch (err) {
     return renoncerOuLever(err);
   }

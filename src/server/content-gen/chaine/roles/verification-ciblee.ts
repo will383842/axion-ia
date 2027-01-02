@@ -26,6 +26,12 @@ import { nombresSansEquivalent } from "./nombres-equivalents";
 import { schemaJsonDe } from "./schema-json";
 import { normaliserTitre } from "./structure-hn";
 import { estOffre, estVerifiable, phrases } from "./phrases-verifiables";
+import {
+  conditionsAbsentes,
+  estRegle,
+  estSourceOfficielle,
+  porteeConnue,
+} from "../../fact-check/regles-en-vigueur";
 
 const MAX_TOKENS_CIBLEE = 3000;
 /** Un extrait plus court n'est pas une phrase ni une proposition : il ne confirme rien. */
@@ -141,9 +147,9 @@ export const porteurs = (t: string): Set<string> =>
 const MOTS_COMMUNS_MIN = 2;
 const PART_COMMUNE_MIN = 1 / 3;
 
-/** Seule une phrase vérifiable ou sensible peut recevoir un doute « non examinée ». */
+/** Seule une phrase vérifiable, sensible ou de droit peut recevoir un doute « non examinée ». */
 export const aSignaler = (phrase: string): boolean =>
-  estVerifiable(phrase) || naturesSensibles(phrase).length > 0;
+  estVerifiable(phrase) || estRegle(phrase) || naturesSensibles(phrase).length > 0;
 
 interface PhraseSituee extends CiblePhrase {
   readonly paragraphe: string;
@@ -344,6 +350,13 @@ export async function verifierPhrasesCiblees(
     const textes = duDossier.map((f) => f.extrait);
     const cherche = normaliserTitre(extrait);
     if (cherche.length < 15 || !normaliserTitre(textes.join(" ")).includes(cherche)) return false;
+    // Une règle de droit : source officielle, et conditions de la source dites dans la phrase.
+    if (
+      estRegle(phrase) &&
+      (!estSourceOfficielle(url) ||
+        conditionsAbsentes(phrase, porteeConnue(extrait, url, e.faits)).length > 0)
+    )
+      return false;
     const aProuver = sansNumeroDActeProuve(phrase, e.faits, [url]);
     if (!soutient(aProuver, extrait)) return false;
     const annees = new Set(

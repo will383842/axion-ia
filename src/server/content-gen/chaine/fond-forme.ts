@@ -50,6 +50,9 @@
  * texte_incomplet        : FORME texte très court ou sans fin ; doute, relecture humaine obligatoire
  * question_sans_reponse  : FORME intertitre ou question vidés par les réparations ; doute, relecture humaine
  * sources_insuffisantes  : FOND  trop peu de sources liées, nommées ou utiles ; doute, l'approbation refuserait
+ * contradiction_interne  : FOND  deux passages de l'article se contredisent ; doute, relecture humaine
+ * annonce_non_tenue      : FORME « trois cas » suivis d'un autre nombre d'éléments, calendrier sans délai
+ * faq_absente            : FORME article sans aucune question en fin de page
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * phrase_interne_retiree : FORME geste mécanique : phrase de coulisses retirée avant la porte
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
@@ -87,6 +90,7 @@
 export const CODES_FOND: ReadonlySet<string> = new Set([
   // Dossier fourni, mais trop peu de sources liées ou utilisées : B11 refusera à l'approbation.
   "sources_insuffisantes",
+  "contradiction_interne",
   "dossier_sans_source",
   // Codes de problème des rôles
   "texte_cache",
@@ -152,6 +156,8 @@ export const CODES_FOND: ReadonlySet<string> = new Set([
 
 /** Liste fermée des codes de FORME connus (ne bloquent jamais). */
 export const CODES_FORME: ReadonlySet<string> = new Set([
+  "annonce_non_tenue",
+  "faq_absente",
   "cta_multiple",
   // Avis laissé par la réparation mécanique (`reparation-fond.ts`) : le défaut n'est plus dans le texte.
   "phrase_retiree",

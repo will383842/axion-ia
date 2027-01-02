@@ -1,0 +1,354 @@
+/**
+ * Règles de droit, fiscales, sociales et tarifs réglementés : les reconnaître, savoir si une source
+ * peut les prouver, si elles valent encore à une date, et quelles conditions elles portent.
+ * Module PUR, sans import de la chaîne. Une règle ne s'écrit que confirmée par une source OFFICIELLE.
+ */
+
+const D = String.raw`(?<![\p{L}\p{N}])`;
+const F = String.raw`(?![\p{L}\p{N}])`;
+const mot = (source: string) => new RegExp(`${D}(?:${source})${F}`, "iu");
+
+// ── Sources officielles ────────────────────────────────────────────────────────────────────────
+
+/** En plus de tout `*.gouv.fr` (nom réservé à l'État) et des sites de l'Union européenne. */
+const DOMAINES_OFFICIELS = [
+  "service-public.fr",
+  "urssaf.fr",
+  "cnil.fr",
+  "cre.fr",
+  "energie-mediateur.fr",
+  "ameli.fr",
+  "net-entreprises.fr",
+  "defenseurdesdroits.fr",
+  "autoritedelaconcurrence.fr",
+  "conseil-etat.fr",
+  "courdecassation.fr",
+  "conseil-constitutionnel.fr",
+  "banque-france.fr",
+  "insee.fr",
+  "inpi.fr",
+  "europa.eu",
+];
+
+export function estSourceOfficielle(url: string | null | undefined): boolean {
+  let hote: string;
+  try {
+    hote = new URL(url ?? "").hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return (
+    hote.endsWith(".gouv.fr") ||
+    DOMAINES_OFFICIELS.some((d) => hote === d || hote.endsWith(`.${d}`))
+  );
+}
+
+// ── Reconnaître une règle ──────────────────────────────────────────────────────────────────────
+
+export type DomaineRegle = "fiscal" | "social" | "energie" | "donnees" | "recours" | "droit";
+
+const DOMAINES: ReadonlyArray<readonly [DomaineRegle, RegExp]> = [
+  [
+    "energie",
+    mot(
+      "accises?|CSPE|TICFE|TICGN|TURPE|ATRD|contribution tarifaire d['’]acheminement|ARENH|tarifs? réglementés?|TRVE?|bouclier tarifaire|médiateur (?:national )?de l['’]énergie",
+    ),
+  ],
+  [
+    "fiscal",
+    mot(
+      "TVA|impôts?|impositions?|imposables?|taxes?|CFE|CVAE|CFC|fisc|fiscal(?:e|es|ité)?|fiscaux|franchise en base|régime (?:réel|simplifié)|facturation électronique|factures? électroniques?|amortissements? fisc\\p{L}*",
+    ),
+  ],
+  [
+    "social",
+    mot(
+      "URSSAF|cotisations? (?:sociales?|patronales?|salariales?)|charges sociales|SMIC|code du travail|durée légale du travail|congés payés|heures supplémentaires|CSE|DUERP|document unique|licenciements?|ruptures? conventionnelles?|arrêts? (?:maladie|de travail)|conventions? collectives?",
+    ),
+  ],
+  ["donnees", mot("RGPD|CNIL|données (?:personnelles|à caractère personnel)")],
+  [
+    "recours",
+    mot("médiateurs?(?! culturels?)|conciliateurs? de justice|tribuna(?:l|ux)|prud['’]hommes"),
+  ],
+  [
+    "droit",
+    mot(
+      "lois? (?!des? (?:Pareto|Murphy|Moore|\\d))\\p{L}+|décrets?|arrêtés? (?:du|ministériels?|préfectora(?:l|ux))|ordonnances? du|directives? (?:européennes?|\\(UE\\))|règlements? (?:européens?|\\(UE\\))|(?:AI|IA) Act|code (?:du travail|de commerce|de la consommation|civil|pénal|de la route|de l['’](?:énergie|environnement|urbanisme)|de la (?:sécurité sociale|commande publique|santé publique)|général des impôts)|articles? [LRD]\\.? ?\\d[\\d-]*|obligations? légales?|légalement|délais? (?:léga(?:l|ux)|maxima(?:l|ux)|maximum) de paiement|indemnité forfaitaire|pénalités de retard",
+    ),
+  ],
+];
+
+/** Ce qui fait d'une phrase sur le droit une RÈGLE : un droit, une obligation, un seuil, une échéance. */
+const NORME = mot(
+  [
+    "doi(?:t|vent|s)|devez|devons|devr(?:a|ont|ez)|tenue?s? de",
+    "oblig\\p{L}*|impose(?:nt|ra|ront)?|exige(?:nt|ra|ront)?|interdi\\p{L}*|requ(?:is|iert|ièrent)\\p{L}*",
+    "(?:peu(?:t|vent)|pouvez|pourr(?:a|ont|ez)) (?:\\p{L}+ )?(?:être |vous )?(?:saisi\\p{L}*|demander|opter|déduire|récupérer|bénéficier|contester|refuser)",
+    "(?:saisir|saisissez|saisine) (?:du |de la |le |la |l['’]|un )(?:médiateur|conciliateur|tribunal|juge|CNIL)|durée légale|droit (?:à|de|au)|exonér\\p{L}*|dispens\\p{L}*|éligib\\p{L}*|déductibles?|remboursables?",
+    "seuils?|plafonds?|sanction\\p{L}*|amendes?|passibles?|pénalités?",
+    "trimestriel\\p{L}*|mensuel\\p{L}*|annuel\\p{L}*|chaque (?:mois|trimestre|année)|échéances?",
+    "(?:est|sont|sera|seront) (?:due?s?|payées?|payés?|fixée?s?|perçue?s?|applicables?|ouverte?s?|gratuite?s?)",
+    "se (?:paie|paye|calcule|déclare)(?:nt)?|s['’]appliqu\\p{L}*|s['’]élèv\\p{L}*|concerne(?:nt)?",
+    "taux (?:de|du|réduit|normal|plein)|prévoi(?:t|ent)|en vigueur|à compter du|à partir du|dans un délai",
+  ].join("|"),
+);
+const NOMBRE =
+  /\p{Nd}[\p{Nd}\s.,]*(?:%|€|k€|M€|euros?|ans?|mois|jours?|semaines?|salariés?|kWh|MWh|kVA)(?![\p{L}])|(?<!\p{Nd})(?:19|20)\p{Nd}{2}(?!\p{Nd})/iu;
+/** « Conservez les factures dix ans » : sans mot du droit, mais une durée imposée. */
+const CONSERVATION = new RegExp(
+  `${D}conserv\\p{L}*${F}[^.!?]{0,60}${D}(?:factures?|pièces?|bulletins?|documents?|livres?)${F}[^.!?]{0,40}${D}ans${F}`,
+  "iu",
+);
+
+/** Conseil au lecteur : il ne pose aucune règle, sauf s'il en donne le chiffre ou l'obligation. */
+const CONSEIL =
+  /^[«"“(\s]*(?:(?:puis|ensuite|enfin|avant tout),?\s+)?(?:ne\s+|n['’])?(?!(?:assez|chez|vous)(?!\p{L}))(?:\p{L}+ez|faites|dites)(?!\p{L})/iu;
+const STATISTIQUE = mot(
+  "sondages?|enquêtes?|baromètres?|\\d+(?:,\\d+)? ?% des (?:\\p{L}+ )?(?:entreprises|dirigeants|TPE|PME|salariés|Français|ménages|répondants)",
+);
+const OBLIGE = mot("doi(?:t|vent)|oblig\\p{L}*|interdi\\p{L}*|seuils?|exonér\\p{L}*|passibles?");
+/** « 1 200 € hors taxes », « TTC » : une façon d'écrire un prix, pas une règle. */
+const HORS_TAXES =
+  /(?<!\p{L})(?:hors|toutes)\s+(?:taxes?|TVA)(?:\s+comprises?)?(?!\p{L})|(?<!\p{L})(?:TVA|taxes?)\s+(?:en\s+sus|comprises?|incluses?|non\s+comprises?)(?!\p{L})/giu;
+
+/** Le domaine de droit dont parle le texte, sans dire s'il pose une règle. */
+export function domaineDeRegle(texte: string): DomaineRegle | null {
+  const t = texte.replace(HORS_TAXES, " ");
+  return DOMAINES.find(([, re]) => re.test(t))?.[0] ?? (CONSERVATION.test(t) ? "droit" : null);
+}
+
+/**
+ * La phrase affirme-t-elle une règle ? Une question, un conseil sans chiffre et une statistique n'en
+ * sont pas. « La facture porte la TVA » non plus : il faut un droit, une obligation, un seuil, un taux.
+ */
+export function estRegle(phrase: string): boolean {
+  const t = phrase.replace(/\s+/g, " ").replace(HORS_TAXES, " ").trim();
+  if (/\?[\s»"”)]*$/u.test(t) || domaineDeRegle(t) === null) return false;
+  const chiffree = NOMBRE.test(t);
+  if (CONSEIL.test(t) && !chiffree && !OBLIGE.test(t) && !CONSERVATION.test(t)) return false;
+  if (STATISTIQUE.test(t) && !OBLIGE.test(t)) return false;
+  return chiffree || NORME.test(t) || CONSERVATION.test(t);
+}
+
+// ── Valable à cette date ? ─────────────────────────────────────────────────────────────────────
+
+const MOIS =
+  "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(" ");
+const DATE = String.raw`(?:(\d{1,2})(?:er)?\s+(${MOIS.join("|")})\s+(\d{4})|(\d{1,2})\/(\d{1,2})\/(\d{4}))`;
+
+function dateDe(m: RegExpExecArray | RegExpMatchArray, rang: number): Date | null {
+  const [jour, nom, an, j2, m2, a2] = m.slice(rang, rang + 6);
+  const mois = nom ? MOIS.indexOf(nom.toLowerCase()) : Number(m2) - 1;
+  const date = new Date(Date.UTC(Number(an ?? a2), mois, Number(jour ?? j2)));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const JUSQU_AU = new RegExp(`${D}(jusqu['’]au|avant le)\\s+${DATE}`, "giu");
+const A_COMPTER = new RegExp(
+  `${D}(?:à compter du|à partir du|depuis le|dès le|au)\\s+${DATE}`,
+  "giu",
+);
+const POUR_L_ANNEE = new RegExp(
+  `${D}(?:en|pour|pour l['’]année|année|exercice|barème|tarifs?|taux|plafonds?|seuils?)\\s+(20\\d{2})${F}`,
+  "giu",
+);
+
+/** Le texte dit lui-même qu'il ne vaut plus à cette date (« jusqu'au 31 décembre 2026 »). */
+export function estPerimee(texte: string, le: Date): boolean {
+  for (const m of texte.matchAll(JUSQU_AU)) {
+    const fin = dateDe(m, 2);
+    if (fin === null) continue;
+    const dernier = fin.getTime() + (/^jusqu/i.test(m[1]!) ? 86_400_000 : 0);
+    if (dernier <= le.getTime()) return true;
+  }
+  const annees = [...texte.matchAll(POUR_L_ANNEE)].map((m) => Number(m[1]));
+  return (
+    annees.length > 0 &&
+    annees.every((a) => a < le.getUTCFullYear()) &&
+    !/(?<!\p{L})(?:depuis|à compter|à partir|dès)(?!\p{L})/iu.test(texte)
+  );
+}
+
+/** Mots porteurs (quatre lettres au moins) et sigles (TVA, CFE), réduits à leurs cinq premières lettres. */
+const racines = (t: string): Set<string> => {
+  const nu = t.normalize("NFD").replace(/\p{M}/gu, "");
+  const mots = (nu.toLowerCase().match(/[a-z]{4,}/g) ?? []).filter(
+    (m) => !/^(?:dans|pour|avec|sans|sont|vous|votre|cette|leur|elle|plus|moins|janvier)$/.test(m),
+  );
+  const sigles = (nu.match(/(?<![A-Za-z])[A-Z]{3}(?![A-Za-z])/g) ?? []).map((m) => m.toLowerCase());
+  return new Set([...mots, ...sigles].map((m) => m.slice(0, 5)));
+};
+const communes = (a: Set<string>, b: Set<string>) => [...a].filter((m) => b.has(m)).length;
+
+/**
+ * La page lue annonce, sur le même sujet, un changement déjà entré en vigueur que l'extrait ne porte
+ * pas : l'extrait décrit peut-être l'ancienne règle.
+ */
+export function changementAnnonce(
+  extrait: string,
+  page: string,
+  datePublication: Date,
+  le: Date,
+): boolean {
+  const sujet = racines(extrait);
+  return page.split(/(?<=[.!?])\s+|\n+/).some((phrase) => {
+    if (extrait.includes(phrase.trim()) || phrase.length > 600) return false;
+    const entre = [...phrase.matchAll(A_COMPTER)].some((m) => {
+      const t = dateDe(m, 1)?.getTime();
+      return t !== undefined && t > datePublication.getTime() && t <= le.getTime();
+    });
+    return entre && communes(sujet, racines(phrase)) >= 3;
+  });
+}
+
+// ── Pour qui, à quelles conditions ─────────────────────────────────────────────────────────────
+
+export type FamilleCondition = "taille" | "chiffre_d_affaires" | "option" | "public";
+
+const COMPARE =
+  "moins de|plus de|jusqu['’]à|au plus|au moins|inférieure?s?|supérieure?s?|n['’]exc[éè]d\\p{L}*|ne dépass\\p{L}*|dépass\\p{L}*|maximum|minimum|à partir de|sous";
+const CONDITIONS: ReadonlyArray<readonly [FamilleCondition, RegExp]> = [
+  [
+    "taille",
+    new RegExp(
+      `${D}(?:${COMPARE})${F}[^.;!?]{0,25}?(?:\\p{Nd}+|dix|onze|vingt|cinquante)\\s+(?:salariés?|personnes|employés?|agents)`,
+      "iu",
+    ),
+  ],
+  [
+    "chiffre_d_affaires",
+    new RegExp(
+      `chiffre d['’]affaires[^.;!?]{0,80}?${D}(?:${COMPARE})${F}|${D}(?:${COMPARE})${F}[^.;!?]{0,40}?(?:€|euros?)[^.;!?]{0,30}?chiffre d['’]affaires`,
+      "iu",
+    ),
+  ],
+  [
+    "option",
+    mot(
+      "sur option|sur demande|à condition d['’]opter|si vous optez|(?:doit|faut) (?:en faire la demande|la demander|le demander|opter)",
+    ),
+  ],
+  [
+    "public",
+    mot(
+      "(?:réservée?s?|ouverte?s?|limitée?s?) (?:aux|à la|au|à l['’])|uniquement (?:les|aux|pour)|seule?s? les",
+    ),
+  ],
+];
+/** La phrase dit la condition autrement : « microentreprise » vaut moins de 10 salariés et 2 M€. */
+const MICRO = mot("micro-?entreprises?|très petites? entreprises?|TPE");
+const DITE: Readonly<Record<FamilleCondition, RegExp>> = {
+  taille: mot("salariés?|effectifs?|employés?|agents"),
+  chiffre_d_affaires: mot("chiffre d['’]affaires|CA"),
+  option: mot("option\\p{L}*|optez|opter|demand\\p{L}*"),
+  public: mot("réservée?s?|ouverte?s?|limitée?s?|uniquement|seulement|seule?s?"),
+};
+
+export const conditionsDe = (source: string): FamilleCondition[] =>
+  CONDITIONS.filter(([, re]) => re.test(source)).map(([f]) => f);
+
+/** Conditions que porte la source et que la phrase ne dit pas. */
+export function conditionsAbsentes(phrase: string, source: string): FamilleCondition[] {
+  const micro =
+    MICRO.test(phrase) &&
+    /(?<!\p{Nd})10\s+(?:salariés|personnes)|(?<!\p{L})dix salariés/iu.test(source);
+  return conditionsDe(source).filter(
+    (f) => !DITE[f].test(phrase) && !(micro && (f === "taille" || f === "chiffre_d_affaires")),
+  );
+}
+
+export const LIBELLE_CONDITION: Readonly<Record<FamilleCondition, string>> = {
+  taille: "la taille de l'entreprise",
+  chiffre_d_affaires: "le chiffre d'affaires",
+  option: "l'option ou la demande à faire",
+  public: "le public concerné",
+};
+
+/** Un fait de ce préfixe porte les conditions de la règle prouvée par la même page. */
+export const PREFIXE_CONDITIONS = "Conditions de la règle : ";
+
+/**
+ * La phrase de la page qui porte vraiment ce que le modèle dit de la portée (mêmes nombres, moitié des
+ * mots au moins) ; `null` : la page ne le dit pas, on ne l'écrit pas.
+ */
+export function phraseDePortee(portee: string, page: string): string | null {
+  const nombres = portee.match(/\p{Nd}+/gu) ?? [];
+  const mots = racines(portee);
+  let meilleure: { phrase: string; n: number } | null = null;
+  for (const brute of page.split(/(?<=[.!?])\s+|\n+/)) {
+    const phrase = brute.trim();
+    if (phrase === "" || phrase.length > 600) continue;
+    const presents = new Set(phrase.match(/\p{Nd}+/gu) ?? []);
+    const n = communes(mots, racines(phrase));
+    if (nombres.some((x) => !presents.has(x)) || n === 0 || n < mots.size / 2) continue;
+    if (meilleure === null || n > meilleure.n) meilleure = { phrase, n };
+  }
+  return meilleure?.phrase ?? null;
+}
+
+// ── Confirmée par un fait officiel ? ───────────────────────────────────────────────────────────
+
+export interface SourceDeRegle {
+  readonly enonce: string;
+  readonly extrait: string;
+  readonly url: string;
+  /** Jour de la lecture, pour un dossier relu après une coupure. Absent : lue dans ce passage. */
+  readonly lueLe?: string;
+}
+
+/** Une lecture plus vieille, ou d'une autre année civile, ne prouve plus la règle du jour. */
+export const LECTURE_VALABLE_JOURS = 7;
+
+export function prouveUneRegle(f: SourceDeRegle, le: Date | undefined): boolean {
+  if (!estSourceOfficielle(f.url)) return false;
+  if (le === undefined) return true;
+  if (estPerimee(f.extrait, le)) return false;
+  if (f.lueLe === undefined) return true;
+  const lue = new Date(f.lueLe);
+  const jours = (le.getTime() - lue.getTime()) / 86_400_000;
+  return lue.getUTCFullYear() === le.getUTCFullYear() && jours <= LECTURE_VALABLE_JOURS;
+}
+
+/** Motifs de refus propres aux règles : réparés sans réécriture payante, corps et FAQ ensemble. */
+export const MOTIF_REGLE_NON_CONFIRMEE = "regle_non_confirmee";
+export const MOTIF_CONDITION_ABSENTE = "condition_absente";
+export const MOTIF_CONTRADICTION = "contradiction_interne";
+export const estMotifDeRegle = (motif: string | undefined): boolean =>
+  motif === MOTIF_REGLE_NON_CONFIRMEE || motif === MOTIF_CONDITION_ABSENTE;
+
+/** Mots porteurs que le fait partage avec la phrase ; 0 : il parle d'autre chose. */
+export function affinite(phrase: string, f: Pick<SourceDeRegle, "enonce" | "extrait">): number {
+  const mots = racines(phrase);
+  const n = communes(mots, racines(`${f.enonce} ${f.extrait}`));
+  return n >= 2 && n >= mots.size / 3 ? n : 0;
+}
+
+/** Tout ce que la page dit des conditions de la règle : l'extrait, puis les phrases de portée jointes. */
+export const porteeConnue = (
+  extrait: string,
+  url: string,
+  faits: ReadonlyArray<SourceDeRegle>,
+): string =>
+  [
+    extrait,
+    ...faits
+      .filter((f) => f.url === url && f.enonce.startsWith(PREFIXE_CONDITIONS))
+      .map((f) => f.extrait),
+  ].join(" ; ");
+
+// ── Conseil qui remplace une règle non confirmée ───────────────────────────────────────────────
+
+/** Sans chiffre ni règle : ce que le lecteur vérifie, et auprès de qui. */
+export const CONSEIL_DE_VERIFICATION: Readonly<Record<DomaineRegle, string>> = {
+  fiscal:
+    "Vérifiez la règle en vigueur sur le site officiel des impôts ou auprès de votre expert-comptable.",
+  social:
+    "Vérifiez la règle en vigueur sur le site de l'Urssaf ou auprès de votre gestionnaire de paie.",
+  energie:
+    "Vérifiez les conditions en vigueur sur le site officiel de l'administration ou auprès de votre fournisseur d'énergie.",
+  donnees: "Vérifiez la règle en vigueur sur le site de la CNIL.",
+  recours:
+    "Vérifiez sur le site officiel de l'administration si ce recours est ouvert à votre entreprise.",
+  droit: "Vérifiez la règle en vigueur sur le site officiel de l'administration avant de décider.",
+};

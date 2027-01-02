@@ -603,6 +603,7 @@ async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | n
       datePublication: l.datePublication.toISOString().slice(0, 10),
       confiance: l.confiance,
       texteReference: false,
+      ...(l.dateLecture ? { lueLe: l.dateLecture.toISOString().slice(0, 10) } : {}),
     });
   }
   return faits;

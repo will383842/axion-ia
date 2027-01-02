@@ -205,8 +205,8 @@ describe("tout rôle qui lit du JSON envoie son schéma", () => {
         );
       }
     }
-    // 9 rôles, 13 appels (rédacteur ×2, stratège ×3 dont la redemande de forme, collecteur ×2, vérification ciblée) : un compte qui baisse signale un appel perdu de vue.
-    expect(appels).toBe(13);
+    // 9 rôles, 15 appels (rédacteur ×3 dont la FAQ manquante, stratège ×3 dont la redemande de forme, collecteur ×3 dont la confirmation d'une règle, vérification ciblée) : un compte qui baisse signale un appel perdu de vue.
+    expect(appels).toBe(15);
   });
 
   it("la correction unique renvoie aussi le schéma", () => {

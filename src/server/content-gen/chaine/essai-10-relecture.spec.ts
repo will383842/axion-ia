@@ -118,7 +118,9 @@ describe("chiffre de l'exemple employé pour dire autre chose", () => {
     const a = ajouter(5, `<p>${phrase}</p>`);
     expect(horsDossier(a)).toBeGreaterThan(horsDossier(ARTICLE));
     // Non examinée par le modèle : le doute reste.
-    expect(vises((await verifier(a)).avertissements)).toContain(phrase);
+    // (Une règle de droit est refusée tout de suite : train 18.)
+    const nue = await verifier(a);
+    expect(vises([...(nue.avertissements ?? []), ...nue.corrections])).toContain(phrase);
     // Confirmée sans source : retirée.
     expect(vises((await verifier(a, confirmeeSansSource(phrase, 5))).corrections)).toContain(
       phrase,

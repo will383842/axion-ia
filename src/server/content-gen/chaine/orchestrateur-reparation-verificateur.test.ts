@@ -487,16 +487,18 @@ describe("chaîne complète", () => {
     // Chaque retrait est noté, avec le rôle qui l'a demandé.
     const avis = r.contenu.correctionsARelire!.filter((c) => c.probleme === "phrase_retiree");
     expect(avis.map((c) => c.demandeePar)).toEqual(["redacteur", "verificateur"]);
-    expect(texte()).toContain(`phrase retirée (verificateur, jugement_modele) : « ${FAUX_2}`);
+    // Train 18 : sur une règle de droit, le motif dit qu'aucune source officielle ne la confirme.
+    expect(texte()).toContain(`phrase retirée (verificateur, regle_non_confirmee) : « ${FAUX_2}`);
     expect(texte()).toContain("FAQ vide : 2 question(s) prévue(s) au brief, 0 rendue(s)");
     expect(journal.flatMap((j) => j.defauts ?? [])).toEqual([
-      { section: 0, motif: "jugement_modele", phrase: FAUX_2, verdict: "a_retirer" },
+      { section: 0, motif: "regle_non_confirmee", phrase: FAUX_2, verdict: "a_retirer" },
     ]);
   });
 
   it("borne cumulée dépassée par la seconde réparation : phrase gardée, à relire", async () => {
     const gros = Array.from({ length: 13 }, () => HORS_DOSSIER).join(" ");
-    const faux = `${FAUX_2.slice(0, -1)}, ${"avec une armoire neuve et un registre signé, ".repeat(7)}sans exception.`;
+    // Pas une règle de droit : elle serait remplacée par un conseil (train 18), pas gardée.
+    const faux = `Tous les bureaux adoptent aussi un classement par couleur, ${"avec une armoire neuve et un registre signé, ".repeat(7)}sans exception.`;
     const apres = article(`${gros} Une idée simple aide. ${SOURCEE} ${faux} Fin.`);
     preparer(apres);
     const { p, texte } = ports({

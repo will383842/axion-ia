@@ -102,7 +102,8 @@ describe("b. numéro d'un acte prouvé par son adresse officielle", () => {
     ["montant", "Les déployeurs paient 1744 € pour favoriser la maîtrise de l'IA."],
     ["numéro et montant", `${phrase("2026/1744").slice(0, -1)} pour 1744 €.`],
   ])("refusé : %s", async (_n, p) => {
-    expect(motifs(await verifier(p))).toContain("extrait_introuvable");
+    // Train 18 : sur une règle de droit, le refus dit qu'aucune source officielle ne la confirme.
+    expect(motifs(await verifier(p)).join()).toMatch(/extrait_introuvable|regle_non_confirmee/);
   });
   it("sans texte de référence à cette adresse, ou hors de l'adresse officielle : rien n'est prouvé", () => {
     const p = "Règlement (UE) 2026/1744.";
