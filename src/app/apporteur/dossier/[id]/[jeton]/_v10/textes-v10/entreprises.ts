@@ -74,7 +74,7 @@ export const TEXTES_ENTREPRISES = {
   feuilleTitre: "Déclarer une entreprise",
   /** Dans la feuille, la liste est cachée derrière : on nomme la rubrique, pas « ci-dessous ». */
   confirmationDeclaration:
-    "Merci. Nous vérifions, puis nous vous écrivons. Elle apparaît dans «\u00a0Mes entreprises\u00a0».",
+    "Merci. Nous vérifions. La réponse s'affiche dans «\u00a0Mes entreprises\u00a0».",
   commentTitre: "Comment bien déclarer",
   commentAide: "Ouvrir l'aide",
 

@@ -52,7 +52,7 @@ describe("C5 : après l'envoi, dans le nouvel espace", () => {
   it("la suite est dite et « Voir mes entreprises » y mène", async () => {
     const c = feuille();
     await declarer(c);
-    expect(c.textContent).toContain("Nous vérifions, puis nous vous écrivons.");
+    expect(c.textContent).toContain("Nous vérifions. La réponse s'affiche dans");
     const lien = c.querySelector('a[href="/apporteur/dossier/i/j/entreprises"]');
     expect(lien?.textContent).toBe("Voir mes entreprises");
   });
