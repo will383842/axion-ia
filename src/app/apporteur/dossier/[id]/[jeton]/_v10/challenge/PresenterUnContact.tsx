@@ -116,13 +116,27 @@ export function PresenterUnContact(
       },
 ): React.JSX.Element | null {
   if (!challengesCooptationActifs()) return null;
-  return (
-    <section id="presenter-un-contact" className="flex flex-col gap-4">
-      <EnTeteSection titre={TITRE} phrase={PHRASE} />
-      {props.erreur ? (
+  if (props.erreur)
+    return (
+      <section id="presenter-un-contact" className="flex flex-col gap-4">
+        <EnTeteSection titre={TITRE} phrase={PHRASE} />
         <EtatErreur href={props.hrefReessayer} />
-      ) : (
-        <>
+      </section>
+    );
+  return (
+    <section id="presenter-un-contact">
+      {/* Replié : la page « Challenge » reste courte. Natif, sans JavaScript. */}
+      <details className="group">
+        <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">
+          <EnTeteSection titre={TITRE} phrase={PHRASE} />
+          <span
+            aria-hidden="true"
+            className="text-terracotta-deep shrink-0 text-[24px] font-extrabold group-open:rotate-180"
+          >
+            ⌄
+          </span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
           {props.gains ? (
             <CeQueVousTouchez
               gains={props.gains.lus}
@@ -181,8 +195,8 @@ export function PresenterUnContact(
               </ul>
             </Carte>
           )}
-        </>
-      )}
+        </div>
+      </details>
     </section>
   );
 }

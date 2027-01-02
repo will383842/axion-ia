@@ -274,3 +274,12 @@ describe("rendu identique", () => {
     expect(modeleAffiche(await lire())).toEqual(modeleAffiche(eteint.vue));
   });
 });
+
+describe("lot D : le cumul est lu au règlement", () => {
+  it("la vue ne le porte que si le règlement le dit", async () => {
+    h.lignes = [ligne("c1", "Janvier fictif", "Les primes de challenges différents se cumulent.")];
+    expect((await lire()).cumulAuReglement).toBe(true);
+    h.lignes = [ligne("c1", "Janvier fictif")];
+    expect((await lire()).cumulAuReglement).toBeUndefined();
+  });
+});

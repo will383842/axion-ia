@@ -82,6 +82,8 @@ export interface VueEncartChallenge {
   paiementJusquAu: string | null;
   /** Vrai seulement si le règlement de CE challenge porte la clause de non-cumul. */
   nonCumulAuReglement?: boolean;
+  /** Vrai seulement si le règlement dit que les primes de challenges différents se cumulent ; absent sinon. */
+  cumulAuReglement?: true;
   /** Le règlement demande un accord avant le versement (l'affiche ne dit plus « aucune inscription »). */
   acceptationRequise?: boolean;
   /** Cartes de l'affiche figées à la publication ; null si aucune. */
@@ -222,6 +224,7 @@ async function versEncart(
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
     nonCumulAuReglement: reglementDitNonCumul(c.reglement),
+    ...(reglementDitCumul(c.reglement) ? { cumulAuReglement: true as const } : {}),
     ...accordAffiche(c.reglement),
     affiche: afficheDepuisBase(c.affiche),
     ...(niveaux ? { niveaux, faits: lireFaitsAffiche(c.reglement) } : {}),
