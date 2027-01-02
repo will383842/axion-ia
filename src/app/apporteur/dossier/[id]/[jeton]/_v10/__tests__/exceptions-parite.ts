@@ -206,13 +206,6 @@ export const EXCEPTIONS_PARITE: readonly ExceptionParite[] = [
     note: "Retour à l'accueil : Offert par le menu seulement.",
   },
   {
-    manque: "commissions | lien | ~/documents",
-    ligne: "FORME",
-    depuis,
-    dossiers: ["preavis", "sansSiren", "signe"],
-    note: "Lien de sous-menu : Offert par le menu seulement.",
-  },
-  {
     manque: "commissions | lien | ~/ma-page",
     ligne: "FORME",
     depuis,

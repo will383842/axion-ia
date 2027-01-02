@@ -1,5 +1,6 @@
-// LA PAGE D'UN SUPPORT (écran en tiroirs) : devant et dos en grand, « Vous pouvez dire », le support suivant,
-// puis Voir, Imprimer, Faire imprimer. « Voir » montre les pages en image, ici, sans ouvrir le PDF. SERVEUR,
+// LA PAGE D'UN SUPPORT (écran en tiroirs) : le titre, les gestes (Voir, Envoyer, Imprimer, Faire imprimer), devant
+// et dos en grand, « Vous pouvez dire », puis le support suivant. La carte de visite garde son écran complet, les
+// gestes après. « Voir » montre les pages en image, ici, sans ouvrir le PDF. SERVEUR,
 // aucun JavaScript client. Images déjà en ligne seulement : aucun dessin neuf.
 
 import { urlCarte } from "@/features/apporteurs-reseau/carte-code";
@@ -449,64 +450,8 @@ export async function PageSupport({
   const sansTelephone = (s.genre === "flyer" && !s.personne) || (s.genre === "a5" && !s.flyer.pdf);
   // La carte garde son écran complet (mention, trois PDF, guide) : c'est lui qui porte ses deux faces.
   const carte = s.genre === "carte" ? await CarteDeVisite({ ctx, carte: s.carte, q: "" }) : null;
-  return (
-    <div data-support={s.cle} className="mt-4">
-      <a
-        href={adresse(ctx, {
-          choix: etat.choix,
-          tiroir: s.tiroir === "apres" ? undefined : s.tiroir,
-        })}
-        className={LIEN_RETOUR}
-      >
-        {`← ${T.tiroirs.retour}`}
-      </a>
-      {carte ? (
-        // La carte a son propre bouton plein (l'accord de la mention) : en contour quand « Envoyer » est là.
-        <div data-ecran-carte="" className={pdf ? CARTE_EN_CONTOUR : undefined}>
-          {carte}
-        </div>
-      ) : (
-        <>
-          <h2 className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]">
-            {s.titre}
-          </h2>
-          {s.genre === "a5" ? (
-            <p className="text-fg-soft mt-1 text-[18px] leading-snug">
-              {`${T.a5.format[s.flyer.format]}.`}
-            </p>
-          ) : s.genre === "flyer" ? (
-            <p className="text-fg-soft mt-1 text-[18px] leading-snug">
-              {`${s.flyer.phrase} ${T.flyers.format}.`}
-            </p>
-          ) : s.genre === "affiche" ? (
-            <p className="text-fg-soft mt-1 text-[18px] leading-snug">{s.fiche.quand}</p>
-          ) : null}
-          {pages}
-          {s.genre === "affiche" ? (
-            <p className="mt-2 text-[18px]">{T.tiroirs.dosDansPdf}</p>
-          ) : null}
-        </>
-      )}
-
-      <Bloc fond="peche" className="mt-6">
-        <h3 className="text-[20px] font-extrabold">{T.tiroirs.dire}</h3>
-        <blockquote data-a-dire="" className="mt-1 text-[22px] leading-snug font-bold">
-          {`«\u00a0${s.aDire}\u00a0»`}
-        </blockquote>
-      </Bloc>
-
-      {suivant ? (
-        <p className="mt-4">
-          <a
-            href={adresse(ctx, { choix: etat.choix, support: suivant.cle })}
-            data-suivant={suivant.cle}
-            className={LIEN_RETOUR}
-          >
-            {`${T.tiroirs.suivant} : ${suivant.titre} →`}
-          </a>
-        </p>
-      ) : null}
-
+  const actions = (
+    <>
       {sansTelephone ? (
         <p data-sans-telephone="" className="mt-4 text-[18px] leading-relaxed">
           {T.flyers.sansTelephone}
@@ -581,6 +526,74 @@ export async function PageSupport({
           </a>
         </p>
       ) : null}
+    </>
+  );
+  const aDire = (
+    <>
+      <Bloc fond="peche" className="mt-6">
+        <h3 className="text-[20px] font-extrabold">{T.tiroirs.dire}</h3>
+        <blockquote data-a-dire="" className="mt-1 text-[22px] leading-snug font-bold">
+          {`«\u00a0${s.aDire}\u00a0»`}
+        </blockquote>
+      </Bloc>
+
+      {suivant ? (
+        <p className="mt-4">
+          <a
+            href={adresse(ctx, { choix: etat.choix, support: suivant.cle })}
+            data-suivant={suivant.cle}
+            className={LIEN_RETOUR}
+          >
+            {`${T.tiroirs.suivant} : ${suivant.titre} →`}
+          </a>
+        </p>
+      ) : null}
+    </>
+  );
+  return (
+    <div data-support={s.cle} className="mt-4">
+      <a
+        href={adresse(ctx, {
+          choix: etat.choix,
+          tiroir: s.tiroir === "apres" ? undefined : s.tiroir,
+        })}
+        className={LIEN_RETOUR}
+      >
+        {`← ${T.tiroirs.retour}`}
+      </a>
+      {carte ? (
+        <>
+          {/* La carte a son propre bouton plein (l'accord de la mention) : en contour quand « Envoyer » est là. */}
+          <div data-ecran-carte="" className={pdf ? CARTE_EN_CONTOUR : undefined}>
+            {carte}
+          </div>
+          {aDire}
+          {actions}
+        </>
+      ) : (
+        <>
+          <h2 className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]">
+            {s.titre}
+          </h2>
+          {s.genre === "a5" ? (
+            <p className="text-fg-soft mt-1 text-[18px] leading-snug">
+              {`${T.a5.format[s.flyer.format]}.`}
+            </p>
+          ) : s.genre === "flyer" ? (
+            <p className="text-fg-soft mt-1 text-[18px] leading-snug">
+              {`${s.flyer.phrase} ${T.flyers.format}.`}
+            </p>
+          ) : s.genre === "affiche" ? (
+            <p className="text-fg-soft mt-1 text-[18px] leading-snug">{s.fiche.quand}</p>
+          ) : null}
+          {actions}
+          {pages}
+          {s.genre === "affiche" ? (
+            <p className="mt-2 text-[18px]">{T.tiroirs.dosDansPdf}</p>
+          ) : null}
+          {aDire}
+        </>
+      )}
     </div>
   );
 }

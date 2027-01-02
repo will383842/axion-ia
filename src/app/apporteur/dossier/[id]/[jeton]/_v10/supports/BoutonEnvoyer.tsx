@@ -20,6 +20,8 @@ export interface TextesEnvoyer {
   readonly copier: string;
   readonly copie: string;
   readonly copieRefusee: string;
+  /** Les deux étapes, quand l'appareil ne sait pas partager un fichier. */
+  readonly sansPartage: string;
 }
 
 export function BoutonEnvoyer({
@@ -43,6 +45,8 @@ export function BoutonEnvoyer({
   const [essai, setEssai] = useState(0);
   /** L'adresse locale du fichier : posée seulement quand le partage de fichier est impossible. */
   const [repli, setRepli] = useState<string | null>(null);
+  /** L'appareil ne sait pas partager un fichier (un partage refusé au toucher ne compte pas). */
+  const [sansPartage, setSansPartage] = useState(false);
   const [message, setMessage] = useState(T.message);
   const [retour, setRetour] = useState("");
   const zone = useRef<HTMLTextAreaElement>(null);
@@ -58,6 +62,7 @@ export function BoutonEnvoyer({
         const f = new File([await r.blob()], nomFichier, { type: "application/pdf" });
         if (arret.signal.aborted) return;
         if (typeof navigator.share !== "function" || !navigator.canShare?.({ files: [f] })) {
+          setSansPartage(true);
           setRepli(URL.createObjectURL(f));
         }
         setFichier(f);
@@ -104,6 +109,7 @@ export function BoutonEnvoyer({
 
   return (
     <div data-envoyer="">
+      {sansPartage ? <p className="mb-2 text-[18px] font-bold">{T.sansPartage}</p> : null}
       {repli ? (
         <div className="flex flex-wrap gap-3">
           <a href={repli} download={nomFichier} data-geste="telecharger" className={classePlein}>
