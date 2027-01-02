@@ -1,0 +1,283 @@
+<main id="contenu" class="mx-auto w-full max-w-5xl px-4 pt-6 pb-[calc(8rem+env(safe-area-inset-bottom))] text-[clamp(1.125rem,1.05rem+0.3vw,1.25rem)] max-[239px]:pb-6 min-[900px]:px-10 min-[900px]:pb-12 [&amp;_#email-titre]:font-sans [&amp;_#email-titre]:text-[22px] [&amp;_#email-titre]:leading-tight [&amp;_#email-titre]:font-extrabold">
+<div data-accueil-v10="">
+<a id="depot" href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents#depot" class="sb-bloc mb-3.5 hidden min-h-[64px] w-full scroll-mt-20 justify-center font-extrabold target:flex" data-fond="terracotta">Déposer mes documents →</a>
+<a id="compte" href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/documents#compte" class="sb-bloc mb-3.5 hidden min-h-[64px] w-full scroll-mt-20 justify-center font-extrabold target:flex" data-fond="terracotta">Mon compte bancaire →</a>
+<div class="mt-4">
+<div class="sb-mosaique">
+<div class="sb-case" data-largeur="8">
+<section class="sb-bloc" data-fond="encre">
+<svg viewBox="0 0 300 300" class="sb-decor sb-decor-pieces" aria-hidden="true" focusable="false">
+<g>
+<path d="M22 250v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta)">
+</path>
+<ellipse cx="84" cy="250" rx="62" ry="20" fill="var(--color-pep-jaune-clair)">
+</ellipse>
+</g>
+<g>
+<path d="M22 220v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta)">
+</path>
+<ellipse cx="84" cy="220" rx="62" ry="20" fill="var(--color-pep-jaune-clair)">
+</ellipse>
+</g>
+<g>
+<path d="M22 190v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta)">
+</path>
+<ellipse cx="84" cy="190" rx="62" ry="20" fill="var(--color-pep-jaune-clair)">
+</ellipse>
+</g>
+<g>
+<path d="M22 160v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta)">
+</path>
+<ellipse cx="84" cy="160" rx="62" ry="20" fill="var(--color-pep-jaune-clair)">
+</ellipse>
+</g>
+<ellipse cx="84" cy="160" rx="42" ry="12" fill="none" stroke="var(--color-terracotta)" stroke-width="5">
+</ellipse>
+<g>
+<path d="M152 250v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="250" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 220v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="220" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 190v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="190" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 160v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="160" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 130v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="130" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 100v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="100" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<g>
+<path d="M152 70v18a62 20 0 0 0 124 0v-18z" fill="var(--color-terracotta-deep)">
+</path>
+<ellipse cx="214" cy="70" rx="62" ry="20" fill="var(--color-pep-safran)">
+</ellipse>
+</g>
+<ellipse cx="214" cy="70" rx="42" ry="12" fill="none" stroke="var(--color-terracotta-deep)" stroke-width="5">
+</ellipse>
+<path d="M96 60l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="var(--color-mocha-fg)">
+</path>
+</svg>
+<div class="flex flex-wrap items-center gap-4">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/photo" aria-label="Ma photo : la changer" class="focus-visible:outline-terracotta shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-solid">
+<span class="relative inline-flex shrink-0 size-16 text-[24px]">
+<span aria-hidden="true" class="inline-flex shrink-0 items-center justify-center rounded-full font-extrabold bg-terracotta bg-[linear-gradient(135deg,var(--color-terracotta-deep),var(--color-terracotta)_60%)] text-white size-full">C</span>
+<span aria-hidden="true" data-photo-cadre="true" style="background-image:url(&quot;/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/photo/vignette&quot;)" class="absolute inset-0 rounded-full bg-cover bg-center">
+</span>
+</span>
+</a>
+<div class="min-w-0 flex-1 basis-[14rem]">
+<h1 class="sb-titre-page">Bonjour <em data-accent="">Camille</em>
+</h1>
+<p class="leading-relaxed max-[599px]:hidden">Voici ce qui compte aujourd&#x27;hui pour vos entreprises.</p>
+</div>
+</div>
+<div data-activite="" class="grid gap-3">
+<h2 class="font-extrabold max-[599px]:sr-only">Mon activité en bref</h2>
+<div class="sb-tete-bas">
+<div class="min-w-0">
+<p class="font-semibold">Prochain versement</p>
+<span class="sb-montant" data-taille="geant">1 000,00 €<small> HT</small>
+</span>
+</div>
+<p>Versement par virement groupé, au plus tard 30 jours après l&#x27;encaissement.</p>
+</div>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/stats" class="inline-flex min-h-[48px] items-center self-start font-bold text-[var(--sb-accent)] underline underline-offset-4">Voir mon activité →</a>
+</div>
+</section>
+</div>
+<div class="sb-case" data-largeur="4">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises#declarer" class="sb-bloc min-h-[132px] max-[599px]:min-h-[88px]" data-fond="safran">
+<svg viewBox="0 0 320 220" class="sb-decor sb-decor-vitrine" aria-hidden="true" focusable="false">
+<path d="M30 92h260v128H30z" fill="var(--color-mocha)">
+</path>
+<path d="M52 128h96v92H52z" fill="var(--color-pep-jaune-clair)">
+</path>
+<path d="M178 128h86v58h-86z" fill="var(--color-mocha-fg)">
+</path>
+<path d="M100 128v92" stroke="var(--color-mocha)" stroke-width="5">
+</path>
+<circle cx="90" cy="178" r="5" fill="var(--color-mocha)">
+</circle>
+<circle cx="111" cy="178" r="5" fill="var(--color-mocha)">
+</circle>
+<path d="M190 172c10-16 20-16 30 0s20 16 32 0" fill="none" stroke="var(--color-terracotta)" stroke-width="6" stroke-linecap="round">
+</path>
+<path d="M14 44h292v44a24.3 24.3 0 0 1-48.6 0a24.3 24.3 0 0 1-48.7 0a24.3 24.3 0 0 1-48.7 0a24.3 24.3 0 0 1-48.6 0a24.3 24.3 0 0 1-48.7 0a24.3 24.3 0 0 1-48.7 0z" fill="var(--color-mocha-fg)">
+</path>
+<path d="M14 44h48.7v44a24.3 24.3 0 0 1-48.7 0zM111.3 44h48.7v44a24.3 24.3 0 0 1-48.7 0zM208.7 44h48.7v44a24.3 24.3 0 0 1-48.7 0z" fill="var(--color-terracotta)">
+</path>
+</svg>
+<h2 class="max-w-[70%] font-extrabold">Déclarer une entreprise</h2>
+<span class="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
+<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+</span>
+</a>
+</div>
+</div>
+</div>
+<section class="mt-3.5" data-etat-page-web="preparation" data-etat-page="aucune">
+<div class="sb-bloc" data-fond="blanc">
+<h2 class="font-extrabold">L&#x27;état de ma page web</h2>
+<ol class="grid gap-2 sm:grid-cols-3 sm:gap-3">
+<li aria-current="step" data-etat-etape="preparation" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-terracotta bg-sand font-bold">
+<span class="block">Étape 1</span>
+<span class="block">En préparation</span>
+</li>
+<li data-etat-etape="a_valider" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
+<span class="block">Étape 2</span>
+<span class="block">À valider</span>
+</li>
+<li data-etat-etape="en_ligne" class="min-h-[48px] rounded-xl border px-4 py-3 text-[18px] leading-snug border-border text-fg-soft">
+<span class="block">Étape 3</span>
+<span class="block">En ligne</span>
+</li>
+</ol>
+<p class="mt-4 text-[18px] leading-relaxed">Votre page sur Axion-IA.com n&#x27;est pas encore prête. Remplissez-la à votre rythme.</p>
+<p class="mt-2">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/ma-page" class="text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid">Préparer ma page →</a>
+</p>
+</div>
+</section>
+<div class="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
+<div class="min-w-0 [&amp;&gt;div]:mt-0 [&amp;&gt;div]:h-full [&amp;&gt;div&gt;section]:h-full min-[1100px]:col-span-12">
+<div class="mt-3.5">
+<section class="sb-bloc" data-fond="blanc">
+<h2 class="font-extrabold">Mes entreprises en cours</h2>
+<ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
+<li class="bg-sand grid min-w-0 content-start gap-2 rounded-2xl p-3">
+<span class="sb-facade" data-ton="brique" aria-hidden="true">GD</span>
+<p class="font-extrabold break-words">Garage du Pont</p>
+<p>Reçue, en vérification</p>
+</li>
+</ul>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises" class="text-terracotta-deep inline-flex min-h-[48px] items-center self-start font-bold underline underline-offset-4">Voir toutes mes entreprises →</a>
+</section>
+</div>
+</div>
+<div class="min-w-0 min-[1100px]:col-span-7">
+<section class="sb-bloc h-full" data-fond="vert">
+<div class="flex items-center justify-between gap-4">
+<div class="min-w-0">
+<h2 class="font-extrabold">Versé sur 12 mois</h2>
+<p class="text-[length:var(--sb-chiffre)] leading-tight font-extrabold">1 200,00 € HT</p>
+<p class="mt-2 font-bold">1 déclarée, 0 réservée ou protégée</p>
+</div>
+<svg viewBox="0 0 120 120" class="w-28 shrink-0 max-[479px]:hidden" aria-hidden="true" focusable="false">
+<circle cx="60" cy="60" r="56" fill="none" stroke="var(--color-pep-safran)" stroke-width="8">
+</circle>
+<circle cx="60" cy="60" r="36" fill="none" stroke="var(--color-pep-vert-light)" stroke-width="10">
+</circle>
+<circle cx="60" cy="60" r="14" fill="var(--color-pep-safran)">
+</circle>
+</svg>
+</div>
+</section>
+</div>
+<div class="min-w-0 min-[1100px]:col-span-5">
+<section class="sb-bloc h-full" data-fond="encre">
+<h2 class="font-extrabold">Mes supports</h2>
+<ul class="grid gap-3">
+<li class="flex min-w-0 items-center gap-3">
+<img src="/images/apporteurs/supports/miniatures/journee-ia.webp" alt="" width="56" height="80" class="rounded-lg"/>
+<div class="min-w-0">
+<p class="font-bold">Fiche Journée IA</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/fiche/journee-ia/pdf" class="bg-paper text-terracotta-deep focus-visible:outline-mocha-fg mt-1 inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 font-bold focus-visible:outline-3 focus-visible:outline-solid">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z">
+</path>
+</svg>Imprimer</a>
+</div>
+</li>
+<li class="flex min-w-0 items-center gap-3">
+<div class="min-w-0">
+<p class="font-bold">Ma carte de visite</p>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/carte/pdf?format=complet&amp;dl=1" class="bg-paper text-terracotta-deep focus-visible:outline-mocha-fg mt-1 inline-flex min-h-[48px] items-center gap-2 rounded-full px-4 font-bold focus-visible:outline-3 focus-visible:outline-solid">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M12 3v12M7 10l5 5 5-5M4 20h16">
+</path>
+</svg>Télécharger ma carte</a>
+</div>
+</li>
+</ul>
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports#bien-imprimer" class="inline-flex min-h-[48px] items-center self-start font-bold underline underline-offset-4">Commander mes cartes et fiches →</a>
+</section>
+</div>
+</div>
+<section class="mt-3.5">
+<h2 class="text-[length:var(--sb-carte)] font-extrabold">Raccourcis</h2>
+<ul class="mt-3 grid grid-cols-2 gap-3.5 min-[1100px]:grid-cols-4">
+<li class="flex">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/aide" class="sb-bloc min-h-[112px] w-full" data-fond="peche">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9">
+</path>
+</svg>
+<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Écrire à l&#x27;équipe</span>
+</a>
+</li>
+<li class="flex">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/entreprises#declarer" class="sb-bloc min-h-[112px] w-full" data-fond="pechevif">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M12 5v14M5 12h14">
+</path>
+</svg>
+<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Déclarer une entreprise</span>
+</a>
+</li>
+<li class="flex">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports#fiches" class="sb-bloc min-h-[112px] w-full" data-fond="jaune">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z">
+</path>
+</svg>
+<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Imprimer une fiche</span>
+</a>
+</li>
+<li class="flex">
+<a href="/apporteur/dossier/6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b/jeton-valide/supports/carte/pdf?format=complet&amp;dl=1" class="sb-bloc min-h-[112px] w-full" data-fond="sable">
+<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<path d="M12 3v12M7 10l5 5 5-5M4 20h16">
+</path>
+</svg>
+<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Télécharger ma carte</span>
+</a>
+</li>
+</ul>
+</section>
+</div>
+<div data-liens-legaux="" class="text-fg-soft flex flex-wrap gap-x-5 text-[18px] border-border mt-10 border-t pt-4 min-[900px]:mt-12">
+<span class="sr-only">Informations légales</span>
+<a href="/fr/mentions-legales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Mentions légales<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/conditions-generales" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">CGV<span class="sr-only"> (nouvel onglet)</span>
+</a>
+<a href="/fr/politique-confidentialite" target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer" class="inline-flex min-h-[48px] items-center underline underline-offset-4">Confidentialité<span class="sr-only"> (nouvel onglet)</span>
+</a>
+</div>
+</main>

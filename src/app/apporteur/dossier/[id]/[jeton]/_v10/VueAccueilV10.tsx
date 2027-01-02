@@ -1,4 +1,5 @@
-// L'ACCUEIL de l'espace dans le nouveau design (écran E-02, apporteur aguerri) : héros, « À faire
+// L'ACCUEIL de l'espace dans le nouveau design (écran E-02) : le PREMIER JOUR (`accueil/AccueilPremierJour`,
+// aucune entreprise et 30 jours au plus), sinon héros, « À faire
 // maintenant », « Mon activité en bref », « Mes entreprises en cours », « Pour mes clients », « Raccourcis »,
 // « Nouveautés » (absente sans source), « Une question ? ». SERVEUR, zéro JavaScript client nouveau.
 //
@@ -80,7 +81,13 @@ import {
 } from "./commissions/prochain-versement";
 import { TEXTES_VERSEMENTS_V10 as V } from "./textes-v10/versements";
 import { TEXTES_COMPTE_V10 } from "./textes-v10/compte";
-import { AccueilPremierJour, TetePremierJour } from "./accueil/AccueilPremierJour";
+import {
+  AccueilPremierJour,
+  EntreprisesAVenir,
+  estPremierJour,
+  TetePremierJour,
+  VerseSansEntreprise,
+} from "./accueil/AccueilPremierJour";
 import { AncresDuDepot } from "./accueil/AncresDuDepot";
 import { ActiviteEnBref, type ChiffreVersement } from "./accueil/ActiviteEnBref";
 import { EtatPageWeb } from "./accueil/EtatPageWeb";
@@ -97,7 +104,12 @@ import { EncartAvenantPage, lireEncartAvenantPage } from "./accueil/EncartAvenan
 import { HerosAccueil } from "./accueil/HerosAccueil";
 import { Bloc } from "./blocs/Bloc";
 import { lireVosChallenges } from "./challenge/lecture";
-import { horsPremiersPas, PremiersPasPremierJour } from "./challenge/PremiersPas";
+import {
+  horsPremiersPas,
+  PremierePrime,
+  PremiersPasPremierJour,
+  primeDuPremierJour,
+} from "./challenge/PremiersPas";
 import { TEXTES_ACCUEIL_V10 as T } from "./textes-v10/accueil";
 import { dateEspace } from "./textes-v10/challenge";
 
@@ -435,11 +447,25 @@ export async function VueAccueilV10({
   ];
   const raccourcis = possibles.filter((r): r is Raccourci => r !== false).slice(0, 4);
 
-  // Premier jour : aucune déclaration. L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
-  const premierJour = declarations.length === 0;
+  // L'état « chargement » est `loading.tsx` ; l'état « erreur », `EtatErreur`.
+  const sansEntreprise = declarations.length === 0;
+  const premierJour = estPremierJour(declarations.length, dossier.signeParSocieteAt, maintenant);
   // Sans entreprise, l'argent (parrainage, prime) et un challenge où la personne a déjà une prime ou un
   // accord se montrent quand même.
-  const activiteMontree = !!chiffre && (!premierJour || chiffre.genre !== "aucun");
+  const activiteMontree = !!chiffre && (!sansEntreprise || chiffre.genre !== "aucun");
+  const verse = !stats
+    ? null
+    : stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
+      ? "—"
+      : `${montantSigne(stats.verseCentsPeriode, euros)} HT`;
+  const detailVerse =
+    stats && stats.reprisesCentsPeriode > 0
+      ? detailReprises(stats.verseBrutCentsPeriode, stats.reprisesCentsPeriode, euros)
+      : null;
+  // Aucune entreprise : « Versés » ne reste que s'il y a eu de l'argent.
+  const argentVerse = verse !== null && verse !== "—";
+  const versesMontres = !sansEntreprise || argentVerse;
+  const primePremierJour = premierJour ? primeDuPremierJour(vosChallenges) : null;
   const challengesMontres =
     !!vosChallenges &&
     (!premierJour ||
@@ -466,13 +492,14 @@ export async function VueAccueilV10({
   // En ligne, l'état de la page ne demande aucun geste : il se lit sous la mosaïque, pas en tête.
   const pageEnLigne = page?.etat === "en_ligne" && slugProvisoire === null;
 
-  const activite = chiffre ? (
-    <ActiviteEnBref
-      chiffre={chiffre}
-      versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
-      href={lienOnglet(contexte, "/stats")}
-    />
-  ) : null;
+  const activite =
+    chiffre && activiteMontree ? (
+      <ActiviteEnBref
+        chiffre={chiffre}
+        versesParMois={stats ? stats.mois.slice(-6).map((m) => m.verseCents) : null}
+        href={lienOnglet(contexte, "/stats")}
+      />
+    ) : null;
 
   const lienAccord = enConsole ? null : await lienAccordFacture(dossier.id, base);
   return (
@@ -582,9 +609,25 @@ export async function VueAccueilV10({
           </div>
         ) : null}
 
+        {primePremierJour ? (
+          <AccueilPremierJour
+            contexte={contexte}
+            prime={
+              <>
+                <PremiersPasPremierJour
+                  challenges={primePremierJour.entieres}
+                  contexte={contexte}
+                />
+                <PremierePrime prime={primePremierJour.premiere} contexte={contexte} />
+              </>
+            }
+          />
+        ) : null}
+
         {/* M-07 : le bloc se replie quand la page est en ligne et qu'une entreprise est déclarée
             (les trois liens restent dans l'Aide). */}
-        {pourDemarrer &&
+        {!premierJour &&
+        pourDemarrer &&
         !(pourDemarrer.some((e) => e.cle === "page" && e.fait) && declarations.length > 0) ? (
           <BlocPourDemarrer etapes={pourDemarrer} v10 />
         ) : null}
@@ -601,18 +644,6 @@ export async function VueAccueilV10({
         ) : null}
         {provisoireEnLigne && !enConsole ? <RetirerMaPage base={base} /> : null}
 
-        {premierJour ? (
-          <AccueilPremierJour
-            contexte={contexte}
-            fiche={fiche !== null}
-            affiche={afficheAllumee}
-            flyer={flyer !== null}
-            carte={carteVisiteActive()}
-            premiersPas={<PremiersPasPremierJour challenges={vosChallenges} contexte={contexte} />}
-            sansActiviteVide={activiteMontree}
-          />
-        ) : null}
-
         <SuitePremiersPas suite={suitePremiersPas} />
         {majEnCours ? (
           <p className="sb-bloc mt-3.5" data-fond="sable" data-maj-challenges="">
@@ -627,26 +658,30 @@ export async function VueAccueilV10({
               // Plusieurs challenges empilés : la carte garde sa hauteur, sans grand vide dessous.
               className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
             >
-              <EntreprisesEnCours
-                aDejaDeclare={declarations.length > 0}
-                entreprises={dernieresEnCours(declarations).map((d) => ({
-                  id: d.id,
-                  nom: d.denomination,
-                  etat: texteEtatAvecResteV10(
-                    d.etat,
-                    d.jusquAu,
-                    d.joursRestants,
-                    jourParis,
-                    d.rendezVousPris,
-                  ),
-                  etape: d.etape,
-                  jours: d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null,
-                }))}
-                hrefToutes={lienOnglet(contexte, "/entreprises")}
-              />
+              {sansEntreprise ? (
+                <EntreprisesAVenir contexte={contexte} />
+              ) : (
+                <EntreprisesEnCours
+                  aDejaDeclare
+                  entreprises={dernieresEnCours(declarations).map((d) => ({
+                    id: d.id,
+                    nom: d.denomination,
+                    etat: texteEtatAvecResteV10(
+                      d.etat,
+                      d.jusquAu,
+                      d.joursRestants,
+                      jourParis,
+                      d.rendezVousPris,
+                    ),
+                    etape: d.etape,
+                    jours: d.etat === "reservee" && !d.rendezVousPris ? d.joursRestants : null,
+                  }))}
+                  hrefToutes={lienOnglet(contexte, "/entreprises")}
+                />
+              )}
             </div>
           )}
-          {challengesMontres && defis.length === 0 ? (
+          {challengesMontres && defis.length === 0 && !sansEntreprise ? (
             <div
               className="sb-bloc min-[1100px]:col-span-4"
               data-fond="sable"
@@ -671,32 +706,26 @@ export async function VueAccueilV10({
           ) : null}
           {premierJour ? null : (
             <>
-              <div className="min-w-0 min-[1100px]:col-span-7">
-                <Verses
-                  montant={
-                    !stats
-                      ? null
-                      : stats.verseCentsPeriode === 0 && !stats.reprisesCentsPeriode
-                        ? "—"
-                        : `${montantSigne(stats.verseCentsPeriode, euros)} HT`
-                  }
-                  detail={
-                    stats && stats.reprisesCentsPeriode > 0
-                      ? detailReprises(
-                          stats.verseBrutCentsPeriode,
-                          stats.reprisesCentsPeriode,
-                          euros,
-                        )
-                      : null
-                  }
-                  suivies={
-                    fichesActives ? null : declarations.filter((d) => estEnCours(d.etat)).length
-                  }
-                  declarees={declarations.length}
-                  protegees={grouperDeclarations(declarations).protegees.length}
-                />
-              </div>
-              <div className="min-w-0 min-[1100px]:col-span-5">
+              {versesMontres ? (
+                <div className="min-w-0 min-[1100px]:col-span-7">
+                  {sansEntreprise ? (
+                    <VerseSansEntreprise montant={verse!} detail={detailVerse} />
+                  ) : (
+                    <Verses
+                      montant={verse}
+                      detail={detailVerse}
+                      suivies={
+                        fichesActives ? null : declarations.filter((d) => estEnCours(d.etat)).length
+                      }
+                      declarees={declarations.length}
+                      protegees={grouperDeclarations(declarations).protegees.length}
+                    />
+                  )}
+                </div>
+              ) : null}
+              <div
+                className={`min-w-0 ${versesMontres ? "min-[1100px]:col-span-5" : "min-[1100px]:col-span-12"}`}
+              >
                 <MesSupports
                   entrees={entreesClients}
                   fiche={fiche?.cle ?? null}
