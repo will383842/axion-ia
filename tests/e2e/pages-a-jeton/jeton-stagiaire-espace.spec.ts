@@ -87,9 +87,19 @@ test.describe("portail stagiaire par lien personnel", () => {
     const lien = await semis.acces(personne.traineeId);
     const cookie = async () =>
       (await context.cookies()).find((c) => c.name === PORTAIL_COOKIE_NAME);
+    // La redirection vise l'adresse canonique du site (`SITE_URL`), qui est la production en CI : la suivre
+    // ferait quitter le serveur mesuré. On la lit sans la suivre ; `page.request` partage les cookies de la page.
+    const ouvrirLeLien = async () => {
+      const r = await page.request.get(`/fr/portail/acces/${lien}`, { maxRedirects: 0 });
+      expect(r.status()).toBe(302);
+      expect(new URL(r.headers()["location"] ?? "").pathname).toBe(ESPACE);
+      await page.goto(ESPACE, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        `Bonjour ${personne.prenom}`,
+      );
+    };
 
-    await page.goto(`/fr/portail/acces/${lien}`, { waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(new RegExp(`${ESPACE}$`));
+    await ouvrirLeLien();
     const copie = await cookie();
     expect(copie?.value, "le cookie porte une session, pas le lien").toMatch(/^s\./);
 
@@ -103,8 +113,7 @@ test.describe("portail stagiaire par lien personnel", () => {
     await expect(page.locator("body")).toContainText(/expiré/);
     await expect(page.locator("body")).not.toContainText(personne.nom);
 
-    await page.goto(`/fr/portail/acces/${lien}`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Bonjour ${personne.prenom}`);
+    await ouvrirLeLien();
   });
 
   test("les cinq pages de l'espace s'ouvrent avec un accès valable, et se ferment avec un accès périmé", async ({
