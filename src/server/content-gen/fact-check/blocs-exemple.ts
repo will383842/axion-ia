@@ -107,8 +107,28 @@ const NOM_D_OFFRE =
   /(?<![\p{L}])(?:audits?|formations?|coachings?|accompagnements?|mises?[ -]en[ -]place|interventions?|prestations?|abonnements?|journ[ée]es?[ -]ia|diagnostics?)(?![\p{L}])/iu;
 const PERIODICITE =
   /(?<![\p{L}])(?:(?:par|chaque) (?:mois|an|année|semaine|jour|trimestre)|mensuel\p{L}*|annuel\p{L}*|hebdomadaires?|quotidien\p{L}*)(?![\p{L}])/giu;
+/** La phrase lit le tableau : d'où vient l'écart, ou ce qu'il reste à faire. */
+const LECTURE =
+  /(?<![\p{L}])(?:écarts?|différence|vient|viennent|provient|proviennent|s['’]explique|reste (?:à|encore)|restent (?:à|encore))(?![\p{L}])/iu;
+/** Hors des libellés cités : « Reste à encaisser » nomme une ligne, ce n'est pas une lecture. */
+const estUneLecture = (texte: string): boolean => LECTURE.test(texte.replace(/«[^«»]*»/gu, "« »"));
 /** La phrase nomme un cas : une série, un lot, une quantité. */
 const CAS = /(?<![\p{L}])(?:séries?|lots?|quantités?)(?![\p{L}])/iu;
+
+/**
+ * La phrase sans les libellés du tableau recopiés entre « » : « saisie préparée par l'IA » y est le
+ * nom d'une colonne, ni un nom propre ni un résultat prêté à l'outil.
+ */
+function sansLibellesCites(texte: string, tableau: TableauLu | null): string {
+  // Seulement dans une phrase de lecture : la forme stricte reste tenue mot pour mot.
+  if (tableau === null || !estUneLecture(texte)) return texte;
+  const libelles = new Set(
+    [...tableau.colonnes, ...tableau.lignes.map((l) => l.nom)].map((l) => l.toLowerCase()),
+  );
+  return texte.replace(/«\s*([^«»]*?)\s*»/gu, (cite, libelle: string) =>
+    libelles.has(libelle.toLowerCase()) ? "« »" : cite,
+  );
+}
 
 /** Quantités des cellules du tableau : des nombres nus (« 50 », « 200 pièces »). */
 const quantitesDuTableau = (html: string): number[] =>
@@ -136,8 +156,11 @@ function parleDesCas(
     .every((phrase) => {
       const lecture = tableau === null ? "autre" : lirePhraseDansTableau(phrase, tableau);
       // Une lecture juste : « avec l'IA » est le nom d'une colonne, pas un résultat prêté à l'outil.
+      const sansCites = sansLibellesCites(phrase, tableau);
       const sujet =
-        tableau !== null && lecture === "juste" ? sansColonnesCitees(phrase, tableau) : phrase;
+        tableau !== null && lecture === "juste"
+          ? sansColonnesCitees(sansCites, tableau)
+          : sansCites;
       return (
         lecture !== "faux" &&
         !GENERALITE.test(phrase) &&
@@ -147,6 +170,7 @@ function parleDesCas(
         (lecture === "juste" ||
           (!VERBE_DE_GAIN.test(phrase) &&
             (CAS.test(phrase) ||
+              estUneLecture(phrase) ||
               nombresComptes(phrase).some((n) => n.unite === "" && quantites.includes(n.nombre)))))
       );
     });
@@ -156,9 +180,16 @@ type Compte = ReturnType<typeof nombresComptes>[number];
 
 const pareil = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
+/** `a / b`, arrondi à la précision à laquelle `x` est écrit. */
+function estLeQuotient(x: number, a: number, b: number): boolean {
+  if (b === 0) return false;
+  const pas = 10 ** (String(x).split(".")[1]?.length ?? 0);
+  return pareil(Math.round((a / b) * pas) / pas, x);
+}
+
 /**
- * Le nombre vient-il de l'exemple : la même valeur, ou la somme, la différence ou le produit de deux
- * de ses nombres. Une quantité nue (cellule) vaut la même quantité suivie d'un nom que l'exemple
+ * Le nombre vient-il de l'exemple : la même valeur, ou la somme, la différence, le produit ou le
+ * quotient arrondi de deux de ses nombres. Une quantité nue (cellule) vaut la même quantité suivie d'un nom que l'exemple
  * compte. Un pourcentage ne se calcule pas : il doit être écrit dans l'exemple.
  */
 function vientDeLExemple(x: Compte, exemple: ReadonlyArray<Compte>, texte: string): boolean {
@@ -172,9 +203,14 @@ function vientDeLExemple(x: Compte, exemple: ReadonlyArray<Compte>, texte: strin
   if (x.unite === "%") return false;
   return exemple.some((a, i) =>
     exemple.some((b, j) => {
-      if (i === j || !meme(a)) return false;
-      if (meme(b) && pareil(a.nombre + b.nombre, x.nombre)) return true;
-      if (meme(b) && pareil(Math.abs(a.nombre - b.nombre), x.nombre)) return true;
+      if (i === j) return false;
+      if (meme(a) && meme(b) && pareil(a.nombre + b.nombre, x.nombre)) return true;
+      if (meme(a) && meme(b) && pareil(Math.abs(a.nombre - b.nombre), x.nombre)) return true;
+      // Quotient : un montant par une quantité, ou deux nombres de même unité (un décompte).
+      const divisible =
+        x.unite === "" ? b.unite === a.unite : a.unite === x.unite && b.unite === "";
+      if (divisible && estLeQuotient(x.nombre, a.nombre, b.nombre)) return true;
+      if (!meme(a)) return false;
       // Produit : un montant par une quantité, ou deux quantités.
       return (x.unite === "" ? meme(b) : b.unite === "") && pareil(a.nombre * b.nombre, x.nombre);
     }),
@@ -244,7 +280,7 @@ function commentaireTireDeLExemple(
   if (
     refuseLAdmission(paragraphe, editeurs) ||
     HORS_CALCUL.test(texte) ||
-    NOM_PROPRE.test(texte) ||
+    NOM_PROPRE.test(sansLibellesCites(texte, lireTableau(bloc.join("")))) ||
     ATTRIBUE.test(texte) ||
     naturesSensibles(texte).some((n) => n !== "chiffre") ||
     nombresDe(texte).some((n) => n.annee)

@@ -211,6 +211,17 @@ export function lirePhraseDansTableau(phrase: string, t: TableauLu): Lecture {
     const marqueAvant = ECART_AVANT.exec(avant)?.[0];
     const marqueApres = ECART_APRES.exec(apres)?.[0];
     const seulEcart = marqueAvant !== undefined || marqueApres !== undefined;
+    // Valeur unitaire (« 40 dossiers à 6 € », « 6 € par dossier ») qu'aucune case ne porte : une
+    // hypothèse ou un quotient, que l'appelant recalcule. Le tableau n'a rien à en dire.
+    const unitaire =
+      /^\s*(?:ht\s+)?(?:par\s|chacun)/u.test(apres) || /(?<!\p{L})\d+ \p{L}+ a $/u.test(avant);
+    const dansUneCase = t.lignes.some((l) =>
+      l.cellules.some((c) => c !== null && c.unite === unite && pareil(c.valeur, n.valeur)),
+    );
+    if (unitaire && !seulEcart && !dansUneCase) {
+      horsTableau += 1;
+      continue;
+    }
     const sens = `${marqueAvant ?? ""} ${marqueApres ?? ""}`;
     const colonne = colonneProche(plie, n.position, fin, citees);
     const rang = ligneProche(plie, n.position, fin, nommees);

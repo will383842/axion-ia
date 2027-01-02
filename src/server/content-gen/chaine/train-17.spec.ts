@@ -40,3 +40,56 @@ describe("A. les contrôles du tableau acceptent des libellés de colonne libres
     expect(marques.at(-1)).toBe(true);
   });
 });
+
+// ── B. Une phrase de lecture utile sous le tableau ──────────────────────────────────────────────
+
+const TABLEAU_B =
+  "<p>Hypothèses de calcul : 40 dossiers par mois, 6 € de stock oublié par dossier.</p><table><tr><th>Poste</th><th>Sans règle</th><th>Avec règle</th></tr><tr><td>Marge</td><td>300 €</td><td>540 €</td></tr></table>";
+const admise = (phrase: string, tableau = TABLEAU_B) =>
+  marquerBlocsExemple(segmenter(`${tableau}<p>${phrase}</p>`)).at(-1);
+
+describe("B. phrase de lecture sous le tableau", () => {
+  it.each([
+    "L'écart de 240 € vient de la nouvelle règle : 40 dossiers à 6 € chacun.",
+    "L'écart de marge de 240 € vient de 40 dossiers à 6 € chacun.",
+    "L'écart de 240 € représente 6 € par dossier.",
+    "Il reste à vérifier les 40 dossiers avant de retenir les 540 € de la colonne « Avec règle ».",
+  ])("admise : %s", (phrase) => {
+    expect(admise(phrase)).toBe(true);
+  });
+
+  it("admise : la colonne de l'outil est citée entre guillemets", () => {
+    const tableau = TABLEAU_B.replace("Avec règle", "Saisie préparée par l'IA");
+    expect(
+      admise(
+        "Dans la colonne « Saisie préparée par l'IA », l'écart de 240 € vient des 40 dossiers.",
+        tableau,
+      ),
+    ).toBe(true);
+  });
+
+  it.each([
+    "L'écart de 250 € vient de la nouvelle règle : 40 dossiers à 6 € chacun.",
+    "L'écart de 240 € vient de 40 dossiers à 7 € chacun.",
+    "L'écart de 240 € représente 9 € par dossier.",
+    "La marge atteint 999 € et il reste à la vérifier.",
+    "L'écart de 240 € vient des 40 dossiers, selon une étude.",
+    "Chez Durand, l'écart de 240 € vient des 40 dossiers.",
+    "L'écart de 240 € vient de Martine et des 40 dossiers.",
+    "L'écart de 240 € vient des 40 dossiers, résultat garanti.",
+    "Vous gagnez l'écart de 240 € sur les 40 dossiers.",
+    "Avec notre audit à 240 €, l'écart vient des 40 dossiers.",
+    "L'écart de 240 € vient de l'IA sur les 40 dossiers.",
+    "L'écart de 240 € vient d'une hausse de 80 % sur les 40 dossiers.",
+  ])("refusée : %s", (phrase) => {
+    expect(admise(phrase)).toBe(false);
+  });
+
+  it("la consigne demande une lecture utile, avec le modèle en repli", () => {
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("d'où vient l'écart");
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain("quotient arrondi");
+    expect(PROMPT_REDACTEUR_SYSTEME).toContain(
+      "« Dans cet exemple, la ligne « LIGNE » donne MONTANT",
+    );
+  });
+});
