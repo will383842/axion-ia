@@ -142,6 +142,14 @@ import {
   type QuestionSansReponse,
 } from "./roles/question-sans-reponse";
 
+import {
+  CODE_SOURCES_INSUFFISANTES,
+  motifSourcesInsuffisantes,
+  preuvesDuTableau,
+  preuvesGardees,
+  type PreuveConfirmee,
+} from "./sources-citees";
+
 const COUT_MAX_PORTE_DEFAUT_USD = 0.5;
 
 export const ETATS_CONTENU = [
@@ -238,6 +246,8 @@ export interface ContenuARelire {
   readonly metaDescription: string;
   readonly article: ArticleRedige;
   readonly faits: ReadonlyArray<FaitSource>;
+  /** Pages dont un fait a prouvé une phrase gardée (verdict confirmé) : listées dans « Sources ». */
+  readonly sourcesProuvees?: ReadonlyArray<string>;
   readonly note: number;
   readonly versionPorte: string;
   readonly reecrituresFaites: number;
@@ -363,6 +373,8 @@ export interface PortsChaine {
     avis?: ReadonlyArray<CorrectionARelire>,
     /** C44 : un autre motif que l'avis impose déjà la relecture de ce texte. */
     autreMotif?: true,
+    /** Phrases confirmées de ce texte et leur source : la vérification n'est pas rejouée à la reprise. */
+    preuves?: ReadonlyArray<PreuveConfirmee>,
   ) => Promise<void>;
   readonly memoriserVerdict?: (contenuId: string, sortie: SortiePorte) => Promise<void>;
   /** L'appel de correction ciblée a eu lieu : un seul par article, reprises comprises. */
@@ -400,6 +412,7 @@ export interface RepriseApresEcriture {
   readonly avis?: ReadonlyArray<CorrectionARelire>;
   /** C44 : la relecture était déjà imposée par un autre motif que l'avis (défaut de fond…). */
   readonly autreMotif?: true;
+  readonly preuves?: ReadonlyArray<PreuveConfirmee>;
 }
 
 export type IssueContenu =
@@ -552,6 +565,36 @@ function cleDeRelecture(c: Correction & { readonly phrase?: string | undefined }
   const phrase = c.phrase ?? c.verification?.affirmation;
   const adresse = c.verification?.url ?? (c.probleme.startsWith("lien_") ? c.attendu : "");
   return JSON.stringify([c.section, c.probleme, phrase ?? c.attendu, adresse]);
+}
+
+/** Pages qui prouvent une phrase gardée, sans les liens morts. Champ absent s'il n'y en a aucune. */
+function champSourcesProuvees(
+  article: ArticleRedige,
+  preuves: ReadonlyArray<PreuveConfirmee>,
+  liensMorts: ReadonlyArray<string>,
+): { sourcesProuvees?: ReadonlyArray<string> } {
+  const urls = [...new Set(preuvesGardees(article, preuves).map((p) => p.url))].filter(
+    (u) => !liensMorts.includes(u),
+  );
+  return urls.length > 0 ? { sourcesProuvees: urls } : {};
+}
+
+/** Trop peu de sources liées ou utiles alors que le dossier en avait : doute dit dès le dépôt (B11). */
+function noterSourcesInsuffisantes(
+  liste: CorrectionARelire[],
+  c: Pick<ContenuARelire, "article" | "faits" | "sourcesProuvees">,
+): void {
+  for (let i = liste.length - 1; i >= 0; i--)
+    if (liste[i]!.probleme === CODE_SOURCES_INSUFFISANTES) liste.splice(i, 1);
+  const motif = motifSourcesInsuffisantes(c);
+  if (motif === null) return;
+  noter(
+    liste,
+    { section: "global", probleme: "sources_insuffisantes", attendu: motif },
+    "orchestrateur",
+    true,
+    { motif, critere: "B11" },
+  );
 }
 
 /** Ajoute à la liste de relecture, sans doublon ; un doute ne redevient jamais une note. */
@@ -1052,6 +1095,13 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
   let phrasesRetirees = false;
   /** Par question, les phrases retirées par les réparations : elles seules font juger une section. */
   const amputations: Amputations = new Map();
+  /** Phrases confirmées par le vérificateur et leur source. */
+  let preuves: ReadonlyArray<PreuveConfirmee> = [];
+  /** Dernier argument de `memoriserArticle`, absent quand rien n'est prouvé. */
+  const argPreuves = (a: ArticleRedige): [] | [ReadonlyArray<PreuveConfirmee>] => {
+    const gardees = preuvesGardees(a, preuves);
+    return gardees.length > 0 ? [gardees] : [];
+  };
   /** Dernière vérification ciblée : un seul appel par contenu. */
   let verificationCibleeFaite = false;
   /** Correction ciblée : un seul appel par contenu. */
@@ -1169,7 +1219,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       true,
     );
     try {
-      await ports.memoriserArticle(besoin.contenuId, sansMorts.article, reecritures, gardes, true);
+      await ports.memoriserArticle(
+        besoin.contenuId,
+        sansMorts.article,
+        reecritures,
+        gardes,
+        true,
+        ...argPreuves(sansMorts.article),
+      );
       articleMemorise = articleCourant;
     } catch (e) {
       if (estAnnulationJob(e)) throw e;
@@ -1563,6 +1620,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           aVerifier,
           ports.appel,
           compteur,
+          (p) => (preuves = [...preuves, p]),
         );
         validees = juge.validees;
         // Une phrase corrigée douteuse est retirée plus bas : elle ne passe pas par les doutes.
@@ -1733,6 +1791,8 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     // Issue qui ne passe plus par la porte : rien n'est retiré ici, la question est signalée.
     for (const q of questionsVidees(article)) noterSansReponse(q);
     noterManqueDeSources(avertissements, manqueSources);
+    const prouvees = champSourcesProuvees(article, preuves, liensMortsVus);
+    noterSourcesInsuffisantes(avertissements, { article, faits: c.faits, ...prouvees });
     const incomplet = motifIncomplet(article);
     if (incomplet !== null) {
       noter(
@@ -1754,6 +1814,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
       metaDescription: d.metaDescription,
       article,
       faits: c.faits,
+      ...prouvees,
       note: d.note,
       versionPorte: d.versionPorte,
       reecrituresFaites: reecritures + reecrituresForme,
@@ -1770,7 +1831,14 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
     if (d.memoriser && ports.memoriserArticle !== undefined) {
       const gardes = corrections.filter(aMemoriser);
       await ecrire(() =>
-        ports.memoriserArticle!(besoin.contenuId, article, reecritures, gardes, true),
+        ports.memoriserArticle!(
+          besoin.contenuId,
+          article,
+          reecritures,
+          gardes,
+          true,
+          ...argPreuves(article),
+        ),
       );
       articleMemorise = article;
     }
@@ -2062,6 +2130,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         if (a.probleme === "phrase_retiree" && typeof a.section === "number" && phrase)
           noterAmputationDeSection(amputations, article, a.section, phrase);
       }
+      preuves = reprise.preuves ?? [];
       if (reprise.autreMotif) fondNonCorrige = true;
       auPorte = true;
       etat = "redige";
@@ -2609,6 +2678,7 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
           } else {
             // Vérification complète de ce texte : rien n'attend plus d'être rejugé.
             avantEditionEnAttente = null;
+            preuves = preuvesDuTableau(verif.tableau);
             // Avis recalculés à chaque passage : un lien parti n'est plus signalé.
             retirerAvisDeLiens(() => true);
             retirerNuances(() => true);
@@ -2840,12 +2910,22 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
         await signalerDepassements();
         const avis = avertissements.filter(aMemoriser);
         const autreMotif = fondNonCorrige || phrasesRetirees || formeAuPlafond || phraseCorrigee;
+        const prouve = argPreuves(article);
         await ecrire(() =>
-          autreMotif
-            ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis, true)
-            : avis.length > 0
-              ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
-              : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
+          prouve.length > 0
+            ? ports.memoriserArticle!(
+                besoin.contenuId,
+                article,
+                reecritures,
+                avis,
+                autreMotif ? true : undefined,
+                ...prouve,
+              )
+            : autreMotif
+              ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis, true)
+              : avis.length > 0
+                ? ports.memoriserArticle!(besoin.contenuId, article, reecritures, avis)
+                : ports.memoriserArticle!(besoin.contenuId, article, reecritures),
         );
         articleMemorise = article;
       }
@@ -3443,6 +3523,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
   let articleCourant: ArticleRedige = d.article;
   let faitsConnus: ReadonlyArray<FaitSource> = [];
   let manqueSources: ManqueDeSources | null = null;
+  /** Phrases confirmées par le vérificateur et leur source. */
+  let preuves: ReadonlyArray<PreuveConfirmee> = [];
   let liensMortsVus: ReadonlyArray<string> = [];
   /** Dernier verdict de la porte, avec le texte qu'elle a jugé. */
   let sortieConnue: { sortie: SortiePorte; article: ArticleRedige } | null = null;
@@ -3467,6 +3549,8 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
         { motif: incomplet },
       );
     }
+    const prouvees = champSourcesProuvees(article, preuves, liensMortsVus);
+    noterSourcesInsuffisantes(signalees, { article, faits: faitsConnus, ...prouvees });
     const toutes = [
       ...signalees,
       ...nuancesSignalees,
@@ -3480,6 +3564,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
       metaDescription: metaDescriptionDepuis(article.directAnswer),
       article,
       faits: faitsConnus,
+      ...prouvees,
       note,
       versionPorte,
       reecrituresFaites: reecritures + reecrituresForme,
@@ -3788,6 +3873,7 @@ export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Pro
           );
         } else {
           liensMortsVus = verif.liensMorts ?? [];
+          preuves = preuvesDuTableau(verif.tableau);
           nuancesSignalees = [];
           for (const c of verif.avertissements ?? []) noterAvis(nuancesSignalees, c);
           for (const c of nuancesSignalees)

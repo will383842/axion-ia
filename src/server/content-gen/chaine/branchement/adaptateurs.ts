@@ -47,6 +47,7 @@ import { significantKeywordTokens } from "../../shared/keyword-match";
 import { contientDonneePersonnelle } from "../roles/chercheur-besoins";
 import type { Question } from "../../equipe/brief";
 import { retirerLiensRepetes } from "./liens-repetes";
+import { hoteLisible, sourcesAListe } from "../sources-citees";
 
 /** Marqueur du fact-check Claude en aval : la chaîne ne le pose JAMAIS (conception § 3.5). */
 export const MARQUEUR_FACT_CHECK_CLAUDE = "factCheckClaudePasse";
@@ -250,29 +251,6 @@ export function marqueurSources(contenu: ContenuARelire): { sourcesDossier?: num
 const echapperHtml = (t: string) =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/**
- * Les faits dont la source figure dans l'article : page liée dans le corps ou la FAQ, ou éditeur
- * nommé dans le texte (sauf si une autre de ses pages est déjà liée : c'est elle qu'on a citée).
- */
-function faitsCites<F extends { url: string; editeur?: string | null }>(
-  faits: ReadonlyArray<F>,
-  textes: ReadonlyArray<string>,
-): F[] {
-  const html = textes.join(" ").replace(/&amp;/g, "&");
-  const liens = new Set([...html.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1]));
-  const lu = ` ${texteBrut(html).toLowerCase()} `;
-  const nomme = (nom: string) =>
-    new RegExp(
-      `(?<![\\p{L}\\p{N}])${nom.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
-      "u",
-    ).test(lu);
-  const dejaLies = new Set(faits.filter((f) => liens.has(f.url)).map((f) => f.editeur));
-  return faits.filter(
-    (f) =>
-      liens.has(f.url) || (!dejaLies.has(f.editeur) && nomme(f.editeur?.trim() || hoteDe(f.url))),
-  );
-}
-
 function texteBrut(html: string): string {
   return html
     .replace(/<[^>]+>/g, " ")
@@ -298,14 +276,6 @@ function retirerLiensInterdits(html: string): { html: string; retires: number } 
   return { html: sortie, retires };
 }
 
-function hoteDe(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
 /**
  * `metaTitle` tiré de la question du plan : la question ENTIÈRE, ou le préfixe exact qui précède
  * « : », « — » ou « – », s'il fait de 38 à 45 caractères et passe `verifierMetaTitre`. Sinon `null` :
@@ -323,7 +293,7 @@ export type { SourceMetaTitre };
  *  - `title` = la question du plan (titre imposé), même si le H1 du brief diffère : l'écart est écrit
  *    au journal ; `slug` = `slugSeo(motCle)` ; `metaTitle` rédigé, de 38 à 45 caractères, jamais coupé (`""` si aucun candidat : B11 retient) ;
  *  - HTML assaini (`sanitizeContentGenHtmlSansH1`), liens interdits retirés, section Sources posée
- *    d'après les faits du dossier liés ou nommés dans l'article ; scores par les mêmes fonctions que le dépôt ;
+ *    d'après les sources liées, nommées ou qui ont prouvé une phrase gardée (`sourcesAListe`) ; scores par les mêmes fonctions que le dépôt ;
  *  - ne pose JAMAIS `factCheckClaudePasse` : ce marqueur reste réservé au fact-check Claude, en
  *    aval (§ 3.5) ; la garde « faits + porte » de #3024 n'est donc pas affaiblie.
  */
@@ -367,17 +337,10 @@ export function sortieDepuisContenu(
     .filter(estAvisPourRelecteur)
     .map(correctionPourLaFiche);
 
-  const vus = new Set<string>();
-  const sources: Array<{ url: string; title: string }> = [];
-  for (const f of faitsCites(contenu.faits, [
-    contenu.article.directAnswer,
-    contenu.article.bodyHtml,
-    ...contenu.article.faq.flatMap((q) => [q.question, q.answer]),
-  ])) {
-    if (vus.has(f.url)) continue;
-    vus.add(f.url);
-    sources.push({ url: f.url, title: echapperHtml(f.editeur ?? hoteDe(f.url)) });
-  }
+  const sources = sourcesAListe(contenu).map((f) => ({
+    url: f.url,
+    title: echapperHtml(f.editeur ?? hoteLisible(f.url)),
+  }));
   const sansRepetes = retirerLiensRepetes(sansInterdits.html);
   if (sansRepetes.retires > 0) journal.push(`liens_repetes_retires:${sansRepetes.retires}`);
   const bodyHtml = appendSourcesSection(sansRepetes.html, sources, null, { toutesLues: true });

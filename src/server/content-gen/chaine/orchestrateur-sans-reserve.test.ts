@@ -19,7 +19,8 @@ import { CRITERES_BLOQUANTS } from "./codes-refus";
 const phrase = "<p>Une phrase simple qui explique une seule chose au lecteur.</p>";
 const article = {
   directAnswer: "Réponse directe en une phrase.",
-  bodyHtml: `<h2>A</h2>${phrase.repeat(40)}`,
+  // Un article « propre » lie deux sources de son dossier : sans elles, B11 le refuserait.
+  bodyHtml: `<h2>A</h2>${phrase.repeat(40)}<p>Voir <a href="https://www.site1.gouv.fr/page">la première page</a> et <a href="https://www.site2.gouv.fr/page">la seconde</a>.</p>`,
   faq: [],
   h1DansSortieBrute: false,
 };

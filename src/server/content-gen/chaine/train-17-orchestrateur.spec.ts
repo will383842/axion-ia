@@ -227,3 +227,67 @@ describe("section vidée par la réparation mécanique", () => {
     expect(journal.join("\n")).not.toContain("question sans réponse");
   });
 });
+
+describe("sources : le manque se dit au dépôt, pas à l'approbation", () => {
+  const URL_LOI = "https://www.legifrance.gouv.fr/loi";
+  const PROUVEE = "Le délai maximal de paiement se compte à partir de la facture.";
+  const dossier = [
+    faits[0]!,
+    { ...faits[0]!, url: URL_LOI, editeur: "Légifrance" },
+    { ...faits[0]!, url: "https://www.cnil.fr/page", editeur: "Cnil" },
+  ];
+  const lancer = async (tableau: unknown[]) => {
+    const texte: ArticleRedige = {
+      ...article(),
+      bodyHtml: TITRES.map((t, i) =>
+        i === 0
+          ? `<h2>${t}</h2><p>${pleine} ${PROUVEE} Voir <a href="${URL_FAIT}">la page</a>.</p>`
+          : `<h2>${t}</h2><p>${pleine}</p>`,
+      ).join(""),
+    };
+    vi.mocked(collecterFaits).mockResolvedValue({
+      verdict: "dossier_complet",
+      faits: dossier,
+      ecartes: [],
+      raison: null,
+    } as never);
+    vi.mocked(redigerArticle).mockResolvedValue({
+      verdict: "redige",
+      article: texte,
+      problemes: [],
+    } as never);
+    vi.mocked(verifierFaits).mockResolvedValue({
+      verdict: "verifie",
+      tableau,
+      corrections: [],
+      liensMorts: [],
+      codeRefus: null,
+    } as never);
+    const memoriserArticle = vi.fn(async () => undefined);
+    const issue = await lancerContenu(besoin, { ...ports().p, memoriserArticle });
+    if (issue.issue !== "a_relire") throw new Error(issue.issue);
+    return { contenu: issue.contenu, memoriserArticle };
+  };
+
+  it("une seule source liée sur trois : doute clair, relecture obligatoire", async () => {
+    const { contenu } = await lancer([]);
+    const d = contenu.correctionsARelire?.find((c) => c.probleme === "sources_insuffisantes");
+    expect(d).toMatchObject({ nature: "doute", critere: "B11" });
+    expect(d?.motif).toContain("1 sur 2");
+    expect(contenu.relectureObligatoire).toBe(true);
+    expect(contenu.sansReserve).toBeUndefined();
+  });
+
+  it("une phrase gardée prouvée par une deuxième source : plus de doute, et la preuve survit à une reprise", async () => {
+    const { contenu, memoriserArticle } = await lancer([
+      { affirmation: PROUVEE, section: 0, verdict: "confirme", sourceUrl: URL_LOI, motif: null },
+    ]);
+    expect(contenu.sourcesProuvees).toEqual([URL_LOI]);
+    expect(
+      contenu.correctionsARelire?.some((c) => c.probleme === "sources_insuffisantes") ?? false,
+    ).toBe(false);
+    expect((memoriserArticle.mock.calls[0] as unknown[])[5]).toEqual([
+      { phrase: PROUVEE, url: URL_LOI },
+    ]);
+  });
+});

@@ -78,6 +78,18 @@ describe("relations fausses ou non reconnues : refusées", () => {
     "Il reste à vérifier les 40 dossiers avant de retenir les 300 € de la colonne « Avec règle ».",
     "L'écart de 240 € vient de 40 dossiers à 6 € chacun. Il reste 999 € à trouver.",
     "Pour ces lots, 40 dossiers à 6 € donnent 300 €.",
+    "Pour ces lots, l'écart de 240 € est celui de 40 dossiers à 14 €.",
+    "La quantité de 40 dossiers à 14 € donne un écart de 240 €.",
+    "Pour ces lots, l'écart de 240 € est de 14 € par dossier.",
+    "Pour ces lots, l'écart de 240 € est de 40 € par dossier.",
+    "Pour ces lots, 240 € font 46 € par dossier.",
+    "Pour ces lots, 46 dossiers donnent 240 €.",
+    "L'écart de 240 € s'explique par 40 dossiers à 14 €.",
+    "L'écart de 240 € provient de 34 dossiers.",
+    "L'écart de 240 dossiers vient de 40 dossiers à 6 € chacun.",
+    "L'écart de 240 € vient de 40 dossiers à 6 heures chacun.",
+    "L'écart de - 240 € vient de 40 dossiers à 6 € chacun.",
+    "Il reste 40 dossiers à 14 € à relancer.",
   ])("marge : %s", (phrase) => {
     expect(admise(MARGE, phrase)).toBe(false);
   });

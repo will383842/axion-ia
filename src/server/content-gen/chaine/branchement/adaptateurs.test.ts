@@ -551,3 +551,40 @@ describe("sortieDepuisContenu : avis « à nuancer » (C44)", () => {
     ]);
   });
 });
+
+describe("sortieDepuisContenu : une source qui a prouvé une phrase gardée est listée (train 17, relecture)", () => {
+  const LOI = "https://www.legifrance.gouv.fr/loi-lue";
+  const INUTILE = "https://www.cnil.fr/page-lue";
+  const avec = (sourcesProuvees: string[], corps?: string) => {
+    const c = contenu();
+    const f = c.faits[0]!;
+    return sortieDepuisContenu(
+      {
+        ...c,
+        sourcesProuvees,
+        faits: [
+          ...c.faits,
+          { ...f, url: LOI, editeur: "Légifrance" },
+          { ...f, url: INUTILE, editeur: "Cnil" },
+        ],
+        ...(corps ? { article: { ...c.article, bodyHtml: corps } } : {}),
+      },
+      sujet(),
+    ).bodyHtml;
+  };
+
+  it("la page qui prouve est listée, la page inutile ne l'est pas", () => {
+    const html = avec([LOI]);
+    expect(html).toContain(`href="${LOI}"`);
+    expect(html).toContain("https://www.insee.fr/a");
+    expect(html).not.toContain(INUTILE);
+  });
+
+  it("barre finale et ancre ne font pas une autre adresse", () => {
+    expect(avec([`${LOI}/#article-2`])).toContain(LOI);
+    const html = avec([], `<h2>Quoi ?</h2><p><a href="${LOI}/#a2">Le texte</a></p>`);
+    expect(html.match(/legifrance\.gouv\.fr/g)).toHaveLength(2);
+    expect(html).toContain('<section id="sources-axion">');
+    expect(html).not.toContain(`href="${LOI}"`);
+  });
+});
