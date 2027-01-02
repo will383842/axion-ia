@@ -1,8 +1,8 @@
 /**
  * Les affiches et flyers d'Axion-IA.com : SOURCE UNIQUE de la page `/fr/affiches-ia`, de ses données structurées et du
- * plan des images. Données seules, aucun import serveur. Images : `scripts/affiches/preparer.mts` (édition web fabriquée
- * dans le dépôt des plans, dossier `67-edition-web`). Aucun montant dans une image
- * (charte § 13.5), un texte alternatif, une légende ou un nom.
+ * plan des images. Données seules, aucun import serveur. Images : édition web fabriquée, créditée (XMP) et rangée par le
+ * dépôt des plans (dossier `67-edition-web`). Aucun montant dans une image (charte § 13.5), un texte alternatif, une
+ * légende ou un nom.
  */
 
 /** Interrupteur : `false` = page en 404, absente du plan du site et du plan des images, affiches retirées des pages. */

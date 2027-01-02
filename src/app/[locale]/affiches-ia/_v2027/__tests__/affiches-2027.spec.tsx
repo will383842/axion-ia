@@ -27,8 +27,6 @@ import { REFONTE } from "@/lib/refonte/pages";
 import { SITE_URL } from "@/lib/seo";
 import { pageStatiqueAuPlan } from "@/lib/seo/indexabilite-plan";
 import { getRepresentativePageImage } from "@/lib/seo/page-images";
-import { lireXmpJpeg } from "@/server/image-bank/xmp-jpeg";
-import { lireXmpWebp } from "@/server/image-bank/xmp-webp";
 
 import {
   textesDe,
@@ -83,7 +81,8 @@ describe("liste des affiches", () => {
         const octets = readFileSync(`${base}.${ext}`);
         const m = await sharp(octets).metadata();
         expect([m.width, m.height], `${a.fichier}.${ext}`).toEqual([a.largeur, a.hauteur]);
-        const xmp = String(ext === "jpg" ? lireXmpJpeg(octets) : lireXmpWebp(octets));
+        // Paquet XMP brut rendu par `sharp`, sans importer la banque d'images.
+        const xmp = m.xmp?.toString("utf8") ?? "";
         expect(xmp).toContain(CREDIT_AFFICHES.licence);
         expect(xmp).toContain(CREDIT_AFFICHES.droits);
       }

@@ -185,10 +185,6 @@ const EST_ARETE = /\bfrom\s*["']|\brequire\s*\(|\bimport\s*\(/;
  * n'importe plus rien.
  */
 const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
-  // Affiches et flyers (`/affiches-ia`) : l'outil écrit le crédit et la licence CC BY 4.0 dans chaque fichier avec les
-  // utilitaires XMP de la banque, et l'essai les relit. Les réécrire ferait deux formats de crédit.
-  "scripts/affiches/preparer.mts",
-  "src/app/[locale]/affiches-ia/_v2027/__tests__/affiches-2027.spec.tsx",
   // ✅ 2026-08-24, quelques heures plus tard — `sitemap-news-evergreen.xml` est
   // SORTI de cette liste. Il n'y était que pour `escapeXml`, un utilitaire XML
   // générique qui se trouvait rangé sous `server/image-bank/utils/` ; le helper
