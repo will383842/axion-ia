@@ -1350,3 +1350,45 @@ li[aria-busy] p.truncate {
   padding-block: 0.5rem;
   text-align: center;
 }
+
+/*
+ * Corrections E, point 1 : le contour des champs de l'espace à 3 pour 1 au moins (WCAG 1.4.11), au jeton
+ * `--color-border-field`, 2 px (charte § 9). Nouvel espace seulement. La recherche de l'annuaire (le
+ * formulaire à la liste « departement ») appartient à une autre équipe : elle reste telle quelle.
+ * La couleur ne change pas au focus ni sur un champ refusé.
+ */
+body[data-espace-v10]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="submit"],
+      [type="button"]
+    ),
+    select,
+    textarea
+  ):not(form:has(select[name="departement"]) *) {
+  border-width: 2px;
+  border-style: solid;
+}
+body[data-espace-v10]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="submit"],
+      [type="button"]
+    ),
+    select,
+    textarea
+  ):not(:focus, [aria-invalid="true"], form:has(select[name="departement"]) *) {
+  border-color: var(--color-border-field);
+}
