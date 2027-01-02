@@ -57,3 +57,14 @@ describe("C5 : après l'envoi, dans le nouvel espace", () => {
     expect(lien?.textContent).toBe("Voir mes entreprises");
   });
 });
+
+describe("C10 : « Axion-IA.com » n'est jamais coupé dans la déclaration", () => {
+  it("la case et son rappel le gardent d'un seul tenant", () => {
+    const c = feuille();
+    const coupable = () =>
+      [...c.querySelectorAll("span.whitespace-nowrap")].map((s) => s.textContent);
+    expect(coupable()).toEqual(["Axion-IA.com"]);
+    const caseV = c.querySelector("label[data-case-prevenue]")!;
+    expect(caseV.textContent).toBe("Je l'ai prévenue qu'Axion-IA.com va lui écrire de ma part");
+  });
+});

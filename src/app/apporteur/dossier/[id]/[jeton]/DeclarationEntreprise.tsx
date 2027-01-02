@@ -37,6 +37,21 @@ const etiquette = "text-fg-soft block text-[18px] font-semibold";
 const bouton =
   "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl px-6 text-[18px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid disabled:bg-sand-deep disabled:text-fg-soft disabled:cursor-not-allowed";
 
+const MARQUE = "Axion-IA.com";
+
+/** « Axion-IA.com » d'un seul tenant : jamais coupé au trait d'union en fin de ligne. */
+const marqueEntiere = (texte: string) =>
+  texte.split(MARQUE).flatMap((morceau, i) =>
+    i === 0
+      ? [morceau]
+      : [
+          <span key={i} className="whitespace-nowrap">
+            {MARQUE}
+          </span>,
+          morceau,
+        ],
+  );
+
 /** Le champ refusé à la saisie et son message : dits SOUS le champ (recette A3). */
 const Faute = createContext<{ champ: string; message: string } | null>(null);
 
@@ -534,7 +549,7 @@ export function DeclarationEntreprise({
             }}
             className="mt-0.5 h-6 w-6 shrink-0"
           />
-          <span>{T.prevenue}</span>
+          <span>{marqueEntiere(T.prevenue)}</span>
         </label>
         {caseManquante ? (
           <p
@@ -542,7 +557,7 @@ export function DeclarationEntreprise({
             role="alert"
             className="text-error text-[18px] font-semibold"
           >
-            {T.prevenueObligatoire}
+            {marqueEntiere(T.prevenueObligatoire)}
           </p>
         ) : null}
         {erreur ? (
