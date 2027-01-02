@@ -44,6 +44,7 @@ export const TEXTES_DECLARATION = {
   contactAuto: (prenom: string) =>
     `Nous écrirons à ${prenom} dans les prochaines heures, de votre part.`,
   autre: "Déclarer une autre entreprise",
+  voirEntreprises: "Voir mes entreprises",
   listeTitre: "Vos déclarations",
   droitGarde: "Droit gardé jusqu'à la fin du contrat",
   listeVide: "Aucune déclaration pour le moment.",

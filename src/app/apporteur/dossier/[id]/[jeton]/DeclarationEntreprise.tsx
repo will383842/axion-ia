@@ -370,6 +370,15 @@ export function DeclarationEntreprise({
         >
           {T.autre}
         </button>
+        {/* Nouvel espace : la feuille cache la liste. Un lien plein : la page revient feuille fermée. */}
+        {confirmation ? (
+          <a
+            href={`/apporteur/dossier/${id}/${jeton}/entreprises`}
+            className="text-terracotta-deep focus-visible:outline-terracotta mt-2 inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid"
+          >
+            {T.voirEntreprises}
+          </a>
+        ) : null}
       </section>
     );
   }
