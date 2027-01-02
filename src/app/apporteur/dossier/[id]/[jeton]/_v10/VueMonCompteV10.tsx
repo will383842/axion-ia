@@ -195,6 +195,7 @@ export async function VueMonCompteV10({
       {enConsole ? <p className="text-fg-soft text-[18px]">{T.lectureSeule}</p> : null}
 
       <CarteCompte
+        id="contrat"
         icone="fiche"
         fond="encre"
         {...(titreDansLaVue
@@ -227,6 +228,28 @@ export async function VueMonCompteV10({
       </CarteCompte>
 
       {sousOnglets ? <div>{sousOnglets}</div> : null}
+
+      {enConsole ? null : (
+        <nav aria-label={T.reperes.titre} data-reperes="">
+          <ul className="flex flex-wrap gap-2">
+            {[
+              { href: "#contrat", texte: T.reperes.contrat },
+              { href: "#compte", texte: T.reperes.banque },
+              { href: "#photo", texte: T.reperes.photo },
+              ...(vueEmail ? [{ href: "#mon-email", texte: T.reperes.email }] : []),
+            ].map((r) => (
+              <li key={r.href}>
+                <a
+                  href={r.href}
+                  className="bg-paper border-border text-fg focus-visible:outline-terracotta inline-flex min-h-[48px] items-center rounded-full border px-4 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-solid"
+                >
+                  {r.texte}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {propose ? carteAvenants : null}
 
@@ -401,6 +424,7 @@ export async function VueMonCompteV10({
       </CarteCompte>
 
       <CarteCompte
+        id="photo"
         icone="photo"
         titre={T.photo.titre}
         phrase={T.photo.phrase}
@@ -442,7 +466,8 @@ export async function VueMonCompteV10({
 
       {vueEmail ? (
         <details
-          className="group bg-paper rounded-3xl p-4 min-[900px]:!col-span-3"
+          id="mon-email"
+          className="group bg-paper scroll-mt-20 rounded-3xl p-4 min-[900px]:!col-span-3"
           open={vueEmail.enAttente !== null || codeEmail !== undefined || undefined}
         >
           <summary className="focus-visible:outline-terracotta flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-[20px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid [&::-webkit-details-marker]:hidden">

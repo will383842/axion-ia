@@ -24,6 +24,7 @@ export const ICONES = {
   imprimer:
     "M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z",
   telecharger: "M12 3v12M7 10l5 5 5-5M4 20h16",
+  deposer: "M12 16V4M7 9l5-5 5 5M4 20h16",
   copier:
     "M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
   partager:

@@ -135,7 +135,8 @@ describe("Mon compte V10 : les cartes", () => {
   });
 
   it("rend les neuf cartes dans l'ordre de la maquette", async () => {
-    const t = texte(await rendre());
+    // Les raccourcis du haut (C13) répètent des noms de cartes : on juge l'ordre des cartes sans eux.
+    const t = texte((await rendre()).replace(/<nav[^>]*data-reperes[\s\S]*?<\/nav>/, ""));
     const ordre = [
       "Mon contrat",
       "Mes pièces",
@@ -150,6 +151,20 @@ describe("Mon compte V10 : les cartes", () => {
     const pos = ordre.map((m) => t.indexOf(m));
     expect(pos.every((p) => p >= 0)).toBe(true);
     expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+  });
+
+  it("C13 : des raccourcis vers le contrat, la banque et la photo, chacun vers sa carte", async () => {
+    const html = await rendre();
+    const nav = /<nav[^>]*data-reperes[\s\S]*?<\/nav>/.exec(html)![0];
+    for (const [ancre, nom] of [
+      ["contrat", "Mon contrat"],
+      ["compte", "Ma banque"],
+      ["photo", "Ma photo"],
+    ] as const) {
+      expect(nav).toContain(`href="#${ancre}"`);
+      expect(nav).toContain(nom);
+      expect(html).toContain(`id="${ancre}"`);
+    }
   });
 
   it("IMP-16 : rubrique RGPD (accès, suppression, durées lues des règles) et lien vers l'aide", async () => {
