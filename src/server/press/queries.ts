@@ -11,6 +11,7 @@
 import { idsFichesNoindex } from "@/server/image-bank/fiches-noindex";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { prisma } from "@/lib/prisma";
+import { formatJourIsoParis } from "@/lib/format-date-fr";
 import type { Locale } from "@/i18n/routing";
 import type { ImageAsset, ImageAssetTranslation } from "../../../prisma/generated/client";
 import { PRESS_KIT_ASSETS, type PressKitAsset as FixturePressKitAsset } from "@/content/press";
@@ -256,7 +257,8 @@ export async function getPublishedPressMedia(locale: Locale): Promise<PressKitIt
   // que crash.
   try {
     const rows = await prisma.pressMediaAsset.findMany({
-      where: { status: "published", deletedAt: null },
+      // Le dossier de presse a son bloc en tête de /fr/presse : pas de seconde fois au kit.
+      where: { status: "published", deletedAt: null, kind: { not: "press_dossier" } },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       include: { translations: { where: { locale } } },
     });
@@ -295,6 +297,49 @@ function remainingFixtures(published: ReadonlyArray<PressKitItem>, locale: Local
     if (!f.fileUrl && publishedKinds.has(f.kind)) return false;
     return true;
   });
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Dossier de presse (le premier publié, par ordre d'affichage puis le plus récent).
+// ─────────────────────────────────────────────────────────────────
+export interface PressDossier {
+  id: string;
+  title: string;
+  /** Jour du dépôt en console, heure de Paris, `AAAA-MM-JJ`. */
+  date: string;
+  pageCount: number | null;
+  fileSize: number | null;
+  fileUrl: string;
+  coverUrl: string | null;
+}
+
+export async function getPublishedPressDossier(locale: Locale): Promise<PressDossier | null> {
+  try {
+    const row = await prisma.pressMediaAsset.findFirst({
+      where: {
+        kind: "press_dossier",
+        status: "published",
+        deletedAt: null,
+        storagePath: { not: null },
+        translations: { some: { locale } },
+      },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      include: { translations: { where: { locale } } },
+    });
+    const title = row?.translations[0]?.title;
+    if (!row || !title) return null;
+    return {
+      id: row.id,
+      title,
+      date: formatJourIsoParis(row.createdAt),
+      pageCount: row.pageCount,
+      fileSize: row.fileSize,
+      fileUrl: `/api/presse/media/${row.id}`,
+      coverUrl: row.coverStoragePath ? `/api/presse/media/${row.id}/couverture` : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────

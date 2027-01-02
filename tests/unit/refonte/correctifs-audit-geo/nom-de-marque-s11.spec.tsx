@@ -22,6 +22,7 @@ vi.mock("@/i18n/navigation", () => ({
 vi.mock("@/server/press/queries", () => ({
   getPressGalleryImages: async () => [],
   getPublishedPressMedia: async () => [],
+  getPublishedPressDossier: async () => null,
   getPublishedPressReleases: async () => [],
 }));
 vi.mock("next-intl/server", () => ({

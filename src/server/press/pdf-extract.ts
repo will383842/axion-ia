@@ -67,3 +67,30 @@ export async function pdfBufferToText(buffer: Buffer): Promise<string> {
     return "";
   }
 }
+
+/** Délai maximal de lecture d'un PDF déposé en console. */
+const DELAI_LECTURE_PDF_MS = 5_000;
+
+/** Nombre de pages d'un PDF, ou `null` si illisible ou trop long à lire (jamais de throw). */
+export async function pdfPageCount(
+  buffer: Buffer,
+  delaiMs: number = DELAI_LECTURE_PDF_MS,
+): Promise<number | null> {
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const { getDocumentProxy } = await import("unpdf");
+    const chargement = getDocumentProxy(new Uint8Array(buffer));
+    // Libère le document dès qu'il est chargé, même après l'expiration du délai.
+    void chargement.then((pdf) => pdf.loadingTask.destroy()).catch(() => {});
+    const delai = new Promise<never>((_, refuser) => {
+      minuteur = setTimeout(() => refuser(new Error("delai de lecture depasse")), delaiMs);
+    });
+    const pdf = await Promise.race([chargement, delai]);
+    return pdf.numPages > 0 ? pdf.numPages : null;
+  } catch (err) {
+    console.error("[pdfPageCount] lecture échouée (nombre de pages non affiché)", err);
+    return null;
+  } finally {
+    clearTimeout(minuteur);
+  }
+}

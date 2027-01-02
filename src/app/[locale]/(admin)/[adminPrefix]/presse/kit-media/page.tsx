@@ -39,6 +39,7 @@ const KIND_LABELS: Record<string, string> = {
   boilerplate: "Texte de présentation",
   color_charter: "Charte couleur",
   graphic_charter: "Charte graphique",
+  press_dossier: "Dossier de presse",
 };
 
 interface PageProps {

@@ -93,9 +93,7 @@ export const FAITS: ReadonlyArray<Fait> = [
   },
 ];
 
-export const TITRE_COMMUNIQUES = { avant: "Le communiqué de ", accent: "lancement" } as const;
-/** Aucun communiqué publié : le titre n'en promet pas un. */
-export const TITRE_COMMUNIQUES_VIDE = { avant: "Les ", accent: "communiqués" } as const;
+export const TITRE_COMMUNIQUES = { avant: "Les ", accent: "communiqués" } as const;
 export const COMMUNIQUES_VIDE =
   "Aucun communiqué n’est publié pour le moment. Les prochains s’ajoutent ici, du plus récent au plus ancien.";
 export const COMMUNIQUES_SUITE =
@@ -203,8 +201,15 @@ export const HERO_NOTE = {
 export const ALT_LOGO_PREUVE = "Logos Axion-IA.com, à télécharger dans le kit média";
 export const LEGENDE_PREUVES = "Portrait du porte-parole, logo et communiqué";
 export const LEGENDE_PREUVES_SANS_COMMUNIQUE = "Portrait du porte-parole et logo";
+/** La valeur de la vignette est le titre du dernier communiqué publié (console). */
 export const PREUVES = {
-  communique: { cle: "Communiqué", valeur: "Lancement" },
+  communique: { cle: "Communiqué" },
+} as const;
+
+/** Bloc « Dossier de presse » : rendu seulement si un dossier est publié en console. */
+export const DOSSIER_PRESSE = {
+  titre: { avant: "Le dossier de ", accent: "presse" },
+  bouton: "Télécharger le dossier",
 } as const;
 
 /**

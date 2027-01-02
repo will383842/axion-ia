@@ -17,14 +17,20 @@ import {
 import { FOUNDER } from "@/lib/brand";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
-const m = vi.hoisted(() => ({ vide: false }));
+const m = vi.hoisted(() => ({
+  vide: false,
+  dossier: null as null | Record<string, unknown>,
+  plus: [] as Record<string, unknown>[],
+}));
 vi.mock("@/server/press/queries", () => ({
   getPressGalleryImages: async () => [],
   getPublishedPressMedia: async () => [],
+  getPublishedPressDossier: async () => m.dossier,
   getPublishedPressReleases: async () =>
     m.vide
       ? []
       : [
+          ...m.plus,
           {
             slug: "lancement-plateforme-axion-ia-2026",
             publishedAt: "2026-05-07",
@@ -141,7 +147,7 @@ describe("source du texte (sans commentaires)", () => {
 const html0 = (t: string) => !t.includes("en " + contenu.NB_MOTS_PITCH + " mots");
 
 describe("salle de presse : maquette (19/12)", () => {
-  it("aucune parution FormaVerse, final et communiqué de lancement, sans section pitch", async () => {
+  it("aucune parution FormaVerse, final et communiqués, sans section pitch", async () => {
     const html = await salle();
     const t = texteDe(html).replace(/\s+/g, " ");
     expect(html).not.toMatch(/formaverse/i);
@@ -149,7 +155,8 @@ describe("salle de presse : maquette (19/12)", () => {
     expect(html).not.toContain("#parutions");
     expect(html).not.toMatch(/parutions/i);
     expect(t).not.toContain("Ce que la presse a publié");
-    expect(t).toContain("Le communiqué de lancement");
+    expect(t).toContain("Les communiqués");
+    expect(t).not.toContain("Le communiqué de lancement");
     expect(t).toContain("Voir le kit média");
     expect(t).toMatch(/Une question\s\? Nous écrire \./);
     expect(t).toContain("Williams Jullin répond lui-même aux journalistes.");
@@ -454,7 +461,9 @@ describe("finitions vues à l'écran (23/12)", () => {
   it("tuiles du premier écran : étiquette et titre séparés, empilés, titre sur deux lignes au plus", async () => {
     const html = await salle();
     const p = contenu.PREUVES.communique;
-    expect(html).toContain(`<span class="pv-k">${p.cle}</span> <b>${p.valeur}</b>`);
+    expect(html).toContain(
+      `<span class="pv-k">${p.cle}</span> <b>Axion-IA.com lance sa plateforme axion-ia.com</b>`,
+    );
     const css = feuille("pages/presse.css");
     // Doit peser autant que `.pr-preuves .pv { display: block }`, sinon les deux textes se recollent.
     expect(css).toMatch(/\.p27 \.pr-preuves \.pv-com \{ display: flex; flex-direction: column;/);
@@ -528,5 +537,89 @@ describe("demande du 29/12 : « Espace presse », moins de portraits", () => {
     );
     for (const ph of PHOTOS_PRESSE_FONDATEUR) expect(h).toContain(`${ph.src}#image`);
     expect(h).not.toMatch(/salle\s+de\s+presse/i);
+  });
+});
+
+describe("REFONTE-584 : dossier de presse en tête", () => {
+  const dossier = {
+    id: "d1",
+    title: "Dossier de presse fictif 2027",
+    date: "2027-01-02",
+    pageCount: 12,
+    fileSize: 2_516_582,
+    fileUrl: "/api/presse/media/d1",
+    coverUrl: "/api/presse/media/d1/couverture",
+  };
+  const plat = (html: string) => texteDe(html).replace(/\s+/g, " ");
+
+  it("aucun dossier publié : ni bloc, ni titre", async () => {
+    m.dossier = null;
+    const html = await salle();
+    expect(html).not.toContain('id="dossier"');
+    expect(plat(html)).not.toMatch(/dossier de presse|Télécharger le dossier/i);
+  });
+
+  it("dossier publié : juste après l’ouverture, avec couverture, titre, date, pages, poids et bouton", async () => {
+    m.dossier = dossier;
+    const html = await salle();
+    m.dossier = null;
+    const t = plat(html);
+    expect(html.indexOf('id="dossier"')).toBeGreaterThan(html.indexOf('id="hero-heading"'));
+    expect(html.indexOf('id="dossier"')).toBeLessThan(html.indexOf('id="faits"'));
+    expect(html).toContain(`src="${dossier.coverUrl}"`);
+    expect(t).toContain(dossier.title);
+    expect(t).toContain("2 janvier 2027");
+    expect(t).toContain("12 pages");
+    expect(t).toContain("2,4 Mo");
+    expect(html).toMatch(/class="p27-btn" href="\/api\/presse\/media\/d1" download/);
+    expect(t).toContain("Télécharger le dossier");
+  });
+
+  it("sans couverture, pages ni poids connus : rien n’est écrit à leur place", async () => {
+    m.dossier = { ...dossier, coverUrl: null, pageCount: null, fileSize: null };
+    const html = await salle();
+    m.dossier = null;
+    const bloc = html.slice(html.indexOf('id="dossier"'), html.indexOf('id="faits"'));
+    expect(bloc).toContain("Télécharger le dossier");
+    expect(bloc).not.toContain("<img");
+    expect(plat(bloc)).not.toMatch(/\bpages?\b|\b(?:Mo|Ko)\b|null|undefined/);
+  });
+});
+
+describe("REFONTE-584 : vignette d’ouverture", () => {
+  const vignette = (html: string) => /<a class="pv pv-com"[\s\S]*?<\/a>/.exec(html)?.[0] ?? "";
+
+  it("montre le titre du communiqué le plus récent, quel que soit l’ordre reçu", async () => {
+    m.plus = [
+      {
+        slug: "ancien",
+        publishedAt: "2026-01-01",
+        tag: "study",
+        title: "Titre ancien",
+        dek: "",
+        pdfUrl: null,
+      },
+      {
+        slug: "recent",
+        publishedAt: "2027-01-01",
+        tag: "study",
+        title: "Titre le plus récent",
+        dek: "",
+        pdfUrl: null,
+      },
+    ];
+    const v = texteDe(vignette(await salle()));
+    m.plus = [];
+    expect(v).toContain("Titre le plus récent");
+    expect(v).not.toMatch(/Lancement|Titre ancien/);
+  });
+
+  it("aucun communiqué : pas de vignette", async () => {
+    m.vide = true;
+    const html = await salle();
+    m.vide = false;
+    expect(vignette(html)).toBe("");
+    expect(html).not.toContain('class="pv pv-com"');
+    expect(texteDe(html).replace(/\s+/g, " ")).toContain("Les communiqués");
   });
 });
