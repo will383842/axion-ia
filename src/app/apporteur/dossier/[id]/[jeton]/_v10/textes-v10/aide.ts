@@ -7,7 +7,7 @@ export const TEXTES_AIDE_V10 = {
   faq: { titre: "Questions fréquentes" },
   ecrire: "Poser une question",
   reservation: "Durée de réservation",
-  retour: "Retour à mon espace",
+  retour: "Retour à l'accueil",
   questions: [
     {
       q: "Comment déclarer une entreprise\u00a0?",

@@ -17,7 +17,7 @@ export const TEXTES_FIN_V10 = {
     question: "Une question",
   },
   retiree: {
-    titre: "Vos commissions restent",
+    titre: "Mes commissions restent",
     accent: "dues",
     // La phrase du juge B 1 (C12).
     phrase: "Votre fiche n'est plus active. Vos commissions seront versées selon votre contrat.",
@@ -26,14 +26,14 @@ export const TEXTES_FIN_V10 = {
   },
   solde: {
     phrase: "Tout vous a été versé. Vos factures restent ici.",
-    factures: "Vos factures",
+    factures: "Mes factures",
     facture: (numero: string) => `Facture ${numero}`,
     avoir: (numero: string) => `Avoir ${numero}`,
     le: (date: string) => `du ${date}`,
     telecharger: "Télécharger (PDF)",
   },
   documents: {
-    titre: "Vos documents",
+    titre: "Mes documents",
     signe: (date: string) => `Signé le ${date}`,
     aucun: "Votre contrat n'est pas encore dans votre espace : écrivez-nous pour le recevoir.",
   },
@@ -41,14 +41,14 @@ export const TEXTES_FIN_V10 = {
     titre: "Attestation de vigilance",
   },
   pied: "Vous exercez sous votre propre statut professionnel.",
-  aide: "Besoin d'aide ?",
+  aide: "Aide",
 } as const;
 
 export const TEXTES_ATTESTATION_V10 = {
-  titre: "Votre attestation de l'URSSAF",
+  titre: "Mon attestation de l'URSSAF",
   demandee: (approche: string, seuil: string) =>
     `Nous vous la demandons à partir de ${approche} de commissions. À partir de ${seuil}, le versement attend sans elle.`,
-  bloqueeTitre: "Votre versement attend",
+  bloqueeTitre: "Mon versement attend",
   bloquee: "Déposez votre attestation de l'URSSAF et le versement repart.",
   renvoyerTitre: "À renvoyer",
   recueTitre: "Attestation reçue.",
@@ -61,7 +61,7 @@ export const TEXTES_BANQUE_V10 = {
   /** Le bouton « Bloquer » a son propre lien, dans l'e-mail : la page de confirmation le dit. */
   pasVous: "Ce n'est pas vous ? Cliquez sur « Bloquer cette demande » dans le même e-mail.",
   examen: "Pendant l'examen, vos versements attendent.",
-  nousEcrire: "Nous écrire",
+  nousEcrire: "Aide",
   etapes: [
     "Vous confirmez par e-mail",
     "Nous vérifions et vous appelons",

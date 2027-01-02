@@ -26,6 +26,14 @@ const aPlat = (t: string) => t.replace(/’/g, "'").replace(/\s+/g, " ").toLower
 export const reglementDitCumul = (reglement: string | undefined): boolean =>
   aPlat(reglement ?? "").includes("les primes de challenges différents se cumulent");
 
+/** La phrase que le générateur écrit dans les règlements de la console (`challenge-reglement-genere.ts`). */
+export const PHRASE_PLUSIEURS_CHALLENGES =
+  "Une même Journée peut compter dans plusieurs challenges";
+
+/** Le règlement porte-t-il cette phrase ? */
+export const reglementDitPlusieursChallenges = (reglement: string | undefined): boolean =>
+  aPlat(reglement ?? "").includes(aPlat(PHRASE_PLUSIEURS_CHALLENGES));
+
 /**
  * Le règlement DU challenge porte-t-il cette clause, mot pour mot ? Sinon (autre formulation
  * comprise), l'encart ne la dit jamais : il n'ajoute rien au règlement publié.

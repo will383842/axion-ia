@@ -53,7 +53,7 @@ function CarteEtQr({ carte }: { carte: CartePresentation }) {
     "border-border bg-bg flex aspect-[85/55] w-full max-w-[340px] rounded-lg border p-4 text-fg";
   return (
     <Carte>
-      <h3 className="text-fg text-[20px] font-extrabold">Votre carte et votre QR code</h3>
+      <h3 className="text-fg text-[20px] font-extrabold">Ma carte et mon QR code</h3>
       <div className="mt-3 flex flex-wrap gap-4">
         <div className={`${face} flex-col justify-between`}>
           <p className="text-[18px] font-extrabold">Axion-IA.com</p>
@@ -145,7 +145,7 @@ export function PresenterUnContact(
             />
           ) : null}
           <Carte>
-            <h3 className="text-fg text-[20px] font-extrabold">Votre lien personnel</h3>
+            <h3 className="text-fg text-[20px] font-extrabold">Mon lien personnel</h3>
             {props.lien ? (
               <>
                 <p
@@ -176,7 +176,7 @@ export function PresenterUnContact(
             />
           ) : (
             <Carte>
-              <h3 className="text-fg text-[20px] font-extrabold">Vos contacts présentés</h3>
+              <h3 className="text-fg text-[20px] font-extrabold">Mes contacts présentés</h3>
               <p className="text-fg-soft mt-1 text-[18px] leading-relaxed">
                 Une personne apparaît ici quand son dossier est ouvert.
               </p>

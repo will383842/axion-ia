@@ -297,13 +297,13 @@ describe("états", () => {
   });
   it("depuis le début et rien : état vide avec l'action de déclarer", () => {
     const h = rendre({ vide: true, periode: "tout" });
-    expect(texte(h)).toContain("Vos chiffres apparaîtront ici");
+    expect(texte(h)).toContain("Mes chiffres apparaîtront ici");
     expect(h).toContain(`${BASE}/entreprises`);
     expect(h).not.toContain("stats?periode=");
   });
   it("aucune activité depuis l'arrivée : état vide complet même sur 6 mois (M1)", () => {
     const h = rendre({ vide: true, jamaisRien: true });
-    expect(texte(h)).toContain("Vos chiffres apparaîtront ici");
+    expect(texte(h)).toContain("Mes chiffres apparaîtront ici");
     expect(texte(h)).not.toContain("Rien sur");
   });
   it("une seule vente : le singulier", () => {

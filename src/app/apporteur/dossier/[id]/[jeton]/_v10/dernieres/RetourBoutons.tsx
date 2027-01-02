@@ -8,7 +8,7 @@ export function RetourBoutons({ id, jeton }: { id: string; jeton: string }) {
     <p className="sb-actions">
       <a href={base} className="sb-bouton" data-ton="brique">
         <Icone nom="accueil" taille={22} />
-        Retour à mon espace
+        Retour à l&apos;accueil
       </a>
       <a href={`${base}/documents`} className="sb-bouton" data-ton="clair">
         <Icone nom="fiche" taille={22} />

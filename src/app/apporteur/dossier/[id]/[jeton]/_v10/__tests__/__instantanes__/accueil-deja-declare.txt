@@ -234,7 +234,7 @@
 <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9">
 </path>
 </svg>
-<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Écrire à l&#x27;équipe</span>
+<span class="mt-auto font-extrabold [overflow-wrap:anywhere]">Aide</span>
 </a>
 </li>
 <li class="flex">

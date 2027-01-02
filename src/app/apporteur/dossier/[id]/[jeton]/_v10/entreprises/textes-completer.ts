@@ -31,7 +31,7 @@ export const TEXTES_COMPLETER = {
   titre: "Compléter",
   aide: "Une information sur l'entreprise : standard, adresse, page de l'entreprise. N'écrivez aucun nom de personne.",
   vide: "Vous n'avez encore rien proposé pour cette entreprise.",
-  propositions: "Vos propositions",
+  propositions: "Mes propositions",
   type: "Information",
   valeur: "Ce que vous proposez",
   attente: "L'envoi prend quelques secondes : n'appuyez qu'une fois.",
