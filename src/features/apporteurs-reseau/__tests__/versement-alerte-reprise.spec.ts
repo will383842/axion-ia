@@ -56,3 +56,20 @@ describe("alerte « à régler à part » et reprise en attente", () => {
     expect(await message()).toContain("À virer sans attendre");
   });
 });
+
+describe("l'alerte du premier jour ouvré mène à « Mon mois »", () => {
+  beforeEach(() => h.alerte.mockClear());
+
+  const alerteDuMois = async (jour: string) => {
+    h.lu = { ...lire(0), aPart: [], primesAValider: 2 };
+    await passerAlertesVersement(new Date(`${jour}T09:00:00Z`));
+    return h.alerte.mock.calls[0]![0] as { chemin: string; message: string; code: string };
+  };
+
+  it("liste prête : page « Mon mois »", async () => {
+    const a = await alerteDuMois("2027-02-01");
+    expect(a.code).toBe("apporteur_versement_pret");
+    expect(a.chemin).toBe("apporteurs/mon-mois");
+    expect(a.message).toContain("page Mon mois.");
+  });
+});

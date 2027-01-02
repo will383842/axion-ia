@@ -29,7 +29,10 @@ export const naitAuFranchissement = (c: {
   reglement: string;
   debutLe: Date;
   finLe: Date;
+  /** Challenge réservé : la prime naît dès que le client a payé, mensuel compris. */
+  reserveApresId: string | null;
 }): boolean =>
+  !!c.reserveApresId ||
   estCarteDeLAnnee(c) ||
   (niveauDe(c) === "temps_fort" &&
     (reglementDateChaqueNiveau(c.reglement) ||

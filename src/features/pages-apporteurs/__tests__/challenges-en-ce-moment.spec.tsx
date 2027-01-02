@@ -19,9 +19,16 @@ vi.mock("@/lib/prisma", () => {
       challengePalier: { findMany: async () => [], count: async () => 0 },
       challengeApporteur: {
         findMany: async (a: {
-          where: { niveau?: string; debutLe?: { lte: Date }; finLe?: { gte: Date } };
+          where: {
+            id?: { in: string[] };
+            niveau?: string;
+            debutLe?: { lte: Date };
+            finLe?: { gte: Date };
+          };
         }) => {
           const toutes = lire();
+          // La référence d'un challenge réservé.
+          if (a.where.id) return toutes.filter((l) => a.where.id!.in.includes(l["id"] as string));
           if (a.where.niveau === "demarrage")
             return toutes.filter((l) => l["niveau"] === "demarrage");
           return toutes
@@ -185,6 +192,46 @@ describe("le bloc « en ce moment », jour par jour", () => {
     expect(r.accroche).toBe((await texteBrut()).accroche);
     expect(r.miseAJour).toBe((await texteBrut()).misAJour);
     expect(base.appels).toBe(0);
+  });
+});
+
+describe("la carte d'un challenge réservé", () => {
+  const MENTION = "Réservé aux apporteurs qui ont fini Premiers pas.";
+  const reserve = () => challengeA({ reserveApresId: "Premiers pas" });
+  const carteDe = (r: Awaited<ReturnType<typeof rendre>>, titre: string) =>
+    [...r.bloc!.querySelectorAll("article")].find(
+      (a) => a.querySelector("h3")!.textContent === titre,
+    )!;
+
+  it("l'étiquette et la condition ; la phrase datée ne change pas, aucun montant", async () => {
+    base.lignes = [premiersPas({ publieAt: jour("2030-12-01") }), reserve()];
+    const r = await rendre("2031-06-15T12:00:00Z");
+    const carte = carteDe(r, "Challenge A");
+    expect(r.net(carte.querySelector(".aa-etq"))).toBe("Après vos 90 premiers jours");
+    expect(r.net(carte)).toContain(MENTION);
+    expect(r.net(r.bloc!.querySelector("h2"))).toBe(
+      "En juin 2031, deux challenges sont ouverts chez Axion-IA.com : Premiers pas et Challenge A.",
+    );
+    expect(r.net(r.bloc)).not.toMatch(/€|\bHT\b|111|\d+ Journées? IA/);
+  });
+
+  it("durée illisible sur « Premiers pas » : pas de carte", async () => {
+    base.lignes = [
+      premiersPas({ publieAt: jour("2030-12-01"), dureeIndividuelleJours: null }),
+      reserve(),
+      ligne("Challenge B", "2031-06-01", "2031-06-30"),
+    ];
+    const r = await rendre("2031-06-15T12:00:00Z");
+    expect(r.bloc!.querySelectorAll("article")).toHaveLength(1);
+    expect(r.net(r.bloc)).not.toContain("Challenge A");
+  });
+
+  it("non réservé : la carte ne change pas", async () => {
+    const r = await rendre("2031-06-15T12:00:00Z");
+    const carte = carteDe(r, "Challenge A");
+    expect(carte.querySelector(".aa-etq")).toBeNull();
+    expect(r.net(carte)).not.toContain("Réservé");
+    expect(carte.children).toHaveLength(3);
   });
 });
 

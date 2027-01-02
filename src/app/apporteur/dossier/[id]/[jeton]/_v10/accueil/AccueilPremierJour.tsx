@@ -1,64 +1,56 @@
-// L'Accueil V10 au PREMIER JOUR (écran E-02, aucune entreprise déclarée) : trois raccourcis, une activité
-// vide avec une illustration en pointillé, et l'équivalent restylé de « Votre premier jour » (mêmes liens
-// que l'ancien accueil). JAMAIS d'anneau, de « n sur N » ni de décompte. Serveur, zéro JavaScript client.
-//
-// Emplacement prévu pour la carte « Bien démarrer » (lot DS-16) : la propriété `carteBienDemarrer` n'est
-// renseignée que par ce lot, quand `APPORTEUR_ESPACE_DEMARRAGE_ENABLED` est vrai. Absente = rien.
-// Vue administrateur : mêmes textes, aucun lien d'action (texte inerte).
+// L'Accueil V10 au PREMIER JOUR (écran E-02) : aucune entreprise déclarée et 30 jours au plus depuis la
+// contresignature. La tête, « Comment commencer » en trois étapes et le message à envoyer ; « Votre première
+// prime » suit (`challenge/PremiersPas`). Ensuite, sans entreprise, l'accueil normal montre
+// `EntreprisesAVenir` à la place d'un bloc vide. JAMAIS d'anneau, de « n sur N » ni de décompte. Serveur ;
+// seul le bouton « Copier le message » vit chez le client. Vue administrateur : mêmes textes, aucun geste.
 import type { ReactNode } from "react";
 
+import { jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
+
+import { BoutonCopier } from "../../ma-page/BoutonCopier";
 import { LienInerte } from "../../_vues/LienInerte";
-import { ACCUEIL } from "../../_vues/textes-accueil";
-import { lienDocument, lienOnglet, type ContexteEspace } from "../../_vues/contexte";
+import { estConsole, lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Bloc } from "../blocs/Bloc";
 import { Vitrine } from "../blocs/dessins";
 import { Case, Mosaique } from "../blocs/Mosaique";
-import { Icone, type NomIcone } from "../icones";
+import { Icone } from "../icones";
 import { TEXTES_ACCUEIL_V10 as T } from "../textes-v10/accueil";
 
-const LIEN_LIGNE =
-  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
+/** Jours civils (Paris) après la contresignature pendant lesquels, sans entreprise, c'est le premier jour. */
+export const JOURS_PREMIER_JOUR = 30;
 
-/** Courbe en pointillé : illustration SVG serveur, décorative (aucune donnée, aucune bibliothèque). */
-function CourbePointillee() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 96"
-      width="320"
-      height="96"
-      className="text-terracotta h-24 w-full max-w-[320px]"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeDasharray="2 9"
-    >
-      <path d="M6 80 C 50 80, 70 48, 110 52 S 170 76, 210 44 S 280 16, 314 14" />
-    </svg>
-  );
+/** Sans contresignature connue : premier jour. Le 30e jour est compris. */
+export function estPremierJour(
+  declarations: number,
+  signeLe: Date | null | undefined,
+  maintenant: Date,
+): boolean {
+  if (declarations > 0) return false;
+  if (!signeLe) return true;
+  const minuit = (d: Date) => Date.parse(`${jourParisDe(d)}T00:00:00Z`);
+  return (minuit(maintenant) - minuit(signeLe)) / 86_400_000 <= JOURS_PREMIER_JOUR;
 }
 
-/** La tête du premier jour : la vitrine, puis « Déclarer ma première entreprise ». Tout en haut de l'écran. */
+/** La tête du premier jour : « Bienvenue » et, à côté, la tuile « Déclarer une entreprise ». Tout en haut. */
 export function TetePremierJour({ contexte, titre }: { contexte: ContexteEspace; titre: string }) {
   const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
   return (
     <div className="mt-4">
       <Mosaique>
         <Case largeur={8}>
-          <Bloc fond="encre" decor={<Vitrine />} className="sb-tete min-h-[132px]">
+          <Bloc fond="encre" className="sb-tete min-h-[132px]">
             <h1 className="sb-titre-page font-extrabold">
               {titre.slice(0, titre.indexOf(" ") + 1)}
               <em data-accent="">{titre.slice(titre.indexOf(" ") + 1)}</em>
             </h1>
-            <p className="max-w-[55%] leading-relaxed">{T.aVotreRythme}</p>
+            <p className="leading-relaxed">{T.uneSeulePersonne}</p>
           </Bloc>
         </Case>
         <Case largeur={4}>
           {hrefDeclarer ? (
-            <Bloc fond="safran" href={hrefDeclarer} className="min-h-[132px]">
-              <span className="text-[length:var(--sb-carte)] leading-tight font-extrabold">
-                {T.declarerPremiere}
+            <Bloc fond="safran" href={hrefDeclarer} decor={<Vitrine />} className="min-h-[132px]">
+              <span className="max-w-[70%] text-[length:var(--sb-carte)] leading-tight font-extrabold">
+                {T.declarer}
               </span>
               <span className="bg-mocha grid size-12 place-items-center rounded-full text-[var(--color-pep-safran)]">
                 <Icone nom="declarer" taille={24} />
@@ -67,7 +59,7 @@ export function TetePremierJour({ contexte, titre }: { contexte: ContexteEspace;
           ) : (
             <Bloc fond="sable">
               <p className="font-bold">
-                <LienInerte texte={T.declarerPremiere} />
+                <LienInerte texte={T.declarer} />
               </p>
             </Bloc>
           )}
@@ -77,134 +69,104 @@ export function TetePremierJour({ contexte, titre }: { contexte: ContexteEspace;
   );
 }
 
+/** Le rond du numéro : décoratif, la liste ordonnée porte déjà le rang. */
+function Numero({ n }: { n: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-sand text-mocha grid size-12 shrink-0 place-items-center rounded-full text-[24px] font-extrabold"
+    >
+      {n}
+    </span>
+  );
+}
+
 export function AccueilPremierJour({
   contexte,
-  fiche,
-  carte,
-  affiche,
-  flyer = false,
-  carteBienDemarrer = null,
-  premiersPas = null,
-  sansActiviteVide = false,
+  prime = null,
 }: {
   contexte: ContexteEspace;
-  /** La fiche Journée IA est proposée (interrupteur des fiches allumé). */
-  fiche: boolean;
-  /** La carte de visite est proposée (interrupteur de la carte allumé). */
-  carte: boolean;
-  /** L'affiche Journée IA est allumée : sinon son PDF répond « introuvable ». */
-  affiche: boolean;
-  /** Le flyer 2027 remplace l'affiche pour cette personne. */
-  flyer?: boolean;
-  carteBienDemarrer?: ReactNode;
-  /** La carte « Premiers pas » de la personne (lot 5-E7) ; absente tant qu'elle n'a pas commencé. */
-  premiersPas?: ReactNode;
-  /** Un versement est déjà montré : on ne dit pas que l'activité « apparaîtra ». */
-  sansActiviteVide?: boolean;
+  /** « Votre première prime » (ou la carte « Premiers pas » entière) ; absente : rien. */
+  prime?: ReactNode;
 }) {
-  const hrefFiche = lienDocument(
-    contexte,
-    flyer ? "/supports/flyer/journee-ia/pdf" : "/supports/fiche/journee-ia/pdf",
-  );
-  const hrefCarte = lienDocument(contexte, "/supports/carte/pdf?format=complet&dl=1");
-  const hrefDeclarer = lienDocument(contexte, "/entreprises#declarer");
-  const hrefGuide = lienDocument(contexte, "/guide");
-  const raccourcisSecondaires: {
-    cle: string;
-    libelle: string;
-    icone: NomIcone;
-    href: string | null;
-  }[] = [];
-  if (fiche && affiche)
-    raccourcisSecondaires.push({
-      cle: "fiche",
-      libelle: flyer ? T.imprimerFlyerJourneeIa : T.imprimerFicheJourneeIa,
-      icone: "imprimer",
-      href: hrefFiche,
-    });
-  if (carte)
-    raccourcisSecondaires.push({
-      cle: "carte",
-      libelle: T.telechargerCarte,
-      icone: "telecharger",
-      href: hrefCarte,
-    });
-
   return (
     <div data-premier-jour-v10="">
-      {carteBienDemarrer}
-      {premiersPas}
-
-      {raccourcisSecondaires.length === 0 ? null : (
-        <section className="mt-3.5">
-          <h2 className="text-[length:var(--sb-carte)] font-extrabold">
-            {T.raccourcisPremierJourTitre}
-          </h2>
-          <ul className="mt-3 grid gap-3.5 sm:grid-cols-2">
-            {raccourcisSecondaires.map((r, i) => (
-              <li key={r.cle} className="flex">
-                <Bloc
-                  fond={i === 0 ? "pechevif" : "sable"}
-                  href={r.href ?? undefined}
-                  className="min-h-[112px] w-full"
-                >
-                  <Icone nom={r.icone} taille={28} />
-                  <span className="mt-auto font-extrabold">
-                    {r.href ? r.libelle : <LienInerte texte={r.libelle} />}
-                  </span>
-                </Bloc>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {sansActiviteVide ? null : (
-        <section className="mt-3.5" data-activite-vide="">
-          <div className="sb-bloc" data-fond="blanc">
-            <h2 className="font-extrabold">{T.activiteVideTitre}</h2>
-            <CourbePointillee />
-            <p className="leading-relaxed">{T.activiteVidePhrase}</p>
-          </div>
-        </section>
-      )}
-
-      <section className="mt-3.5" data-premier-jour-liens="">
-        <div className="sb-bloc" data-fond="peche">
-          <h2 className="font-extrabold">{ACCUEIL.jourTitre}</h2>
-          <ol className="grid gap-1">
-            <li>
-              {hrefGuide ? (
-                <a href={hrefGuide} target="_blank" rel="noopener" className={LIEN_LIGNE}>
-                  {ACCUEIL.jour1}
-                </a>
-              ) : (
-                <p className="py-2 text-[18px]">
-                  <LienInerte texte={ACCUEIL.jour1} />
-                </p>
-              )}
+      <div className="mt-3.5" data-comment-commencer="">
+        <Bloc fond="blanc">
+          <h2 className="font-extrabold">{T.commentCommencer}</h2>
+          <ol className="grid gap-5">
+            <li className="flex gap-3">
+              <Numero n={1} />
+              <p className="min-w-0 self-center leading-relaxed">
+                <b>{T.etapeDirigeant}</b> {T.etapeDirigeantSuite}
+              </p>
             </li>
-            {fiche ? (
-              <li>
-                <a href={lienOnglet(contexte, "/supports#fiches")} className={LIEN_LIGNE}>
-                  {ACCUEIL.jour2}
-                </a>
-              </li>
-            ) : null}
-            <li>
-              {hrefDeclarer ? (
-                <a href={hrefDeclarer} className={LIEN_LIGNE}>
-                  {ACCUEIL.jour3}
-                </a>
-              ) : (
-                <p className="py-2 text-[18px]">
-                  <LienInerte texte={ACCUEIL.jour3} />
+            <li className="flex gap-3">
+              <Numero n={2} />
+              <div className="min-w-0 flex-1">
+                <p className="flex min-h-12 items-center font-bold">{T.etapeEcrire}</p>
+                <p data-message="" className="bg-sand rounded-2xl p-4 leading-relaxed select-all">
+                  {T.messageAuDirigeant}
                 </p>
-              )}
+                {estConsole(contexte) ? null : (
+                  <BoutonCopier
+                    texte={T.messageAuDirigeant}
+                    libelle={T.copierMessage}
+                    copie={T.messageCopie}
+                  />
+                )}
+              </div>
+            </li>
+            <li className="flex gap-3">
+              <Numero n={3} />
+              <p className="min-w-0 self-center leading-relaxed">{T.etapeDeclarer}</p>
             </li>
           </ol>
-        </div>
-      </section>
+        </Bloc>
+      </div>
+      {prime}
     </div>
+  );
+}
+
+/** Accueil normal, aucune entreprise : ni liste vide ni zéro, une phrase et le geste. */
+export function EntreprisesAVenir({ contexte }: { contexte: ContexteEspace }) {
+  const href = lienDocument(contexte, "/entreprises#declarer");
+  return (
+    <div className="mt-3.5" data-entreprises-a-venir="">
+      <Bloc fond="blanc">
+        <h2 className="font-extrabold">{T.entreprisesTitre}</h2>
+        <p className="leading-relaxed">{T.entreprisesVide}</p>
+        {href ? (
+          <a
+            href={href}
+            className="border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[48px] items-center self-start rounded-2xl border-2 px-5 font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid"
+          >
+            {T.declarer}
+          </a>
+        ) : (
+          <p className="font-bold">
+            <LienInerte texte={T.declarer} />
+          </p>
+        )}
+      </Bloc>
+    </div>
+  );
+}
+
+/** Aucune entreprise mais de l'argent versé (parrainage) : le montant seul, sans compteur à zéro. */
+export function VerseSansEntreprise({
+  montant,
+  detail,
+}: {
+  montant: string;
+  detail: string | null;
+}) {
+  return (
+    <Bloc fond="vert" className="h-full">
+      <h2 className="font-extrabold">{T.verseDouzeMois}</h2>
+      <p className="text-[length:var(--sb-chiffre)] leading-tight font-extrabold">{montant}</p>
+      {detail ? <p>{detail}</p> : null}
+    </Bloc>
   );
 }

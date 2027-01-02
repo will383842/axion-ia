@@ -6,8 +6,10 @@
 import type { Prisma } from "../../../prisma/generated/client";
 
 import type { CodeErreur } from "./challenge-messages";
+import { chargerReferences } from "./challenge-periode-personne";
 import { niveauDe, type Palier } from "./challenge-paliers";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
+import { refusDuReserve } from "./challenge-regles-propres";
 import {
   PRODUITS_CHALLENGE,
   clauseNonLue,
@@ -76,6 +78,18 @@ export function refusDesClauses(c: LigneTexte, paliers: readonly Palier[]): Code
     : clause === "origine"
       ? "origine_non_lue"
       : "auto_achat_non_lu";
+}
+
+/** Réservé : la case et le règlement concordent avec « Premiers pas ». La référence se lit en base. */
+export async function refusDeLaReservation(
+  db: Pick<Prisma.TransactionClient, "challengeApporteur">,
+  c: { niveau: string | null; reglement: string; reserveApresId: string | null },
+): Promise<CodeErreur | null> {
+  const [lu] = await chargerReferences(
+    [{ ...c, reserveApresId: c.reserveApresId ?? null }],
+    db as never,
+  );
+  return refusDuReserve(lu!, lu!.reserveApres);
 }
 
 /**

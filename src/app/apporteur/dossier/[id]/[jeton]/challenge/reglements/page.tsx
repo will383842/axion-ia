@@ -49,7 +49,7 @@ export default async function ReglementsPassesPage({ params }: PageProps) {
     return pageFermee(jeton, dossier, "challenge");
   let lignes: LigneReglementPasse[] = [];
   try {
-    lignes = await listerReglementsPasses(jourParis(new Date()));
+    lignes = await listerReglementsPasses(jourParis(new Date()), dossier.id);
   } catch (err) {
     signalerErreurReseau("challenge : lecture des règlements passés", err);
     notFound();

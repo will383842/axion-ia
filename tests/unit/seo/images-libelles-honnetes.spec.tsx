@@ -91,6 +91,9 @@ const ADMIS: ReadonlyArray<readonly [string, string, string]> = [
   ["/affiches-ia", "nameEn", "Flyer Clients perdus : vos bons clients s’en vont"],
   ["/affiches-ia", "altFr", "Flyer Clients perdus : un tableau de fiches clients"],
   ["/affiches-ia", "altEn", "Flyer Clients perdus : un tableau de fiches clients"],
+  // Mots écrits dans le dessin : la réponse à un client, préparée par l'IA.
+  ["/catalogue", "altFr", "réponse client et devis"],
+  ["/catalogue", "altEn", "réponse client et devis"],
 ];
 
 const CHAMPS = ["nameFr", "nameEn", "altFr", "altEn"] as const;

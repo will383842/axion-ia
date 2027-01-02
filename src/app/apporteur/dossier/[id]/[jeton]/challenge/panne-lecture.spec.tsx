@@ -28,10 +28,9 @@ import {
 
 const ctx = { mode: "apporteur" as const, id: "i", jeton: "j", base: "/apporteur/dossier/i/j" };
 const ecran = async () =>
-  renderToStaticMarkup(<VueChallenge ctx={ctx} affiche={await lireAffichePourEspace()} />).replace(
-    /&#x27;/g,
-    "'",
-  );
+  renderToStaticMarkup(
+    <VueChallenge ctx={ctx} affiche={await lireAffichePourEspace("i")} />,
+  ).replace(/&#x27;/g, "'");
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -59,8 +58,8 @@ describe("panne de lecture des challenges", () => {
   it("accueil : la lecture ne casse rien et la panne est comptée", async () => {
     h.enCours.mockRejectedValue(new Error("base"));
     h.annonce.mockRejectedValue(new Error("base"));
-    expect(await lireEncartPourEspace()).toBeNull();
-    expect(await lireAnnoncePourEspace()).toBeNull();
+    expect(await lireEncartPourEspace("i")).toEqual({ vue: null, panne: true });
+    expect(await lireAnnoncePourEspace("i")).toEqual({ vue: null, panne: true });
     expect(h.signaler).toHaveBeenCalledTimes(2);
   });
 
@@ -69,7 +68,7 @@ describe("panne de lecture des challenges", () => {
     expect(h.signaler).not.toHaveBeenCalled();
     h.actifs = false;
     vi.clearAllMocks();
-    expect(await lireAffichePourEspace()).toBeNull();
+    expect(await lireAffichePourEspace("i")).toBeNull();
     expect(h.enCours).not.toHaveBeenCalled();
   });
 });

@@ -77,7 +77,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const lire = async () => (await lireEncartChallenge("2027-01-10"))!;
+const lire = async () => (await lireEncartChallenge("2027-01-10", null))!;
 const rendus = (vue: Awaited<ReturnType<typeof lire>>) => {
   const ctx = { mode: "apporteur" as const, id: "a", jeton: "j", base: "/b" };
   return {
@@ -162,7 +162,7 @@ describe("niveaux illisibles : rien n'est montré", () => {
     ["autre version", trois("c1").map((p) => ({ ...p, versionReglement: 2 }))],
   ])("%s", async (_, paliers) => {
     h.paliers = paliers;
-    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    expect(await lireEncartChallenge("2027-01-10", null)).toBeNull();
     const vue = vueDeChallenge((await lireChallenge("c1"))!);
     const html = renderToStaticMarkup(<EncartApercu vue={vue} />);
     expect(html).toContain("ne voient pas ce challenge");
@@ -171,7 +171,7 @@ describe("niveaux illisibles : rien n'est montré", () => {
 
   it.each(["demarrage", "cooptation"])("%s : la phrase commune serait fausse", async (niveau) => {
     h.lignes = [{ ...ligne("c1", "Premiers pas fictif"), niveau }];
-    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    expect(await lireEncartChallenge("2027-01-10", null)).toBeNull();
   });
 
   it("l'autre challenge en cours reste montré", async () => {
@@ -223,7 +223,7 @@ describe("rendu identique", () => {
 
   it("réglage éteint, trois niveaux publiés (retour arrière) : rien n'est montré", async () => {
     vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
-    expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+    expect(await lireEncartChallenge("2027-01-10", null)).toBeNull();
     expect((await lireChallenge("c1"))!.aTaire).toBe(true);
   });
 
@@ -236,7 +236,7 @@ describe("rendu identique", () => {
       vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
       h.lignes = [ligne("c1", "Janvier fictif", reglement)];
       h.paliers = [palier("c1", 1, 2, 11_100)];
-      expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+      expect(await lireEncartChallenge("2027-01-10", null)).toBeNull();
     },
   );
 
@@ -258,7 +258,7 @@ describe("rendu identique", () => {
       vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "");
       h.lignes = [{ ...ligne("c1", "Présentation fictive"), niveau }];
       h.paliers = [palier("c1", 1, 2, 8_800)];
-      expect(await lireEncartChallenge("2027-01-10")).toBeNull();
+      expect(await lireEncartChallenge("2027-01-10", null)).toBeNull();
     },
   );
 

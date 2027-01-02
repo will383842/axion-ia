@@ -37,7 +37,14 @@ import {
 import { APERCU_DIMENSIONS, COUVERTURE_GUIDE, textesPageGuide } from "@/content/guide-ia-page";
 import { CLIENT_SECTORS } from "@/content/sectors";
 import { PHOTOS_PRESSE_FONDATEUR } from "@/content/presse-photos-fondateur";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import { REFONTE, type ChoixRefonte } from "@/lib/refonte/pages";
+import {
+  DESSINS_CATALOGUE,
+  LARGEUR_JPEG_DESSIN,
+  hauteurJpegDessin,
+  srcJpegDessin,
+} from "@/content/catalogue-dessins";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
@@ -47,6 +54,7 @@ export type PageImageSlot =
   | "portrait" // portrait fondateur / formateur
   | "hero" // visuel principal du héros
   | "affiche" // affiche ou flyer de la marque
+  | "dessin" // dessin du catalogue (JPEG de son SVG)
   | "inline"; // illustration inline dans le corps
 
 export interface PageImage {
@@ -220,7 +228,23 @@ const AFFICHES_PAGE_IMAGES: readonly PageImage[] = [
   })),
 ];
 
+/** Dessins du catalogue : déclarés SEULEMENT quand la page est ouverte. Le décor n'en est pas. */
+const DESSINS_PAGE_IMAGES: readonly PageImage[] = Object.values(DESSINS_CATALOGUE).map(
+  (d, i): PageImage => ({
+    src: srcJpegDessin(d),
+    nameFr: d.titre,
+    nameEn: d.titre,
+    altFr: d.alt,
+    altEn: d.alt,
+    width: LARGEUR_JPEG_DESSIN,
+    height: hauteurJpegDessin(d),
+    ...(i === 0 ? { representativeOfPage: true } : {}),
+    slot: "dessin",
+  }),
+);
+
 const PAGES_DECLAREES: readonly PageImagesManifest[] = [
+  ...(catalogueOuvert() ? [{ path: "/catalogue", images: DESSINS_PAGE_IMAGES }] : []),
   ...(AFFICHES_IA_OUVERTE ? [{ path: CHEMIN_AFFICHES, images: AFFICHES_PAGE_IMAGES }] : []),
   {
     path: "/a-propos",

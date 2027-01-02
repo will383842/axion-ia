@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { AFFICHES } from "@/content/affiches";
+import { DESSINS_CATALOGUE } from "@/content/catalogue-dessins";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { ALT_SECTEUR_FR } from "@/content/secteurs/alt-secteurs";
@@ -80,8 +81,9 @@ describe("V8 · alt des images du manifeste", () => {
     p.images.map((i) => ({ path: p.path, src: i.src, alt: i.altFr })),
   );
 
-  it("couvre les images déclarées : 26, plus les affiches et leur vue d'ensemble", () => {
-    expect(rendues).toHaveLength(26 + AFFICHES.length + 1);
+  it("couvre les images déclarées : 26, plus les affiches, leur vue d'ensemble et les dessins", () => {
+    const dessins = Object.keys(DESSINS_CATALOGUE).length;
+    expect(rendues).toHaveLength(26 + AFFICHES.length + 1 + dessins);
   });
 
   it("chaque alt est descriptif, ≤ 125 caractères, sans mot interdit", () => {

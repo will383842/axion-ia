@@ -55,9 +55,11 @@ import {
   ecrireReglement,
   erreursDesReglesPropres,
   erreursDuReglement,
+  refusDuReserve,
   type RegleComplete,
 } from "./challenge-regles-propres";
 import { lireReglagesChallenges } from "./challenge-reglages";
+import { demarragePublie, reservationDe, type Reservation } from "./challenge-periode-personne";
 import { empreinteProgrammee } from "./challenge-publication-programmee";
 import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { prixMinimumJourneeCents } from "./challenge-reglages-defaut";
@@ -329,7 +331,7 @@ export type EtatFormulairePaliers =
 
 function lireSaisiePaliers(fd: FormData): { textes: TextesSaisis; marches: MarcheBrute[] } {
   const textes = Object.fromEntries(
-    [...CLES_TEXTE, ...CLES_PROPRES].map((k) => [k, texte(fd, k)]),
+    [...CLES_TEXTE, ...CLES_PROPRES, "reserve" as const].map((k) => [k, texte(fd, k)]),
   ) as TextesSaisis;
   const tous = (cle: string) => fd.getAll(cle).map((v) => (typeof v === "string" ? v : ""));
   const seuils = tous("marche_seuil").slice(0, 20);
@@ -345,6 +347,34 @@ function lireSaisiePaliers(fd: FormData): { textes: TextesSaisis; marches: March
       libelle: libelles[i] ?? "",
     })),
   };
+}
+
+const PAS_DE_DEMARRAGE =
+  "Impossible de réserver ce challenge : il faut exactement un challenge « Premiers pas » publié et complet.";
+
+/**
+ * La réservation de la saisie. Un challenge existant garde la sienne ; un nouveau la prend sur la case, qui
+ * désigne le seul démarrage publié.
+ */
+async function reservationSaisie(
+  coche: boolean,
+  id: string,
+): Promise<{ ok: true; valeur: Reservation | null } | { ok: false; message: string }> {
+  const existant = UUID.test(id)
+    ? await prisma.challengeApporteur.findUnique({
+        where: { id },
+        select: { reserveApresId: true },
+      })
+    : null;
+  if (existant?.reserveApresId) {
+    const r = await reservationDe(existant.reserveApresId);
+    return r
+      ? { ok: true, valeur: r }
+      : { ok: false, message: MESSAGES_ERREUR.reserve_reference_absente };
+  }
+  if (!coche) return { ok: true, valeur: null };
+  const r = await demarragePublie();
+  return r ? { ok: true, valeur: r } : { ok: false, message: PAS_DE_DEMARRAGE };
 }
 
 /** La saisie et les réglages copiés : ce que le règlement doit dire. */
@@ -434,7 +464,10 @@ export async function creerChallengePaliersAction(
     // Sans prix minimum, le texte généré n'en parlerait pas et les Journées bradées compteraient.
     if (prixMinimum === null) return reste(PRIX_NON_REGLE);
 
-    const regle = regleSaisie(v, prixMinimum, carence);
+    const reservation = await reservationSaisie(textes.reserve === "oui", texte(fd, "id"));
+    if (!reservation.ok) return reste(reservation.message);
+    const reserve = reservation.valeur;
+    const regle = { ...regleSaisie(v, prixMinimum, carence), reserve };
     if (texte(fd, "geste") === "generer") {
       const manques = erreursDesReglesPropres(regle);
       if (manques.length) return reste(manques.join(" "));
@@ -446,6 +479,11 @@ export async function creerChallengePaliersAction(
     const reglement = textes.reglement.trim();
     const erreurs = erreursDuReglement(v.titre, reglement, regle);
     if (erreurs.length) return reste(erreurs.join(" "));
+    const refusReserve = refusDuReserve(
+      { niveau: v.niveau, reglement, reserveApresId: reserve?.apresId ?? null },
+      reserve?.reference,
+    );
+    if (refusReserve) return reste(MESSAGES_ERREUR[refusReserve]);
     if (await chevaucheMemeNiveau(v))
       return reste("Un challenge publié de même type couvre déjà une partie de cette période.");
 
@@ -468,6 +506,7 @@ export async function creerChallengePaliersAction(
           statut: "brouillon",
           creePar: s.adminId,
           niveau: v.niveau,
+          ...(reserve ? { reserveApresId: reserve.apresId } : {}),
           version: 1,
           ...colonnesPropres(v.niveau, v.propres),
           produitsEligibles: ["journee-ia"],
@@ -654,6 +693,14 @@ async function lireChangement(
     regleSaisie(v, prixMinimum, nombre(reglages.carence_jours.valeur)),
   );
   if (erreurs.length) return { ok: false, message: erreurs.join(" ") };
+  // La case ne se change pas ici : un challenge réservé le reste, et son règlement doit le dire.
+  const reservation = await reservationSaisie(false, texte(fd, "id"));
+  if (!reservation.ok) return reservation;
+  const refusReserve = refusDuReserve(
+    { niveau: v.niveau, reglement, reserveApresId: reservation.valeur?.apresId ?? null },
+    reservation.valeur?.reference,
+  );
+  if (refusReserve) return { ok: false, message: MESSAGES_ERREUR[refusReserve] };
   return {
     ok: true,
     valeur: {

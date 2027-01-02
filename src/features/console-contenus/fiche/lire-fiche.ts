@@ -32,7 +32,13 @@ import { debutFenetreEchecsRecents } from "@/server/content-gen/shared/fenetre-e
 import { familleDe, type Famille } from "../famille";
 import type { CleFiche } from "../liens";
 import { adresseFinale } from "@/server/content-gen/publication/adresse-finale";
-import { notesLisibles, pointsEnDoute, type PointEnDoute } from "../relire/points-en-doute";
+import { lireBlocages } from "../relire/contexte-blocage";
+import {
+  notesLisibles,
+  pointsEnDoute,
+  separerNotes,
+  type PointEnDoute,
+} from "../relire/points-en-doute";
 import type { TraductionActualite } from "@/app/[locale]/actualites/[slug]/_v2027/Corps";
 import { chargerActualitePubliee } from "@/app/[locale]/actualites/[slug]/charger";
 import { loadGuideForView, type GuideArticleView } from "@/server/content-gen/guides/loader";
@@ -81,6 +87,8 @@ export interface FicheARelire extends ApercuCommun {
   readonly points?: ReadonlyArray<PointEnDoute>;
   /** Notes de la fiche, sans étiquettes internes. */
   readonly notes?: string;
+  /** Corrections déjà faites à la main. */
+  readonly correctionsALaMain?: ReadonlyArray<string>;
   /** Textes d'avant les dernières modifications (avec leur rang dans la liste enregistrée). */
   readonly versions?: ReadonlyArray<VersionAffichee>;
   /** Demandes que la correction n'a pas pu faire. */
@@ -324,6 +332,12 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
   if (!job) return null;
   const donnees = routeDuJob(job);
   const { vue, route } = donnees;
+  const aRelire = estARelire({
+    jobStatus: job.status,
+    reviewStatus: job.reviewQueue?.status ?? null,
+  });
+  const { note, historique } = separerNotes(job.reviewQueue?.reviewNotes);
+  const blocages = aRelire && job.reviewQueue ? await lireBlocages(job.reviewQueue.id) : {};
   return {
     genre: "j",
     ...(route === "actualites" ? { actualite: actualiteDepuisJob(job, donnees) } : {}),
@@ -340,12 +354,13 @@ async function lireJob(jobId: string): Promise<FicheARelire | null> {
     tldr: vue.tldr,
     gabarit: gabaritPourJob(job, vue.html, vue.titre),
     statutRelecture: job.reviewQueue?.status ?? null,
-    aRelire: estARelire({ jobStatus: job.status, reviewStatus: job.reviewQueue?.status ?? null }),
+    aRelire,
     quarantaine: estEnQuarantaine(job.status) && job.reviewQueue?.status === "pending",
     relance: ouRelancer(job),
     empreinte: empreinteSortie(job.outputJsonRaw),
-    points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job)),
-    notes: notesLisibles(job.reviewQueue?.reviewNotes),
+    points: pointsEnDoute(job.contentType, job.outputJsonRaw, adresseFinale(job), blocages),
+    notes: notesLisibles(note),
+    correctionsALaMain: historique,
     versions: lireVersions(job.outputJsonRaw).map((v, index) => ({
       index,
       enregistreeLe: v.enregistreeLe,

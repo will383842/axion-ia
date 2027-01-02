@@ -113,6 +113,7 @@ export function sectionsConsoleV10(o: {
       chemin: "/apporteurs/changements-de-compte",
       aussi: ["/apporteurs/reprise-empreintes-iban"],
     },
+    { cle: "mon-mois", libelle: "Mon mois", chemin: "/apporteurs/mon-mois" },
   ];
   if (o.peutFacturer) {
     pagesArgent.push({
@@ -306,7 +307,7 @@ function sectionDuDessin(
         ...(livrees.versement
           ? [{ cle: "versement", libelle: "Versement du mois", chemin: "/apporteurs/versement" }]
           : []),
-        ...prendre("commissions", "releves", "comptes"),
+        ...prendre("commissions", "releves", "comptes", "mon-mois"),
       ],
       autres: prendre("journal", "das2"),
     };

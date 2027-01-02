@@ -3,6 +3,7 @@
  * Composant serveur, aucun JavaScript côté navigateur. JAMAIS un montant ni un nombre de ventes.
  * Rien de lisible (réglage éteint, rien d'ouvert, base en panne) : aucun bloc.
  */
+import { MENTION_RESERVE } from "@/features/apporteurs-reseau/challenge-affiche-paliers";
 import type {
   PremiersPasPublic,
   ChallengePublic,
@@ -70,6 +71,7 @@ export function EnCeMoment({ moment, depuis }: { moment: Moment; depuis: string 
           ) : null}
           {challenges.map((c, i) => (
             <article className="aa-carte" key={`${c.premierJour}-${i}`}>
+              {c.etiquette ? <p className="aa-etq">{c.etiquette}</p> : null}
               <h3 className="aa-h3">{c.titre}</h3>
               <p>
                 <b>
@@ -77,6 +79,7 @@ export function EnCeMoment({ moment, depuis }: { moment: Moment; depuis: string 
                 </b>
               </p>
               <p>Une prime s’ajoute à la commission, selon son règlement.</p>
+              {c.etiquette ? <p>{MENTION_RESERVE}</p> : null}
             </article>
           ))}
         </div>

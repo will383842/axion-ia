@@ -13,7 +13,7 @@ import {
 } from "@/content/affiches";
 import { SITE_URL, buildCollectionPageJsonLd } from "@/lib/seo";
 
-import { DESCRIPTION_META, TITRE_META } from "./contenu-2027";
+import { DESCRIPTION_META, H1, TITRE_META } from "./contenu-2027";
 
 const URL_PAGE = `${SITE_URL}/fr${CHEMIN_AFFICHES}`;
 const ORGANISATION = { "@id": `${SITE_URL}/#organization` } as const;
@@ -40,7 +40,7 @@ export function jsonLdAffiches2027() {
         src: vue,
         nom: VUE_ENSEMBLE.titre,
         alt: VUE_ENSEMBLE.alt,
-        legende: VUE_ENSEMBLE.titre,
+        legende: H1,
         largeur: VUE_ENSEMBLE.largeur,
         hauteur: VUE_ENSEMBLE.hauteur,
         principale: true,

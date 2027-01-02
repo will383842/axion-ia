@@ -528,7 +528,7 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   // Annonce d'un challenge : le titre du challenge fictif de janvier 2027 (la règle est dans le jeu commun).
   "apporteur-challenge-annonce": {
-    "janvier-2027": { titre: "Prime exceptionnelle de janvier 2027" },
+    "janvier-2027": { titre: "Challenge de janvier 2027" },
   },
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
