@@ -8,16 +8,22 @@ import { imageDuGuide } from "./images/image-page";
 import { developper } from "./jetons";
 import { cheminPage } from "./liens";
 import { etatReel, pagesOuvertes, type EtatPublication } from "./publication";
+import { lireEnCeMoment, miseAJourDesChallenges, SLUG_CHALLENGES } from "./seo";
 
 export async function entreesPlan(etat: EtatPublication = etatReel()) {
-  return (await pagesOuvertes(etat)).map(({ page }) => {
-    const image = imageDuGuide(page.slug);
-    return {
-      loc: `${SITE_URL}${cheminPage(page.slug)}`,
-      lastmod: page.misAJour,
-      ...(image ? { image: `${SITE_URL}${image.chemin}` } : {}),
-    };
-  });
+  return Promise.all(
+    (await pagesOuvertes(etat)).map(async ({ page }) => {
+      const image = imageDuGuide(page.slug);
+      return {
+        loc: `${SITE_URL}${cheminPage(page.slug)}`,
+        lastmod:
+          page.slug === SLUG_CHALLENGES
+            ? miseAJourDesChallenges(page.misAJour, await lireEnCeMoment())
+            : page.misAJour,
+        ...(image ? { image: `${SITE_URL}${image.chemin}` } : {}),
+      };
+    }),
+  );
 }
 
 /** Les fichiers pour les IA ne portent aucun montant hors Journée IA (garde R7) : la page, elle, montre le calcul. */

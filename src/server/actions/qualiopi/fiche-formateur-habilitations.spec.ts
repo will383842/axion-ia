@@ -316,7 +316,7 @@ describe("🔴 verserFicheFormateurAction — la nouvelle fiche REMPLACE les pr�
     expect(appel.data.annuleeAt).toBeInstanceOf(Date);
     expect(appel.data.annuleePar).toBe("Williams Jullin");
     expect(appel.data.annuleeMotif).toBe(
-      `Remplacée par la fiche AXI-DOC-2026-048 versée le ${appel.data.annuleeAt.toLocaleDateString("fr-FR")}`,
+      `Remplacée par la fiche AXI-DOC-2026-048 versée le ${appel.data.annuleeAt.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}`,
     );
     expect(appel.data.remplaceeParNumero).toBe("AXI-DOC-2026-048");
   });
