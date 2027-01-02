@@ -26,7 +26,12 @@ export function OngletsSoulignes({
   etiquette: string;
 }) {
   return (
-    <nav aria-label={etiquette} data-onglets="">
+    <nav
+      aria-label={etiquette}
+      data-onglets=""
+      // La ligne qui glisse ne compte pas dans la largeur des parents : sinon une grille s'élargit avec elle.
+      className="min-[240px]:max-[767px]:w-full min-[240px]:max-[767px]:[contain:inline-size]"
+    >
       <ul className="flex flex-wrap gap-2 min-[240px]:max-[767px]:-mx-4 min-[240px]:max-[767px]:scroll-pr-14 min-[240px]:max-[767px]:scroll-pl-4 min-[240px]:max-[767px]:[scrollbar-width:none] min-[240px]:max-[767px]:flex-nowrap min-[240px]:max-[767px]:overflow-x-auto min-[240px]:max-[767px]:px-4 min-[240px]:max-[767px]:py-1">
         {onglets.map((o) => (
           <li

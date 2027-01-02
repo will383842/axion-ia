@@ -22,6 +22,10 @@ describe("onglets au téléphone", () => {
     expect(h).not.toMatch(/<script/);
   });
 
+  it("la ligne n'élargit pas la page (parcours 24 : « Mes documents » et « Aide » débordaient)", () => {
+    expect(h).toMatch(/<nav[^>]*class="[^"]*max-\[767px\]:\[contain:inline-size\]/);
+  });
+
   it("l'onglet actif est marqué et amené à l'écran à l'arrivée", () => {
     expect(h.match(/data-actif=""/g)).toHaveLength(1);
     expect(h).toMatch(/<li[^>]*data-actif=""[^>]*><a[^>]*aria-current="page"[^>]*>Deux/);
