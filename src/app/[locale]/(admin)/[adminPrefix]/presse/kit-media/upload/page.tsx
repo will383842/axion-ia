@@ -36,6 +36,7 @@ const KIND_OPTIONS = [
   { value: "boilerplate", label: "Texte de présentation" },
   { value: "color_charter", label: "Charte couleur" },
   { value: "graphic_charter", label: "Charte graphique" },
+  { value: "press_dossier", label: "Dossier de presse" },
 ] as const;
 
 const STATUS_OPTIONS = [
@@ -116,7 +117,27 @@ export default async function PressMediaUploadPage({ params, searchParams }: Pag
               type="select"
               required
               options={KIND_OPTIONS as ReadonlyArray<{ value: string; label: string }>}
+              hint="« Dossier de presse » : un PDF, affiché en tête de la page presse une fois publié."
             />
+            <div className="admin-form-field flex flex-col gap-[var(--space-admin-2)]">
+              <label
+                htmlFor="press-media-cover"
+                className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-fg)]"
+              >
+                Couverture du dossier (facultative)
+              </label>
+              <input
+                id="press-media-cover"
+                name="cover"
+                type="file"
+                accept=".png,.jpg,.jpeg,.webp"
+                className="w-full rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] px-[var(--space-admin-5)] py-[var(--space-admin-4)] text-[length:var(--text-admin-base)] text-[color:var(--color-admin-fg)] focus:border-[color:var(--color-admin-info)] focus:outline-none"
+              />
+              <small className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+                Image PNG, JPG ou WEBP de la première page. Prise en compte pour un dossier de
+                presse seulement.
+              </small>
+            </div>
           </AdminFormSection>
 
           <AdminFormSection title="Métadonnées (français)">

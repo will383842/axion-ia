@@ -23,6 +23,7 @@ vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({
 vi.mock("@/server/press/queries", () => ({
   getPressGalleryImages: async () => [],
   getPublishedPressMedia: async () => [],
+  getPublishedPressDossier: async () => null,
   getPublishedPressReleases: async () => [],
 }));
 vi.mock("@/components/forms/UnifiedContactForm", () => ({

@@ -48,6 +48,7 @@ const KIND_OPTIONS = [
   { value: "boilerplate", label: "Texte de présentation" },
   { value: "color_charter", label: "Charte couleur" },
   { value: "graphic_charter", label: "Charte graphique" },
+  { value: "press_dossier", label: "Dossier de presse" },
 ] as const;
 
 const STATUS_OPTIONS = [

@@ -32,6 +32,7 @@ const kindIcon: Record<string, React.ComponentType<{ className?: string }>> = {
   boilerplate: FileCode,
   color_charter: Palette,
   graphic_charter: FileText,
+  press_dossier: FileText,
 };
 
 // Press kit grid — éditorial v3, cards en bg-paper sur surface sand.

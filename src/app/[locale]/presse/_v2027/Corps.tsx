@@ -33,7 +33,11 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { fmtDate } from "@/lib/intl";
-import { getPublishedPressReleases } from "@/server/press/queries";
+import {
+  getPublishedPressDossier,
+  getPublishedPressReleases,
+  type PressDossier,
+} from "@/server/press/queries";
 
 import { buildPageImageGraphJsonLd } from "@/lib/seo";
 import { PRESS_SPOKESPERSONS } from "@/content/press";
@@ -60,6 +64,7 @@ import {
   COMMUNIQUES_VIDE,
   DATE_MAJ_ISO,
   DATE_MAJ_LISIBLE,
+  DOSSIER_PRESSE,
   FAITS,
   FAQ,
   FILTRES,
@@ -83,7 +88,6 @@ import {
   PORTE_PAROLE,
   SURTITRE,
   TITRE_COMMUNIQUES,
-  TITRE_COMMUNIQUES_VIDE,
   TITRE_FAITS,
   TITRE_FAQ,
   TITRE_PARUTIONS,
@@ -133,6 +137,58 @@ export function Parutions({ liste = PARUTIONS }: { liste?: ReadonlyArray<Parutio
   );
 }
 
+/** « 850 Ko », « 2,4 Mo ». */
+function poids(octets: number): string {
+  const mo = octets / (1024 * 1024);
+  return mo < 1
+    ? `${Math.max(1, Math.round(octets / 1024))}\u00a0Ko`
+    : `${mo.toLocaleString("fr-FR", { maximumFractionDigits: 1 })}\u00a0Mo`;
+}
+
+/** Dossier de presse publié en console. Aucun dossier : ni titre, ni section. */
+function Dossier({ dossier }: { dossier: PressDossier | null }) {
+  if (!dossier) return null;
+  const d = new Date(`${dossier.date}T12:00:00Z`);
+  return (
+    <Section fond="sable" id="dossier" etiquette="t-dossier">
+      <Titre niveau={2} id="t-dossier" texte={DOSSIER_PRESSE.titre} />
+      <div className={dossier.coverUrl ? "pr-dossier avec-couv" : "pr-dossier"}>
+        {dossier.coverUrl ? (
+          // Fichier déposé en console, servi par une route : hors de l'optimiseur d'images.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            className="couv"
+            src={dossier.coverUrl}
+            width={420}
+            height={594}
+            alt={`Couverture : ${dossier.title}`}
+          />
+        ) : null}
+        <div className="corps">
+          <h3>{typo(dossier.title)}</h3>
+          <ul className="infos">
+            <li>
+              <time dateTime={dossier.date}>{fmtDate(d, "fr")}</time>
+            </li>
+            {dossier.pageCount ? (
+              <li>
+                {dossier.pageCount} {dossier.pageCount > 1 ? "pages" : "page"}
+              </li>
+            ) : null}
+            {dossier.fileSize ? <li>PDF, {poids(dossier.fileSize)}</li> : null}
+          </ul>
+          <div className="pr-act">
+            <a className="p27-btn" href={dossier.fileUrl} download>
+              <Download aria-hidden="true" focusable="false" />
+              {DOSSIER_PRESSE.bouton}
+            </a>
+          </div>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 export async function CorpsPresse2027({
   filtres = SANS_FILTRE,
 }: { filtres?: FiltresCommuniques } = {}) {
@@ -146,6 +202,8 @@ export async function CorpsPresse2027({
   const tous = actif ? await getPublishedPressReleases("fr") : communiques;
   // Aucun communiqué publié : ni tuile, ni titre « de lancement », ni filtres, qui ne mèneraient à rien.
   const aucun = tous.length === 0;
+  const dernier = [...tous].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))[0];
+  const dossier = await getPublishedPressDossier("fr");
   const porteParole = PRESS_SPOKESPERSONS[0]!.fr;
   return (
     <CadrePage2027 cle={CLE_PAGE}>
@@ -208,15 +266,16 @@ export async function CorpsPresse2027({
                 alt={ALT_LOGO_PREUVE}
               />
             </Link>
-            {aucun ? null : (
+            {dernier ? (
               <a className="pv pv-com" href="#communiques">
-                <span className="pv-k">{PREUVES.communique.cle}</span>{" "}
-                <b>{PREUVES.communique.valeur}</b>
+                <span className="pv-k">{PREUVES.communique.cle}</span> <b>{typo(dernier.title)}</b>
               </a>
-            )}
+            ) : null}
           </figure>
         </div>
       </Section>
+
+      <Dossier dossier={dossier} />
 
       {/* 2. Les faits */}
       <Section id="faits" etiquette="t-faits">
@@ -245,7 +304,7 @@ export async function CorpsPresse2027({
 
       {/* 4. Communiqués : ceux publiés en console, du plus récent au plus ancien */}
       <Section fond="sable" id="communiques" etiquette="t-com">
-        <Titre niveau={2} id="t-com" texte={aucun ? TITRE_COMMUNIQUES_VIDE : TITRE_COMMUNIQUES} />
+        <Titre niveau={2} id="t-com" texte={TITRE_COMMUNIQUES} />
         {aucun ? null : <FiltresCommuniquesForm actif={filtres} />}
         {actif && !aucun && communiques.length === 0 ? (
           <p className="pr-cond">{FILTRES.aucunResultat}</p>

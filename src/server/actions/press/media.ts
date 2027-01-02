@@ -25,6 +25,7 @@ import {
   sanitizeConsoleDocFileName,
   CONSOLE_DOC_MAX_BYTES,
 } from "@/server/console-documents/storage";
+import { pdfPageCount } from "@/server/press/pdf-extract";
 import type { PressMediaKind, PublishStatus } from "../../../../prisma/generated/client";
 
 // ─────────────────────────────────────────────────────────────────
@@ -42,6 +43,10 @@ const PRESS_MEDIA_MIME = new Set<string>([
   // se rabat sur l'extension (validée ci-dessous).
   "",
 ]);
+
+// Couverture facultative du dossier de presse.
+const COVER_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"] as const;
+const COVER_MIME = new Set<string>(["image/png", "image/jpeg", "image/webp", ""]);
 
 // ─────────────────────────────────────────────────────────────────
 // Auth.
@@ -66,6 +71,7 @@ const kindSchema = z.enum([
   "boilerplate",
   "color_charter",
   "graphic_charter",
+  "press_dossier",
 ]);
 const statusSchema = z.enum(["draft", "published", "archived"]);
 
@@ -91,9 +97,10 @@ export type UpdatePressMediaInput = z.infer<typeof updateSchema>;
 
 function revalidatePresse(): void {
   revalidatePath("/fr/presse");
-  // Le kit média n'apparaît que sur /presse, mais un asset renommé change aussi
-  // le rendu de la page détail (même layout) — on purge les deux, comme côté
-  // communiqués.
+  // Le kit média a sa propre page, en cache 24 h (REFONTE-584).
+  revalidatePath("/fr/presse/kit-media");
+  // Un asset renommé change aussi le rendu de la page détail (même layout) — on
+  // purge les deux, comme côté communiqués.
   revalidatePath("/fr/presse/[slug]", "page");
 }
 
@@ -136,8 +143,29 @@ export async function uploadPressMediaAsset(
       return { ok: false, error: "unsupported_mime" };
     }
 
+    // Un dossier de presse est un PDF.
+    const dossier = meta.kind === "press_dossier";
+    if (dossier && ext !== ".pdf") return { ok: false, error: "dossier_must_be_pdf" };
+
+    // Couverture : contrôlée AVANT toute écriture sur disque.
+    const coverField = formData.get("cover");
+    const cover = dossier && coverField instanceof File && coverField.size > 0 ? coverField : null;
+    const coverExt = cover ? extname(cover.name).toLowerCase() : "";
+    if (cover) {
+      if (cover.size > CONSOLE_DOC_MAX_BYTES) return { ok: false, error: "cover_too_large" };
+      if (!(COVER_EXTENSIONS as readonly string[]).includes(coverExt)) {
+        return { ok: false, error: "cover_unsupported_extension" };
+      }
+      if (!COVER_MIME.has(cover.type)) return { ok: false, error: "cover_unsupported_mime" };
+    }
+
     const buffer = Buffer.from(await file.arrayBuffer());
+    const pageCount = ext === ".pdf" ? await pdfPageCount(buffer) : null;
     const stored = await storeConsoleDoc(buffer, file.name);
+
+    const storedCover = cover
+      ? await storeConsoleDoc(Buffer.from(await cover.arrayBuffer()), cover.name)
+      : null;
 
     const status = meta.status ?? "draft";
     const fileFormat = ext.replace(/^\./, ""); // extension sans le point
@@ -151,6 +179,10 @@ export async function uploadPressMediaAsset(
         fileFormat,
         fileSize: file.size,
         hashSha256: stored.hashSha256,
+        ...(pageCount ? { pageCount } : {}),
+        ...(storedCover
+          ? { coverStoragePath: storedCover.storagePath, coverFormat: coverExt.replace(/^\./, "") }
+          : {}),
         translations: {
           create: {
             locale: "fr",
@@ -187,9 +219,12 @@ export async function updatePressMediaAsset(
 
     const existing = await prisma.pressMediaAsset.findFirst({
       where: { id, deletedAt: null },
-      select: { id: true },
+      select: { id: true, fileFormat: true },
     });
     if (!existing) return { ok: false, error: "not_found" };
+    if (data.kind === "press_dossier" && existing.fileFormat !== "pdf") {
+      return { ok: false, error: "dossier_must_be_pdf" };
+    }
 
     await prisma.$transaction(async (tx) => {
       const assetData: { kind?: PressMediaKind; status?: PublishStatus; sortOrder?: number } = {};
@@ -243,7 +278,7 @@ export async function deletePressMediaAsset(id: string): Promise<{ ok: boolean; 
     await requireAdmin();
     const existing = await prisma.pressMediaAsset.findFirst({
       where: { id, deletedAt: null },
-      select: { id: true, storagePath: true },
+      select: { id: true, storagePath: true, coverStoragePath: true },
     });
     if (!existing) return { ok: false, error: "not_found" };
 
@@ -254,6 +289,7 @@ export async function deletePressMediaAsset(id: string): Promise<{ ok: boolean; 
 
     // Best-effort : retrait du binaire du disque.
     await deleteConsoleDocFile(existing.storagePath);
+    await deleteConsoleDocFile(existing.coverStoragePath);
 
     revalidatePresse();
     return { ok: true };

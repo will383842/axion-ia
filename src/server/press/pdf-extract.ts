@@ -67,3 +67,15 @@ export async function pdfBufferToText(buffer: Buffer): Promise<string> {
     return "";
   }
 }
+
+/** Nombre de pages d'un PDF, ou `null` si illisible (jamais de throw). */
+export async function pdfPageCount(buffer: Buffer): Promise<number | null> {
+  try {
+    const { getDocumentProxy } = await import("unpdf");
+    const pdf = await getDocumentProxy(new Uint8Array(buffer));
+    return pdf.numPages > 0 ? pdf.numPages : null;
+  } catch (err) {
+    console.error("[pdfPageCount] lecture échouée (nombre de pages non affiché)", err);
+    return null;
+  }
+}
