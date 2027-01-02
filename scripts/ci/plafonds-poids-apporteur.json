@@ -6,6 +6,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/[...reste]": {
+      "mesure_ko": 135.9,
+      "plafond_ko": 140.9
+    },
     "/apporteur/dossier/[id]/[jeton]/aide": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
