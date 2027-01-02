@@ -411,9 +411,9 @@ async function relire(c: LigneDuLot, maintenant: Date): Promise<ChallengeRelu> {
   };
 }
 
-/** Ce qu'il faut relire avant le seul accord. N'écrit rien. */
+/** Ce qu'il faut relire avant le seul accord. N'écrit rien : ouvert à qui lit déjà le calendrier. */
 export async function lireRelectureAction(ids: string[]): Promise<RelectureDuLot> {
-  const s = await session("publier_challenge");
+  const s = await session("facturer");
   if (!s.ok) return { ok: false, message: s.message };
   const lot = Array.isArray(ids) ? lotCoche(ids) : null;
   if (!lot) return { ok: false, message: "Cochez au moins un brouillon." };

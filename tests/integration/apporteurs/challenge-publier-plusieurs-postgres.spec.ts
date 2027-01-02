@@ -592,13 +592,18 @@ describe.skipIf(!jetable)("publier plusieurs challenges d'un seul geste", () => 
     expect(await statuts(ids)).toEqual(["brouillon", "brouillon"]);
   });
 
-  it("un rôle sans droit : ni relecture ni publication", async () => {
+  it("un administrateur relit, sans annonce ni publication ; un autre rôle n'apprend rien", async () => {
     const ids = [await juin()];
     const fd = await formulaire(ids);
     h.role = "admin";
-    expect((await actions.lireRelectureAction(ids)).ok).toBe(false);
+    expect(await actions.lireRelectureAction(ids)).toMatchObject({
+      ok: true,
+      annonceDisponible: false,
+    });
     expect((await accorder(fd)).message).toContain("super administrateur");
     expect(await statuts(ids)).toEqual(["brouillon"]);
+    h.role = "editor";
+    expect((await actions.lireRelectureAction(ids)).ok).toBe(false);
   });
 
   it("annonces éteintes entre la relecture et l'accord : refus, jamais publié en silence", async () => {

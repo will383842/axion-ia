@@ -108,6 +108,15 @@ describe("relecture avant le seul accord", () => {
     expect(boite.textContent).toContain("Aucun e-mail d’annonce ne partira");
   });
 
+  it("lecture seule : tout se relit, rien ne se publie", async () => {
+    await afficher({ lectureSeule: true });
+    expect(boite.textContent).toContain("fiche A");
+    expect(boite.textContent).toContain("réservé au super administrateur");
+    expect(champ("nombre")).toBeNull();
+    expect(champ("annoncer")).toBeNull();
+    expect(boite.querySelector("button")).toBeNull();
+  });
+
   it("brouillon disparu : accord fermé, « Relisez : un challenge a changé. »", async () => {
     await afficher({ manquants: 1 });
     await taper("1");

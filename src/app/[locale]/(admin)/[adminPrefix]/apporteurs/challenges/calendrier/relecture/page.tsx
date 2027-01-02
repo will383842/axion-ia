@@ -1,5 +1,5 @@
 // Challenges d'apporteurs — RELIRE plusieurs brouillons cochés au calendrier, puis un seul accord.
-// Super administrateur. Aucun nom d'apporteur ici. Éteint : la page n'existe pas.
+// Un administrateur relit ; seul le super administrateur publie. Aucun nom d'apporteur ici. Éteint : la page n'existe pas.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,8 +32,9 @@ export default async function RelectureDuLotPage({
   if (!challengesPaliersActifs()) notFound();
   if (!challengesConsoleActifs()) return <ChallengesEteints />;
   const calendrier = `/fr/${adminPrefix}/apporteurs/challenges/calendrier`;
-  if (!peutEngager(acces.role, "publier_challenge"))
-    return <AccesRefuse motif="Réservé au super administrateur." retourHref={calendrier} />;
+  // La même porte que le calendrier d'où l'on vient.
+  if (!peutEngager(acces.role, "facturer"))
+    return <AccesRefuse motif="Réservé à la direction." retourHref={calendrier} />;
   const brut = (await searchParams)?.id;
   const ids = brut === undefined ? [] : [brut].flat();
   const relu = await lireRelectureAction(ids);
@@ -57,6 +58,7 @@ export default async function RelectureDuLotPage({
           controles={relu.controles}
           manquants={ids.length - relu.challenges.length}
           annonceDisponible={relu.annonceDisponible}
+          lectureSeule={!peutEngager(acces.role, "publier_challenge")}
           lignes={relu.challenges.map((c) => ({
             id: c.id,
             version: c.version,

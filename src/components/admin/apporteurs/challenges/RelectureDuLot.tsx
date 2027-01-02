@@ -44,12 +44,15 @@ export function RelectureDuLot({
   lignes,
   manquants,
   annonceDisponible,
+  lectureSeule = false,
 }: {
   controles: ControleDuLot[];
   lignes: LigneDuLot[];
   /** Cochés qui ne sont plus des brouillons lisibles. */
   manquants: number;
   annonceDisponible: boolean;
+  /** Un administrateur relit, sans pouvoir publier : ni case, ni accord, ni bouton. */
+  lectureSeule?: boolean;
 }) {
   const [etat, publier, enCours] = useActionState<EtatProgrammation, FormData>(
     publierPlusieursAction,
@@ -94,7 +97,9 @@ export function RelectureDuLot({
         ) : null}
       </section>
 
-      {annonceDisponible ? (
+      {lectureSeule ? (
+        <p>Lecture seule : publier est réservé au super administrateur.</p>
+      ) : annonceDisponible ? (
         <label className={caseEtTexte}>
           <input
             type="checkbox"
@@ -116,66 +121,68 @@ export function RelectureDuLot({
           <input type="hidden" name={`version-${l.id}`} value={l.version} />
           <h2 className="font-semibold break-words">{l.titre}</h2>
           {l.fiche}
-          <p className="mt-2 break-words">{annonceDe(l, annoncer)}</p>
+          {lectureSeule ? null : <p className="mt-2 break-words">{annonceDe(l, annoncer)}</p>}
         </section>
       ))}
 
-      <section aria-label="Accord" className={`${cadre} flex flex-col gap-2`}>
-        <h2 className="font-semibold">Votre accord</h2>
-        <p>
-          En confirmant, vous attestez avoir relu chaque règle et chaque règlement, savoir qu’une
-          fois vus ils ne changent plus, et que les conditions sont les mêmes pour tous les
-          apporteurs.
-        </p>
-        {lignes.some((l) => l.dejaCommence) ? (
-          <label className={caseEtTexte}>
-            <input
-              type="checkbox"
-              name="dejaCommence"
-              value="oui"
-              required
-              className="size-6 shrink-0"
-            />
-            <span>Je publie aussi un challenge déjà commencé.</span>
-          </label>
-        ) : null}
-        {lignes.some((l) => l.cartes) ? (
-          <label className={caseEtTexte}>
-            <input
-              type="checkbox"
-              name="affiche"
-              value="oui"
-              required
-              className="size-6 shrink-0"
-            />
-            <span>Chaque carte d’affiche correspond à un article de son règlement.</span>
-          </label>
-        ) : null}
-        <label className="flex flex-col gap-1">
-          Pour confirmer, tapez le nombre de challenges cochés ({n})
-          <input
-            name="nombre"
-            inputMode="numeric"
-            autoComplete="off"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-            className="min-h-[48px] w-32 rounded border px-3"
-          />
-        </label>
-        {etat.message ? (
-          <p role="alert" className="break-words text-[color:var(--color-admin-danger)]">
-            {etat.message}
+      {lectureSeule ? null : (
+        <section aria-label="Accord" className={`${cadre} flex flex-col gap-2`}>
+          <h2 className="font-semibold">Votre accord</h2>
+          <p>
+            En confirmant, vous attestez avoir relu chaque règle et chaque règlement, savoir qu’une
+            fois vus ils ne changent plus, et que les conditions sont les mêmes pour tous les
+            apporteurs.
           </p>
-        ) : null}
-        <button
-          type="submit"
-          disabled={!ouvert || nombre.trim() !== String(n) || enCours}
-          aria-busy={enCours || undefined}
-          className="admin-button min-h-[48px]! self-start disabled:opacity-50"
-        >
-          Publier {n > 1 ? `les ${n} challenges` : "le challenge"}
-        </button>
-      </section>
+          {lignes.some((l) => l.dejaCommence) ? (
+            <label className={caseEtTexte}>
+              <input
+                type="checkbox"
+                name="dejaCommence"
+                value="oui"
+                required
+                className="size-6 shrink-0"
+              />
+              <span>Je publie aussi un challenge déjà commencé.</span>
+            </label>
+          ) : null}
+          {lignes.some((l) => l.cartes) ? (
+            <label className={caseEtTexte}>
+              <input
+                type="checkbox"
+                name="affiche"
+                value="oui"
+                required
+                className="size-6 shrink-0"
+              />
+              <span>Chaque carte d’affiche correspond à un article de son règlement.</span>
+            </label>
+          ) : null}
+          <label className="flex flex-col gap-1">
+            Pour confirmer, tapez le nombre de challenges cochés ({n})
+            <input
+              name="nombre"
+              inputMode="numeric"
+              autoComplete="off"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              className="min-h-[48px] w-32 rounded border px-3"
+            />
+          </label>
+          {etat.message ? (
+            <p role="alert" className="break-words text-[color:var(--color-admin-danger)]">
+              {etat.message}
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            disabled={!ouvert || nombre.trim() !== String(n) || enCours}
+            aria-busy={enCours || undefined}
+            className="admin-button min-h-[48px]! self-start disabled:opacity-50"
+          >
+            Publier {n > 1 ? `les ${n} challenges` : "le challenge"}
+          </button>
+        </section>
+      )}
     </form>
   );
 }
