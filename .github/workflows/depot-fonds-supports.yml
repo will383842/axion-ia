@@ -1,0 +1,220 @@
+name: Dépôt des fonds de flyers et du catalogue (R2)
+
+# Dépose sur le stockage privé les 18 fonds de flyers à remplir (`<clé>-fond.pdf`), leurs deux aperçus
+# (fabriqués ici à partir du fond, zone de contact vide) et les deux fichiers du catalogue, avec
+# `scripts/apporteurs/deposer-document-joint.ts` dans le conteneur WORKER. Les PDF viennent du dépôt
+# privé, à un commit figé : le dépôt de code est public et ils n'y sont jamais.
+#
+# Noms attendus : `<clé>-fond.pdf` dans le dossier des flyers ; `catalogue-2027-apporteur-fond.pdf`
+# (bureau) et `catalogue-2027-apporteur-imprimeur.pdf` dans le dossier du catalogue.
+#
+# 🔴 DÉCLENCHEMENT MANUEL SEULEMENT. `etat` (lecture) → `essai` (rien n'est écrit, donne l'empreinte)
+# → `appliquer` (écrit ; refuse si un octet des PDF a changé depuis l'essai). N'allume aucun réglage.
+#
+# 🔒 Le journal est PUBLIC. Le commit, les dossiers et l'empreinte sont lus dans le fichier de
+# l'événement, jamais passés par `env` ni interpolés : GitHub recopie `env` en tête de chaque étape.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "etat (lecture) | essai (à blanc) | appliquer (écrit en production)"
+        required: true
+        default: "etat"
+        type: choice
+        options: ["etat", "essai", "appliquer"]
+      choix:
+        description: "Quoi déposer"
+        required: true
+        default: "tout"
+        type: choice
+        options: ["flyers", "catalogue", "tout"]
+      commit:
+        description: "essai et appliquer : commit du dépôt privé (40 caractères hexadécimaux)"
+        required: false
+        default: ""
+        type: string
+      dossier_flyers:
+        description: "essai et appliquer : dossier des fonds de flyers"
+        required: false
+        default: ""
+        type: string
+      dossier_catalogue:
+        description: "essai et appliquer : dossier du catalogue"
+        required: false
+        default: ""
+        type: string
+      empreinte:
+        description: "appliquer seulement : empreinte globale lue à l'essai (16 caractères)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: depot-fonds-supports
+  cancel-in-progress: false
+
+jobs:
+  depot:
+    name: Dépôt (${{ inputs.mode }}, ${{ inputs.choix }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MODE: ${{ inputs.mode }}
+      CHOIX: ${{ inputs.choix }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Valider les entrées
+        run: |
+          set -euo pipefail
+          entree() { jq -r --arg n "$1" '.inputs[$n] // ""' "$GITHUB_EVENT_PATH"; }
+          # Comparaison sur la valeur ENTIÈRE (un retour à la ligne est refusé).
+          conforme() { [[ "$1" =~ $2 ]]; }
+          conforme "$MODE" '^(etat|essai|appliquer)$' || { echo "::error::mode inconnu"; exit 1; }
+          conforme "$CHOIX" '^(flyers|catalogue|tout)$' || { echo "::error::choix inconnu"; exit 1; }
+          [ "$MODE" != "etat" ] || exit 0
+          conforme "$(entree commit)" '^[0-9a-f]{40}$' || { echo "::error::commit : 40 caractères hexadécimaux exigés."; exit 1; }
+          DOSSIER='^[A-Za-z0-9-]+(/[A-Za-z0-9-]+)*$'
+          if [ "$CHOIX" != "catalogue" ]; then
+            conforme "$(entree dossier_flyers)" "$DOSSIER" || { echo "::error::dossier_flyers absent ou refusé."; exit 1; }
+          fi
+          if [ "$CHOIX" != "flyers" ]; then
+            conforme "$(entree dossier_catalogue)" "$DOSSIER" || { echo "::error::dossier_catalogue absent ou refusé."; exit 1; }
+          fi
+          if [ "$MODE" = "appliquer" ]; then
+            conforme "$(entree empreinte)" '^[0-9a-f]{16}$' || { echo "::error::appliquer exige l'empreinte globale lue à l'essai."; exit 1; }
+          fi
+
+      - name: Installer les outils
+        if: ${{ inputs.mode != 'etat' }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils webp >/dev/null
+          pdftoppm -v 2>&1 | head -1
+          echo "cwebp $(cwebp -version | head -1)"
+
+      - name: Télécharger les PDF (dépôt privé, commit figé)
+        if: ${{ inputs.mode != 'etat' }}
+        env:
+          GH_TOKEN: ${{ secrets.GH_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          entree() { jq -r --arg n "$1" '.inputs[$n] // ""' "$GITHUB_EVENT_PATH"; }
+          F="$RUNNER_TEMP/fonds"
+          mkdir -p "$F"
+          COMMIT=$(entree commit)
+          node scripts/apporteurs/controler-fonds.mjs liste "$CHOIX" > "$RUNNER_TEMP/liste.txt"
+          manque=0
+          while read -r groupe nom; do
+            dossier=$(entree "dossier_${groupe}")
+            # La sortie d'erreur de gh porte l'adresse demandée : elle n'est pas recopiée.
+            if ! gh api -H "Accept: application/vnd.github.raw" "repos/will383842/axion-plans-prive/contents/${dossier}/${nom}?ref=${COMMIT}" > "$F/$nom" 2>/dev/null </dev/null; then
+              echo "::error::$nom introuvable à ce commit."
+              manque=1
+            fi
+          done < "$RUNNER_TEMP/liste.txt"
+          [ "$manque" = 0 ] || exit 1
+
+      - name: Contrôler les PDF et fabriquer les aperçus
+        if: ${{ inputs.mode != 'etat' }}
+        run: node scripts/apporteurs/controler-fonds.mjs controler "$CHOIX" "$RUNNER_TEMP/fonds"
+
+      - name: Vérifier l'empreinte lue à l'essai
+        if: ${{ inputs.mode == 'appliquer' }}
+        run: |
+          set -euo pipefail
+          ATTENDUE=$(jq -r '.inputs.empreinte // ""' "$GITHUB_EVENT_PATH")
+          VUE=$(cat "$RUNNER_TEMP/fonds/empreinte.txt")
+          [ "$VUE" = "$ATTENDUE" ] || { echo "::error::les PDF ont changé depuis l'essai (empreinte vue : $VUE)."; exit 1; }
+
+      - name: Setup SSH
+        env:
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          CLE_HOTE: ${{ vars.CLE_HOTE_SSH }}
+        run: |
+          if [ -z "${HETZNER_SSH_KEY:-}" ]; then
+            echo "::error::Secret HETZNER_SSH_KEY manquant."
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          echo "$HETZNER_SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          # Clé d'hôte du serveur connue d'avance (variable de dépôt).
+          [ -n "${CLE_HOTE:-}" ] || { echo "::error::variable CLE_HOTE_SSH absente."; exit 1; }
+          printf '%s\n' "$CLE_HOTE" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 root@178.105.55.15 'echo SSH_OK'
+
+      - name: Trouver le conteneur WORKER
+        id: worker
+        env:
+          COOLIFY_WORKER_APP_UUID: ${{ secrets.COOLIFY_WORKER_APP_UUID }}
+        run: |
+          set -euo pipefail
+          [ -n "${COOLIFY_WORKER_APP_UUID:-}" ] || { echo "::error::Secret COOLIFY_WORKER_APP_UUID manquant."; exit 1; }
+          ROWS=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 'docker ps --format "{{.Names}}|{{.Status}}"' 2>&1)
+          NAME=$(echo "$ROWS" | awk -F'|' -v uuid="$COOLIFY_WORKER_APP_UUID" '$1 ~ "^"uuid {print $1; exit}')
+          [ -n "$NAME" ] || { echo "::error::Conteneur worker introuvable."; exit 1; }
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier que l'image connaît les flyers et le catalogue
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -c 'cd /app/src/features/apporteurs-reseau && test -f supports/flyers-a5/modele.ts && test -f supports/catalogue-2027/modele.ts && grep -q cleApercuFlyerA5 documents-prives.ts'" \
+            || { echo "::error::l'image du worker est trop ancienne : attendre la mise en ligne."; exit 1; }
+
+      - name: Copier les scripts (et les fichiers) dans le conteneur
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          set -euo pipefail
+          S="-o BatchMode=yes -o StrictHostKeyChecking=yes"
+          ssh $S root@178.105.55.15 "rm -rf /tmp/depot-fonds && mkdir -p /tmp/depot-fonds/fonds"
+          scp $S -q scripts/apporteurs/deposer-document-joint.ts scripts/apporteurs/depot-fonds-conteneur.sh root@178.105.55.15:/tmp/depot-fonds/
+          if [ "$MODE" != "etat" ]; then scp $S -q "$RUNNER_TEMP"/fonds/* root@178.105.55.15:/tmp/depot-fonds/fonds/; fi
+          ssh $S root@178.105.55.15 "
+            set -e
+            docker exec -u 0 '$WORKER' sh -c 'rm -rf /tmp/depot-fonds && mkdir -p /app/scripts/apporteurs'
+            docker cp /tmp/depot-fonds/deposer-document-joint.ts '$WORKER':/app/scripts/apporteurs/deposer-document-joint.ts
+            docker cp /tmp/depot-fonds '$WORKER':/tmp/depot-fonds
+            rm -rf /tmp/depot-fonds
+          "
+
+      - name: Exécuter (${{ inputs.mode }})
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            etat) ARGS="etat $CHOIX" ;;
+            essai) ARGS="essai /tmp/depot-fonds/fonds" ;;
+            appliquer) ARGS="appliquer /tmp/depot-fonds/fonds" ;;
+          esac
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -c 'cd /app && sh /tmp/depot-fonds/depot-fonds-conteneur.sh $ARGS'"
+
+      - name: État après le dépôt
+        if: ${{ !cancelled() && inputs.mode == 'appliquer' && steps.worker.outputs.name != '' }}
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
+            "docker exec '$WORKER' sh -c 'cd /app && sh /tmp/depot-fonds/depot-fonds-conteneur.sh etat $CHOIX'"
+
+      - name: Nettoyer le conteneur et le serveur
+        if: ${{ always() && steps.worker.outputs.name != '' }}
+        env:
+          WORKER: ${{ steps.worker.outputs.name }}
+        run: |
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes root@178.105.55.15 \
+            "docker exec -u 0 '$WORKER' rm -rf /tmp/depot-fonds; rm -rf /tmp/depot-fonds"
