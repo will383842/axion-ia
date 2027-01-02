@@ -10,6 +10,7 @@ import {
   estFichierFaitParIa,
   imageEstFaiteParIa,
 } from "../adaptateur/axion-content-galerie-images-ia";
+import { IMAGES_DE_PAGE, srcImageDePage } from "../adaptateur/axion-content-images-de-page";
 
 /**
  * Image faite par IA (liste fermée) : aucune licence, aucune page de licence ni « © » annoncés. Cette
@@ -18,6 +19,8 @@ import {
 function sansLicenceVoulue(src: string): boolean {
   const chemin = (src.split(/[?#]/)[0] ?? "").replace(/^https?:\/\/[^/]+/, "");
   if (estFichierFaitParIa(chemin)) return true;
+  // Images de page d'origine non prouvée : aucune licence annoncée, voulu aussi.
+  if (IMAGES_DE_PAGE.some((i) => srcImageDePage(i) === chemin)) return true;
   const galerie = /^\/images\/([a-z0-9-]+?)(?:-thumb)?\.(?:webp|avif|jpg|png)$/.exec(chemin);
   return imageEstFaiteParIa(galerie?.[1]);
 }

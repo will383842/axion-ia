@@ -32,8 +32,8 @@ const TOUTES = [...seed.IMAGE_ENTRIES, ...seed.lireToutesLesFiches()];
 const fichier = (slug: string, fin: string) => join(RACINE, "public/images", `${slug}${fin}`);
 
 describe("les fichiers des images du semis", () => {
-  it("133 anciennes + 75 fiches des lots (+ 8 du lot cas et logos), chacune avec webp, avif et vignette", () => {
-    expect(TOUTES).toHaveLength(133 + 75 + CAS_LOGOS.length);
+  it("133 anciennes + 87 fiches des lots (+ 8 du lot cas et logos), chacune avec webp, avif et vignette", () => {
+    expect(TOUTES).toHaveLength(133 + 87 + CAS_LOGOS.length);
     const manquants = TOUTES.flatMap((e) =>
       [".webp", ".avif", "-thumb.webp"].filter((f) => !existsSync(fichier(e.slug, f))),
     );

@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 
 import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
 import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
@@ -242,6 +243,7 @@ export async function CorpsCoaching2027() {
             </li>
           ))}
         </ol>
+        <ImageDeLaPage chemin="/un-a-un" />
       </Section>
 
       <AffichesDeLaPage chemin="/un-a-un" />

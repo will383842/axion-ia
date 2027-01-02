@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 
+import { ImageDeLaPage } from "@/components/images-de-page/ImageDeLaPage";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
@@ -354,6 +355,7 @@ export function HubCasConcrets(d: DonneesHub) {
                 </li>
               ))}
             </ol>
+            <ImageDeLaPage chemin="/cas-concrets" />
           </Section>
           <Section fond="sable" id="questions" etiquette="ch-t-faq">
             <div className="cc-faq">

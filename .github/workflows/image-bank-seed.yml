@@ -284,7 +284,7 @@ jobs:
           # sous les noms que lit seed-images.cjs (LOTS_SUPPLEMENTAIRES), à côté du script.
           # Un lot absent du dépôt est ignoré par le script.
           NB_LOTS=0
-          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12 banque-cas-logos-2026-12:fiches-cas-logos-2026-12; do
+          for LOT in banque-2026-12:fiches-banque-2026-12 banque-transfo-2026-12:fiches-transfo-2026-12 banque-archi-2026-12:fiches-archi-2026-12 banque-services-2026-12:fiches-services-2026-12 banque-2027-01:fiches-banque-2027-01 banque-cas-logos-2026-12:fiches-cas-logos-2026-12; do
             DOSSIER="${LOT%%:*}"
             NOM="${LOT##*:}"
             if [ -f "docs/image-bank/$DOSSIER/fiches.json" ]; then

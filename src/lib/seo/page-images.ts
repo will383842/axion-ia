@@ -45,6 +45,7 @@ import {
   hauteurJpegDessin,
   srcJpegDessin,
 } from "@/content/catalogue-dessins";
+import { IMAGES_DE_PAGE, imageDeLaPage, srcImageDePage } from "@/content/images-de-page-2027";
 import { estImageUnsplash } from "@/lib/images/photos-unsplash-locales";
 
 /** Emplacement de rendu de l'image sur la page (pour que la page filtre son manifeste). */
@@ -403,8 +404,8 @@ export const PAGE_IMAGES_MANIFEST: readonly PageImagesManifest[] = PAGES_DECLARE
 
 /**
  * Le manifeste tel que le PLAN DES IMAGES le publie : s'y ajoutent les affiches montrées sur leur page d'offre ou de
- * situation (`AffichesDeLaPage`, même fichier, même adresse). Elles restent HORS de `getPageImages` : la page émet
- * elle-même leur `ImageObject`, et une affiche ne devient jamais l'image principale de la page.
+ * situation (`AffichesDeLaPage`, même fichier, même adresse) et l'image de page (`ImageDeLaPage`). Elles restent HORS
+ * de `getPageImages` : la page émet elle-même leur `ImageObject`, et aucune ne devient l'image principale de la page.
  */
 export function avecAffichesSurLesPages(
   manifeste: readonly PageImagesManifest[],
@@ -422,6 +423,22 @@ export function avecAffichesSurLesPages(
       width: a.largeur,
       height: a.hauteur,
       slot: "affiche",
+    });
+  }
+  for (const { chemin } of IMAGES_DE_PAGE) {
+    const image = imageDeLaPage(chemin);
+    if (!image) continue;
+    let entree = plan.find((e) => e.path === chemin);
+    if (!entree) plan.push((entree = { path: chemin, images: [] }));
+    entree.images.push({
+      src: srcImageDePage(image),
+      nameFr: image.alt,
+      nameEn: image.alt,
+      altFr: image.alt,
+      altEn: image.alt,
+      width: image.largeur,
+      height: image.hauteur,
+      slot: "inline",
     });
   }
   return plan;

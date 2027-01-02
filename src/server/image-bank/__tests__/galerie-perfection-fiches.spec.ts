@@ -48,6 +48,7 @@ const LOTS = [
 
 const SOURCES = [
   "banque-2026-12/fiches.json",
+  "banque-2027-01/fiches.json",
   "banque-archi-2026-12/fiches.json",
   "banque-services-2026-12/fiches.json",
   "banque-transfo-2026-12/fiches.json",
