@@ -399,14 +399,20 @@ describe("pages : aiguillage, accès, isolation", () => {
     expect(h.lireDemandes).not.toHaveBeenCalled();
   });
 
-  it("demandes : fenêtre de rappel éteinte = 404 neutre, même en V10", async () => {
+  it("demandes : fenêtre de rappel éteinte, lien bon = « pas ouverte »", async () => {
     h.fenetre = false;
-    await expect(DemandesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
+    const html = renderToStaticMarkup(await DemandesPage(params()));
+    expect(html.replace(/<[^>]+>/g, "")).toContain(
+      "Cette page n&#x27;est pas ouverte dans votre espace.",
+    );
   });
 
-  it("mode restreint : 404 en V10 ; dossier non signé : « bientôt », sans rien du dossier", async () => {
+  it("mode restreint : « pas ouverte » en V10 ; non signé : « bientôt », sans rien du dossier", async () => {
     h.dossier = { ...dossier, restreint: true };
-    await expect(EntreprisesPage(params())).rejects.toThrow("NEXT_NOT_FOUND");
+    const ferme = renderToStaticMarkup(await EntreprisesPage(params()));
+    expect(ferme.replace(/<[^>]+>/g, "")).toContain(
+      "Cette page n&#x27;est pas ouverte dans votre espace.",
+    );
     h.dossier = { ...dossier, statut: "dossier_en_cours" };
     const html = renderToStaticMarkup(await EntreprisesPage(params()));
     expect(html).toContain("Cette page s&#x27;ouvre quand votre contrat est signé");

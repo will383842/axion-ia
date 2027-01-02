@@ -23,6 +23,10 @@ vi.mock("next/navigation", () => ({
     throw new Error("404");
   },
 }));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  lireDossierParLien: async (id: string, jeton: string) =>
+    DOSSIERS[jeton]?.id === id ? DOSSIERS[jeton] : null,
+}));
 vi.mock("@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil", () => ({
   lireDossierOuAccueil: async (id: string, jeton: string) =>
     DOSSIERS[jeton]?.id === id ? DOSSIERS[jeton] : null,
@@ -90,14 +94,19 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("accès", () => {
   it.each([
-    ["APPORTEUR_ANNUAIRE_ENABLED", "a1", "jeton-a"],
-    ["APPORTEUR_ESPACE_V10_ENABLED", "a1", "jeton-a"],
-    [null, "a1", "jeton-b"],
-    [null, "c3", "jeton-attente"],
-    [null, "d4", "jeton-restreint"],
-  ])("refus neutre (%s éteint, %s, %s) : rien n'est lu", async (r, id, jeton) => {
+    ["APPORTEUR_ANNUAIRE_ENABLED", "a1", "jeton-a", "pas ouverte"],
+    ["APPORTEUR_ESPACE_V10_ENABLED", "a1", "jeton-a", "404"],
+    [null, "a1", "jeton-b", "404"],
+    [null, "c3", "jeton-attente", "pas ouverte"],
+    [null, "d4", "jeton-restreint", "pas ouverte"],
+  ])("refus (%s éteint, %s, %s → %s) : rien n'est lu", async (r, id, jeton, issue) => {
     if (r) vi.stubEnv(r, "");
-    await expect(page(id, jeton)).rejects.toThrow("404");
+    // Lien bon, page fermée : la page le dit (G3). Les actions, elles, répondent toujours 404.
+    if (issue === "404") await expect(page(id, jeton)).rejects.toThrow("404");
+    else
+      expect((await page(id, jeton)).replace(/<[^>]+>/g, "")).toContain(
+        "Cette page n&#x27;est pas ouverte dans votre espace.",
+      );
     expect(h.declarations).not.toHaveBeenCalled();
     expect(h.complements).not.toHaveBeenCalled();
   });

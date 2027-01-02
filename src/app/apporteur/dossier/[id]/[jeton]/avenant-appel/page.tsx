@@ -10,7 +10,6 @@
 // le tableau défile dans son propre cadre, jamais la page.
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
@@ -51,6 +50,7 @@ import { TexteAccepte } from "../TexteAccepte";
 import { TEXTES } from "../textes";
 import { accepterAvenantAppelAction, refuserAvenantAppelAction } from "./actions";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
 import { jourEnLettres, jourParisDe } from "@/features/apporteurs-reseau/challenge-regles";
 
 export const dynamic = "force-dynamic";
@@ -113,12 +113,13 @@ function messageDeRefus(brut: string | string[] | undefined): string | null {
 }
 
 export default async function AvenantAppelPage({ params, searchParams }: PageProps) {
-  if (!(await avenantAppelActif())) notFound();
   const { id, jeton } = await params;
+  if (!(await avenantAppelActif())) return pageFermeeParLien(id, jeton, "documents");
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "documents");
 
   const ligne = await lireAvenantPage(dossier.id, VERSION_AVENANT_APPEL);
   const titre = TEXTES.bonjour(dossier.prenom);

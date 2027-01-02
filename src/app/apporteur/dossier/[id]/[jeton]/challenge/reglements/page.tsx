@@ -20,6 +20,7 @@ import { signalerErreurReseau } from "@/features/apporteurs-reseau/signaler";
 import { CorpsB } from "../../_communs/CorpsB";
 import { EspaceCadre } from "../../EspaceCadre";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../../_communs/page-fermee";
 
 export const dynamic = "force-dynamic";
 
@@ -39,12 +40,13 @@ const jourFr = (j: string): string => {
 
 export default async function ReglementsPassesPage({ params }: PageProps) {
   const { id, jeton } = await params;
-  if (!challengesEspaceActifs()) notFound();
+  if (!challengesEspaceActifs()) return pageFermeeParLien(id, jeton, "challenge");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "challenge");
   let lignes: LigneReglementPasse[] = [];
   try {
     lignes = await listerReglementsPasses(jourParis(new Date()));

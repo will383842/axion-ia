@@ -12,6 +12,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { lirePhotosRecentes } from "../../_v10/photo/lecture";
 import { VuePhotosRecentesV10 } from "../../_v10/photo/VuePhotosRecentesV10";
 import { reserveAvantSignature } from "../../_v10/dernieres/reserve-avant-signature";
+import { pageFermee } from "../../_communs/page-fermee";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,8 @@ export default async function PhotosRecentesPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "documents");
   // Réglage éteint (page restée ouverte) : retour à l'accueil, le lien est bon.
   if (!espaceV10Pour(dossier.id))
     redirect(`/apporteur/dossier/${dossier.id}/${encodeURIComponent(jeton)}`);

@@ -10,7 +10,6 @@
 
 import { peutLireSesPieces } from "@/features/apporteurs-reseau/acces-pieces";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
@@ -31,6 +30,7 @@ import { TEXTES } from "../textes";
 import { VueMesCommissions } from "../_vues/VueMesCommissions";
 import { lireChallengesDesCommissions, VueMesCommissionsV10 } from "../_v10/VueMesCommissionsV10";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +48,7 @@ export default async function MesCommissionsPage({
   searchParams?: Promise<{ accord?: string }>;
 }) {
   const { id, jeton } = await params;
-  if (!mesCommissionsActive()) notFound();
+  if (!mesCommissionsActive()) return pageFermeeParLien(id, jeton, "commissions");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -63,7 +63,7 @@ export default async function MesCommissionsPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || !peutLireSesPieces(dossier)) notFound();
+  if (!dossier || !peutLireSesPieces(dossier)) return pageFermee(jeton, dossier, "commissions");
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   // Identifiant de la commission de chaque ligne, gardé côté serveur (lot 5-E8).

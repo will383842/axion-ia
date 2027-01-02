@@ -11,7 +11,6 @@
 
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { espaceV10Pour } from "@/features/apporteurs-reseau/design-v10/interrupteur-espace-v10";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
@@ -26,6 +25,7 @@ import { lireMontantsPieces } from "@/features/apporteurs-reseau/design-v10/mont
 import { VueFacturesV10 } from "../_v10/VueFacturesV10";
 import { VueFactures } from "../_vues/VueFactures";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +41,7 @@ export default async function FacturesPage({
   params: Promise<{ id: string; jeton: string }>;
 }) {
   const { id, jeton } = await params;
-  if (!mesCommissionsActive()) notFound();
+  if (!mesCommissionsActive()) return pageFermeeParLien(id, jeton, "factures");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -56,7 +56,8 @@ export default async function FacturesPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "factures");
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const vue = await lireEspaceCommissions(

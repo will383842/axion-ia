@@ -128,22 +128,30 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("accès", () => {
   it.each([
-    ["APPORTEUR_ANNUAIRE_ENABLED", "a1", "jeton-a"],
-    ["APPORTEUR_ESPACE_V10_ENABLED", "a1", "jeton-a"],
-    [null, "a1", "jeton-b"],
-    [null, "c3", "jeton-attente"],
-    [null, "d4", "jeton-restreint"],
-    [null, "e5", "jeton-ancien"],
-  ])("refus neutre (%s éteint, %s, %s) : ni écran, ni cookie, ni lecture", async (r, id, jeton) => {
-    if (r) vi.stubEnv(r, "");
-    h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
-    await expect(page(id, jeton)).rejects.toThrow("404");
-    await expect(chercherEntreprisesAction(formulaire({ id, jeton }))).rejects.toThrow("404");
-    await expect(voirFicheAction(formulaire({ id, jeton }))).rejects.toThrow("404");
-    expect(h.poses).toEqual([]);
-    expect(h.rechercher).not.toHaveBeenCalled();
-    expect(h.lireFiche).not.toHaveBeenCalled();
-  });
+    ["APPORTEUR_ANNUAIRE_ENABLED", "a1", "jeton-a", "pas ouverte"],
+    ["APPORTEUR_ESPACE_V10_ENABLED", "a1", "jeton-a", "404"],
+    [null, "a1", "jeton-b", "404"],
+    [null, "c3", "jeton-attente", "pas ouverte"],
+    [null, "d4", "jeton-restreint", "pas ouverte"],
+    [null, "e5", "jeton-ancien", "pas ouverte"],
+  ])(
+    "refus (%s éteint, %s, %s → %s) : ni écran, ni cookie, ni lecture",
+    async (r, id, jeton, issue) => {
+      if (r) vi.stubEnv(r, "");
+      h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "69", texte: "", page: 1 }));
+      // Lien bon, page fermée : la page le dit (G3). Les actions, elles, répondent toujours 404.
+      if (issue === "404") await expect(page(id, jeton)).rejects.toThrow("404");
+      else
+        expect((await page(id, jeton)).replace(/<[^>]+>/g, "")).toContain(
+          "Cette page n&#x27;est pas ouverte dans votre espace.",
+        );
+      await expect(chercherEntreprisesAction(formulaire({ id, jeton }))).rejects.toThrow("404");
+      await expect(voirFicheAction(formulaire({ id, jeton }))).rejects.toThrow("404");
+      expect(h.poses).toEqual([]);
+      expect(h.rechercher).not.toHaveBeenCalled();
+      expect(h.lireFiche).not.toHaveBeenCalled();
+    },
+  );
 
   it("deux apporteurs : la lecture porte l'identifiant du lien vérifié, jamais celui de l'autre", async () => {
     h.cookies.set(COOKIE_RECHERCHE, ecrireRecherche({ departement: "", texte: "menui", page: 1 }));

@@ -11,7 +11,6 @@
 
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
@@ -25,6 +24,7 @@ import { TEXTES } from "../textes";
 import { PageActiviteV10 } from "../_v10/PageActiviteV10";
 import { VueStats } from "../_vues/VueStats";
 import { reserveAvantSignature } from "../_v10/dernieres/reserve-avant-signature";
+import { pageFermee, pageFermeeParLien } from "../_communs/page-fermee";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +50,7 @@ export default async function StatsPage({
   searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
 }) {
   const { id, jeton } = await params;
-  if (!mesCommissionsActive()) notFound();
+  if (!mesCommissionsActive()) return pageFermeeParLien(id, jeton, "stats");
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
     return (
       <Coquille>
@@ -65,7 +65,8 @@ export default async function StatsPage({
   const dossier = await lireDossierOuAccueil(id, jeton);
   const reserve = reserveAvantSignature(id, jeton, dossier);
   if (reserve) return reserve;
-  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+    return pageFermee(jeton, dossier, "stats");
 
   if (espaceV10Pour(dossier.id))
     return PageActiviteV10({ dossier, jeton, recherche: await searchParams });
