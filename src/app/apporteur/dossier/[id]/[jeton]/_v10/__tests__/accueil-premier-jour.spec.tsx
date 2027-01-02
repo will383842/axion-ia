@@ -418,12 +418,12 @@ describe("Accueil V10 : premier jour", () => {
     }
   });
 
-  it("« Votre première prime » : montant lu, dates de la personne, règlement", async () => {
+  it("« Ma première prime » : montant lu, dates de la personne, règlement", async () => {
     pp.challenges = [premiersPas()];
     const html = principal(await rendre());
     const bloc = prime(html);
     const t = texte(bloc).replace(/\u00a0/g, " ");
-    expect(t).toContain("Votre première prime");
+    expect(t).toContain("Ma première prime");
     expect(t).toContain("123 € HT");
     expect(t).toContain("Pour votre 1ʳᵉ Journée IA, en plus de la commission.");
     expect(t).toContain("entre le 1er décembre 2026 et le 30 mars 2027 et payée en entier");
@@ -456,7 +456,7 @@ describe("Accueil V10 : premier jour", () => {
     const html = principal(await rendre());
     expect(html).toContain("data-comment-commencer");
     expect(html).not.toContain("data-premiere-prime");
-    expect(texte(html)).not.toContain("Votre première prime");
+    expect(texte(html)).not.toContain("Ma première prime");
   });
   it("une prime déjà enregistrée ou un avenant demandé : la carte entière reste", async () => {
     const base = premiersPas().avancement as Record<string, unknown>;

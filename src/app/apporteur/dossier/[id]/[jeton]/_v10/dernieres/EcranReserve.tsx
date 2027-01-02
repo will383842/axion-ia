@@ -39,7 +39,7 @@ export function EcranReserve({
             className="sb-bouton"
             data-ton="safran"
           >
-            {lienMort ? TEXTES_ACCES.malForme.retrouver : "Retour à mon espace"}
+            {lienMort ? TEXTES_ACCES.malForme.retrouver : "Retour à l'accueil"}
           </a>
           {aide ? (
             <a href={`${espace}/aide?sujet=autre`} className="sb-bouton" data-ton="clair">

@@ -154,7 +154,7 @@ describe("« Présenter un contact » replié", () => {
   it("fermé par défaut, le titre reste visible, tout est dedans", () => {
     const html = rendu({ lien: "https://exemple.invalid/x", carte: null, presentes: [] });
     expect(html).toMatch(/<details(?![^>]*\bopen\b)[^>]*>\s*<summary[\s\S]*Présenter un contact/);
-    expect(html.indexOf("Votre lien personnel")).toBeGreaterThan(html.indexOf("</summary>"));
+    expect(html.indexOf("Mon lien personnel")).toBeGreaterThan(html.indexOf("</summary>"));
   });
 
   it("lecture en panne : rien n'est caché", () => {

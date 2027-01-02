@@ -161,6 +161,39 @@ li[aria-busy] p.truncate {
 }
 
 /*
+ * Corrections E, point 4 (I7) : « Déclarer » à l'ordinateur, sur deux colonnes, champs courts limités, bouton
+ * à la largeur du texte. Le panneau de droite s'élargit pour les deux colonnes. Téléphone : rien ne change.
+ */
+@media (min-width: 900px) {
+  [data-cadre-v10] [data-declarer-b] #declarer:not([data-ouverte], :target) [popover]:popover-open {
+    width: min(760px, 100vw);
+  }
+  [data-cadre-v10] [data-declarer-b] form fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    column-gap: 1rem;
+  }
+  [data-cadre-v10] [data-declarer-b] form fieldset > p {
+    grid-column: 1 / -1;
+  }
+  [data-cadre-v10]
+    [data-declarer-b]
+    :is(
+      input[name="siret"],
+      input[name="adresseCodePostal"],
+      input[name="dateContact"],
+      input[name="personneTelephone"]
+    ) {
+    max-width: 18rem;
+  }
+  [data-cadre-v10] [data-declarer-b] form button[type="submit"] {
+    width: auto;
+    justify-self: start;
+  }
+}
+
+/*
  * NOUVEL espace, STYLE B (choisi le 28/12/2026) : les briques partagées de `_v10/blocs`.
  * Une seule échelle de tailles, de 390 à 1440 px. Couleurs : jetons de la charte uniquement.
  */
@@ -1349,4 +1382,46 @@ li[aria-busy] p.truncate {
 [data-cadre-v10] [data-page-b] label.inline-flex {
   padding-block: 0.5rem;
   text-align: center;
+}
+
+/*
+ * Corrections E, point 1 : le contour des champs de l'espace à 3 pour 1 au moins (WCAG 1.4.11), au jeton
+ * `--color-border-field`, 2 px (charte § 9). Nouvel espace seulement. La recherche de l'annuaire (le
+ * formulaire à la liste « departement ») appartient à une autre équipe : elle reste telle quelle.
+ * La couleur ne change pas au focus ni sur un champ refusé.
+ */
+[data-cadre-v10]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="submit"],
+      [type="button"]
+    ),
+    select,
+    textarea
+  ):not(form:has(select[name="departement"]) *) {
+  border-width: 2px;
+  border-style: solid;
+}
+[data-cadre-v10]
+  :is(
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="hidden"],
+      [type="file"],
+      [type="range"],
+      [type="color"],
+      [type="submit"],
+      [type="button"]
+    ),
+    select,
+    textarea
+  ):not(:focus):not([aria-invalid="true"]):not(form:has(select[name="departement"]) *) {
+  border-color: var(--color-border-field);
 }

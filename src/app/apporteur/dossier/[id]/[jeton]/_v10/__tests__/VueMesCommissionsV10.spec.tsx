@@ -248,7 +248,7 @@ describe("états", () => {
     expect(t).toContain("Aucune commission pour le moment");
     expect(t.match(/Vos commissions apparaîtront ici/g)).toHaveLength(1);
     expect(t).toContain(
-      "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez présentée aura réglé sa facture.",
+      "Vos commissions apparaîtront ici dès qu'une entreprise que vous avez déclarée aura réglé sa facture.",
     );
     expect(t).not.toMatch(/0,00 €|\b0 €/);
     expect(t).not.toContain("Pourquoi ce montant ?");
@@ -590,7 +590,7 @@ describe("liste coupée et carte du virement (relecture 3-E)", () => {
     const t = texte(v10(vue));
     expect(t).toContain("vos prochains versements ne sont pas affichés ici");
     expect(t).not.toContain("sans commission pour l'instant");
-    expect(t).toContain("Autres entreprises présentées");
+    expect(t).toContain("Autres entreprises déclarées");
   });
   it("liste coupée et vide : aucune promesse de commissions à venir", () => {
     const t = texte(v10({ ...VIDE, tronque: true }));
