@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { preload } from "react-dom";
 
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
@@ -101,7 +102,36 @@ function ParOu() {
   );
 }
 
-function SectionOffre({ o, fond }: { o: C.Offre; fond: "ivoire" | "sable" }) {
+function ListeFormations() {
+  const L = C.LISTE_FORMATIONS;
+  return (
+    <details className="cat-deplier">
+      <summary>{L.resume}</summary>
+      {L.groupes.map((g) => (
+        <div key={g.nom}>
+          <p className="cat-k">{g.nom}</p>
+          <ul>
+            {g.fiches.map((f) => (
+              <li key={f.href}>
+                <Lien href={f.href} libelle={f.nom} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </details>
+  );
+}
+
+function SectionOffre({
+  o,
+  fond,
+  children,
+}: {
+  o: C.Offre;
+  fond: "ivoire" | "sable";
+  children?: ReactNode;
+}) {
   const titre = `t-${o.id}`;
   return (
     <Section id={o.id} etiquette={titre} fond={fond}>
@@ -137,6 +167,7 @@ function SectionOffre({ o, fond }: { o: C.Offre; fond: "ivoire" | "sable" }) {
         <Lien href={o.lien.href} libelle={o.lien.libelle} classe="cat-btn2" />
       </p>
       <ParOu />
+      {children}
     </Section>
   );
 }
@@ -297,7 +328,8 @@ export function CorpsCatalogue2027() {
           </div>
           <Scene d={J.plan} classe="cat-plan" />
         </div>
-        <Tuiles liste={J.liste} />
+        <Tuiles liste={J.liste} classe="cat-tuiles cat-six" />
+        <p className="cat-deduction">{J.deduction}</p>
         <p className="cat-note">{J.mentions}</p>
         <p>
           <Lien href={J.lien.href} libelle={J.lien.libelle} classe="cat-btn2" />
@@ -305,7 +337,9 @@ export function CorpsCatalogue2027() {
       </Section>
 
       {C.OFFRES_COMMUNES.map((o, i) => (
-        <SectionOffre key={o.id} o={o} fond={i % 2 === 0 ? "ivoire" : "sable"} />
+        <SectionOffre key={o.id} o={o} fond={i % 2 === 0 ? "ivoire" : "sable"}>
+          {o.id === C.FORMATIONS.id ? <ListeFormations /> : null}
+        </SectionOffre>
       ))}
 
       <Section id={D.id} etiquette="t-dir" fond="ivoire">

@@ -327,6 +327,40 @@
   .p27[data-page="catalogue"] .cat-garantie {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
+  /* Les six avantages de La Journée IA : deux rangées de trois. */
+  .p27[data-page="catalogue"] .cat-six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Déduction du prix de La Journée IA. */
+.p27[data-page="catalogue"] .cat-deduction {
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--color-pep-or);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 600;
+}
+/* Dépliant des formations, fermé au départ. */
+.p27[data-page="catalogue"] .cat-deplier {
+  margin-block-start: var(--s-3);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27[data-page="catalogue"] .cat-deplier summary {
+  min-height: 44px;
+  padding-block: var(--s-1);
+  font-weight: 800;
+  cursor: pointer;
+}
+.p27[data-page="catalogue"] .cat-deplier ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--s-3);
+  margin-block: 0 var(--s-2);
 }
 /* Intertitres et rythme des paragraphes (la base du site les remet à zéro). */
 .p27[data-page="catalogue"] h3:not(.p27-h) {

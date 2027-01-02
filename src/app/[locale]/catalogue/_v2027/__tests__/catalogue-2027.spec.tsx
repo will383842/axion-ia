@@ -7,7 +7,15 @@ import { resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { getFormationsV2, getSeminairesV2 } from "@/content/formations/catalog-v2";
+import {
+  CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
+  GARANTIE_PHRASE,
+  SEUIL_DEVIS_DEDUCTION_EUR,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
+import { formatAmount } from "@/content/pricing";
 import { HUB } from "../../../formations/_v2027/contenu-2027";
 import { resoudre } from "../../../_v2027/contenu-2027";
 import { lienResolu } from "../../../../../../tests/unit/refonte/outils/liens";
@@ -98,17 +106,24 @@ describe("textes et montants", () => {
     expect(visible.slice(i - 200, i)).toContain(resoudre("{{SEUIL}}"));
   });
 
-  it("aucun jeton restant ; les seuls montants sont le prix de La Journée IA et le seuil", () => {
+  it("aucun jeton restant ; montants : le prix de La Journée IA, le seuil et ceux de la déduction", () => {
     expect(html).not.toContain("{{");
     const montants = new Set(
       [...visible.matchAll(/\d[\d\s]*€/g)].map((m) => m[0].replace(/\s/g, " ").trim()),
     );
-    const attendus = [resoudre("{{PRIX}}"), resoudre("{{SEUIL}}")].map((x) =>
+    const seuilDevis = formatAmount(SEUIL_DEVIS_DEDUCTION_EUR, "fr", { compact: true });
+    const attendus = [resoudre("{{PRIX}}"), resoudre("{{SEUIL}}"), seuilDevis].map((x) =>
       (/\d[\d\s]*€/.exec(x)?.[0] ?? "").replace(/\s/g, " "),
     );
     expect([...montants].sort()).toEqual(attendus.sort());
     const source = readFileSync(resolve(DOSSIER, "contenu-2027.ts"), "utf8");
     expect(source).not.toMatch(/\d\s?€/);
+  });
+
+  it("les avantages de La Journée IA : la déduction officielle et le plan chiffré sur 90 jours", () => {
+    expect(visible).toContain(remplacerJetons(DEDUCTION_JOURNEE_IA));
+    expect(visible).toContain("Chiffré en euros, sur 90 jours.");
+    expect(contenu.JOURNEE.liste).toHaveLength(6);
   });
 
   it("aucun mot interdit, dans la page comme dans les données structurées", () => {
@@ -122,7 +137,6 @@ describe("textes et montants", () => {
       /finan[çc]able/i,
       /chez vous/i,
       /aucun gain garanti/i,
-      /\b(?:90|60) jours/i,
       /\bp\.\s?\d/,
       /—/,
       /\b0[1-9](?:[\s.]?\d{2}){4}\b|\+33/,
@@ -175,6 +189,15 @@ describe("liens", () => {
     ]) {
       expect(hrefs, h).toContain(h);
     }
+  });
+
+  it("le dépliant des formations est fermé et mène à chaque fiche du code", () => {
+    const depliant =
+      /<details class="cat-deplier">([\s\S]*?)<\/details>/.exec(sansScripts)?.[1] ?? "";
+    const toutes = [...getFormationsV2(), ...getSeminairesV2()];
+    expect(depliant).toContain(`Voir les ${toutes.length} formations`);
+    const fiches = [...depliant.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+    expect(fiches.sort()).toEqual(toutes.map((f) => `/fr/formations/${f.slugFr}`).sort());
   });
 
   it("tous les liens internes mènent à une page", () => {

@@ -4,10 +4,17 @@
  * Montants : jetons et sources du site seulement, jamais recopiés. Quand le catalogue et le code divergent sur le
  * remboursement, le code fait foi (`REGLE_REMBOURSEMENT`).
  */
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { getFormationsV2ByCategorie, getSeminairesV2 } from "@/content/formations/catalog-v2";
+import {
+  CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
+  GARANTIE_PHRASE,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import type { NomPictoTrait } from "@/components/pages-2027/socle/PictoTrait";
 
 import { resoudre } from "../../_v2027/contenu-2027";
+import { nomPublic } from "../../formations/_v2027/fiche-donnees";
 
 /** Typographie française : espaces insécables avant la ponctuation double et dans les guillemets. */
 const t = (texte: string): string =>
@@ -212,11 +219,12 @@ export const JOURNEE = {
   liste: tuiles([
     ["oeil", "Une vue d’ensemble", "Ce qui freine, ce qui coûte, ce qui peut rapporter plus."],
     ["equipe", "L’équipe formée", "Jusqu’à 15 personnes, une attestation par personne."],
-    ["cible", "Votre plan pour gagner plus", "En euros : par quoi commencer."],
+    ["cible", "Votre plan pour gagner plus", "Chiffré en euros, sur 90 jours."],
     ["etincelle", "Le Bras droit IA", "Votre assistant intelligent, dès la fin de La Journée IA."],
     ["livre", "Le kit règles d’usage de l’IA", "Des règles écrites, communes à toute l’équipe."],
     ["drapeau", "Votre entreprise présentée", "Sur Axion-IA.com, avec un lien vers votre site."],
   ]),
+  deduction: remplacerJetons(DEDUCTION_JOURNEE_IA),
   mentions: t(
     "Ventes possibles : présentées à part, elles ne comptent pas dans les gains. Présentation de l’entreprise : avec votre accord écrit.",
   ),
@@ -239,6 +247,25 @@ export const FORMATIONS: Offre = {
   note: "Sur devis, après un échange.",
   lien: { href: "/fr/formations", libelle: "La liste de nos formations" },
 };
+
+/** Pas de tiret long sur la page : remplacé à l'affichage seulement. */
+const fiche = (f: Parameters<typeof nomPublic>[0]) => ({
+  href: `/fr/formations/${f.slugFr}`,
+  nom: t(nomPublic(f).replace(/ — /g, " : ")),
+});
+const GROUPES = [
+  { nom: "Pour tous", fiches: getFormationsV2ByCategorie("generale").map(fiche) },
+  { nom: "Par métier", fiches: getFormationsV2ByCategorie("metier").map(fiche) },
+  { nom: "Par secteur", fiches: getFormationsV2ByCategorie("secteur").map(fiche) },
+  { nom: "Séminaire", fiches: getSeminairesV2().map(fiche) },
+];
+const NB_FICHES = GROUPES.reduce((n, g) => n + g.fiches.length, 0);
+
+/** Dépliant sous la section Formations : un lien par fiche du code. */
+export const LISTE_FORMATIONS = {
+  resume: `Voir les ${NB_FICHES} formations`,
+  groupes: GROUPES,
+} as const;
 
 export const AUTOMATISATIONS: Offre = {
   id: "automatisations",
