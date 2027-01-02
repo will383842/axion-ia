@@ -1,10 +1,10 @@
 /**
- * Les quatre tailles proposées, vers les tranches d'effectif de l'INSEE. « toutes » n'envoie rien :
- * les entreprises sans taille connue (`NN`) restent visibles. Dès qu'une taille est choisie, elles
- * ne le sont plus, ni celles sans salarié (`00`).
+ * Les quatre tailles proposées, vers les tranches d'effectif de l'INSEE. « toutes » n'envoie rien.
+ * « Très petite » compte aussi les entreprises sans salarié : `00`, et `NN` (non employeuse, ou présumée
+ * telle faute de données). Un artisan seul n'est donc jamais oublié.
  */
 export const TAILLES = {
-  "tres-petite": ["01", "02", "03"], // 1 à 9 personnes
+  "tres-petite": ["NN", "00", "01", "02", "03"], // moins de 10 salariés
   petite: ["11", "12"], // 10 à 49
   moyenne: ["21", "22", "31"], // 50 à 249
   grande: ["32", "41", "42", "51", "52", "53"], // 250 et plus

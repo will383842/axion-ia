@@ -7,16 +7,17 @@ import { TAILLES, tranchesDeLaTaille } from "../tailles";
 
 describe("tailles", () => {
   it.each([
-    ["tres-petite", ["01", "02", "03"]],
+    ["tres-petite", ["NN", "00", "01", "02", "03"]],
     ["petite", ["11", "12"]],
     ["moyenne", ["21", "22", "31"]],
     ["grande", ["32", "41", "42", "51", "52", "53"]],
     ["toutes", []],
   ])("%s", (taille, codes) => expect(tranchesDeLaTaille(taille)).toEqual(codes));
 
-  it("quatre choix ; NN n'est dans aucun ; valeur inconnue ou héritée refusée", () => {
+  it("quatre choix ; aucune tranche dans deux tailles ; valeur inconnue ou héritée refusée", () => {
     expect(Object.keys(TAILLES)).toEqual(["tres-petite", "petite", "moyenne", "grande"]);
-    expect(Object.values(TAILLES).flat()).not.toContain("NN");
+    const codes: string[] = Object.values(TAILLES).flat();
+    expect(new Set(codes).size).toBe(codes.length);
     for (const faux of ["", "TPE", "constructor", "__proto__", "01"])
       expect(tranchesDeLaTaille(faux)).toBeNull();
   });
