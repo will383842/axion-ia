@@ -1,0 +1,410 @@
+/*
+ * Catalogue 2027 en ligne (/fr/catalogue), ordre et dessin du catalogue court v3. Feuille STATIQUE.
+ * Tout est sous .p27[data-page="catalogue"] ; jetons de globals.css seulement. Texte de 1rem au moins,
+ * cibles de 44 px au moins, dimensions d'images posées (CLS = 0).
+ */
+.p27[data-page="catalogue"] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.p27[data-page="catalogue"] section[id],
+.p27[data-page="catalogue"] #coaching {
+  scroll-margin-top: 5rem;
+}
+.p27[data-page="catalogue"] .cat-hero {
+  padding-block: var(--sec-v);
+  background: var(--color-bg);
+}
+.p27[data-page="catalogue"] .cat-hero-in,
+.p27[data-page="catalogue"] .cat-tete,
+.p27[data-page="catalogue"] .cat-garantie {
+  display: grid;
+  gap: var(--s-4);
+  align-items: center;
+}
+.p27[data-page="catalogue"] .cat-hero-in > *,
+.p27[data-page="catalogue"] .cat-tete > *,
+.p27[data-page="catalogue"] .cat-garantie > * {
+  min-width: 0;
+}
+.p27[data-page="catalogue"] .cat-couv,
+.p27[data-page="catalogue"] .cat-scene {
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+.p27[data-page="catalogue"] .cat-scene--large {
+  max-width: 48rem;
+  margin: 0 auto var(--s-3);
+}
+.p27[data-page="catalogue"] .cat-grand {
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.p27[data-page="catalogue"] .cat-sous {
+  max-width: 62ch;
+  padding-inline-start: var(--s-2);
+  border-inline-start: 4px solid var(--color-terracotta);
+  font-weight: 600;
+}
+.p27[data-page="catalogue"] .cat-note {
+  font-size: 1rem;
+}
+.p27[data-page="catalogue"] .cat-k {
+  font-weight: 800;
+}
+.p27[data-page="catalogue"] .cat-act,
+.p27[data-page="catalogue"] .cat-liens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+  margin-block: var(--s-2);
+}
+.p27[data-page="catalogue"] .cat-btn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--btn-min-h);
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+.p27[data-page="catalogue"] .cat-lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 800;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.p27[data-page="catalogue"] ul,
+.p27[data-page="catalogue"] ol {
+  padding: 0;
+  list-style: none;
+}
+/* Teintes du catalogue : fond --c, texte --tc. */
+.p27[data-page="catalogue"] .cat-t--or {
+  --c: var(--color-pep-or);
+  --tc: var(--color-ink);
+}
+.p27[data-page="catalogue"] .cat-t--vert {
+  --c: var(--color-pep-vert);
+  --tc: var(--color-paper);
+}
+.p27[data-page="catalogue"] .cat-t--brique {
+  --c: var(--color-terracotta);
+  --tc: var(--color-paper);
+}
+.p27[data-page="catalogue"] .cat-t--mocha {
+  --c: var(--color-mocha-soft);
+  --tc: var(--color-paper);
+}
+.p27[data-page="catalogue"] .cat-t--anis {
+  --c: var(--color-pep-anis);
+  --tc: var(--color-ink);
+}
+.p27[data-page="catalogue"] .cat-t--prune {
+  --c: var(--color-pep-prune);
+  --tc: var(--color-paper);
+}
+/* Repère de partie. */
+.p27[data-page="catalogue"] .cat-rep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s-2);
+  padding: 0 var(--s-2);
+  border-radius: 16px;
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 800;
+}
+.p27[data-page="catalogue"] .cat-rep--1 {
+  border-block-end: 4px solid;
+  border-image: linear-gradient(
+      90deg,
+      var(--color-pep-or) 0 16.6%,
+      var(--color-pep-vert) 0 33.3%,
+      var(--color-terracotta) 0 50%,
+      var(--color-mocha-soft) 0 66.6%,
+      var(--color-pep-anis) 0 83.3%,
+      var(--color-pep-prune) 0
+    )
+    1;
+  border-radius: 0;
+}
+.p27[data-page="catalogue"] .cat-rep--2 {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="catalogue"] .cat-rep--autre {
+  background: var(--color-sand-deep);
+}
+.p27[data-page="catalogue"] .cat-rep b,
+.p27[data-page="catalogue"] .cat-som h3 b {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-terracotta-deep);
+  color: var(--color-paper);
+}
+.p27[data-page="catalogue"] .cat-rep a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  color: inherit;
+}
+.p27[data-page="catalogue"] .cat-bande {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--c);
+  color: var(--tc);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+.p27[data-page="catalogue"] .cat-cachet {
+  display: inline-block;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-or);
+  color: var(--color-ink);
+  font-size: var(--fs-h3);
+  font-weight: 800;
+}
+/* Sommaire. */
+.p27[data-page="catalogue"] .cat-som {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--s-3);
+  margin-block: var(--s-3);
+}
+.p27[data-page="catalogue"] .cat-som-bloc {
+  min-width: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27[data-page="catalogue"] .cat-som-bloc--deux {
+  background: var(--color-ink);
+  color: var(--color-mocha-fg);
+}
+.p27[data-page="catalogue"] .cat-som h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  margin-block-start: 0;
+}
+.p27[data-page="catalogue"] .cat-som a {
+  display: block;
+  min-height: 44px;
+  margin-block-end: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border-radius: 16px;
+  background: var(--c, var(--color-sand));
+  color: var(--tc, var(--color-ink));
+  text-decoration: none;
+}
+.p27[data-page="catalogue"] .cat-som a strong,
+.p27[data-page="catalogue"] .cat-som a span {
+  display: block;
+}
+/* Grilles et cartes. */
+.p27[data-page="catalogue"] .cat-tuiles,
+.p27[data-page="catalogue"] .cat-faits,
+.p27[data-page="catalogue"] .cat-num,
+.p27[data-page="catalogue"] .cat-sits,
+.p27[data-page="catalogue"] .cat-duo,
+.p27[data-page="catalogue"] .cat-etapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s-2);
+  margin-block: var(--s-3);
+}
+.p27[data-page="catalogue"] .cat-tuiles li,
+.p27[data-page="catalogue"] .cat-cas,
+.p27[data-page="catalogue"] .cat-etapes li,
+.p27[data-page="catalogue"] .cat-carte {
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27[data-page="catalogue"] .cat-carte[class*="cat-t--"] {
+  background: var(--c);
+  color: var(--tc);
+}
+.p27[data-page="catalogue"] .cat-faits li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-weight: 800;
+}
+.p27[data-page="catalogue"] .cat-pic {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--color-terracotta);
+}
+.p27[data-page="catalogue"] .cat-num,
+.p27[data-page="catalogue"] .cat-etapes {
+  counter-reset: etape;
+}
+.p27[data-page="catalogue"] .cat-num li,
+.p27[data-page="catalogue"] .cat-etapes li {
+  counter-increment: etape;
+  font-weight: 800;
+}
+.p27[data-page="catalogue"] .cat-etapes p {
+  font-weight: 400;
+}
+.p27[data-page="catalogue"] .cat-num li::before,
+.p27[data-page="catalogue"] .cat-etapes li::before {
+  content: counter(etape) ". ";
+  color: var(--color-terracotta);
+}
+.p27[data-page="catalogue"] .cat-devis {
+  font-weight: 800;
+  color: var(--color-terracotta-deep);
+}
+.p27[data-page="catalogue"] .cat-parou {
+  padding-inline: var(--s-2);
+  border: 1px solid var(--color-pep-or);
+  border-radius: var(--radius-pill);
+  background: var(--color-pep-or-soft);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.p27[data-page="catalogue"] .cat-garantie {
+  padding: var(--s-3);
+  border-radius: var(--radius-card);
+  background: var(--color-pep-or);
+  color: var(--color-ink);
+}
+.p27[data-page="catalogue"] .cat-plan {
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+  padding: var(--s-2);
+  border-radius: var(--radius-card);
+  background: var(--color-pep-or-soft);
+}
+.p27[data-page="catalogue"] .cat-cas .cat-scene {
+  aspect-ratio: 770 / 522;
+  margin-block-end: var(--s-2);
+  border-radius: 16px;
+}
+.p27[data-page="catalogue"] .cat-famille {
+  font-weight: 800;
+  color: var(--color-terracotta);
+}
+.p27[data-page="catalogue"] .cat-rappel {
+  padding: var(--s-2);
+  border-radius: 16px;
+  background: var(--color-terracotta-soft);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  .p27[data-page="catalogue"] .cat-hero-in,
+  .p27[data-page="catalogue"] .cat-tete {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+  .p27[data-page="catalogue"] .cat-garantie {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+  /* Les six avantages de La Journée IA : deux rangées de trois. */
+  .p27[data-page="catalogue"] .cat-six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Déduction du prix de La Journée IA. */
+.p27[data-page="catalogue"] .cat-deduction {
+  padding: var(--s-2) var(--s-3);
+  border: 2px solid var(--color-pep-or);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  font-weight: 600;
+}
+/* Dépliant des formations, fermé au départ. */
+.p27[data-page="catalogue"] .cat-deplier {
+  margin-block-start: var(--s-3);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--color-sand-deep);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+  color: var(--color-fg);
+}
+.p27[data-page="catalogue"] .cat-deplier summary {
+  min-height: 44px;
+  padding-block: var(--s-1);
+  font-weight: 800;
+  cursor: pointer;
+}
+.p27[data-page="catalogue"] .cat-deplier ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0 var(--s-3);
+  margin-block: 0 var(--s-2);
+}
+/* Intertitres et rythme des paragraphes (la base du site les remet à zéro). */
+.p27[data-page="catalogue"] h3:not(.p27-h) {
+  margin: var(--s-1) 0;
+  font-size: var(--fs-h3);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.p27[data-page="catalogue"] .p27-sec p {
+  margin-block: 0 var(--s-2);
+}
+.p27[data-page="catalogue"] .cat-hero p {
+  margin-block: 0 var(--s-1);
+}
+/* Téléphone : tuiles sur deux colonnes (page plus courte), repère sur une ligne. */
+@media (max-width: 639px) {
+  .p27[data-page="catalogue"] .cat-tuiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-1);
+  }
+  .p27[data-page="catalogue"] .cat-tuiles li {
+    padding: var(--s-2) 0.75rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  .p27[data-page="catalogue"] .cat-tuiles h3:not(.p27-h) {
+    font-size: 1.0625rem;
+  }
+  /* Trois tuiles : la dernière prend toute la ligne. Trois temps du dirigeant et trois publics : une colonne. */
+  .p27[data-page="catalogue"] .cat-tuiles li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .p27[data-page="catalogue"] ol.cat-tuiles,
+  .p27[data-page="catalogue"] #pour-qui .cat-tuiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p27[data-page="catalogue"] .cat-rep {
+    flex-wrap: nowrap;
+    gap: 0 var(--s-1);
+    padding: var(--s-1);
+    font-size: 1rem;
+  }
+  .p27[data-page="catalogue"] .cat-rep b {
+    flex: none;
+  }
+}

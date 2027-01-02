@@ -3,7 +3,7 @@
  * seulement : jamais un e-mail à un apporteur, aucune décision prise ici.
  * `etapeVeilleAnnonce` (préavis le 10, veille le 18, bilan, fin de série) est appelée à la fin de l'étape
  * d'annonce, même annonces éteintes ; ses lectures sont dans `veille-annonce`. Module sans `server-only` :
- * atteint par le WORKER. Le gabarit interne colle les retours à la ligne : chaque ligne porte son séparateur.
+ * atteint par le WORKER. Le gabarit interne rend les retours à la ligne : une phrase par ligne.
  */
 import { alerteInterne } from "./alerte-interne";
 import { jourEnLettres, jourParisDe } from "./challenge-regles";
@@ -17,7 +17,7 @@ import {
   lireFinDeSerie,
 } from "./veille-annonce";
 
-const ARRET = "— Pour arrêter : dépublier avant le jour de l'annonce.";
+const ARRET = "Pour arrêter : dépublier avant le jour de l'annonce.";
 
 function signaler(err: unknown): void {
   // Table ou colonne absente : la migration n'est pas passée.
@@ -78,8 +78,8 @@ async function apresLEnvoi(maintenant: Date): Promise<void> {
       titre: `Bilan annonce : ${b.titre}`,
       message: [
         `« ${b.titre} »`,
-        `— Parti à ${b.partis === null ? "inconnu" : `${b.partis} ${b.partis > 1 ? "personnes" : "personne"}`}. Refusé pour ${dit(b.refuses)}. Reste ${dit(b.reste)}.${trace}`,
-        "— Aucun nom dans ce message : la suite se lit en console, sur la fiche du challenge.",
+        `Parti à ${b.partis === null ? "inconnu" : `${b.partis} ${b.partis > 1 ? "personnes" : "personne"}`}. Refusé pour ${dit(b.refuses)}. Reste ${dit(b.reste)}.${trace}`,
+        "Aucun nom dans ce message : la suite se lit en console, sur la fiche du challenge.",
       ].join("\n"),
       cibleType: "ChallengeApporteur",
       cibleId: b.id,

@@ -95,3 +95,19 @@ export async function reservationDe(apresId: string): Promise<Reservation | null
   const departLe = reference?.departAuPlusTotLe;
   return reference && dureeJours && departLe ? { apresId, dureeJours, departLe, reference } : null;
 }
+
+/**
+ * Les jours de « Premiers pas » d'une personne vus d'un challenge réservé : `departLe` (son départ) et
+ * `entreeLe` (le lendemain de son dernier jour, où elle entre), même après la fin de CE challenge. Le même
+ * calcul que ses périodes, sans les bornes du challenge réservé. `null` : pas réservé, ou aucun droit connu.
+ */
+export function premiersJoursDeLaPersonne(
+  c: ReglesFenetre,
+  signeLe: string | null,
+): { departLe: string; entreeLe: string } | null {
+  if (!c.reserveApresId || !c.reserveApres) return null;
+  const sansBornes = { ...c, debutLe: "0000-01-01", finLe: "9999-12-31" };
+  const entreeLe = fenetreIndividuelle(sansBornes, signeLe)?.debutLe;
+  const departLe = fenetreIndividuelle(c.reserveApres, signeLe)?.debutLe;
+  return entreeLe && departLe ? { departLe, entreeLe } : null;
+}

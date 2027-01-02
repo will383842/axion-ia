@@ -24,7 +24,9 @@ import {
 } from "./challenge-import";
 import { MESSAGES_ERREUR } from "./challenge-messages";
 import { annulerProgrammation, programmerPublication } from "./challenge-publication-programmee";
+import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import { publicationProgrammeeActive } from "./interrupteur-challenges-publication-programmee";
 import { erreurNeutre } from "./nom-erreur-neutre";
@@ -49,14 +51,16 @@ const texte = (fd: FormData, k: string): string => {
 // Le rôle est regardé AVANT le programme à niveaux : un rôle sans droit n'apprend rien de l'état.
 async function session(
   acte: "facturer" | "publier_challenge",
-): Promise<{ ok: true; adminId: string } | { ok: false; message: string }> {
+): Promise<
+  { ok: true; adminId: string; role: string | undefined } | { ok: false; message: string }
+> {
   if (!challengesConsoleActifs()) return { ok: false, message: MESSAGES_ERREUR.eteint };
   const s = await auth();
   if (!s?.user?.id) return { ok: false, message: MESSAGES_ERREUR.session };
-  if (!peutEngager((s.user as { role?: string }).role, acte))
-    return { ok: false, message: MESSAGES_ERREUR.role };
+  const role = (s.user as { role?: string }).role;
+  if (!peutEngager(role, acte)) return { ok: false, message: MESSAGES_ERREUR.role };
   if (!challengesPaliersActifs()) return { ok: false, message: MESSAGES_ERREUR.eteint };
-  return { ok: true, adminId: s.user.id };
+  return { ok: true, adminId: s.user.id, role };
 }
 
 async function tracer(action: string, adminId: string, changes: object): Promise<void> {
@@ -167,6 +171,12 @@ export async function programmerPublicationAction(
   const id = texte(fd, "id");
   if (!UUID.test(id) || texte(fd, "oui") !== "oui")
     return { message: "Cochez la case de l'accord." };
+  // « et l'annoncer le 20 » (case décochée par défaut) : mêmes droits que `choisirAnnonceProgrammeeAction`.
+  const annoncer = texte(fd, "annoncer") === "oui";
+  if (annoncer && !peutEngager(s.role, "decider_annonce"))
+    return { message: MESSAGES_ERREUR.role_annonce };
+  if (annoncer && !(challengesAnnonceActifs() && challengesEspaceActifs()))
+    return { message: MESSAGES_ERREUR.annonce_eteinte };
   try {
     const r = await programmerPublication({
       id,
@@ -178,6 +188,7 @@ export async function programmerPublicationAction(
       aujourdhui: jourParis(new Date()),
       confirmeDejaCommence: texte(fd, "dejaCommence") === "oui",
       confirmeAffiche: texte(fd, "affiche") === "oui",
+      annoncer,
     });
     if (!r.ok) return { message: r.message };
   } catch (err) {

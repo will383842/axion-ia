@@ -69,6 +69,7 @@ describe("interrupteur des pages", () => {
     const allumees = [
       "accueil",
       "tarifs",
+      "catalogue",
       "journee-ia",
       "audit",
       "prix-audit-ia",
@@ -110,6 +111,7 @@ describe("interrupteur des pages", () => {
       // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
       "landing-annonce",
       "retrouvez",
+      "affiches",
       "espace-ressources",
       "espace-client",
       "verifier-attestation",

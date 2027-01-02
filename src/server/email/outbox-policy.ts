@@ -322,7 +322,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
     "Apporteur : son acceptation d'un avenant au contrat est enregistrée",
   "apporteur-avenant-appel-enregistre":
     "Apporteur : son acceptation de l'avenant « option d'appel » est enregistrée, avec la copie de l'avenant",
-  "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
+  "apporteur-challenge-annonce": "Annonce d'un challenge",
   "apporteur-declaration-accuse":
     "Apporteur : accusé de déclaration (entreprise réservée jusqu'au…)",
   "apporteur-reservation-j10": "Apporteur : point sur la réservation, 10 jours avant le terme",

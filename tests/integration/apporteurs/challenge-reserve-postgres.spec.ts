@@ -548,6 +548,44 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
     );
   });
 
+  it("une vente facturée avant l'entrée est dite « pendant Premiers pas », pas « hors période »", async () => {
+    const pourquoi = await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    const p = await personne("2031-03-12");
+    await commande(p, 2, "2031-06-15", "2031-06-15");
+    await commande(p, 1, "2031-06-25", "2031-06-25");
+    await passage("2031-07-05");
+    const x = await pourquoi.expliquerPrime((await primeDe(p, a))!.id);
+    if (!x.ok) throw new Error(x.code);
+    expect(x.explication.comparaison!.ecartees.map((e) => [e.jourFacture, e.motif])).toEqual([
+      ["2031-06-15", "pendant_premiers_pas"],
+    ]);
+  });
+
+  it("une vente facturée avant le départ de « Premiers pas » reste « hors période »", async () => {
+    const pourquoi = await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    const p = await personne(AVANT);
+    await commande(p, 1, "2031-06-12", "2031-06-13");
+    await passage("2031-06-21");
+    const prime = (await primeDe(p, a))!;
+    // Contresignature corrigée après coup : ses jours partent du 15/06, après les ventes du 06/06.
+    await prisma.apporteurReseau.update({
+      where: { id: p.id },
+      data: { signeParSocieteAt: D("2031-06-15") },
+    });
+    await commande(p, 1, "2031-06-06", "2031-06-07");
+    const x = await pourquoi.expliquerPrime(prime.id);
+    if (!x.ok) throw new Error(x.code);
+    expect(x.explication.comparaison!.ecartees.map((e) => [e.jourFacture, e.motif])).toEqual([
+      ["2031-06-06", "hors_periode"],
+    ]);
+  });
+
+  it("« État du programme » ne dit pas modifiés les niveaux d'un réservé publié", async () => {
+    const etat = await import("@/features/apporteurs-reseau/challenge-etat-programme");
+    const lu = await etat.lireEtatProgramme(D("2031-06-22"));
+    expect(lu.conditions.find((c) => c.cle === "niveaux")).toMatchObject({ etat: "ok" });
+  });
+
   it("à la main : seulement des pièces facturées dans sa période", async () => {
     const p = await personne("2031-03-12");
     const avant = await commande(p, 3, "2031-06-15", "2031-06-15");
@@ -931,7 +969,7 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
 
     it("l'annonce du 20/05 : qui a une période, avec ses dates, une seule fois", async () => {
       const [, , etape] = await lire();
-      // Quatre : la personne dont le contrat finit plus tard n'est pas encore écartée (voir `it.todo`).
+      // Quatre : une personne dont le contrat finira plus tard reçoit encore l'annonce (limite connue, décidée).
       expect(await etape.compterDestinataires(await annonceDeA(), D("2031-05-20"))).toBe(4);
       await prisma.challengeApporteur.update({
         where: { id: a },
@@ -961,10 +999,6 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
       expect(String(pour(qui.mars)["regle"])).toContain("entre le 21 et le 30 juin 2031");
       expect(String(pour(qui.ancienne)["regle"])).toContain("entre le 10 et le 30 juin 2031");
     });
-
-    it.todo(
-      "contrat qui finit avant sa période : pas d'annonce (attend une décision sur la garde)",
-    );
 
     it("publication programmée : l'annonce seulement si l'accord le dit", async () => {
       const programmee =

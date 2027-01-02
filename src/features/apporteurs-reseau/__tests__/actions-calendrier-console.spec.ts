@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   role: "admin" as string | undefined,
   trace: vi.fn(),
   fait: vi.fn(),
+  demande: vi.fn(),
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { id: "a", role: h.role } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { activityLog: { create: h.trace } } }));
@@ -27,7 +28,7 @@ vi.mock("../challenge-duplication", () => ({
   exporterCalendrier: async () => (h.fait("exporter"), "{}"),
 }));
 vi.mock("../challenge-publication-programmee", () => ({
-  programmerPublication: async () => (h.fait("programmer"), { ok: true }),
+  programmerPublication: async (d: unknown) => (h.fait("programmer"), h.demande(d), { ok: true }),
   annulerProgrammation: async () => (h.fait("annuler"), { ok: true }),
 }));
 
@@ -90,4 +91,36 @@ describe("calendrier : droits", () => {
     expect(h.trace).toHaveBeenCalledTimes(2);
     for (const [a] of h.trace.mock.calls) expect(a.data.targetId).toBeUndefined();
   });
+});
+
+describe("programmer « et l'annoncer le 20 »", () => {
+  beforeEach(() => {
+    h.fait.mockReset();
+    h.demande.mockReset();
+    h.role = "super_admin";
+    vi.stubEnv("APPORTEUR_CHALLENGES_CONSOLE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PALIERS_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_PUBLICATION_PROGRAMMEE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "true");
+    vi.stubEnv("APPORTEUR_CHALLENGES_ESPACE_ENABLED", "true");
+  });
+  const programmer = (plus: Record<string, string>) =>
+    A.programmerPublicationAction(VIDE, formulaire({ id: ID, oui: "oui", ...plus }));
+
+  it.each([
+    [{ annoncer: "oui" }, true],
+    [{}, false],
+  ] as const)("case %o : annoncer = %s", async (plus, attendu) => {
+    await programmer(plus).catch(() => {});
+    expect(h.demande.mock.calls[0]![0]).toMatchObject({ annoncer: attendu });
+  });
+
+  it.each(["APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "APPORTEUR_CHALLENGES_ESPACE_ENABLED"])(
+    "%s éteint : la case cochée est refusée, rien n'est programmé",
+    async (reglage) => {
+      vi.stubEnv(reglage, "false");
+      expect((await programmer({ annoncer: "oui" })).message).toContain("éteint");
+      expect(h.fait).not.toHaveBeenCalled();
+    },
+  );
 });

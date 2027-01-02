@@ -8,7 +8,8 @@
  *   1. Lit le token depuis les paramètres de route.
  *   2. Rate-limit par IP (10 tentatives / 60 s) — anti-brute-force. Fail-open si Redis indispo.
  *   3. Vérifie le token via `verifierToken` (timing-safe, non révoqué, non expiré).
- *   4. Pose le cookie HttpOnly via `setPortailCookie`.
+ *   4. Échange le lien contre une session (REFONTE-524), pose SON jeton dans le cookie HttpOnly
+ *      via `setPortailCookie`, puis ferme la session précédente du navigateur.
  *   5. Trace l'ouverture (P11, derrière `qualiopi.dossier_session.actif`, fail-soft).
  *   6. Redirige 302 vers /{locale}/portail/mon-espace SANS le token dans l'URL —
  *      ou vers la rubrique nommée par `?vers=` (table fermée `destination-acces`).
@@ -23,7 +24,12 @@
 
 import { type NextRequest, NextResponse } from "next/server";
 import { verifierToken } from "@/server/qualiopi/portail/portail-service";
-import { setPortailCookie } from "@/server/qualiopi/portail/cookie";
+import { getPortailToken, setPortailCookie } from "@/server/qualiopi/portail/cookie";
+import {
+  estJetonDeSession,
+  fermerSessionPortail,
+  ouvrirSessionPortail,
+} from "@/server/qualiopi/portail/session-portail";
 import { cheminApresAcces } from "@/server/qualiopi/portail/destination-acces";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site-url";
@@ -78,16 +84,30 @@ export async function GET(request: NextRequest, { params }: RouteContext): Promi
     }
   }
 
+  const refus = () =>
+    NextResponse.redirect(`${baseUrl}/${locale}/portail/acces-invalide`, { status: 302 });
+
+  // Seul un lien d'accès ouvre une session : un jeton de session dans l'adresse est refusé.
+  if (estJetonDeSession(token)) return refus();
+
   // ── Vérification du token (timing-safe, non révoqué, non expiré) ──────────
   const result = await verifierToken(token);
+  if (!result) return refus();
 
-  if (!result) {
-    // Token invalide, expiré ou révoqué → redirection vers page d'erreur
-    return NextResponse.redirect(`${baseUrl}/${locale}/portail/acces-invalide`, { status: 302 });
+  let session: Awaited<ReturnType<typeof ouvrirSessionPortail>>;
+  try {
+    session = await ouvrirSessionPortail(token);
+  } catch (err) {
+    // Nom de l'erreur seul : un message d'erreur peut reprendre les valeurs de la requête.
+    console.error("[portail] session non ouverte :", err instanceof Error ? err.name : "inconnue");
+    return refus();
   }
+  if (!session) return refus();
 
-  // Poser le cookie HttpOnly avant la redirection
-  await setPortailCookie(token);
+  // Poser le cookie HttpOnly avant la redirection. Le cookie porte la session, jamais le jeton du lien.
+  const ancien = await getPortailToken();
+  await setPortailCookie(session.jeton, session.expiresAt);
+  if (ancien) await fermerSessionPortail(ancien);
 
   // Chantier QNC, P11 — trace de l'ouverture (éteint = aucune écriture). Fail-soft :
   // `tracerOuvertureEspace` ne lève jamais, l'accès ne dépend pas de la trace.
