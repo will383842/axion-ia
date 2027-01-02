@@ -3,10 +3,11 @@
  * simulation, dans l'espace, dans « Pourquoi ce montant ? », sur la facture, au relevé, au budget, dans
  * l'e-mail et sur la page des primes. Contre un vrai Postgres. Montants, dates et personnes INVENTÉS.
  *
- *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/challenge-prime-comprise-lecture-postgres.spec.tsx
+ *   DATABASE_URL=postgresql://…/axion_test pnpm exec vitest run --config vitest.integration.config.ts tests/integration/apporteurs/challenge-prime-comprise-lecture-postgres.spec.ts
  */
 import { randomInt, randomUUID } from "node:crypto";
 
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -321,19 +322,19 @@ describe.skipIf(!jetable)("prime comprise : la même somme partout où elle se l
     const c = vus?.find((x) => x.vue.id === demarrage);
     if (!c) throw new Error("challenge non montré");
     return {
-      carte: texte(renderToStaticMarkup(<CarteChallengeV10 c={c} contexte={contexte} />)),
+      carte: texte(renderToStaticMarkup(createElement(CarteChallengeV10, { c, contexte }))),
       accueil: texte(
-        renderToStaticMarkup(<ChallengeCourt vue={c.vue} contexte={contexte} c={c} />),
+        renderToStaticMarkup(createElement(ChallengeCourt, { vue: c.vue, contexte, c })),
       ),
       page: texte(
         renderToStaticMarkup(
-          <VueChallengeV10
-            contexte={contexte}
-            base="/e"
-            affiche={null}
-            challenges={[c]}
-            aAccepter={[]}
-          />,
+          createElement(VueChallengeV10, {
+            contexte,
+            base: "/e",
+            affiche: null,
+            challenges: [c],
+            aAccepter: [],
+          }),
         ),
       ),
     };
@@ -734,10 +735,10 @@ describe.skipIf(!jetable)("prime comprise : la même somme partout où elle se l
     const c = (await lireVosChallenges(p.id, new Date()))!.find((x) => x.vue.id === id)!;
     const carte = texte(
       renderToStaticMarkup(
-        <CarteChallengeV10
-          c={c}
-          contexte={{ mode: "apporteur", id: "x", jeton: "y", base: "/e" }}
-        />,
+        createElement(CarteChallengeV10, {
+          c,
+          contexte: { mode: "apporteur", id: "x", jeton: "y", base: "/e" },
+        }),
       ),
     );
     expect(carte).toContain("12e Journée IA");
