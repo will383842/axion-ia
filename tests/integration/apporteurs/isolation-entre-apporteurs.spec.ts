@@ -2036,6 +2036,16 @@ const ACTIONS: Action[] = [
       ),
     ecrit: false,
   },
+  {
+    nom: "effacerRechercheAction",
+    v10: true,
+    famille: "signe",
+    appel: (c) => gesteAnnuaire(c, "effacerRechercheAction"),
+    // « Tout effacer » : retour à la page nue, sans ancre ni rien de saisi.
+    attendu: (i) =>
+      expect(i).toBe("LEVE:NEXT_REDIRECT:/apporteur/dossier/<ID>/<JETON>/entreprises/trouver"),
+    ecrit: false,
+  },
   // ── _v10/verifier/actions.ts (lot 10-B) ────────────────────────────────────
   {
     nom: "verifierEntrepriseAction",
