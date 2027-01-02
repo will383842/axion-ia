@@ -14,6 +14,10 @@
 //    reste servie par le site et par le plan du site.
 
 import {
+  EN_BREF as EN_BREF_AFFICHES,
+  FIL as FIL_AFFICHES,
+} from "@/app/[locale]/affiches-ia/_v2027/contenu-2027";
+import {
   CHEMIN as CHEMIN_CHARTE,
   EN_BREF as EN_BREF_CHARTE,
   FIL as FIL_CHARTE,
@@ -41,6 +45,7 @@ import {
   FIL as FIL_TRANSPARENCE,
 } from "@/app/[locale]/transparence/_v2027/contenu-2027";
 import { propreLlms } from "@/app/_llms/faits-communs";
+import { CHEMIN_AFFICHES } from "@/content/affiches";
 import { REFONTE } from "@/lib/refonte/pages";
 
 interface PageEnBref {
@@ -78,6 +83,12 @@ export const PAGES_PUBLICS_ET_SECTEURS: readonly PageEnBref[] = [
 
 /** Les pages de référence : méthode, simulateur, outils, transparence, charte éditoriale. */
 export const PAGES_REFERENCE_EN_BREF: readonly PageEnBref[] = [
+  {
+    cle: "affiches",
+    chemin: CHEMIN_AFFICHES,
+    titre: nomDuFil(FIL_AFFICHES),
+    enBref: EN_BREF_AFFICHES,
+  },
   {
     cle: "methodologie",
     chemin: CHEMIN_METHODOLOGIE,

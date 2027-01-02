@@ -1,0 +1,176 @@
+/* Cadre du dossier formateur : d'abord le téléphone (barre haute compacte), puis la barre
+   à gauche dès 900 px. Aucune couleur en dur : jetons de globals.css (charte Axion-IA.com). */
+
+.cadre {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: var(--color-mocha);
+  color: var(--color-mocha-fg);
+}
+
+.barre :focus-visible {
+  outline: 3px solid var(--color-mocha-fg);
+  outline-offset: 2px;
+}
+
+.logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 50px;
+  padding: 6px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.logo img {
+  width: 90px;
+  height: 38px;
+}
+
+.surtitre {
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-terracotta-on-mocha);
+}
+
+.barre nav {
+  width: 100%;
+}
+
+.etapes {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.etape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--radius-lg);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-mocha-fg-muted);
+  text-decoration: none;
+}
+
+.etape[aria-current] {
+  background: var(--color-terracotta);
+  color: var(--color-mocha-fg);
+}
+
+.numero {
+  flex: none;
+}
+
+/* Au téléphone, seul le nom de l'étape affichée se voit ; les autres restent lus. */
+.etape:not([aria-current]) .nom {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.contenu {
+  min-width: 0;
+  padding: 20px 16px 64px;
+}
+
+@media (min-width: 900px) {
+  .cadre {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+
+  .barre {
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    align-self: start;
+    gap: 20px;
+    height: 100vh;
+    height: 100dvh;
+    padding: 20px 14px;
+    overflow-y: auto;
+  }
+
+  .logo {
+    justify-content: center;
+    padding: 14px 18px;
+    border-radius: var(--radius-xl);
+  }
+
+  .logo img {
+    width: 146px;
+    height: 62px;
+  }
+
+  .surtitre {
+    margin-bottom: -14px;
+    padding: 0 12px;
+  }
+
+  .etapes {
+    display: grid;
+    justify-content: stretch;
+    gap: 2px;
+  }
+
+  .etape {
+    justify-content: flex-start;
+    gap: 13px;
+    min-height: 52px;
+    padding: 6px 14px;
+    border-radius: var(--radius-xl);
+    font-size: 1rem;
+  }
+
+  .etape:not([aria-current]) .nom {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .contenu {
+    padding: 40px 48px 64px;
+  }
+}
+
+@media (min-width: 1181px) {
+  .cadre {
+    grid-template-columns: 284px minmax(0, 1fr);
+  }
+
+  .barre {
+    padding: 20px 18px;
+  }
+}
+
+/* Le halo commun des écrans d'état porte une touche de bleu : ici, brique seule. */
+.contenu :global(.bg-halo-warm) {
+  background-image: radial-gradient(
+    at 92% 8%,
+    color-mix(in srgb, var(--color-terracotta) 10%, transparent) 0,
+    transparent 55%
+  );
+}

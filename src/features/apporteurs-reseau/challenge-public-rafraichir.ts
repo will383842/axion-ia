@@ -14,6 +14,7 @@ import { challengesPagePubliqueActifs } from "./interrupteur-challenges-page-pub
 export const PAGES_PUBLIQUES_CHALLENGE = [
   "/fr/apporteur-affaires",
   "/fr/devenir-commercial-ia",
+  "/fr/devenir-commercial-ia/guide/primes-et-challenges-apporteur-d-affaires",
 ] as const;
 
 /** Le premier essai du jour, puis les deux passages suivants. */

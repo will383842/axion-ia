@@ -18,8 +18,9 @@ export const LIEN_POLITIQUE = "/fr/politique-confidentialite#formateurs-independ
 export const CHEMIN_RETROUVER = "/formateur/dossier/retrouver";
 
 export const TEXTES = {
-  marque: "Axion-IA",
-  surtitre: "Votre dossier de formateur",
+  marque: "Axion-IA.com",
+  surtitre: "Dossier de formateur",
+  etapesDuDossier: "Étapes du dossier",
   astuce:
     "Astuce : ajoutez cette page à vos favoris pour la retrouver en un geste. Ce lien vous est personnel.",
   bonjour: (prenom: string) => (prenom ? `Bonjour ${prenom}` : "Bonjour"),
@@ -42,6 +43,7 @@ export const TEXTES = {
   codePostalInvalide: "Indiquez un code postal à 5 chiffres.",
   telephoneInvalide: "Ce numéro de téléphone n'est pas valide.",
   prerempli: "Tout est déjà rempli depuis votre candidature.",
+  aCompleter: "Vérifiez et complétez vos informations.",
   mentionDonnees:
     "Vos informations servent à conclure et suivre nos missions de formation. Des statistiques internes aident à choisir l'intervenant ; la décision reste humaine.",
   mentionLien: "Vos données et vos droits",
@@ -63,7 +65,7 @@ export const TEXTES = {
   ecranStatutNonOuvert:
     "Ce statut n'est pas encore ouvert. Nous gardons votre dossier et revenons vers vous.",
   ecranSocieteAxion:
-    "Ce numéro est celui d'Axion-IA : indiquez le numéro SIRET de votre propre activité.",
+    "Ce numéro est celui d'Axion-IA.com : indiquez le numéro SIRET de votre propre activité.",
   ecranSansEntreprise: "Une micro-entreprise suffit : elle se crée en ligne, sur le site officiel.",
   autreNumero: "Indiquer un autre numéro",
   creerMicro: "Créer une micro-entreprise (site officiel)",
@@ -129,7 +131,7 @@ export const TEXTES = {
   },
 
   // Étape 4 · Votre contrat
-  contratBientot: "Votre contrat vous sera proposé ici très bientôt : nous vous écrirons.",
+  contratBientot: "Votre contrat vous sera proposé ici.",
   jeCertifie: "Je certifie que :",
   envoyer: "Envoyer mon dossier",
   envoi: "Envoi…",

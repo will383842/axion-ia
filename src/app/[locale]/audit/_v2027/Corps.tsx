@@ -12,6 +12,7 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import { type CSSProperties } from "react";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { VillesOffre2027 } from "@/components/pages-2027/maillage/VillesOffre2027";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
@@ -378,6 +379,8 @@ export async function CorpsAuditHub2027() {
           </div>
         </div>
       </section>
+      <AffichesDeLaPage chemin="/audit" />
+
       <section className="band mocha" id="remis" aria-labelledby="t-rem">
         <div className="in">
           <div className="tete">

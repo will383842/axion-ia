@@ -34,6 +34,7 @@ describe("rafraîchissement de la page publique", () => {
     expect(revalider).toHaveBeenLastCalledWith([
       "/fr/apporteur-affaires",
       "/fr/devenir-commercial-ia",
+      "/fr/devenir-commercial-ia/guide/primes-et-challenges-apporteur-d-affaires",
     ]);
   });
 

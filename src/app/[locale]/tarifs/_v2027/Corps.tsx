@@ -13,6 +13,7 @@
  * Sans JavaScript : « En bref » replié au téléphone (`<details>`), ouvert à l'ordinateur (`::details-content`) ;
  * « Voir les autres questions » = case à cocher + étiquette (CSS seul).
  */
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -220,6 +221,8 @@ export function CorpsTarifs2027() {
       </section>
 
       <BlocBrasDroit />
+
+      <AffichesDeLaPage chemin="/tarifs" />
 
       {/* 3. Du premier échange à la mise en route : trois étapes sur une feuille, aucun délai */}
       <section className="band peche" id="devis-etapes" aria-labelledby="t-etapes">

@@ -17,6 +17,7 @@ const URLS = [
   "/fr",
   "/fr/tarifs",
   "/fr/formations",
+  "/fr/catalogue",
   "/fr/audit",
   "/fr/audit/cible",
   "/fr/un-a-un",

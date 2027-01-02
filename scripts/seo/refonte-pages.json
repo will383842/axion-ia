@@ -265,6 +265,9 @@
     "retrouvez": {
       "chemin": "/fr/retrouvez"
     },
+    "affiches": {
+      "chemin": "/fr/affiches-ia"
+    },
     "landing-annonce": {
       "exclu": "landing d'annonce, noindex voulu (copie d'une page indexée)"
     },
@@ -402,6 +405,9 @@
     },
     "departement": {
       "motif": "^/fr/implantations/departement/[^/]+$"
+    },
+    "catalogue": {
+      "chemin": "/fr/catalogue"
     }
   }
 }

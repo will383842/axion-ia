@@ -568,6 +568,7 @@ describe("pied de page — maquette v2027", () => {
           "Observatoire IA",
           "Coaching IA",
           "Sites web IA",
+          "Catalogue 2027",
           "Toutes les ressources",
         ],
       },

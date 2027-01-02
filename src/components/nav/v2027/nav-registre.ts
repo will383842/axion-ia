@@ -326,6 +326,13 @@ export const RESSOURCES_PIED: readonly LienNav[] = [
   CAS_CONCRETS,
   COACHING,
   SITES_WEB,
+  {
+    id: "catalogue",
+    href: "/catalogue",
+    fr: "Catalogue 2027",
+    en: "2027 catalogue",
+    frSeulement: true,
+  },
   { ...TOUTES_RESSOURCES },
 ];
 

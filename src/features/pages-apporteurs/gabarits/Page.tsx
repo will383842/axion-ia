@@ -10,17 +10,29 @@ import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle
 import { avecEspacesInsecables } from "@/lib/cas-concrets/typographie";
 
 import type { Contexte } from "../blocs/Bloc";
+import type { Moment } from "../blocs/EnCeMoment";
 import type { Cible } from "../blocs/Liens";
 import { chiffresPages, type ChiffresPages } from "../chiffres";
 import { developper } from "../jetons";
 import { NOM_GABARIT } from "../registre";
-import { donneesStructurees } from "../seo";
+import {
+  donneesStructurees,
+  lireEnCeMoment,
+  miseAJourDesChallenges,
+  SLUG_CHALLENGES,
+} from "../seo";
 import type { EntreeRegistre, Famille, PageApporteur } from "../types";
 
 export const CLE_FEUILLE = "pages-apporteurs";
 
+/** Le contexte, avec le bloc « en ce moment » de la seule page des challenges. */
+export type ContextePage = Contexte & { moment?: Moment };
+
+/** Dite quand « Premiers pas » est lisible ; sinon l'accroche écrite de la page reste. */
+const ACCROCHE_ARRIVEE = "Dès votre arrivée, un premier challenge vous attend.";
+
 export interface ProprietesGabarit {
-  ctx: Contexte;
+  ctx: ContextePage;
   entree: EntreeRegistre;
 }
 
@@ -79,17 +91,30 @@ export async function PageApporteurs({
   ouvertes?: ReadonlyArray<Cible>;
   chiffres?: ChiffresPages;
 }) {
-  const page = avecEspacesInsecables(developper(brute, chiffres));
+  const moment = brute.slug === SLUG_CHALLENGES ? await lireEnCeMoment() : null;
+  const page = avecEspacesInsecables(
+    developper(
+      moment
+        ? {
+            ...brute,
+            misAJour: miseAJourDesChallenges(brute.misAJour, moment),
+            ...(moment.premiersPas ? { accroche: ACCROCHE_ARRIVEE } : {}),
+          }
+        : brute,
+      chiffres,
+    ),
+  );
   const charge = (await import(`../gabarits/${NOM_GABARIT[entree.famille]}.tsx`)) as {
     default: ComponentType<ProprietesGabarit>;
   };
   const Gabarit = charge.default;
   const feuille = FEUILLE_DE_FAMILLE[entree.famille];
-  const ctx: Contexte = {
+  const ctx: ContextePage = {
     page: { ...page, liens: liensSansDoublon(page) },
     c: chiffres,
     ouvertes,
     cas: await casLies(page),
+    ...(moment ? { moment } : {}),
   };
   return (
     <div className="p27" data-refonte="2027" data-page={CLE_FEUILLE} data-gabarit={entree.famille}>

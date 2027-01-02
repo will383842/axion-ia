@@ -260,6 +260,7 @@ describe("SEC-1a — cache public : vrais fichiers seulement", () => {
     expect(publiques.map((r) => r.source).sort()).toEqual([
       // Seulement avec une empreinte de contenu : `cache-images-a-empreinte.spec.ts`.
       "/images/:fichier((?!.*-thumb\\.webp$)[^/]+\\.webp)",
+      "/images/affiches/:fichier([^/]+\\.(?:jpg|webp))",
       "/sitemap.xml",
       "/sitemap/:id([^/]+\\.xml)",
       "/videos/:fichier([^/]+\\.(?:mp4|webm|vtt|avif|webp|jpg|jpeg|png))",
