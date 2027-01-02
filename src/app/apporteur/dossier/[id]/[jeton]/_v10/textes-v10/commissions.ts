@@ -260,6 +260,8 @@ export const TEXTES_FACTURES_V10 = {
   relevesPhrase: "Chaque mois, un relevé récapitulatif du mois précédent vous est envoyé.",
   facture: "Facture",
   avoir: "Avoir",
+  payee: "Payée",
+  aVenir: "À venir",
   telecharger: "Télécharger",
   videPhrase: "Aucune pièce pour l'instant",
   videAide: "Vos factures et vos relevés apparaîtront ici.",

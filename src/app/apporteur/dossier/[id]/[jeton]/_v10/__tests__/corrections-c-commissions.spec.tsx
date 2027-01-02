@@ -1,5 +1,5 @@
 // Lot C des corrections de l'espace : la carte « La Journée IA » de la grille (I4), ce qui manque quand aucune date
-// de versement n'est promise (I4), les mêmes somme et date sur les trois vues.
+// de versement n'est promise (I4), les mêmes somme et date sur les trois vues, et l'état des factures (C8).
 // Montants inventés ou lus du calcul.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,6 +28,7 @@ import {
 
 import type { ContexteEspace } from "../../_vues/contexte";
 import { prochainVersement } from "../commissions/prochain-versement";
+import { VueFacturesV10 } from "../VueFacturesV10";
 import { VueGrilleV10 } from "../VueGrilleV10";
 import { VueMesCommissionsV10 } from "../VueMesCommissionsV10";
 import { ID, JETON } from "./commissions-jeux";
@@ -212,5 +213,54 @@ describe("mêmes somme et date à l'accueil, aux commissions et sur le relevé",
     expect(prochain.htCents).toBe(ligne.montantHtCents);
     expect(prochain.quand).toContain("13 novembre 2026");
     expect(texte(ecran(vue))).toContain("13 novembre 2026");
+  });
+});
+
+describe("factures : l'état de chaque facture", () => {
+  const vue = vueDe([
+    com({
+      autofactureNumero: "AXI-APP-2026-0001",
+      autofactureEmiseAt: new Date("2026-10-15T10:00:00Z"),
+    }),
+    com({
+      id: "c2",
+      statut: "versee",
+      verseeAt: new Date("2026-10-20"),
+      autofactureNumero: "AXI-APP-2026-0002",
+      autofactureEmiseAt: new Date("2026-10-16T10:00:00Z"),
+    }),
+  ]);
+  const page = (etats?: Map<string, "payee" | "a_venir">) =>
+    renderToStaticMarkup(
+      <VueFacturesV10
+        dossier={DOSSIER}
+        contexte={CONTEXTE}
+        vue={vue}
+        releves={[]}
+        montants={new Map()}
+        {...(etats ? { etats } : {})}
+      />,
+    );
+  const etatsMontres = (h: string) =>
+    Object.fromEntries(
+      [...h.matchAll(/data-etat-facture="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]),
+    );
+
+  it("« Payée » ou « À venir », sur la bonne facture", () => {
+    const h = page(
+      new Map([
+        ["AXI-APP-2026-0001", "a_venir"],
+        ["AXI-APP-2026-0002", "payee"],
+      ]),
+    );
+    expect(etatsMontres(h)).toEqual({
+      "AXI-APP-2026-0001": "À venir",
+      "AXI-APP-2026-0002": "Payée",
+    });
+  });
+
+  it("état inconnu : rien, jamais un état par défaut", () => {
+    expect(etatsMontres(page())).toEqual({});
+    expect(etatsMontres(page(new Map()))).toEqual({});
   });
 });
