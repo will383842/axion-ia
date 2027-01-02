@@ -84,7 +84,13 @@ afterEach(() => {
 });
 
 describe("fenetreIndividuelle (pur)", () => {
-  const base = { debutLe: "2027-03-01", finLe: "2027-12-31", paiementJusquAu: "2028-02-14" };
+  const base = {
+    debutLe: "2027-03-01",
+    finLe: "2027-12-31",
+    paiementJusquAu: "2028-02-14",
+    reserveApresId: null,
+    reserveApres: null,
+  };
   const duree = { ...base, dureeIndividuelleJours: 100, departAuPlusTotLe: "2027-03-01" };
 
   it("le départ est la contresignature, au plus tôt la date du challenge ; le paiement suit", () => {
@@ -121,6 +127,8 @@ describe("fenetreIndividuelle (pur)", () => {
       paiementJusquAu: "2027-03-31",
       entrantsDepuis: "2026-12-01",
       entrantsJusquAu: "2027-01-31",
+      reserveApresId: null,
+      reserveApres: null,
     };
     expect(fenetreIndividuelle(mois, "2026-12-15")).toEqual({
       debutLe: "2026-12-01",

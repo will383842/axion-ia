@@ -376,6 +376,7 @@ async function lirePrime(id: string) {
       debutLe: true,
       finLe: true,
       publieAt: true,
+      reserveApresId: true,
     },
   });
   if (!challenge) return null;

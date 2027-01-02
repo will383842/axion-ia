@@ -16,10 +16,12 @@ import {
   validerReglementPaliers,
   type Marche,
   type ReglesPropres,
+  type Reserve,
 } from "./challenge-reglement-genere";
 import {
   attenteApresRapport,
   jourEnLettres,
+  type ReglesFenetre,
   lireConditionDePrix,
   montantEnLettres,
   prixCiteSansEtreLu,
@@ -38,6 +40,8 @@ export interface RegleComplete {
   prixNetMinimumCents: number | null;
   carenceJours: number | null;
   propres: ReglesPropres;
+  /** Réservé : ce que « Premiers pas » donne au règlement. */
+  reserve?: Reserve | null;
 }
 
 /** Le règlement de « Présenter un contact » est écrit pour ce nombre de Journées, et lui seul. */
@@ -110,6 +114,7 @@ export function ecrireReglement(d: RegleComplete & { marches: readonly Marche[] 
     marches: d.marches,
     prixNetMinimumCents: d.prixNetMinimumCents,
     carenceJours: d.carenceJours,
+    reserve: d.reserve ?? null,
     ...(d.niveau === "demarrage"
       ? {
           deChacun: {
@@ -344,4 +349,47 @@ export function refusDePublier(
     propres: reglesPropresDe(c),
   });
   return erreurs.length ? "regle_propre_differente" : null;
+}
+
+export type RefusReserve =
+  | "reserve_phrase_manquante"
+  | "reserve_phrase_sans_case"
+  | "reserve_type"
+  | "reserve_reference_absente"
+  | "reserve_reference_differente"
+  | "reserve_cumul";
+
+const PHRASE_RESERVE = /dont les (\d+) jours de premiers pas sont terminés/;
+/** Les autres endroits du règlement d'un réservé qui redisent la durée. */
+const AUTRES_DUREES = [/ces (\d+) jours partent/g, /pendant vos (\d+) jours compte/g];
+
+/**
+ * Challenge réservé : la case et le règlement disent-ils la même chose que « Premiers pas » ? Même contrôle à
+ * la publication et au constat. `null` : rien à redire (ou challenge ordinaire, sans la phrase).
+ */
+export function refusDuReserve(
+  c: { niveau: string | null; reglement: string; reserveApresId: string | null },
+  reference: ReglesFenetre | null | undefined,
+): RefusReserve | null {
+  const texte = comparable(c.reglement);
+  const phrase = PHRASE_RESERVE.exec(texte);
+  if (!c.reserveApresId) return phrase ? "reserve_phrase_sans_case" : null;
+  if (!phrase) return "reserve_phrase_manquante";
+  const niveau = c.niveau ?? "mensuel";
+  if (niveau !== "mensuel" && niveau !== "temps_fort") return "reserve_type";
+  const duree = reference?.dureeIndividuelleJours;
+  const depart = reference?.departAuPlusTotLe;
+  if (!duree || !depart) return "reserve_reference_absente";
+  const durees = [
+    Number(phrase[1]),
+    ...AUTRES_DUREES.flatMap((m) => [...texte.matchAll(m)].map((x) => Number(x[1]))),
+  ];
+  const date = comparable(`ou du ${jourEnLettres(depart, true)} si votre contrat est plus ancien`);
+  if (durees.some((n) => n !== duree) || !texte.includes(date))
+    return "reserve_reference_differente";
+  return /aux primes des autres challenges publiés|peut compter dans plusieurs challenges/.test(
+    texte,
+  )
+    ? "reserve_cumul"
+    : null;
 }

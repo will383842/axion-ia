@@ -36,6 +36,7 @@ import {
   reglesFenetreDe,
   reunirFenetres,
   type Fenetre,
+  type ReglesFenetre,
   type StatutChallenge,
 } from "./challenge-regles";
 import { idsDossiersEssai } from "./dossiers-essai-lecture";
@@ -75,13 +76,26 @@ const regleComplete = (c: Demarrage): boolean =>
  * déjà écrite sur sa prime reste acquise ; l'archivage l'arrête.
  */
 export function periodePremiersPas(
-  c: Parameters<typeof reglesFenetreDe>[0] & { statut: string; archiveAt: Date | null },
+  c: Omit<Parameters<typeof reglesFenetreDe>[0], "reserveApresId" | "reserveApres"> & {
+    statut: string;
+    archiveAt: Date | null;
+    /** Challenge réservé : la même lecture, avec sa référence chargée (`chargerReferences`). */
+    reserveApresId?: string | null;
+    reserveApres?: ReglesFenetre | null;
+  },
   signeLe: string | null,
   prime: Parameters<typeof fenetreDeLaPrime>[0] | null,
 ): Fenetre | null {
   const f = reunirFenetres(
     prime ? fenetreDeLaPrime(prime) : null,
-    fenetreIndividuelle(reglesFenetreDe(c), signeLe),
+    fenetreIndividuelle(
+      reglesFenetreDe({
+        ...c,
+        reserveApresId: c.reserveApresId ?? null,
+        reserveApres: c.reserveApres ?? null,
+      }),
+      signeLe,
+    ),
   );
   if (!f) return null;
   const arret = c.statut === "archive" && c.archiveAt ? jourParisDe(c.archiveAt) : null;
