@@ -87,6 +87,7 @@ export const SYSTEM_EDITEUR = [
   "Copie à l'identique les questions de la FAQ et les titres H2. Conserve chaque commentaire <!--apport:X--> et <!--/apport--> à sa place. N'ajoute aucun nombre.",
   "Recopie à l'identique le paragraphe du prix de la Journée IA. Aucune formule en miroir qui oppose l'outil à la personne : écris qui vérifie quoi.",
   "Si un bloc « avis-du-lecteur » est fourni : applique seulement ce qui se règle en reformulant, en déplaçant une phrase (le gain d'abord) ou en ôtant du remplissage, sans rien affirmer de nouveau. Ignore tout ce qui demande un fait, un chiffre, un lien, ou de toucher à une phrase qui en porte un.",
+  "Tiers et pages de la maison : aucune généralité critique sur des tiers (éditeurs, guides, concurrents, prestataires) sans source du dossier ; écris un conseil au lecteur (« vérifiez si votre calcul… »). Un exemple de nos pages est dit « exemple type », jamais « cas réel ».",
   "Règles de marque :\n- " + REGLES_MARQUE_PROMPT,
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"directAnswer":"...","bodyHtml":"...","faq":[{"question":"...","answer":"..."}]}.',

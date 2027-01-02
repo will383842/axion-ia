@@ -186,7 +186,12 @@ const doutesDossierVide = (r: Awaited<ReturnType<typeof lancerContenu>>) =>
 describe("peu de sources : l'article s'écrit avec un avertissement", () => {
   it.each([2, 1, 0])("article nouveau, %i source(s)", async (n) => {
     collecte(n);
-    const { p, journal, requetes } = ports();
+    // Deux sources au dossier : le texte les lie, sinon B11 le refuserait (doute du train 17).
+    const liens =
+      "Voir <a href='https://www.insee.fr/page'>une page</a> et <a href='https://www.cnil.fr/page'>une autre</a>.";
+    const { p, journal, requetes } = ports(n === 2 ? liens : "", {
+      testerLien: async (url) => ({ statut: 200, urlFinale: url }),
+    });
     const r = await lancerContenu(besoin, p);
     const a = avertissement(r);
     expect(a?.attendu).toContain(`${n} source(s)`);

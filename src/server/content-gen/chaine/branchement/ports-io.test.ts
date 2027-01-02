@@ -214,6 +214,13 @@ describe("repriseDepuisJson (R4 : points de reprise après l'écriture)", () => 
     expect(r).toMatchObject({ article, reecritures: 1, verdict });
   });
 
+  it("relit les preuves confirmées ; une preuve abîmée est ignorée, sans perdre le texte", () => {
+    const bonne = { phrase: "Une phrase prouvée.", url: "https://www.insee.fr/a" };
+    const reprise = { version: 1, article, reecritures: 1, preuves: [bonne, { phrase: 3 }, null] };
+    expect(repriseDepuisJson({ reprise })?.preuves).toEqual([bonne]);
+    expect(repriseDepuisJson({ reprise: { ...reprise, preuves: "x" } })?.preuves).toBeUndefined();
+  });
+
   it("une enveloppe de brief ancienne, sans reprise, rend null (compatible avec l'existant)", () => {
     expect(repriseDepuisJson({ version: 1, brief: {}, structure: {} })).toBeNull();
     expect(repriseDepuisJson(null)).toBeNull();

@@ -48,6 +48,8 @@
  * affirmation_a_nuancer  : FORME phrase sans chiffre, loi, nom, prix ni promesse, jugée « à nuancer »
  * lien_non_testable      : FORME site vivant qui refuse les robots, page lue à la collecte : à ouvrir à la main
  * texte_incomplet        : FORME texte très court ou sans fin ; doute, relecture humaine obligatoire
+ * question_sans_reponse  : FORME intertitre ou question vidés par les réparations ; doute, relecture humaine
+ * sources_insuffisantes  : FOND  trop peu de sources liées, nommées ou utiles ; doute, l'approbation refuserait
  * phrase_retiree         : FORME avis de la réparation mécanique, à lire par la personne qui relit
  * phrase_interne_retiree : FORME geste mécanique : phrase de coulisses retirée avant la porte
  * Le reste des codes (refus C4, barrières, SEO, titres) : voir CODES_FOND et CODES_FORME ci-dessous.
@@ -83,6 +85,8 @@
  * G8 : FORME réponse de 40 à 60 mots en tête de section
  */
 export const CODES_FOND: ReadonlySet<string> = new Set([
+  // Dossier fourni, mais trop peu de sources liées ou utilisées : B11 refusera à l'approbation.
+  "sources_insuffisantes",
   "dossier_sans_source",
   // Codes de problème des rôles
   "texte_cache",
@@ -155,6 +159,8 @@ export const CODES_FORME: ReadonlySet<string> = new Set([
   "phrase_interne_retiree",
   // Texte très court ou sans fin : déposé avec un doute (relecture obligatoire), jamais jeté.
   "texte_incomplet",
+  // Question vidée par les réparations : un doute (relecture obligatoire), jamais un abandon.
+  "question_sans_reponse",
   // Avis du vérificateur : lien d'une source du dossier qui refuse les robots.
   "lien_non_testable",
   // Dossier sous l'objectif de sources : noté, l'article reste publiable.

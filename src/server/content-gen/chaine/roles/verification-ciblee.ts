@@ -301,6 +301,8 @@ export async function verifierPhrasesCiblees(
   cibles: ReadonlyArray<CiblePhrase>,
   appel: AppelModele,
   compteur: CompteurCout,
+  /** Reçoit chaque phrase confirmée par une source du dossier, avec son adresse. */
+  surPreuve?: (preuve: { phrase: string; url: string }) => void,
 ): Promise<{ validees: string[]; doutes: Correction[] }> {
   const situees = situer(
     e,
@@ -364,8 +366,12 @@ export async function verifierPhrasesCiblees(
           ? confirmee(c.phrase, l.sourceUrl ?? "", l.extrait ?? "")
           : l.verdict === "sans_fait" && peutEtreSansFait(c.phrase),
       );
-    if (ok) validees.push(c.phrase);
-    else doutes.push(douteCible(c));
+    if (ok) {
+      validees.push(c.phrase);
+      for (const l of lignes)
+        if (l.verdict === "confirme" && l.sourceUrl)
+          surPreuve?.({ phrase: c.phrase, url: l.sourceUrl });
+    } else doutes.push(douteCible(c));
   }
   return { validees, doutes };
 }

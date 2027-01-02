@@ -15,6 +15,7 @@ import {
 import { naturesSensibles, porteUnPrixMaison } from "./natures-sensibles";
 import { marquerBlocsHypotheses, nombresDe, nombresSitues, type NombreTrouve } from "./nombres";
 import { estPhraseStricte, sansMarques } from "./phrase-stricte-tableau";
+import { estRelationVraie, relationNonEtablie } from "./relation-tableau";
 
 /** Résultat attribué à quelqu'un : tout passé composé, ou « grâce à ». */
 export const ATTRIBUE =
@@ -140,6 +141,7 @@ function parleDesCas(
         tableau !== null && lecture === "juste" ? sansColonnesCitees(phrase, tableau) : phrase;
       return (
         lecture !== "faux" &&
+        !relationNonEtablie(phrase, exemple) &&
         !GENERALITE.test(phrase) &&
         !SUJET_OUTIL.test(sujet) &&
         !NOM_D_OFFRE.test(phrase) &&
@@ -203,7 +205,8 @@ function commenteLeTableau(
   const bloc = segments.slice(debut, k);
   return (
     commentaireTireDeLExemple(bloc, paragraphe, editeurs) ||
-    phraseStricteAdmise(bloc.join(""), paragraphe, editeurs)
+    phraseStricteAdmise(bloc.join(""), paragraphe, editeurs) ||
+    relationAdmise(bloc, paragraphe, editeurs)
   );
 }
 
@@ -231,6 +234,26 @@ function phraseStricteAdmise(
     !HORS_CALCUL.test(texte) &&
     !ATTRIBUE.test(texte) &&
     !naturesSensibles(texte.replace(LIGNE_CHIFFRE_D_AFFAIRES, "")).some((n) => n !== "chiffre")
+  );
+}
+
+/** La phrase qui relie des nombres de l'exemple : la relation est vraie, et aucune garde ne refuse. */
+function relationAdmise(
+  bloc: ReadonlyArray<string>,
+  paragraphe: string,
+  editeurs: ReadonlyArray<string | null | undefined>,
+): boolean {
+  if (!estRelationVraie(paragraphe, bloc.join(""))) return false;
+  const texte = texteDe(paragraphe).normalize("NFKC");
+  return (
+    !bloc.some((s) => refuseLAdmission(s, editeurs)) &&
+    !refuseLAdmission(paragraphe, editeurs) &&
+    !HORS_CALCUL.test(texte) &&
+    !ATTRIBUE.test(texte) &&
+    !GENERALITE.test(texte) &&
+    !NOM_D_OFFRE.test(texte) &&
+    !naturesSensibles(texte).some((n) => n !== "chiffre") &&
+    !nombresDe(texte).some((n) => n.annee)
   );
 }
 

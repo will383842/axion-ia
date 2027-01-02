@@ -34,7 +34,7 @@ import {
 import { LONGUEUR_MIN_AFFIRMATION } from "./correspondance-phrases";
 import { naturesSensibles } from "./natures-sensibles";
 import { nombresDe } from "./nombres";
-import { phrases } from "./phrases-verifiables";
+import { affirmeSurAutrui, phrases } from "./phrases-verifiables";
 import {
   analyserArticle,
   decouperSections,
@@ -219,10 +219,14 @@ const REPROCHES: Readonly<Record<string, string>> = {
   extrait_introuvable:
     "la source citée ne porte pas tout ce que la phrase affirme (un nombre, une date ou un fait manque)",
   source_non_reconnue: "la source citée n'est pas au dossier",
+  question_sans_reponse:
+    "la phrase reste seule sous une question et n'y répond pas : écris la réponse que l'extrait donne",
 };
 
 function reprocheDe(c: Correction): string {
   const v = c.verification;
+  if (affirmeSurAutrui(v?.affirmation ?? ""))
+    return "généralité sur des tiers ou sur nos pages sans preuve : réécris en conseil au lecteur";
   return (
     v?.nuance?.remarque ||
     REPROCHES[v?.motif ?? ""] ||
