@@ -32,7 +32,6 @@ import {
 import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
 import {
   lirePaliers,
-  lirePaliersDeLaVersion,
   niveauDe,
   niveauxDeLaPersonne,
   palierDu,
@@ -69,6 +68,7 @@ import {
   dejaEngageCents,
   MOTIF_COMPLEMENT_RETIRE,
   MOTIF_EFFACEMENT_RGPD,
+  niveauxSurs,
   STATUTS_COMMISSION_ETEINTE,
 } from "./prime-challenge";
 
@@ -328,9 +328,9 @@ async function niveauxSimules(
     recompter: recompterPrime,
     ventes,
   });
-  const version1 = comprise.etat === "illisible" ? await lirePaliersDeLaVersion(c.id, 1) : null;
+  const surs = comprise.etat === "illisible" ? niveauxSurs(c.reglement, publies) : null;
   return {
-    pourVerser: niveauxDeLaPersonne(publies, comprise, version1).pourVerser,
+    pourVerser: niveauxDeLaPersonne(publies, comprise, surs).pourVerser,
     comprise: true,
   };
 }

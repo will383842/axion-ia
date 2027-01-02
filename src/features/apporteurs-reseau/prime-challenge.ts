@@ -18,6 +18,7 @@ import {
   estPrimeCompriseLue,
   lirePrimeComprise,
   MOTIF_REFUS_RECOMPTE,
+  seuilsVisesEcrits,
 } from "./challenge-regles";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
 import type { PrimeExpliquee } from "./releve-mensuel/types";
@@ -84,6 +85,19 @@ type LigneDePrime = { id?: string; activite: string; palier: string | null };
 function commissionRacontee(l: LigneDePrime): string | null {
   if (l.palier?.startsWith(PREFIXE_AVOIR)) return l.palier.slice(PREFIXE_AVOIR.length);
   return estPrimeChallenge(l) ? (l.id ?? null) : null;
+}
+
+/**
+ * Prime du mois illisible : les seuls niveaux encore versés, comme au constat (aucun rang visé). Rangs visés
+ * inconnus : `null`, rien de plus.
+ */
+export function niveauxSurs(
+  reglement: string,
+  publies: readonly Palier[],
+): readonly Palier[] | null {
+  const ecrits = seuilsVisesEcrits(reglement);
+  const vises = ecrits ? rangsVisesPar(ecrits, publies) : null;
+  return vises ? publies.filter((p) => !vises.includes(p.marche)) : null;
 }
 
 /** « de mars », « d'avril ». */

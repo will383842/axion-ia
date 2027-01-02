@@ -744,6 +744,24 @@ describe.skipIf(!jetable)("prime comprise : la même somme partout où elle se l
     expect(carte).not.toMatch(/800 €|460 €|1 700 €/);
   });
 
+  it("illisible, niveaux visés dès la première version : jamais de montant, comme le constat", async () => {
+    const an = AN + 5;
+    const id = await demarrageDe(an, `Règlement inventé. ${phrases("février", an)} ${PAIEMENT}`);
+    const p = await ventes(0, 12, an);
+    ilEst(J("04", "20", an));
+    const sim = await simulation.simulerChallenge(id, new Date());
+    if (!sim.ok) throw new Error(sim.code);
+    const simulee = sim.lignes.find((l) => l.apporteurId === p.id);
+    await passage(J("04", "20", an), id);
+    const prime = await laPrime(p, id);
+    expect(prime).toMatchObject({ palierRang: 4, montantHtCents: 44_000 });
+    expect(simulee).toMatchObject({ palierRang: 4, aValiderHtCents: 44_000 });
+    const ligne = await ligneDe(p, id);
+    for (const m of ligne.marches.slice(4))
+      expect(m).toMatchObject({ etat: "neutre", sansMontant: true, ajouteHtCents: 0 });
+    expect(ligne.totalEnregistreHtCents).toBe(44_000);
+  });
+
   it("ajout de deux niveaux : une prime déjà validée garde son détail", async () => {
     const an = AN + 3;
     const quatre = DEMARRAGE.slice(0, 4);

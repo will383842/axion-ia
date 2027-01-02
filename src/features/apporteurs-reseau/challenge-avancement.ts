@@ -36,7 +36,6 @@ import { espaceV10Pour } from "./design-v10/interrupteur-espace-v10";
 import {
   journeesPretes,
   lirePaliers,
-  lirePaliersDeLaVersion,
   niveauDe,
   niveauxDeLaPersonne,
   paliersCouverts,
@@ -46,7 +45,7 @@ import {
 import { lirePrimeCompriseDe, type PrimeComprise } from "./challenge-prime-comprise";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { challengesPaliersActifs } from "./interrupteur-challenges-paliers";
-import { commissionsDeLaPrime, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
+import { commissionsDeLaPrime, niveauxSurs, STATUTS_COMMISSION_ETEINTE } from "./prime-challenge";
 import { CONTRAT_DEJA_REGARDE, preuvesSousContrat } from "./prime-contrat-commande";
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import { voiesDesPrimes } from "./primes-contrat-en-vigueur";
@@ -392,13 +391,13 @@ function pourLaPersonne(
   publies: readonly Palier[],
   gardes: readonly Palier[],
   comprise: PrimeComprise,
-  version1: readonly Palier[] | null,
+  surs: readonly Palier[] | null,
   nbJournees: number,
 ): (p: Palier) => Partial<MarcheAvancement> {
   const illisible = comprise.etat === "illisible";
   const j = comprise.etat === "lue" ? comprise.primeHtCents : 0;
   if (!illisible && !(comprise.etat === "lue" && (j > 0 || comprise.attente))) return () => ({});
-  const lisibles = illisible ? (version1 ?? []) : gardes;
+  const lisibles = illisible ? (surs ?? []) : gardes;
   return (p) => {
     const i = lisibles.findIndex((g) => g.marche === p.marche);
     if (i >= 0)
@@ -582,9 +581,8 @@ async function calculer(
         ventes: () => ventesUneSeuleFois(maintenant),
       })
     : { etat: "sans_objet" };
-  const version1 =
-    comprise.etat === "illisible" ? await lirePaliersDeLaVersion(c.id, 1) : (null as null);
-  const { pourVerser, pourGarder } = niveauxDeLaPersonne(paliers, comprise, version1);
+  const surs = comprise.etat === "illisible" ? niveauxSurs(c.reglement, paliers) : null;
+  const { pourVerser, pourGarder } = niveauxDeLaPersonne(paliers, comprise, surs);
   const couverts = refuse ? [] : paliersCouverts(pourVerser, preuves, contrat);
   const couvert = couverts.at(-1)?.palier ?? null;
   const argent = await argentEnregistre(c.id, apporteurId, c.primeHtCents, couvert);
@@ -593,7 +591,7 @@ async function calculer(
   const close = aujourdhui > finLe;
   const etats = paliers.map((p) => {
     // Un niveau retiré (ou illisible) reste neutre, même si sa somme égale celle d'un niveau plus bas.
-    const g = (comprise.etat === "illisible" ? (version1 ?? []) : pourGarder).find(
+    const g = (comprise.etat === "illisible" ? (surs ?? []) : pourGarder).find(
       (x) => x.marche === p.marche,
     );
     const e = g ? argent.etatDe(g) : NEUTRE;
@@ -636,7 +634,7 @@ async function calculer(
       verseeAuPlusTard: ecrite ? enJour(ecrite) : calculee,
     };
   };
-  const enPlus = pourLaPersonne(paliers, pourGarder, comprise, version1, nbJournees);
+  const enPlus = pourLaPersonne(paliers, pourGarder, comprise, surs, nbJournees);
   const marches = etats.map(({ p, etat, verseeLe }): MarcheAvancement => {
     return {
       ...enPlus(p),
