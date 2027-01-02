@@ -161,7 +161,7 @@ describe("CadreV10 : carte d'identité", () => {
   it("« avec Axion-IA.com depuis <mois année> » seulement si la date existe", () => {
     expect(aside(cadre())).not.toContain("depuis");
     const avec = aside(cadre("accueil", { signeLe: new Date("2026-03-14T10:00:00Z") }));
-    expect(avec).toContain("avec Axion-IA.com depuis mars 2026");
+    expect(avec.replace(/<[^>]+>/g, "")).toContain("avec Axion-IA.com depuis mars 2026");
   });
 
   it("une date invalide ou vide : ligne absente, pas d'erreur", () => {
@@ -451,7 +451,7 @@ describe("CadreV10 : la charte (lot DESIGN 1)", () => {
 describe("menu de gauche sur écran bas", () => {
   const BAS = "[@media(max-height:800px)]:";
 
-  it("profil sur une ligne, lignes et déconnexion à 44 px, texte du menu à 16 px", () => {
+  it("profil sur une ligne, lignes et déconnexion à 44 px, texte du menu à 18 px", () => {
     const html = cadre("commissions");
     const panneau = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
     expect(panneau).toContain(`${BAS}flex-row`);
@@ -459,7 +459,7 @@ describe("menu de gauche sur écran bas", () => {
     expect(lignes.length).toBeGreaterThanOrEqual(5);
     for (const [, classe] of lignes) {
       expect(classe).toContain(`${BAS}min-h-[44px]`);
-      expect(classe).toContain("text-[16px]");
+      expect(classe).toContain("text-[18px]");
     }
     expect(panneau).toMatch(/<summary class="[^"]*\[@media\(max-height:800px\)\]:min-h-\[44px\]/);
   });
@@ -469,14 +469,51 @@ describe("menu de gauche sur écran bas", () => {
   });
 });
 
-describe("menu de gauche : tailles accordées aux autres menus", () => {
-  it("rien sous 14 px dans le menu ; lignes à 16, groupes à 14 ; colonne de 272 px", () => {
+describe("menu de gauche : lisible à 18 px", () => {
+  const panneauDe = (html: string) => html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
+
+  it("tout le texte à 18 px (hors l'initiale de la photo) ; colonne de 312 px", () => {
     const html = cadre("commissions", { signeLe: new Date("2026-12-01T10:00:00Z") });
-    const panneau = html.slice(html.indexOf("<aside"), html.indexOf("</aside>"));
+    const panneau = panneauDe(html);
+    // Le bouton « Déclarer » porte 19 px de son gabarit, remplacés par « text-[18px]! » (mesuré au navigateur).
+    expect(panneau).toMatch(
+      /<a [^>]*class="[^"]*text-\[18px\]![^"]*"[^>]*href="[^"]*#declarer"|<a [^>]*href="[^"]*#declarer"[^>]*class="[^"]*text-\[18px\]!/,
+    );
     const tailles = [...panneau.matchAll(/text-\[(\d+)px\]/g)].map((m) => Number(m[1]));
-    expect(Math.min(...tailles)).toBe(14);
-    expect(panneau).not.toMatch(/<a [^>]*class="relative flex [^"]*text-\[18px\]/);
-    expect(html).toContain("min-[900px]:grid-cols-[272px_minmax(0,1fr)]");
+    expect([...new Set(tailles)].filter((t) => t !== 19).sort()).toEqual([18, 26]);
+    expect(html).toContain("min-[900px]:grid-cols-[312px_minmax(0,1fr)]");
+  });
+
+  it("le contenu suit : la ligne d'information du bas se range après la même largeur", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/apporteur/information-crm.css"), "utf8");
+    expect(css).toContain("--menu: 312px;");
+  });
+
+  it("« Axion-IA.com » d'un seul tenant sous le prénom", () => {
+    const panneau = panneauDe(cadre("accueil", { signeLe: new Date("2026-12-01T10:00:00Z") }));
+    expect(panneau).toContain('<span class="whitespace-nowrap">Axion-IA.com</span>');
+  });
+
+  it("« Se déconnecter » : la question à côté du menu, avec « Annuler », sans JavaScript", () => {
+    const panneau = panneauDe(cadre());
+    const bloc = /<details[\s\S]*?<\/details>/.exec(panneau)![0];
+    const resume = /<summary[\s\S]*?<\/summary>/.exec(bloc)![0];
+    // Ouvert, le même bouton s'appelle « Annuler » et se range dans la question.
+    expect(resume).toMatch(/group-open:hidden[^>]*>[\s\S]*Se déconnecter/);
+    expect(resume).toMatch(/hidden group-open:inline[^>]*>Annuler/);
+    expect(resume).toContain("group-open:fixed");
+    // La question sort du panneau, à sa droite ; la ligne du menu garde sa place.
+    expect(bloc).toMatch(/<div class="fixed bottom-4 left-\[316px\]/);
+    expect(bloc).toMatch(/<details class="group min-h-\[48px\]/);
+    expect(bloc).not.toContain("<script");
+    // Le panneau passe devant la page : la question n'est pas recouverte.
+    expect(panneau).toContain("sticky top-3 z-30");
+  });
+
+  it("téléphone : la question de la feuille « Plus » est inchangée", () => {
+    const html = cadre();
+    const hors = html.slice(html.indexOf("</aside>"));
+    expect(hors).not.toContain("Annuler");
   });
 
   it("le téléphone garde 18 px : barre du bas et feuille « Plus »", () => {

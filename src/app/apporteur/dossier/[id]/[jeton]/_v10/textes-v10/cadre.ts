@@ -38,4 +38,5 @@ export const TEXTES_CADRE = {
   deconnexionQuestion: "Se déconnecter ?",
   deconnexionExplication: "Tous vos liens d'accès seront coupés.",
   deconnexionConfirmer: "Me déconnecter",
+  deconnexionAnnuler: "Annuler",
 } as const;

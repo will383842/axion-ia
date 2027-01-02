@@ -28,6 +28,7 @@ import { BoutonPrincipal } from "./blocs/BoutonPrincipal";
 import { Contrat } from "./blocs/dessins";
 import { OngletsSoulignes, type OngletSouligne } from "./blocs/OngletsSoulignes";
 import { SousOngletsCommissions } from "./commissions/SousOngletsCommissions";
+import { Insecable } from "./annuaire/Insecable";
 import { PhotoCadre } from "./photo/PhotoCadre";
 import { Icone, type NomIcone } from "./icones";
 import { SUFFIXE_JOURNEE_IA } from "./journee-ia/lien";
@@ -121,8 +122,8 @@ const TUILE: Partial<Record<Onglet | "journee", string>> = {
  */
 
 /**
- * Menu de gauche (ordinateur) accordé aux autres menus : lignes à 16 px, groupes et date à 14 px, prénom à 18 px.
- * La barre du bas, la feuille « Plus » et le texte des pages restent à 18 px.
+ * Menu de gauche (ordinateur) : tout à 18 px, colonne de 312 px pour que « Trouver des entreprises » tienne sur une
+ * ligne. La largeur est répétée dans `information-crm.css` (`--menu`).
  */
 
 /** La marque : le fichier officiel, jamais redessiné, seul : sa pilule blanche le protège sur mocha (charte § 3). */
@@ -196,35 +197,49 @@ function moisAnnee(d: Date | string | null | undefined): string | null {
   }).format(date);
 }
 
-/** La déconnexion : un <details> qui demande confirmation, puis le formulaire actuel (id + jeton). */
+/**
+ * La déconnexion : un <details> qui demande confirmation, puis le formulaire actuel (id + jeton).
+ * Menu de gauche (`surMocha`) : la question s'ouvre À CÔTÉ du panneau, sans recouvrir le menu, et le bouton qui l'a
+ * ouverte s'y range sous le nom « Annuler » (il la referme, sans JavaScript).
+ */
 function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMocha: boolean }) {
   return (
-    <details className="group">
+    <details
+      className={surMocha ? "group min-h-[48px] [@media(max-height:800px)]:min-h-[44px]" : "group"}
+    >
       <summary
-        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl font-semibold [&::-webkit-details-marker]:hidden ${
-          surMocha ? "text-[16px]" : "text-[18px]"
-        } ${
+        className={`flex cursor-pointer list-none items-center gap-3 rounded-xl text-[18px] font-semibold [&::-webkit-details-marker]:hidden ${
           surMocha
-            ? "text-mocha-fg-muted min-h-[48px] px-2 hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
+            ? "text-mocha-fg-muted group-open:bg-paper group-open:text-fg min-h-[48px] px-2 group-open:fixed group-open:bottom-7 group-open:left-[332px] group-open:z-10 group-open:w-[288px] group-open:justify-center group-open:rounded-full hover:bg-white/10 [@media(max-height:800px)]:min-h-[44px]"
             : "text-terracotta-deep hover:bg-sand min-h-[48px] px-1 underline underline-offset-4"
         }`}
       >
         {surMocha ? (
-          <span className="text-mocha-fg-muted grid size-8 shrink-0 place-items-center rounded-lg bg-white/10">
-            <Icone nom="deconnexion" taille={20} />
-          </span>
+          <>
+            <span className="contents group-open:hidden">
+              <span className="text-mocha-fg-muted grid size-8 shrink-0 place-items-center rounded-lg bg-white/10">
+                <Icone nom="deconnexion" taille={20} />
+              </span>
+              {T.deconnexion}
+            </span>
+            <span className="hidden group-open:inline">{T.deconnexionAnnuler}</span>
+          </>
         ) : (
-          <Icone nom="deconnexion" taille={22} />
+          <>
+            <Icone nom="deconnexion" taille={22} />
+            {T.deconnexion}
+          </>
         )}
-        {T.deconnexion}
       </summary>
       <div
-        className={`mt-2 rounded-xl p-4 max-[239px]:p-2 ${surMocha ? "bg-white/10" : "bg-mocha text-mocha-fg"}`}
+        className={
+          surMocha
+            ? "bg-mocha text-mocha-fg fixed bottom-4 left-[316px] w-[320px] rounded-2xl p-4 pb-[76px] shadow-[0_18px_40px_-12px_var(--color-ink)]"
+            : "bg-mocha text-mocha-fg mt-2 rounded-xl p-4 max-[239px]:p-2"
+        }
       >
-        <p className={`font-bold ${surMocha ? "text-[16px]" : "text-[18px]"}`}>
-          {T.deconnexionQuestion}
-        </p>
-        <p className={`mt-1 ${surMocha ? "text-mocha-fg-muted text-[16px]" : "text-[18px]"}`}>
+        <p className="text-[18px] font-bold">{T.deconnexionQuestion}</p>
+        <p className={`mt-1 text-[18px] ${surMocha ? "text-mocha-fg-muted" : ""}`}>
           {T.deconnexionExplication}
         </p>
         <form action={seDeconnecterAction} className="mt-3">
@@ -232,7 +247,7 @@ function Deconnexion({ id, jeton, surMocha }: { id: string; jeton: string; surMo
           <input type="hidden" name="jeton" value={jeton} />
           <button
             type="submit"
-            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "border-border text-fg bg-paper border text-[16px]" : "text-ink bg-[var(--color-pep-safran)] text-[18px]"}`}
+            className={`focus-visible:outline-terracotta inline-flex min-h-[48px] cursor-pointer items-center rounded-full px-5 text-[18px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid max-[239px]:px-3 ${surMocha ? "text-ink w-full justify-center bg-[var(--color-pep-safran)]" : "text-ink bg-[var(--color-pep-safran)]"}`}
           >
             {T.deconnexionConfirmer}
           </button>
@@ -266,14 +281,11 @@ function LienPanneau({
       >
         <Icone nom={icone ?? ICONE[o]} taille={20} />
       </span>
-      {/* « Trouver des entreprises » ne tient pas sur une ligne dans le panneau : il passe sur deux. */}
-      <span className={icone === "recherche" ? "leading-tight" : "whitespace-nowrap"}>
-        {texte ?? libelle(o, false)}
-      </span>
+      <span className="whitespace-nowrap">{texte ?? libelle(o, false)}</span>
     </>
   );
   const base =
-    "relative flex min-h-[48px] items-center gap-2.5 rounded-xl px-2 text-[16px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
+    "relative flex min-h-[48px] items-center gap-2.5 rounded-xl px-2 text-[18px] font-semibold [@media(max-height:800px)]:min-h-[44px]";
   if (href === null)
     return <span className={`${base} text-mocha-fg-muted opacity-60`}>{contenu}</span>;
   return (
@@ -511,11 +523,11 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
 
   const sousOnglets = p.sousOngletsParLaVue ? [] : ongletsDeRubrique(actif, lien);
   const depuis = moisAnnee(signeLe);
-  const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 h-[calc(100dvh-1.5rem)]";
+  const colonne = enConsole ? "min-h-[640px]" : "sticky top-3 z-30 h-[calc(100dvh-1.5rem)]";
   const groupe = (titreGroupe: string, liste: Onglet[]) =>
     liste.length === 0 ? null : (
       <div className="mt-2 [@media(max-height:800px)]:mt-0.5">
-        <p className="text-mocha-fg-muted px-2 text-[14px] font-bold [@media(max-height:700px)]:sr-only">
+        <p className="text-mocha-fg-muted px-2 text-[18px] font-bold [@media(max-height:700px)]:sr-only">
           {titreGroupe}
         </p>
         <ul className="flex flex-col">
@@ -637,7 +649,7 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
   return (
     <div
       data-cadre-v10=""
-      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[272px_minmax(0,1fr)]`}
+      className={`bg-bg text-fg bg-[linear-gradient(180deg,var(--color-bg),color-mix(in_srgb,var(--color-sand)_60%,var(--color-bg)))] ${enConsole ? "min-h-[640px]" : "min-h-dvh"} min-[900px]:grid min-[900px]:grid-cols-[312px_minmax(0,1fr)]`}
     >
       <a href="#contenu" className="sr-only focus:not-sr-only">
         {T.aller}
@@ -662,8 +674,8 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
               {prenom}
             </p>
             {depuis ? (
-              <p className="text-mocha-fg-muted text-[14px] [@media(max-height:800px)]:hidden">
-                {T.depuis(depuis)}
+              <p className="text-mocha-fg-muted text-[18px] leading-tight [@media(max-height:800px)]:hidden">
+                <Insecable texte={T.depuis(depuis)} />
               </p>
             ) : null}
           </div>
@@ -671,7 +683,7 @@ function cadre(p: PropsCadre, trouver: string | null): React.JSX.Element {
             <BoutonPrincipal
               variante="safran"
               href={`${lien("entreprises")}#declarer`}
-              className="mt-3 w-full gap-1! px-1! text-[15px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
+              className="mt-3 w-full gap-1! px-1! text-[18px]! whitespace-nowrap [@media(max-height:800px)]:mt-1 [@media(max-height:800px)]:min-h-[44px]! [@media(max-height:800px)]:py-0!"
             >
               <Icone nom="declarer" taille={20} className="shrink-0" />
               {T.declarer}

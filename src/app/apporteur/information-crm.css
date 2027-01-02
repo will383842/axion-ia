@@ -27,7 +27,7 @@ body:has([data-cadre-v10] > [data-page-b-tete]) > [data-information-crm] {
 @media (min-width: 900px) {
   body:has([data-cadre-v10] > aside) > [data-information-crm],
   body:has([data-cadre-v10] > div + main#contenu) > [data-information-crm] {
-    --menu: 272px;
+    --menu: 312px;
     position: relative;
     width: min(64rem, calc(100% - var(--menu)));
     margin-inline: calc(var(--menu) + max(0px, (100% - var(--menu) - 64rem) / 2)) 0;
