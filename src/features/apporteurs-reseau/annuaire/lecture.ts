@@ -33,12 +33,12 @@ import {
   entetesSignes,
   lireReponseFiche,
   lireReponseRecherche,
-  type DemandeAnnuaire,
   type EntrepriseAnnuaire,
   type FicheAnnuaire,
   type PageAnnuaire,
 } from "./format";
 import { annuaireOuvertPour } from "./ouverture";
+import { preparerDemande, type DemandeAvecFiltres } from "./filtres/appliquer";
 import { compterFiches, debitDemandes, figerDisponibilites } from "./plafonds";
 
 export const MEMOIRE_MS = 10 * 60_000;
@@ -230,12 +230,14 @@ async function proteger<R extends { etat: string }>(
 
 export async function rechercherEntreprises(
   apporteurId: string,
-  demande: DemandeAnnuaire,
+  demande: DemandeAvecFiltres,
 ): Promise<ResultatRecherche> {
   if (!annuaireActif()) return { etat: "eteint" };
   return proteger(async (): Promise<ResultatRecherche> => {
     if (!(await apporteurAdmis(apporteurId))) return { etat: "indisponible" };
-    const corps = corpsRecherche(demande);
+    const prete = preparerDemande(demande);
+    if (!prete) return { etat: "demande_invalide" };
+    const corps = corpsRecherche(prete);
     if (!corps.ok) return { etat: corps.motif };
     const debit = await debitDemandes(apporteurId);
     if (debit !== "ok") return { etat: debit };
