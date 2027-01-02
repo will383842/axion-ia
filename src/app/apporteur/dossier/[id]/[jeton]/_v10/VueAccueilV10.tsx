@@ -655,8 +655,8 @@ export async function VueAccueilV10({
         <div className="mt-3.5 grid gap-3.5 min-[1100px]:grid-cols-12">
           {premierJour ? null : (
             <div
-              // Plusieurs challenges empilés : la carte garde sa hauteur, sans grand vide dessous.
-              className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
+              // Plusieurs challenges empilés, ou aucune entreprise : la carte garde sa hauteur, sans grand vide.
+              className={`min-w-0 [&>div]:mt-0 ${defis.length > 1 || sansEntreprise ? "min-[1100px]:self-start" : "[&>div]:h-full [&>div>section]:h-full"} ${defis.length || challengesMontres ? "min-[1100px]:col-span-8" : "min-[1100px]:col-span-12"}`}
             >
               {sansEntreprise ? (
                 <EntreprisesAVenir contexte={contexte} />
