@@ -132,8 +132,8 @@ describe("flyers à remplir : la route", () => {
 
   it("« imprimeur » et « dl=1 » : nom de fichier neutre", async () => {
     const r = await appel({ requete: "?sortie=imprimeur&dl=1" });
-    expect(r.headers.get("Content-Disposition")).toBe(
-      'attachment; filename="axion-ia-flyer-tresorerie-imprimeur.pdf"',
+    expect(r.headers.get("Content-Disposition")).toMatch(
+      /^attachment; filename="axion-ia-flyer-tresorerie-imprimeur\.pdf"$/,
     );
   });
 
