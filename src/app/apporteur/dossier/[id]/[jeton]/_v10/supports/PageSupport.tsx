@@ -10,6 +10,12 @@ import type {
   DonneesFlyers,
   FlyerPourVue,
 } from "@/features/apporteurs-reseau/supports/flyers-2027/vue";
+import type { FlyerA5PourVue } from "@/features/apporteurs-reseau/supports/flyers-a5/apercu";
+import {
+  COULEUR_QR,
+  COULEUR_TEXTE,
+  FOND_PERDU_MM,
+} from "@/features/apporteurs-reseau/supports/flyers-a5/modele";
 import { cheminMiniature } from "@/features/apporteurs-reseau/supports/miniatures";
 import type { ChoixPublic, Rangement } from "@/features/apporteurs-reseau/supports/rangement";
 
@@ -19,6 +25,7 @@ import { qrEnDonnees, Recto, Verso } from "../../_vues/VueSupports";
 import { Bloc } from "../blocs/Bloc";
 import { Icone, type NomIcone } from "../icones";
 import { TEXTES_SUPPORTS as T } from "../textes-v10/supports";
+import { BoutonEnvoyer } from "./BoutonEnvoyer";
 import { CarteDeVisite, type DonneesCarte } from "./CarteDeVisite";
 
 /** Un support que CETTE personne peut ouvrir aujourd'hui. */
@@ -42,6 +49,12 @@ export type SupportDispo =
       readonly genre: "flyer";
       readonly flyer: FlyerPourVue;
       readonly personne: DonneesFlyers["personne"];
+    }
+  | {
+      readonly cle: string;
+      readonly titre: string;
+      readonly genre: "a5";
+      readonly flyer: FlyerA5PourVue;
     };
 
 export type SupportRange = SupportDispo & Rangement;
@@ -73,6 +86,10 @@ const BOUTON =
   "inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full px-6 text-[18px] font-bold";
 const PLEIN = `${BOUTON} bg-terracotta text-white`;
 const CONTOUR = `${BOUTON} border-terracotta text-terracotta-deep bg-paper border-2`;
+
+/** Le bouton du formulaire de la carte, en contour : « Envoyer » est le seul bouton plein de la page. */
+const CARTE_EN_CONTOUR =
+  "[&_form_button]:bg-paper [&_form_button]:text-terracotta-deep [&_form_button]:border-terracotta [&_form_button]:border-2 [&_form_button]:rounded-full [&_form_button]:bg-none! [&_form_button]:shadow-none!";
 
 const PT_EN_MM = 25.4 / 72;
 
@@ -134,6 +151,75 @@ function VersoNomme({
   );
 }
 
+/** L'image d'aperçu d'un flyer à remplir : la route privée, sous le lien personnel. */
+export const apercuA5 = (
+  ctx: ContexteEspace,
+  cle: string,
+  face: "recto" | "verso",
+): string | null => lienDocument(ctx, `/supports/flyer-a5/${cle}/apercu/${face}`);
+
+/** Une face d'un flyer à remplir : l'aperçu, puis le nom, le téléphone et le QR aux cotes du PDF. */
+function FaceA5({
+  ctx,
+  flyer,
+  rang,
+  libelle,
+}: {
+  ctx: ContexteEspace;
+  flyer: FlyerA5PourVue;
+  rang: 0 | 1;
+  libelle: string;
+}): React.JSX.Element {
+  // L'image est au format FINI, le dessin aux cotes avec fond perdu : le repère commence à la coupe.
+  const fini = {
+    x: FOND_PERDU_MM,
+    y: FOND_PERDU_MM,
+    width: flyer.page.largeur - 2 * FOND_PERDU_MM,
+    height: flyer.page.hauteur - 2 * FOND_PERDU_MM,
+  };
+  const dessus = flyer.faces[rang];
+  const image = apercuA5(ctx, flyer.cle, rang === 0 ? "recto" : "verso");
+  return (
+    <svg
+      data-apercu-a5={flyer.cle}
+      viewBox={`${fini.x} ${fini.y} ${fini.width} ${fini.height}`}
+      width={fini.width}
+      height={fini.height}
+      role="img"
+      aria-label={[libelle, ...(dessus?.lignes.map((l) => l.texte) ?? [])].join(", ")}
+      className="border-border block h-auto w-full rounded-xl border"
+    >
+      {image ? <image href={image} {...fini} preserveAspectRatio="none" /> : null}
+      {dessus?.lignes.map((l) => (
+        <text
+          key={l.base}
+          x={l.x}
+          y={l.base}
+          textLength={l.longueur}
+          lengthAdjust="spacingAndGlyphs"
+          style={{
+            fill: COULEUR_TEXTE,
+            font: `${l.graisse} ${l.corps}px/1 var(--font-manrope, sans-serif)`,
+            whiteSpace: "pre",
+          }}
+        >
+          {l.texte}
+        </text>
+      ))}
+      {dessus?.qr.map((r) => (
+        <rect
+          key={`${r.x}-${r.y}`}
+          x={r.x}
+          y={r.y}
+          width={r.l}
+          height={r.h}
+          style={{ fill: COULEUR_QR }}
+        />
+      ))}
+    </svg>
+  );
+}
+
 function Face({
   legende,
   children,
@@ -151,18 +237,36 @@ function Face({
 
 /** Devant et dos, en grand. `enColonne` : « Voir », une page sous l'autre. */
 async function Pages({
+  ctx,
   s,
   enColonne,
 }: {
+  ctx: ContexteEspace;
   s: SupportRange;
   enColonne: boolean;
 }): Promise<React.JSX.Element> {
-  const grille = enColonne
-    ? "mx-auto grid max-w-[640px] grid-cols-1 gap-5"
-    : "grid grid-cols-1 gap-5 sm:grid-cols-2";
+  // Le dépliant est en largeur : ses deux faces restent l'une sous l'autre.
+  const grille =
+    enColonne || (s.genre === "a5" && s.flyer.format === "depliant")
+      ? "mx-auto grid max-w-[640px] grid-cols-1 gap-5"
+      : "grid grid-cols-1 gap-5 sm:grid-cols-2";
   const IMAGE = "border-border block h-auto w-full rounded-xl border";
   let faces: React.JSX.Element | null = null;
-  if (s.genre === "flyer") {
+  if (s.genre === "a5") {
+    const { format } = s.flyer;
+    faces = (
+      <>
+        {([0, 1] as const).map((rang) => {
+          const legende = T.a5.faces[format][rang];
+          return (
+            <Face key={rang} legende={legende}>
+              <FaceA5 ctx={ctx} flyer={s.flyer} rang={rang} libelle={`${legende} : ${s.titre}`} />
+            </Face>
+          );
+        })}
+      </>
+    );
+  } else if (s.genre === "flyer") {
     faces = (
       <>
         <Face legende={T.tiroirs.devant}>
@@ -238,6 +342,10 @@ function pdfDe(ctx: ContexteEspace, s: SupportRange): { bureau: string; imprimeu
     const l = lienDocument(ctx, `/supports/fiche/${s.fiche.cle}/pdf`);
     return l ? { bureau: l, imprimeur: `${l}?sortie=imprimeur` } : null;
   }
+  if (s.genre === "a5") {
+    const l = s.flyer.pdf ? lienDocument(ctx, `/supports/flyer-a5/${s.cle}/pdf`) : null;
+    return l ? { bureau: l, imprimeur: `${l}?sortie=imprimeur` } : null;
+  }
   if (s.genre === "flyer" && s.personne) {
     const l = lienDocument(ctx, `/supports/flyer/${s.cle}/pdf`);
     return l ? { bureau: l, imprimeur: `${l}?sortie=imprimeur` } : null;
@@ -252,6 +360,22 @@ function pdfDe(ctx: ContexteEspace, s: SupportRange): { bureau: string; imprimeu
     return l ? { bureau: l, imprimeur: "#commander-carte" } : null;
   }
   return null;
+}
+
+/** Le nom du fichier envoyé : le support et « axion-ia-com », rien de la personne ni de son dossier. */
+function nomNeutre(s: SupportRange): string {
+  const support =
+    s.genre === "carte"
+      ? "carte-de-visite"
+      : s.genre === "affiche"
+        ? "affiche-journee-ia"
+        : s.titre
+            .normalize("NFD")
+            .replace(/\p{M}/gu, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+  return `${support}-axion-ia-com.pdf`;
 }
 
 function Geste({
@@ -307,7 +431,7 @@ export async function PageSupport({
     support: s.cle,
     accord: s.genre === "carte" ? etat.accord : null,
   };
-  const pages = await Pages({ s, enColonne: etat.voir === true });
+  const pages = await Pages({ ctx, s, enColonne: etat.voir === true });
   if (etat.voir) {
     return (
       <div data-voir={s.cle} className="mt-4">
@@ -322,7 +446,7 @@ export async function PageSupport({
   }
   const pdf = pdfDe(ctx, s);
   const console_ = ctx.mode === "console";
-  const sansTelephone = s.genre === "flyer" && !s.personne;
+  const sansTelephone = (s.genre === "flyer" && !s.personne) || (s.genre === "a5" && !s.flyer.pdf);
   // La carte garde son écran complet (mention, trois PDF, guide) : c'est lui qui porte ses deux faces.
   const carte = s.genre === "carte" ? await CarteDeVisite({ ctx, carte: s.carte, q: "" }) : null;
   return (
@@ -336,12 +460,21 @@ export async function PageSupport({
       >
         {`← ${T.tiroirs.retour}`}
       </a>
-      {carte ?? (
+      {carte ? (
+        // La carte a son propre bouton plein (l'accord de la mention) : en contour quand « Envoyer » est là.
+        <div data-ecran-carte="" className={pdf ? CARTE_EN_CONTOUR : undefined}>
+          {carte}
+        </div>
+      ) : (
         <>
           <h2 className="text-fg text-[24px] leading-tight font-extrabold md:text-[28px]">
             {s.titre}
           </h2>
-          {s.genre === "flyer" ? (
+          {s.genre === "a5" ? (
+            <p className="text-fg-soft mt-1 text-[18px] leading-snug">
+              {`${T.a5.format[s.flyer.format]}.`}
+            </p>
+          ) : s.genre === "flyer" ? (
             <p className="text-fg-soft mt-1 text-[18px] leading-snug">
               {`${s.flyer.phrase} ${T.flyers.format}.`}
             </p>
@@ -387,6 +520,20 @@ export async function PageSupport({
           icone="recherche"
           classe={CONTOUR}
         />
+        {pdf ? (
+          // Toute la largeur : le message et la consigne tiennent sous le bouton.
+          <li className="w-full noscript:hidden">
+            <BoutonEnvoyer
+              key={pdf.bureau}
+              pdf={pdf.bureau}
+              nomFichier={nomNeutre(s)}
+              textes={T.envoyer}
+              icone={<Icone nom="partager" taille={22} />}
+              classePlein={PLEIN}
+              classeContour={CONTOUR}
+            />
+          </li>
+        ) : null}
         {sansTelephone ? null : (
           <>
             <Geste
@@ -394,7 +541,8 @@ export async function PageSupport({
               href={console_ ? null : (pdf?.bureau ?? null)}
               libelle={T.tiroirs.imprimer}
               icone="imprimer"
-              classe={PLEIN}
+              // Avec « Envoyer », c'est lui le seul bouton plein.
+              classe={pdf ? CONTOUR : PLEIN}
               pdf
             />
             <Geste
@@ -417,6 +565,15 @@ export async function PageSupport({
             ))}
           </ol>
         </div>
+      ) : pdf && s.genre === "a5" ? (
+        // Le format diffère du reste (et du kit) : la consigne est dite ici, sans renvoi.
+        <details className="mt-2">
+          <summary className="min-h-[48px] cursor-pointer py-3 text-[18px] font-bold">
+            {T.tiroirs.commentCommander}
+          </summary>
+          <p className="text-[18px] leading-relaxed">{T.a5.commander[s.flyer.format]}</p>
+          <p className="text-[18px] leading-relaxed">{T.impression.etapes[1]}</p>
+        </details>
       ) : pdf ? (
         <p className="mt-2">
           <a href={adresse(ctx, { choix: etat.choix }, "#bien-imprimer")} className={LIEN_RETOUR}>

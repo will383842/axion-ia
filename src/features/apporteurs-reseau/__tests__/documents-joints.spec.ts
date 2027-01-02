@@ -377,6 +377,9 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       "src/features/apporteurs-reseau/signature.ts",
       // + le suivi d'envoi de la fiche : il NOMME les pièces réellement jointes (nom de fichier → libellé) ; aucune clé.
       "src/features/apporteurs-reseau/suivi-envoi-contrat.ts",
+      // + `flyers-a5/disponibilite` : il LISTE les objets déposés pour savoir quels flyers montrer ; il ne sert rien.
+      //   Accord du propriétaire, 02/01/2027.
+      "src/features/apporteurs-reseau/supports/flyers-a5/disponibilite.ts",
       "src/features/apporteurs-reseau/verification.ts",
       // + l'e-mail « après notre échange » (08/12/2026) : il JOINT la fiche des commissions et la fiche Loi IA
       //   (`apres-echange-pieces`, ids de `ANNEXES_APRES_ECHANGE`) ; `apres-echange` ne fait que nommer le type

@@ -174,6 +174,10 @@ export const TEXTES_COMMISSIONS_V10 = {
     niveauDe: (n: number, montant: string) =>
       `À partir de ${n} ${n > 1 ? "Journées IA comptées" : "Journée IA comptée"} : ${montant} hors taxes en tout.`,
     total: "Prime en tout",
+    comprise: (mois: string) => {
+      const nom = mois.split(" ")[0] ?? mois;
+      return `Prime ${/^[ao]/.test(nom) ? "d'" : "de "}${nom} comprise`;
+    },
     montant: (montant: string) => `${montant} hors taxes.`,
     comptees: (n: number) => `Journées IA comptées : ${n}`,
     facture: (le: string, n: number) =>

@@ -21,9 +21,10 @@ import { LienInerte } from "../../_vues/LienInerte";
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
 import { Carte } from "../blocs/Carte";
 import {
+  attenteDesNiveaux,
   conditionsPremiersPas,
-  ligneTotal,
-  ligneVente,
+  ligneNiveau,
+  totalDesNiveaux,
   periodeDeLaPersonne,
   premierDuMois,
   TEXTES_CHALLENGE_V10 as T,
@@ -84,6 +85,13 @@ export function CarteChallengeV10({
   const enAjouts = premiersPas || ventesSansTrou(paliers ?? []);
   const lignes = lignesDesNiveaux2027(paliers ?? []);
   const dernier = lignes.at(-1);
+  // Prime du mois comprise : ce que chaque niveau vaut pour cette personne.
+  const comprise = ligne?.primeComprise;
+  const marcheDe = new Map((ligne?.marches ?? []).map((m) => [m.marche, m]));
+  const attente = attenteDesNiveaux(comprise);
+  const total = dernier
+    ? totalDesNiveaux(vue.produit, dernier, marcheDe.get(lignes.length), comprise)
+    : null;
   // Suspendu : la mention remplace les niveaux, qui promettraient encore un montant.
   const montres = vue.suspendu
     ? null
@@ -200,7 +208,12 @@ export function CarteChallengeV10({
                   >
                     <span>
                       {enAjouts
-                        ? ligneVente(vue.produit, lignes[p.marche - 1]!)
+                        ? ligneNiveau(
+                            vue.produit,
+                            lignes[p.marche - 1]!,
+                            marcheDe.get(p.marche),
+                            comprise,
+                          )
                         : T.palier(p.seuil, montantEnLettres(p.montantHtCents))}
                     </span>
                     {dit ? (
@@ -215,10 +228,9 @@ export function CarteChallengeV10({
                 );
               })}
             </ol>
-            {enAjouts && !etapesPassees && dernier ? (
-              <p className="text-fg mt-3 text-[18px] font-extrabold">
-                {ligneTotal(vue.produit, dernier)}
-              </p>
+            {attente ? <p className="text-fg mt-3 text-[18px]">{attente}</p> : null}
+            {enAjouts && !etapesPassees && total ? (
+              <p className="text-fg mt-3 text-[18px] font-extrabold">{total}</p>
             ) : null}
             {premiersPas ? (
               <div className="text-fg-soft mt-2 grid gap-1 text-[18px] leading-relaxed">

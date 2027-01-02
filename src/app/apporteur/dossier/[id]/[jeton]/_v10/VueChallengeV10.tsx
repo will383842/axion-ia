@@ -6,6 +6,10 @@
 // le total enregistré ensuite. Suspendu, arrêté, terminé ou refusé : aucune prime publiée en grand.
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { LIBELLES_AFFICHE as L } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
+import type {
+  LigneAvancement,
+  MarcheAvancement,
+} from "@/features/apporteurs-reseau/challenge-avancement";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-encart";
 import {
@@ -37,9 +41,10 @@ import type { ChallengeVu } from "./challenge/lecture";
 import { Icone } from "./icones";
 import { TEXTES_ACCUEIL_V10 as A } from "./textes-v10/accueil";
 import {
+  attenteDesNiveaux,
   conditionsPremiersPas,
-  ligneTotal,
-  ligneVente,
+  ligneNiveau,
+  totalDesNiveaux,
   periodeDeLaPersonne,
   premierDuMois,
   TEXTES_CHALLENGE_V10 as T,
@@ -143,6 +148,8 @@ function Niveaux({
   surEncre,
   enAjouts,
   total,
+  marches,
+  comprise,
 }: {
   niveaux: readonly NiveauVu[];
   produit: VueEncartChallenge["produit"];
@@ -150,7 +157,14 @@ function Niveaux({
   enAjouts: boolean;
   /** Le dernier niveau, écrit en total sous les ajouts ; absent : plus rien à gagner. */
   total: LigneDeNiveau | undefined;
+  /** Ce qui est arrivé à la personne, niveau par niveau, et la prime du mois comprise. */
+  marches: ReadonlyMap<number, MarcheAvancement>;
+  comprise: LigneAvancement["primeComprise"];
 }) {
+  const attente = attenteDesNiveaux(comprise);
+  const dit = total
+    ? totalDesNiveaux(produit, total, marches.get(niveaux.at(-1)?.marche ?? 0), comprise)
+    : null;
   return (
     <div className="grid gap-2">
       <ol
@@ -181,21 +195,18 @@ function Niveaux({
               {n.atteint ? <Icone nom="coche" taille={22} /> : null}
               {n.atteint ? <span className="sr-only">{T.niveauAtteint} : </span> : null}
               {enAjouts
-                ? ligneVente(produit, n.ligne)
+                ? ligneNiveau(produit, n.ligne, marches.get(n.marche), comprise)
                 : `${n.seuil} ${(n.seuil === 1 ? LIBELLE_PRODUIT : LIBELLE_PRODUIT_PLURIEL)[produit]}`}
               {n.versee ? ` · ${V.niveauVerse}` : null}
             </span>
-            {enAjouts ? null : (
+            {enAjouts || marches.get(n.marche)?.sansMontant ? null : (
               <span className="whitespace-nowrap">{montantEnLettres(n.montantHtCents)} HT</span>
             )}
           </li>
         ))}
       </ol>
-      {!enAjouts ? (
-        <p>{V.totaux}</p>
-      ) : total ? (
-        <p className="font-extrabold">{ligneTotal(produit, total)}</p>
-      ) : null}
+      {attente ? <p>{attente}</p> : null}
+      {!enAjouts ? <p>{V.totaux}</p> : dit ? <p className="font-extrabold">{dit}</p> : null}
     </div>
   );
 }
@@ -430,6 +441,8 @@ function Challenge({
               surEncre={fond === "encre"}
               enAjouts={enAjouts}
               total={aPortee && !etapesPassees ? lignes.at(-1) : undefined}
+              marches={new Map((ligne?.marches ?? []).map((x) => [x.marche, x]))}
+              comprise={ligne?.primeComprise}
             />
           ) : null}
           {premiersPas && ligne && ligne.totalEnregistreHtCents !== null ? (

@@ -246,6 +246,12 @@ export const VARIABLES_APPORTEUR: readonly VariableApporteur[] = [
       "Le nouvel espace montre le catalogue de 48 pages au nom de l'apporteur, en tête de « Mes supports ». Sans effet tant que le fichier n'est pas déposé.",
   },
   {
+    nom: "APPORTEUR_FLYERS_A5_ENABLED",
+    libelle: "Flyers à remplir",
+    effet:
+      "La route PDF des flyers à remplir répond, au nom de l'apporteur. Un flyer dont le fond n'est pas déposé reste indisponible.",
+  },
+  {
     nom: "APPORTEUR_FLYERS_PRIX_ENABLED",
     libelle: "Flyers avec un prix",
     effet:
