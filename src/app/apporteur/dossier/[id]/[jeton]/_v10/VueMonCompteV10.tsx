@@ -47,6 +47,7 @@ import { AttestationB } from "./compte/AttestationB";
 import { lireAttestationB } from "./compte/lireAttestationB";
 import { lireAvenantsV10 } from "./compte/lireAvenantsV10";
 import { lireCompteV10 } from "./compte/lireCompteV10";
+import { lireNouveauCompte } from "./compte/lireNouveauCompte";
 import { TEXTES_COMPTE_V10 as T } from "./textes-v10/compte";
 import { TEXTES_BANQUE_V10 } from "./textes-v10/fin";
 import { dateEspace } from "./textes-v10/challenge";
@@ -90,6 +91,13 @@ export async function VueMonCompteV10({
   const lu = await lireCompteV10(dossierId);
   const comptePanne = lu === "panne";
   const compte = lu === "panne" ? null : lu;
+  // Demande en cours : on redit le nouveau numéro (jamais en console, qui a sa propre lecture).
+  const nouveauCompte =
+    !enConsole &&
+    (compte?.etat === "a-confirmer" || compte?.etat === "confirmee") &&
+    compte.demandeId
+      ? await lireNouveauCompte(dossierId, compte.demandeId)
+      : null;
   // AC-B10 : « Mes demandes de contact », seulement réglage allumé (éteint par défaut).
   const demandesContact = !enConsole && (await accesDemandesContactAllume().catch(() => false));
   const vueEmail = await lireVueEmail(dossierId);
@@ -350,6 +358,7 @@ export async function VueMonCompteV10({
               jeton={ctx.jeton}
               vue={compte}
               aConfirmer={T.compteBancaire.aConfirmer}
+              {...(nouveauCompte ? { nouveau: nouveauCompte } : {})}
             />
           )
         ) : (
