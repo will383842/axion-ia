@@ -18,6 +18,10 @@ import {
   FIL as FIL_AFFICHES,
 } from "@/app/[locale]/affiches-ia/_v2027/contenu-2027";
 import {
+  HERO as HERO_CATALOGUE,
+  SOMMAIRE as SOMMAIRE_CATALOGUE,
+} from "@/app/[locale]/catalogue/_v2027/contenu-2027";
+import {
   CHEMIN as CHEMIN_CHARTE,
   EN_BREF as EN_BREF_CHARTE,
   FIL as FIL_CHARTE,
@@ -81,14 +85,25 @@ export const PAGES_PUBLICS_ET_SECTEURS: readonly PageEnBref[] = [
   },
 ];
 
-/** Les pages de référence : méthode, simulateur, outils, transparence, charte éditoriale. */
+/** Le catalogue en ligne : servi tant que sa clé vaut « nouvelle » (même filtre que les autres lignes). */
+export const PAGE_CATALOGUE_EN_BREF: PageEnBref = {
+  cle: "catalogue",
+  chemin: "/catalogue",
+  titre: `${HERO_CATALOGUE.h1.avant}${HERO_CATALOGUE.h1.accent}`,
+  enBref: SOMMAIRE_CATALOGUE.intro,
+};
+
+export const PAGE_AFFICHES_EN_BREF: PageEnBref = {
+  cle: "affiches",
+  chemin: CHEMIN_AFFICHES,
+  titre: nomDuFil(FIL_AFFICHES),
+  enBref: EN_BREF_AFFICHES,
+};
+
+/** Les pages de référence : catalogue, affiches, méthode, simulateur, outils, transparence, charte éditoriale. */
 export const PAGES_REFERENCE_EN_BREF: readonly PageEnBref[] = [
-  {
-    cle: "affiches",
-    chemin: CHEMIN_AFFICHES,
-    titre: nomDuFil(FIL_AFFICHES),
-    enBref: EN_BREF_AFFICHES,
-  },
+  PAGE_CATALOGUE_EN_BREF,
+  PAGE_AFFICHES_EN_BREF,
   {
     cle: "methodologie",
     chemin: CHEMIN_METHODOLOGIE,

@@ -15,6 +15,8 @@ import {
   SEUIL_DEVIS_DEDUCTION_EUR,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+import { CREDIT_AFFICHES } from "@/content/affiches-credit";
+import { DESSINS_CATALOGUE, srcJpegDessin, srcSvgDessin } from "@/content/catalogue-dessins";
 import { formatAmount } from "@/content/pricing";
 import { HUB } from "../../../formations/_v2027/contenu-2027";
 import { resoudre } from "../../../_v2027/contenu-2027";
@@ -127,7 +129,8 @@ describe("textes et montants", () => {
   });
 
   it("aucun mot interdit, dans la page comme dans les données structurées", () => {
-    const tout = `${visible} ${blocsJson.join(" ")}`;
+    // La mention de droits écrite dans les fichiers (et comme pour les affiches) porte un tiret long.
+    const tout = `${visible} ${blocsJson.join(" ")}`.replaceAll(CREDIT_AFFICHES.droits, "");
     for (const motif of [
       /qualiopi/i,
       /\bcpf\b/i,
@@ -195,7 +198,8 @@ describe("liens", () => {
     const depliant =
       /<details class="cat-deplier">([\s\S]*?)<\/details>/.exec(sansScripts)?.[1] ?? "";
     const toutes = [...getFormationsV2(), ...getSeminairesV2()];
-    expect(depliant).toContain(`Voir les ${toutes.length} formations`);
+    expect(depliant).toContain("Voir la liste des formations");
+    expect(depliant).not.toMatch(/Voir les \d+ formations/);
     const fiches = [...depliant.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(fiches.sort()).toEqual(toutes.map((f) => `/fr/formations/${f.slugFr}`).sort());
   });
@@ -250,7 +254,25 @@ describe("images, feuille et JavaScript", () => {
     const prioritaires = images.filter((i) => !i.includes('loading="lazy"'));
     // Le bandeau de fin porte son image dans `<picture>` : elle est différée, comme les autres.
     expect(prioritaires).toHaveLength(1);
-    expect(prioritaires[0]).toContain("couverture.svg");
+    expect(prioritaires[0]).toContain(srcJpegDessin(DESSINS_CATALOGUE.couverture));
+  });
+
+  it("`display: contents` ne vise que les `<picture>` des dessins, pas celui du bandeau de fin", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/catalogue.css"), "utf8");
+    const vises = [...css.matchAll(/([^{}]*)\{[^{}]*display:\s*contents/g)].map((m) =>
+      (m[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").trim(),
+    );
+    expect(vises).toContain('.p27[data-page="catalogue"] picture.cat-img');
+    expect(vises.filter((s) => /\bpicture(?!\.cat-img)/.test(s))).toEqual([]);
+    const pictures = [...sansScripts.matchAll(/<picture\b[^>]*>[\s\S]*?<\/picture>/g)].map(
+      (m) => m[0],
+    );
+    const bandeau = pictures.filter((p) => p.includes("p27-nuit-fen"));
+    expect(bandeau).toHaveLength(1);
+    expect(bandeau[0]).not.toContain("cat-img");
+    for (const p of pictures.filter((p) => p.includes("/refonte/pages/catalogue/"))) {
+      expect(p).toContain('<picture class="cat-img">');
+    }
   });
 
   it("aucun « use client » dans _v2027 ; feuille ≤ 20 Ko, sans couleur en dur, cantonnée à la page", () => {
@@ -267,5 +289,88 @@ describe("images, feuille et JavaScript", () => {
     for (const s of selecteurs) {
       expect(s.startsWith('.p27[data-page="catalogue"]'), s).toBe(true);
     }
+  });
+});
+
+describe("dessins : Google Images, plan des images et données structurées", () => {
+  const images = deType("ImageObject");
+  const dessins = Object.values(DESSINS_CATALOGUE);
+
+  it("un ImageObject par dessin porteur d'information, complet et égal à la page", () => {
+    expect(images).toHaveLength(dessins.length);
+    const texte = visible.replace(/\s+/g, " ");
+    for (const d of dessins) {
+      const n = images.find((i) => String(i.contentUrl).endsWith(srcJpegDessin(d)))!;
+      expect(n, d.fichier).toBeTruthy();
+      expect(n.description).toBe(d.alt);
+      for (const champ of [
+        "name",
+        "caption",
+        "width",
+        "height",
+        "creditText",
+        "creator",
+        "author",
+      ]) {
+        expect(n[champ], `${d.fichier} ${champ}`).toBeTruthy();
+      }
+      // Dessin fait avec une IA : ni licence, ni titulaire, ni « © ».
+      for (const cle of ["license", "acquireLicensePage", "copyrightHolder", "copyrightNotice"]) {
+        expect(n, d.fichier).not.toHaveProperty(cle);
+      }
+      // La légende est un texte que la page montre.
+      expect(texte, d.fichier).toContain(String(n.caption).replace(/\s+/g, " "));
+    }
+  });
+
+  it("le XMP des JPEG garde le crédit, sans licence, titulaire ni « © »", () => {
+    for (const d of dessins) {
+      const octets = readFileSync(resolve(RACINE, "public", srcJpegDessin(d).slice(1)));
+      const debut = octets.indexOf("<x:xmpmeta");
+      const fin = octets.indexOf("</x:xmpmeta>");
+      expect(debut, d.fichier).toBeGreaterThan(0);
+      const xmp = octets.subarray(debut, fin).toString("utf8");
+      expect(xmp, d.fichier).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+      expect(xmp, d.fichier).not.toMatch(
+        /©|creativecommons|CC BY|dc:rights|WebStatement|UsageTerms|Licensor|CopyrightOwner/i,
+      );
+    }
+  });
+
+  it("les anciennes adresses courtes des dessins, déjà publiées, existent toujours", () => {
+    const anciens = [
+      "audit",
+      "automatisations",
+      "couverture",
+      "dirigeant",
+      "formations",
+      "journee",
+      "marges",
+      "mise-en-place",
+      "organisation",
+      "plan",
+      "productivite",
+      "recrutement",
+      "reste",
+      "secteurs",
+      "tresorerie",
+      "ventes",
+    ];
+    for (const nom of anciens) {
+      const chemin = `public/refonte/pages/catalogue/${nom}.svg`;
+      expect(existsSync(resolve(RACINE, chemin)), chemin).toBe(true);
+    }
+  });
+
+  it("le navigateur prend le SVG, `<img src>` porte le JPEG ; le décor reste un SVG seul", () => {
+    for (const d of dessins) {
+      expect(sansScripts).toContain(`<source type="image/svg+xml" srcSet="${srcSvgDessin(d)}"/>`);
+      expect(sansScripts).toContain(`src="${srcJpegDessin(d)}"`);
+      expect(d.fichier).toMatch(/^[a-z0-9-]+-axion-ia$/);
+      for (const src of [srcSvgDessin(d), srcJpegDessin(d)]) {
+        expect(existsSync(resolve(RACINE, "public", src.slice(1))), src).toBe(true);
+      }
+    }
+    expect(images.filter((i) => i.representativeOfPage === true)).toHaveLength(1);
   });
 });

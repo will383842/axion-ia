@@ -14,12 +14,15 @@ import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
 import { Titre } from "@/components/pages-2027/socle/Titre";
 import { DOSSIER_AFFICHES, VUE_ENSEMBLE, affichesDe } from "@/content/affiches";
+import { catalogueOuvert } from "@/lib/refonte/catalogue-ouvert";
 import {
   EN_BREF,
   FAQ,
   FIL,
   FIN,
   H1,
+  LIEN_CATALOGUE,
+  motAccent,
   PARTIES,
   PRIX_JOURNEE,
   TITRE_EN_BREF,
@@ -37,7 +40,7 @@ export function CorpsAffiches2027() {
       <section className="af-hero" aria-labelledby="hero-heading">
         <div className="p27-in">
           <FilAriane items={FIL} />
-          <Titre niveau={1} id="hero-heading" texte={H1} />
+          <Titre niveau={1} id="hero-heading" texte={motAccent(H1)} />
           <ul className="af-ancres">
             {PARTIES.map((p) => (
               <li key={p.id}>
@@ -65,7 +68,7 @@ export function CorpsAffiches2027() {
 
       {PARTIES.map((p, i) => (
         <Section key={p.id} id={p.id} etiquette={`t-${p.id}`} fond={i === 0 ? "sable" : "ivoire"}>
-          <Titre niveau={2} id={`t-${p.id}`} texte={p.titre} />
+          <Titre niveau={2} id={`t-${p.id}`} texte={motAccent(p.titre)} />
           <ul className="af-grille">
             {affichesDe(p.famille).map((a) => (
               <li key={a.cle} id={a.cle} className="af-carte">
@@ -85,13 +88,20 @@ export function CorpsAffiches2027() {
       ))}
 
       <Section fond="sable" id="faq" etiquette="t-faq">
-        <Titre niveau={2} id="t-faq" texte={TITRE_FAQ} />
+        <Titre niveau={2} id="t-faq" texte={motAccent(TITRE_FAQ)} />
         <Faq id="faq-affiches" questions={FAQ} premiereOuverte />
+        {catalogueOuvert() ? (
+          <p>
+            <Link className="af-suite" href="/fr/catalogue" prefetch={false}>
+              {LIEN_CATALOGUE}
+            </Link>
+          </p>
+        ) : null}
       </Section>
 
       <Section fond="mocha" id="appel-final" etiquette="t-fin" appelFinal>
         <div className="af-fin">
-          <Titre niveau={2} id="t-fin" large texte={FIN.titre} />
+          <Titre niveau={2} id="t-fin" large texte={motAccent(FIN.titre)} />
           <p>{FIN.texte}</p>
           <BoutonAppel depuis="affiches-fin" micro />
         </div>

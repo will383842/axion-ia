@@ -47,6 +47,7 @@ vi.mock("next-intl", async (importOriginal) => ({
 
 import Affiches from "@/app/[locale]/affiches-ia/page";
 import APropos from "@/app/[locale]/a-propos/page";
+import Catalogue from "@/app/[locale]/catalogue/page";
 import Certification from "@/app/[locale]/certification-qualiopi/page";
 import Fiche from "@/app/[locale]/equipe/[slug]/page";
 import GuideIa from "@/app/[locale]/guide-ia/page";
@@ -58,6 +59,7 @@ type Page = (props: { params: Promise<never> }) => unknown;
 
 const PAGES: ReadonlyArray<readonly [string, Page, Record<string, string>]> = [
   ["/affiches-ia", Affiches as unknown as Page, {}],
+  ["/catalogue", Catalogue as unknown as Page, {}],
   ["/a-propos", APropos as unknown as Page, {}],
   ["/equipe/williams", Fiche as unknown as Page, { slug: "williams" }],
   ["/secteurs", Secteurs as unknown as Page, {}],
