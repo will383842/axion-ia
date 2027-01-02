@@ -92,6 +92,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("../facture-recue-lecture", () => ({ retirerFactureRecue: vi.fn(async () => true) }));
 vi.mock("../challenge-constat", () => ({
+  verrouDesVentes: vi.fn(async () => {}),
   recompterPrime: vi.fn(async () => h.recompte),
   constaterChallengesAvecEtat: vi.fn(),
   leverGelPrime: vi.fn(async (...args: unknown[]) => {
