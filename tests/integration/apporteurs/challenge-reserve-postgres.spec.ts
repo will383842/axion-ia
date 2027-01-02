@@ -537,6 +537,25 @@ describe.skipIf(!jetable)("challenges réservés à ceux qui ont fini « Premier
     );
   });
 
+  it("une vente facturée avant l'entrée est dite « pendant Premiers pas », pas « hors période »", async () => {
+    const pourquoi = await import("@/features/apporteurs-reseau/challenge-pourquoi");
+    const p = await personne("2031-03-12");
+    await commande(p, 2, "2031-06-15", "2031-06-15");
+    await commande(p, 1, "2031-06-25", "2031-06-25");
+    await passage("2031-07-05");
+    const x = await pourquoi.expliquerPrime((await primeDe(p, a))!.id);
+    if (!x.ok) throw new Error(x.code);
+    expect(x.explication.comparaison!.ecartees.map((e) => [e.jourFacture, e.motif])).toEqual([
+      ["2031-06-15", "pendant_premiers_pas"],
+    ]);
+  });
+
+  it("« État du programme » ne dit pas modifiés les niveaux d'un réservé publié", async () => {
+    const etat = await import("@/features/apporteurs-reseau/challenge-etat-programme");
+    const lu = await etat.lireEtatProgramme(D("2031-06-22"));
+    expect(lu.conditions.find((c) => c.cle === "niveaux")).toMatchObject({ etat: "ok" });
+  });
+
   it("à la main : seulement des pièces facturées dans sa période", async () => {
     const p = await personne("2031-03-12");
     const avant = await commande(p, 3, "2031-06-15", "2031-06-15");

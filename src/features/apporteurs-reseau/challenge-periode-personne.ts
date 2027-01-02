@@ -95,3 +95,14 @@ export async function reservationDe(apresId: string): Promise<Reservation | null
   const departLe = reference?.departAuPlusTotLe;
   return reference && dureeJours && departLe ? { apresId, dureeJours, departLe, reference } : null;
 }
+
+/**
+ * Le jour où une personne entre sur un challenge réservé (le lendemain de son dernier jour de « Premiers
+ * pas »), même après la fin de CE challenge. Le même calcul que sa période, sans les bornes du challenge.
+ * `null` : pas réservé, ou aucun droit connu.
+ */
+export function entreeDeLaPersonne(c: ReglesFenetre, signeLe: string | null): string | null {
+  if (!c.reserveApresId) return null;
+  const sansBornes = { ...c, debutLe: "0000-01-01", finLe: "9999-12-31" };
+  return fenetreIndividuelle(sansBornes, signeLe)?.debutLe ?? null;
+}
