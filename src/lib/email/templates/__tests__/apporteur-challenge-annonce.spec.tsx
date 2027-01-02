@@ -1,5 +1,5 @@
 // @vitest-environment node
-// L'e-mail d'annonce d'un challenge (« Prime exceptionnelle ») : texte du plan § 5, mot pour mot ; information
+// L'e-mail d'annonce d'un challenge : texte du plan § 5 (« challenge » depuis le lot 7), mot pour mot ; information
 // seule, jamais d'objectif, de classement, de compte à rebours ni de relance. Données FICTIVES.
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -40,12 +40,12 @@ const rendre = (payload: Record<string, unknown>) =>
 describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
   it("objet, titre, salutation, phrases fixes et règle reçue", async () => {
     const { subject, text, html } = await rendre(CHARGE);
-    expect(subject).toBe("Annonce d'une prime exceptionnelle");
+    expect(subject).toBe("Annonce d'un challenge");
     expect(subject.length).toBeLessThanOrEqual(45);
     expect(html).toContain("Prime exceptionnelle de janvier 2027");
     expect(text).toContain("Bonjour Claire,");
     expect(text).toContain(
-      "Axion-IA.com annonce une prime exceptionnelle : Prime exceptionnelle de janvier 2027.",
+      "Axion-IA.com annonce un challenge : Prime exceptionnelle de janvier 2027.",
     );
     expect(text).toContain(CHARGE.regle);
     expect(text).toContain(
@@ -55,7 +55,7 @@ describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
       "Le règlement complet est dans votre espace, à l'onglet « Challenge ». Seul le règlement fait foi.",
     );
     expect(text).toContain(
-      "Ce message est le seul que vous recevrez au sujet de cette prime. Il n'y aura ni rappel ni relance.",
+      "Ce message est le seul que vous recevrez au sujet de ce challenge. Il n'y aura ni rappel ni relance.",
     );
     expect(text).toContain("Lire le règlement dans mon espace");
     expect(text).toContain("Axion-IA.com");
@@ -68,6 +68,28 @@ describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
     const r = await rendre(sans);
     expect(r.html).not.toContain('/challenge"');
     expect(r.text).not.toContain("Lire le règlement dans mon espace");
+  });
+});
+
+describe("apporteur-challenge-annonce : accroche, date de la personne et réservation", () => {
+  const PLUS = {
+    accroche: "Un mot d'accroche inventé.",
+    periode: "Il s'ouvre pour vous le 21 juin 2031.",
+    reserve: "Il est réservé aux apporteurs qui ont fini Premiers pas.",
+  };
+  it("les trois champs sont écrits, l'accroche avant la salutation", async () => {
+    const { text } = await rendre({ ...CHARGE, ...PLUS });
+    for (const t of Object.values(PLUS)) expect(text).toContain(t);
+    expect(text.indexOf(PLUS.accroche)).toBeLessThan(text.indexOf("Bonjour Claire,"));
+  });
+  it("absents : rien de plus", async () => {
+    const { text } = await rendre(CHARGE);
+    expect(text).not.toMatch(/Il s'ouvre pour vous|Il est réservé/);
+  });
+  it("accroche refusée par le filtre : version sans règle ni accroche", async () => {
+    const { text } = await rendre({ ...CHARGE, ...PLUS, accroche: "Dernière chance !" });
+    expect(text).not.toMatch(/Dernière chance/);
+    expect(text).toContain("Le règlement est dans votre espace.");
   });
 });
 
@@ -106,7 +128,7 @@ describe("apporteur-challenge-annonce : information, jamais pression", () => {
       objetLibre: "OBJET PIRATE",
       texteLibre: "TEXTE PIRATE",
     });
-    expect(subject).toBe("Annonce d'une prime exceptionnelle");
+    expect(subject).toBe("Annonce d'un challenge");
     expect(text).not.toContain("PIRATE");
   });
 });

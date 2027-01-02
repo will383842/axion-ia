@@ -20,7 +20,11 @@ import { Repli } from "@/components/admin/ui/console";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { choisirAnnonceProgrammeeAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import { annulerProgrammationAction } from "@/features/apporteurs-reseau/actions-calendrier-console";
+import { regleProprePourChacun } from "@/features/apporteurs-reseau/challenge-niveaux";
+import { challengesAnnonceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-annonce";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import {
   detailProgrammation,
   empreinteProgrammee,
@@ -43,11 +47,13 @@ export const dynamic = "force-dynamic";
 const RETOURS: Record<string, string> = {
   programme: "Publication programmée. Rien n'est visible avant le jour dit.",
   annule: "Programmation annulée.",
+  annonce_choisie: "Choix d'annonce enregistré.",
 };
 const ERREURS: Record<string, string> = {
   refus: "Ce geste est refusé (éteint, ou réservé au super administrateur).",
   eteint: "Ce geste est éteint.",
   programmation: "Aucune programmation à annuler.",
+  annonce: "Le choix d'annonce n'est pas enregistré.",
 };
 
 const enJour = (d: Date) => d.toISOString().slice(0, 10);
@@ -74,6 +80,11 @@ export default async function CalendrierPage({
   });
   const peutAnnuler = peutEngager(acces.role, "publier_challenge");
   const peutProgrammer = publicationProgrammeeActive() && peutAnnuler;
+  const peutChoisirAnnonce =
+    peutProgrammer &&
+    peutEngager(acces.role, "decider_annonce") &&
+    challengesAnnonceActifs() &&
+    challengesEspaceActifs();
   // Vu par tout administrateur, même réglage éteint sur le site : le worker a le sien.
   const programmes = challenges.filter(
     (c) => c.statut === "brouillon" && c.publicationProgrammeeLe !== null,
@@ -114,6 +125,29 @@ export default async function CalendrierPage({
             <p className="break-words">
               Accord : {d.accord ?? "introuvable"}. Programmé par {d.auteur ?? "un compte inconnu"}.
             </p>
+            <p>
+              {d.annoncer
+                ? "Choisi : publier et l'annoncer le 20."
+                : "Choisi : publier sans annonce par e-mail."}
+            </p>
+            {peutChoisirAnnonce && !regleProprePourChacun(c) ? (
+              <form action={choisirAnnonceProgrammeeAction} className="mt-2 flex flex-col gap-2">
+                <input type="hidden" name="id" value={c.id} />
+                <label className="flex min-h-[48px] items-center gap-3">
+                  <input
+                    type="checkbox"
+                    name="annoncer"
+                    value="oui"
+                    defaultChecked={d.annoncer}
+                    className="size-6"
+                  />
+                  <span>et l’annoncer le 20</span>
+                </label>
+                <BoutonEnvoi className="self-start rounded border px-3 py-1">
+                  Enregistrer ce choix
+                </BoutonEnvoi>
+              </form>
+            ) : null}
             {d.niveaux.length > 0 ? (
               <ul aria-label="Niveaux">
                 {d.niveaux.map((n) => (
@@ -147,7 +181,10 @@ export default async function CalendrierPage({
         Le oui vaut pour ce challenge, ce règlement et cette date. Si le challenge change, ou si le
         jour passe, rien n’est publié.
       </p>
-      <p>Aucun e-mail d’annonce ne part : décidez-le ensuite sur la fiche du challenge.</p>
+      <p>
+        Aucun e-mail d’annonce ne part, sauf si vous cochez « et l’annoncer le 20 » sur la
+        publication programmée, juste au-dessus.
+      </p>
       {brouillons.length === 0 ? <p>Aucun brouillon à programmer.</p> : null}
       {brouillons.map(({ c, empreinte }) => (
         <AdminCard key={c.id}>

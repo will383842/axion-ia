@@ -129,6 +129,57 @@ function ApercusAccueil({ vue, accueil }: { vue: VueEncartChallenge; accueil: Ap
   );
 }
 
+/** Challenge réservé : l'écran à voir, choisi par deux liens (aucun JavaScript). */
+export interface ApercuReserve {
+  profil: "debutant" | "fini";
+  /** Durée de « Premiers pas » ; nul : illisible. */
+  jours: number | null;
+  /** La fiche du challenge. */
+  adresse: string;
+}
+
+function ChoixDuProfil({ reserve }: { reserve: ApercuReserve }) {
+  const choix = [
+    ["debutant", "Un débutant"],
+    ["fini", "A fini Premiers pas"],
+  ] as const;
+  return (
+    <nav aria-label="Voir l'écran de" className="mb-3 flex flex-wrap items-center gap-3">
+      <span className="font-semibold">Voir l&apos;écran de :</span>
+      {choix.map(([profil, libelle]) => (
+        <a
+          key={profil}
+          href={`${reserve.adresse}?voir=${profil}#reglement`}
+          aria-current={reserve.profil === profil ? "page" : undefined}
+          className={`inline-flex min-h-[48px] items-center underline ${reserve.profil === profil ? "font-bold" : ""}`}
+        >
+          {libelle}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** Ce qu'un débutant voit d'un challenge réservé : rien de lui, sinon la date de son prochain challenge. */
+function EcranDebutant({ jours }: { jours: number | null }) {
+  return (
+    <div role="group" className="rounded-lg border p-4" aria-label="Écran d'un débutant">
+      <p>
+        Un débutant ne voit pas ce challenge : ni carte, ni montant, ni affiche, ni e-mail de
+        contrat.
+      </p>
+      <p className="mt-2">
+        Il voit Premiers pas seul{jours ? `, pendant ses ${jours} jours` : ""}. Une fois ce
+        challenge publié, s&apos;il y a droit, il lit seulement :
+      </p>
+      <p className="mt-2 font-semibold">« Votre prochain challenge s&apos;ouvre le … »</p>
+      <p className="mt-2">
+        La date est la sienne : le lendemain de son dernier jour de Premiers pas.
+      </p>
+    </div>
+  );
+}
+
 /**
  * Le texte EXACT de l'encart de l'espace de l'apporteur (mêmes phrases : `phrasesDeLEncart`).
  * Sert à l'écran de publication : l'administrateur relit ce que verront les apporteurs.
@@ -138,9 +189,12 @@ export function EncartApercu({
   vue,
   accueil,
   regleDeChacun = false,
+  reserve,
 }: {
   vue: VueEncartChallenge;
   accueil?: ApercuAccueil | null | undefined;
+  /** Challenge réservé seulement. */
+  reserve?: ApercuReserve;
   /** Premiers pas, Présenter un contact : ils ont leur propre écran, ce n'est pas une erreur. */
   regleDeChacun?: boolean;
 }) {
@@ -158,6 +212,13 @@ export function EncartApercu({
         incohérents, ou sa période est propre à chacun. Aucune affiche n&apos;est proposée.
       </p>
     );
+  if (reserve?.profil === "debutant")
+    return (
+      <>
+        <ChoixDuProfil reserve={reserve} />
+        <EcranDebutant jours={reserve.jours} />
+      </>
+    );
   const p = phrasesDeLEncart(vue);
   const encart = (
     <div role="group" className="rounded-lg border p-4" aria-label="Aperçu de l'encart de l'espace">
@@ -167,9 +228,19 @@ export function EncartApercu({
       <p className="mt-2 underline">Lire le règlement</p>
     </div>
   );
-  if (!accueil) return encart;
+  const choix = reserve ? <ChoixDuProfil reserve={reserve} /> : null;
+  if (!accueil)
+    return choix ? (
+      <>
+        {choix}
+        {encart}
+      </>
+    ) : (
+      encart
+    );
   return (
     <>
+      {choix}
       {encart}
       <ApercusAccueil vue={vue} accueil={accueil} />
     </>

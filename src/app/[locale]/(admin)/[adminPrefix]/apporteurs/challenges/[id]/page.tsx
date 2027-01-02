@@ -56,6 +56,7 @@ import {
 import { phraseDeMarche } from "@/features/apporteurs-reseau/challenge-reglement-genere";
 import { regleProprePourChacun } from "@/features/apporteurs-reseau/challenge-niveaux";
 import { lirePaliers } from "@/features/apporteurs-reseau/challenge-paliers";
+import { reservationDe } from "@/features/apporteurs-reseau/challenge-periode-personne";
 import { challengesPaliersActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-paliers";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
@@ -111,6 +112,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
     annonceDecideeAt: null,
+    // Non réservé : rien de plus à lire. Réservé : le compteur relit la référence.
+    ...(c.reserve ? {} : { reserveApresId: null }),
   };
   // Réglage des niveaux éteint : aucune lecture de plus, l'écran reste celui d'avant.
   const etat = challengesPaliersActifs() ? await lireEtatConsoleChallenge(c.id, maintenant) : null;
@@ -192,7 +195,19 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     etat
       ? etat.paliers.map((x) => ({ seuil: x.seuilJournees, montantHtCents: x.montantHtCents }))
       : null;
-  const vue = { ...vueDeChallenge(c), ...(suspendu ? { suspendu: true as const } : {}) };
+  const vue = {
+    ...vueDeChallenge(c),
+    ...(c.reserve ? { reserve: true as const } : {}),
+    ...(suspendu ? { suspendu: true as const } : {}),
+  };
+  // Réservé : l'aperçu se choisit, « débutant » ou « a fini Premiers pas » (5). Sinon, rien de plus.
+  const profil: "debutant" | "fini" | null = c.reserve
+    ? sp.voir === "debutant"
+      ? "debutant"
+      : "fini"
+    : null;
+  const jours = profil ? await lireJoursDePremiersPas(c.id).catch(() => null) : null;
+  const reserveApercu = profil ? { reserve: { profil, jours, adresse: `${retour}/${c.id}` } } : {};
   // Aperçu « comme l'apporteur » (5-D11) : réglage des paliers allumé seulement. Panne : pas d'aperçu.
   const accueil =
     c.statut === "brouillon" && peutPublier && challengesPaliersActifs()
@@ -200,7 +215,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       : null;
   // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
   const apercuAffiche =
-    vue.aTaire || suspendu ? null : (
+    vue.aTaire || suspendu || profil === "debutant" ? null : (
       <section aria-label="Aperçu de l'affiche">
         <AfficheChallenge
           modele={modeleAffiche(vue)}
@@ -590,7 +605,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         contenu: (
           <div id="reglement">
             {apercuAffiche}
-            <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} />
+            <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} {...reserveApercu} />
             <pre className="mt-3 max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
               {c.reglement}
             </pre>
@@ -606,7 +621,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
             {c.statut !== "brouillon" ? (
               <>
                 {apercuAffiche}
-                <EncartApercu vue={vue} regleDeChacun={propre} />
+                <EncartApercu vue={vue} regleDeChacun={propre} {...reserveApercu} />
               </>
             ) : null}
           </div>
@@ -733,7 +748,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 </p>
               ) : null}
               {apercuAffiche}
-              <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} />
+              <EncartApercu vue={vue} accueil={accueil} regleDeChacun={propre} {...reserveApercu} />
               <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
                 {c.reglement}
               </pre>
@@ -749,7 +764,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           {c.statut !== "brouillon" ? (
             <>
               {apercuAffiche}
-              <EncartApercu vue={vue} regleDeChacun={propre} />
+              <EncartApercu vue={vue} regleDeChacun={propre} {...reserveApercu} />
             </>
           ) : null}
         </AdminCard>
@@ -788,6 +803,16 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
       ) : null}
     </div>
   );
+}
+
+/** La durée de « Premiers pas » lue sur la référence de ce challenge réservé ; `null` : illisible. */
+async function lireJoursDePremiersPas(id: string): Promise<number | null> {
+  const l = await prisma.challengeApporteur.findUnique({
+    where: { id },
+    select: { reserveApresId: true },
+  });
+  if (!l?.reserveApresId) return null;
+  return (await reservationDe(l.reserveApresId))?.dureeJours ?? null;
 }
 
 /** Ce que la carte de l'Accueil lit du challenge lui-même : aucune donnée d'apporteur. */
