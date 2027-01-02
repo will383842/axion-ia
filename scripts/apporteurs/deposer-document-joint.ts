@@ -43,6 +43,10 @@
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts catalogue-2027 ./imprimeur.pdf --imprimeur --appliquer
  * Pour le retirer : supprimer l'objet R2 (la carte et la route disparaissent).
  *
+ * LES FLYERS À REMPLIR : un fichier à clé fixe par flyer (`<clé>-fond.pdf`), fond perdu de 3 mm compris
+ * (154 × 216 mm, 2 pages ; dépliant 303 × 216 mm). Même règle d'archive que le catalogue.
+ *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./fond.pdf --appliquer
+ *
  * Sans `--appliquer` (essai à blanc), RIEN n'est écrit et il n'y a aucun accès à la base ni à R2.
  * Avec `--appliquer` : `DATABASE_URL` et les variables R2 de l'application (`R2_ACCOUNT_ID`,
  * `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, compartiment). Se lance depuis un clone du dépôt, pas depuis le conteneur de production
@@ -68,17 +72,22 @@ import {
   PREFIXE_DOCUMENTS_APPORTEURS,
   TAILLE_MAX_PIECES_OCTETS,
 } from "@/features/apporteurs-reseau/documents-joints";
-import { CLE_R2_CATALOGUE_2027 } from "@/features/apporteurs-reseau/documents-prives";
+import {
+  CLE_R2_CATALOGUE_2027,
+  cleFondFlyerA5,
+} from "@/features/apporteurs-reseau/documents-prives";
 import {
   CLE_R2_CATALOGUE_2027_IMPRIMEUR,
   PAGES_CATALOGUE,
 } from "@/features/apporteurs-reseau/supports/catalogue-2027/modele";
+import { flyerA5, FLYERS_A5 } from "@/features/apporteurs-reseau/supports/flyers-a5/modele";
 import { enteteObjetR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
 /** Place laissée au contrat lui-même (quelques centaines de Ko) dans le plafond de l'e-mail. */
 const RESERVE_CONTRAT_OCTETS = 1_048_576;
 
 const ID_CATALOGUE = "catalogue-2027";
+const ID_FLYER_A5 = "flyer-a5";
 
 const mo = (n: number): string => `${(n / 1_048_576).toFixed(2)} Mo`;
 
@@ -101,7 +110,7 @@ function exigerR2(): void {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const appliquer = args.includes("--appliquer");
-  const [id, chemin] = args.filter((a) => !a.startsWith("--"));
+  const [id, chemin, troisieme] = args.filter((a) => !a.startsWith("--"));
 
   if (!id) {
     exigerR2();
@@ -124,6 +133,19 @@ async function main(): Promise<void> {
         `${ID_CATALOGUE.padEnd(20)} ${cle.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent"}`,
       );
     }
+    for (const f of FLYERS_A5) {
+      const cle = cleFondFlyerA5(f.cle);
+      const entete = await enteteObjetR2(cle);
+      console.log(
+        `${ID_FLYER_A5.padEnd(20)} ${cle.padEnd(55)} ${entete ? `déposé (${mo(entete.taille)})` : "absent"}`,
+      );
+    }
+    return;
+  }
+
+  if (id === ID_FLYER_A5) {
+    // `chemin` est ici la clé du flyer, le fichier vient après.
+    await deposerFlyerA5(chemin, troisieme, appliquer);
     return;
   }
 
@@ -135,7 +157,7 @@ async function main(): Promise<void> {
   const doc = DOCUMENTS_ANNEXES.find((d) => d.id === id);
   if (!doc) {
     console.error(
-      `Document inconnu : « ${id} ». Connus : ${[...DOCUMENTS_ANNEXES.map((d) => d.id), ID_CATALOGUE].join(", ")}.`,
+      `Document inconnu : « ${id} ». Connus : ${[...DOCUMENTS_ANNEXES.map((d) => d.id), ID_CATALOGUE, ID_FLYER_A5].join(", ")}.`,
     );
     process.exit(1);
   }
@@ -249,6 +271,63 @@ async function deposerCatalogue(
     process.exit(1);
   }
   const cle = imprimeur ? CLE_R2_CATALOGUE_2027_IMPRIMEUR : CLE_R2_CATALOGUE_2027;
+  await remplacerFond(
+    cle,
+    chemin,
+    pdf,
+    `${ID_CATALOGUE}${imprimeur ? "-imprimeur" : ""}`,
+    appliquer,
+  );
+}
+
+/** Un fond de flyer à remplir : nombre de pages et format vérifiés avant tout dépôt. */
+async function deposerFlyerA5(
+  cleFlyer: string | undefined,
+  chemin: string | undefined,
+  appliquer: boolean,
+): Promise<void> {
+  const flyer = flyerA5(cleFlyer ?? "");
+  if (!flyer) {
+    console.error(`Flyer inconnu. Connus : ${FLYERS_A5.map((f) => f.cle).join(", ")}.`);
+    process.exit(1);
+  }
+  if (!chemin || !existsSync(chemin)) {
+    console.error(`Fichier introuvable : ${chemin ?? "(aucun chemin donné)"}.`);
+    process.exit(1);
+  }
+  const pdf = readFileSync(chemin);
+  if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") {
+    console.error("Ce fichier n'est pas un PDF (il ne commence pas par « %PDF- ») : refusé.");
+    process.exit(1);
+  }
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.load(pdf, { updateMetadata: false });
+  const mm = (v: number) => (v * 25.4) / 72;
+  const auFormat = doc.getPages().every((p) => {
+    const { width, height } = p.getMediaBox();
+    return (
+      p.getRotation().angle % 360 === 0 &&
+      Math.abs(mm(width) - flyer.page.largeur) < 0.5 &&
+      Math.abs(mm(height) - flyer.page.hauteur) < 0.5
+    );
+  });
+  if (doc.getPageCount() !== flyer.faces.length || !auFormat) {
+    console.error(
+      `Refusé : il faut ${flyer.faces.length} pages de ${flyer.page.largeur} × ${flyer.page.hauteur} mm.`,
+    );
+    process.exit(1);
+  }
+  await remplacerFond(cleFondFlyerA5(flyer.cle), chemin, pdf, `${flyer.cle}-fond`, appliquer);
+}
+
+/** Écrit un fond à sa clé fixe ; le fichier remplacé est d'abord copié sous `archives/`. */
+async function remplacerFond(
+  cle: string,
+  chemin: string,
+  pdf: Buffer,
+  nomArchive: string,
+  appliquer: boolean,
+): Promise<void> {
   const sha256 = createHash("sha256").update(pdf).digest("hex");
   console.log(`Clé R2    : ${cle}`);
   console.log(`Fichier   : ${chemin} — ${mo(pdf.byteLength)} — sha256 ${sha256}`);
@@ -264,7 +343,7 @@ async function deposerCatalogue(
   }
   if (ancien?.byteLength) {
     const shaAncien = createHash("sha256").update(ancien).digest("hex");
-    const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${ID_CATALOGUE}${imprimeur ? "-imprimeur" : ""}-${shaAncien.slice(0, 16)}.pdf`;
+    const cleArchive = `${PREFIXE_DOCUMENTS_APPORTEURS}archives/${nomArchive}-${shaAncien.slice(0, 16)}.pdf`;
     await uploadToR2(cleArchive, ancien, "application/pdf", { sha256: shaAncien });
     console.log(`Version remplacée gardée : ${cleArchive}`);
   }
