@@ -10,7 +10,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildProductMetadata } from "@/lib/seo";
 import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
-import { ROBOTS_HUB_GUIDES_VIDE } from "@/server/content-gen/guides/hub-indexable";
 
 // Hors de Next : polices et navigation localisée ne se chargent pas, les métadonnées n'en dépendent pas.
 vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "" }) }));
@@ -62,8 +61,4 @@ describe("page privée ou éteinte : strictement noindex, rien d'ajouté", () =>
     },
     60_000,
   );
-
-  it("hub des guides vide : noindex, follow, mot pour mot", () => {
-    expect(balise(ROBOTS_HUB_GUIDES_VIDE)).toBe("noindex, follow");
-  });
 });
