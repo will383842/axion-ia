@@ -145,10 +145,6 @@ function dateDe(m: RegExpExecArray | RegExpMatchArray, rang: number): Date | nul
 }
 
 const JUSQU_AU = new RegExp(`${D}(jusqu['’]au|avant le)\\s+${DATE}`, "giu");
-const A_COMPTER = new RegExp(
-  `${D}(?:à compter du|à partir du|depuis le|dès le|au)\\s+${DATE}`,
-  "giu",
-);
 const POUR_L_ANNEE = new RegExp(
   `${D}(?:en|pour|pour l['’]année|année|exercice|barème|tarifs?|taux|plafonds?|seuils?)\\s+(20\\d{2})${F}`,
   "giu",
@@ -181,9 +177,65 @@ const racines = (t: string): Set<string> => {
 };
 const communes = (a: Set<string>, b: Set<string>) => [...a].filter((m) => b.has(m)).length;
 
+// ── Changement annoncé, preuve que la règle vaut aujourd'hui ──────────────────────────────────
+
+/** « Vérifié le 1er janvier 2027 », « Dernière mise à jour : 02/01/2027 » : la page, pas la règle. */
+const MISE_A_JOUR = new RegExp(
+  `${D}(?:publiée?s?|mise?s? à jour|à jour|vérifiée?s?|modifiée? le|actualisée?s?|consultée?s?|datée?s?)${F}[^.!?;]{0,30}?${DATE}`,
+  "giu",
+);
+/** Date à laquelle quelque chose commence. Les formes « franches » suffisent ; les autres veulent un verbe. */
+const FRANCHE = "à compter du|à partir du|depuis le|dès le";
+const JOUR_D_EFFET = new RegExp(
+  String.raw`(?<!(?:avant|tard|jusqu['’]?|antérieure?s? au|d['’]ici)\s*)${D}(${FRANCHE}|au|le)\s+(?:(\d{1,2})(?:er)?\s+(${MOIS.join("|")})(?:\s+(\d{4}))?|(\d{1,2})\/(\d{1,2})\/(\d{4}))`,
+  "giu",
+);
+const MOIS_D_EFFET = new RegExp(
+  String.raw`${D}(dès|depuis|à partir de|à compter de|en|début)\s+(?:l['’](?:année|exercice)\s+|le mois de\s+)?(?:(${MOIS.join("|")})\s+)?(20\d{2})${F}`,
+  "giu",
+);
+/** La règle prend fin, ou reçoit une autre valeur. */
+const PREND_FIN = mot(
+  "supprim\\p{L}*|suppression (?:du|de la|des) (?:régime|dispositif|taux|seuil|dépôt|paiement|déclaration|taxe|tarif)\\p{L}*|dispar\\p{L}*|abrog\\p{L}*|abandonn\\p{L}*|(?:prend|prendra|prennent|prendront|met|mettra|mettant) fin|fin (?:du|de la|des)(?! (?:mois|trimestre|année|exercice|semaine|contrat|période|journée))|cess(?:e|ent|era|eront|é)|(?:n['’]|ne )(?:\\p{L}+['’ ])?\\p{L}+ plus",
+);
+const REMPLACE = mot("remplac\\p{L}*|fixée?s? (?:à|par)");
+const CHANGE = mot(
+  "devien\\p{L}*|deviend\\p{L}*|pass(?:e|ent|era|eront)|chang\\p{L}*|modifi\\p{L}*|entr(?:e|ent|era|eront|ée) en vigueur|nouve(?:au|aux|l|lle|lles)|relevée?s?|abaissée?s?|s['’]appliqu\\p{L}*|désormais",
+);
+
+interface Effet {
+  readonly t: number;
+  readonly franc: boolean;
+}
+function datesDEffet(phrase: string, le: Date): Effet[] {
+  const nue = phrase.replace(MISE_A_JOUR, " ");
+  const franche = new RegExp(`^(?:${FRANCHE})$`, "iu");
+  const jours = [...nue.matchAll(JOUR_D_EFFET)].flatMap((m): Effet[] => {
+    const [, mot1 = "", jour, nom, an, j2, m2, a2] = m;
+    const mois = nom ? MOIS.indexOf(nom.toLowerCase()) : Number(m2) - 1;
+    const du = (a: number) => Date.UTC(a, mois, Number(jour ?? j2));
+    if (an ?? a2) return [{ t: du(Number(an ?? a2)), franc: franche.test(mot1) }];
+    // « au 1er janvier », sans année : le dernier passé. Ne compte que si la règle prend fin.
+    const passe = du(le.getUTCFullYear());
+    return PREND_FIN.test(nue) || REMPLACE.test(nue)
+      ? [{ t: passe <= le.getTime() ? passe : du(le.getUTCFullYear() - 1), franc: false }]
+      : [];
+  });
+  const mois = [...nue.matchAll(MOIS_D_EFFET)].map((m) => ({
+    t: Date.UTC(Number(m[3]), m[2] ? MOIS.indexOf(m[2].toLowerCase()) : 0, 1),
+    franc: !/^(?:en|début)$/i.test(m[1]!),
+  }));
+  return [...jours, ...mois].filter((d) => !Number.isNaN(d.t));
+}
+const sansDates = (t: string) =>
+  t.replace(MISE_A_JOUR, " ").replace(JOUR_D_EFFET, " ").replace(MOIS_D_EFFET, " ");
+
+const UN_AN = 366 * 86_400_000;
+
 /**
  * La page lue annonce, sur le même sujet, un changement déjà entré en vigueur que l'extrait ne porte
- * pas : l'extrait décrit peut-être l'ancienne règle.
+ * pas : l'extrait décrit peut-être l'ancienne règle. Une fin (« est supprimé ») suffit sur le même
+ * domaine de droit, même quand la page est plus récente que le changement.
  */
 export function changementAnnonce(
   extrait: string,
@@ -191,16 +243,48 @@ export function changementAnnonce(
   datePublication: Date,
   le: Date,
 ): boolean {
-  const sujet = racines(extrait);
+  const sujet = racines(sansDates(extrait));
+  const domaine = domaineDeRegle(extrait);
+  const valeurs = datesDEffet(extrait, le).filter((d) => d.t <= le.getTime());
   return page.split(/(?<=[.!?])\s+|\n+/).some((phrase) => {
-    if (extrait.includes(phrase.trim()) || phrase.length > 600) return false;
-    const entre = [...phrase.matchAll(A_COMPTER)].some((m) => {
-      const t = dateDe(m, 1)?.getTime();
-      return t !== undefined && t > datePublication.getTime() && t <= le.getTime();
+    if (phrase.trim() === "" || extrait.includes(phrase.trim()) || phrase.length > 600)
+      return false;
+    const finit = PREND_FIN.test(phrase) || REMPLACE.test(phrase);
+    const n = communes(sujet, racines(sansDates(phrase)));
+    if (n === 0 && !(finit && domaine !== null && domaineDeRegle(phrase) === domaine)) return false;
+    return datesDEffet(phrase, le).some(({ t, franc }) => {
+      if (t > le.getTime() || valeurs.some((v) => v.t >= t)) return false;
+      const depuis = t > datePublication.getTime();
+      if (finit) return depuis || t > le.getTime() - UN_AN;
+      return depuis && n >= 2 && (franc || CHANGE.test(phrase));
     });
-    return entre && communes(sujet, racines(phrase)) >= 3;
   });
 }
+
+/** L'extrait dit la fin d'une règle, et l'énoncé qu'on en tire ne la dit pas. */
+export function taitLaFin(enonce: string, extrait: string, le: Date): boolean {
+  if (!PREND_FIN.test(extrait) || PREND_FIN.test(enonce)) return false;
+  const dates = datesDEffet(extrait, le);
+  return dates.length === 0 || dates.some((d) => d.t <= le.getTime());
+}
+
+/**
+ * La page prouve d'elle-même que la règle vaut aujourd'hui : relue cette année, ou règle datée de
+ * cette année dans l'extrait. Une année ailleurs dans la page (« © 2027 ») ne prouve rien.
+ */
+export function prouveeCetteAnnee(extrait: string, page: string, le: Date): boolean {
+  const annee = le.getUTCFullYear();
+  const deCetteAnnee = (t: number | undefined) =>
+    t !== undefined && t <= le.getTime() && new Date(t).getUTCFullYear() === annee;
+  return (
+    [...page.matchAll(MISE_A_JOUR)].some((m) => deCetteAnnee(dateDe(m, 1)?.getTime())) ||
+    datesDEffet(extrait, le).some((d) => d.franc && deCetteAnnee(d.t)) ||
+    [...extrait.matchAll(POUR_L_ANNEE)].some((m) => Number(m[1]) === annee)
+  );
+}
+
+/** La page sans ses dates d'effet : ce qui reste peut dater la page elle-même. */
+export const sansDatesDEffet = (page: string): string => page.replace(JOUR_D_EFFET, " ");
 
 // ── Pour qui, à quelles conditions ─────────────────────────────────────────────────────────────
 

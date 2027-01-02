@@ -65,6 +65,9 @@ import {
   estRegle,
   estSourceOfficielle,
   phraseDePortee,
+  prouveeCetteAnnee,
+  sansDatesDEffet,
+  taitLaFin,
 } from "../../fact-check/regles-en-vigueur";
 import { MARQUE_DESACCORD } from "../desaccord";
 
@@ -599,7 +602,7 @@ function estReferenceAdmise(f: FaitBrut, page: PageLue): boolean {
 
 /**
  * Une règle de droit n'entre au dossier que lue sur un site officiel ET valable aujourd'hui : dite en
- * vigueur, ou page qui porte l'année en cours. `null` : ce n'est pas une règle, ou elle tient.
+ * vigueur, ou page relue cette année. `null` : ce n'est pas une règle, ou elle tient.
  */
 function raisonDeRegle(f: FaitBrut, page: PageLue, maintenant: Date): RaisonEcartFait | null {
   if (!estRegle(f.enonce) && !estRegle(f.extrait)) return null;
@@ -608,11 +611,17 @@ function raisonDeRegle(f: FaitBrut, page: PageLue, maintenant: Date): RaisonEcar
   if (
     f.enVigueur === false ||
     estPerimee(f.extrait, maintenant) ||
+    taitLaFin(f.enonce, f.extrait, maintenant) ||
     changementAnnonce(f.extrait, texte, new Date(f.datePublication as string), maintenant)
   )
     return "regle_non_en_vigueur";
-  const annee = String(maintenant.getUTCFullYear());
-  return f.enVigueur === true || f.datePublication?.startsWith(annee) || texte.includes(annee)
+  // Une année dans la page (« © 2027 », « supprimé le 1er janvier 2027 ») ne prouve rien.
+  const publieeCetteAnnee =
+    f.datePublication?.startsWith(String(maintenant.getUTCFullYear())) === true &&
+    dateCompleteDansPage(f.datePublication, sansDatesDEffet(texte));
+  return f.enVigueur === true ||
+    publieeCetteAnnee ||
+    prouveeCetteAnnee(f.extrait, texte, maintenant)
     ? null
     : "regle_non_confirmee";
 }
