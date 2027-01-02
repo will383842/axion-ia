@@ -57,49 +57,43 @@ const afficher = (p: Partial<Parameters<typeof RelectureDuLot>[0]> = {}) =>
   );
 const champ = (nom: string) => boite.querySelector<HTMLInputElement>(`input[name="${nom}"]`);
 const bouton = () => boite.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-const taper = (valeur: string) =>
-  act(async () => {
-    const i = champ("nombre")!;
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(i, valeur);
-    i.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-const clic = (e: HTMLElement) => act(async () => e.click());
 
 describe("relecture avant le seul accord", () => {
-  it("annonce cochée par défaut ; l'accord s'ouvre au bon nombre seulement", async () => {
+  it("annonce cochée par défaut, version de chacun, nombre obligatoire", async () => {
     await afficher();
     expect(champ("annoncer")!.checked).toBe(true);
     expect(champ("id")!.value).toBe("a");
     expect(champ("version-a")!.value).toBe("v1");
+    expect(champ("nombre")!.required).toBe(true);
     expect(boite.textContent).toContain("20/05/2031");
     expect(boite.textContent).toContain("3 destinataires estimés aujourd’hui");
-    expect(bouton().disabled).toBe(true);
-    await taper("2");
-    expect(bouton().disabled).toBe(true);
-    await taper("1");
     expect(bouton().disabled).toBe(false);
   });
 
   it.each(["non", "inconnu"] as const)("un contrôle à « %s » : accord fermé", async (etat) => {
     for (const cle of ["colonne", "reference", "page", "recouvrement"] as const) {
       await afficher({ controles: controles({ [cle]: etat }) });
-      await taper("1");
       expect(bouton().disabled).toBe(true);
       expect(boite.textContent).toContain(`contrôle ${cle} : ${etat}`);
     }
   });
 
-  it("règle propre à chacun : montrée avant l'accord ; refus tant que l'annonce est cochée", async () => {
+  it("règle propre à chacun : montrée avant l'accord ; le contrôle suit la case d'annonce", async () => {
     await afficher({
       controles: controles({ annonce: "non" }),
       lignes: [ligne({ annoncable: false, destinataires: null })],
     });
-    await taper("1");
     expect(boite.textContent).toContain("Ne s’annonce pas");
-    expect(bouton().disabled).toBe(true);
-    await clic(champ("annoncer")!);
-    expect(bouton().disabled).toBe(false);
-    expect(boite.textContent).toContain("contrôle annonce : oui");
+    // Les deux libellés sont rendus ; le style n'en montre qu'un selon la case (regardé à l'écran).
+    const lus = [...boite.querySelectorAll("li")].filter((l) =>
+      l.textContent!.includes("contrôle annonce"),
+    );
+    expect(lus.map((l) => l.textContent)).toEqual([
+      "✗contrôle annonce : non",
+      "✓contrôle annonce : oui",
+    ]);
+    expect(lus[0]!.className).toContain(":not(:checked)]/lot:hidden");
+    expect(champ("annoncer")!.hasAttribute("data-annonce")).toBe(true);
   });
 
   it("annonces éteintes : pas de case, et l'écran le dit", async () => {
@@ -110,7 +104,6 @@ describe("relecture avant le seul accord", () => {
 
   it("brouillon disparu : accord fermé, « Relisez : un challenge a changé. »", async () => {
     await afficher({ manquants: 1 });
-    await taper("1");
     expect(bouton().disabled).toBe(true);
     expect(boite.textContent).toContain("Relisez : un challenge a changé.");
   });
