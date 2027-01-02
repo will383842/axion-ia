@@ -70,6 +70,7 @@ import {
   LICENCE_DROITS_RESERVES_PRESSE,
   LICENCE_TOUS_DROITS_RESERVES,
 } from "@/server/image-bank/droits-reserves";
+import { APERCUS_LARGES } from "@/lib/seo/apercus-larges";
 
 const PAGE_SIZE = 24;
 
@@ -141,8 +142,10 @@ export async function generateMetadata({
       // restent servies, en `noindex,follow`, pour ne casser aucun lien.
       index: !vueSansImage && vueIndexable(filters),
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      // Grands aperçus complets pour les seules vues indexables ; en `noindex`, rien de plus qu'avant.
+      ...(!vueSansImage && vueIndexable(filters)
+        ? APERCUS_LARGES
+        : { "max-image-preview": "large", "max-snippet": -1 }),
     },
   };
   // Refonte 2027 : seuls le title et la description du hub nu changent (fiche SEO) ; canonique, hreflang et

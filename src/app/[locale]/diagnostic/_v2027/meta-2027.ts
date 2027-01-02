@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { buildProductMetadata } from "@/lib/seo";
 
 import { CHEMIN, DESCRIPTION_META, TITRE_META } from "./contenu-2027";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 export async function metaDiagnostic2027(): Promise<Metadata> {
   const meta = await buildProductMetadata({
@@ -15,5 +16,5 @@ export async function metaDiagnostic2027(): Promise<Metadata> {
     title: TITRE_META,
     description: DESCRIPTION_META,
   });
-  return { ...meta, title: { absolute: TITRE_META }, robots: { index: true, follow: true } };
+  return { ...meta, title: { absolute: TITRE_META }, robots: ROBOTS_INDEXABLE };
 }

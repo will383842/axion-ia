@@ -61,6 +61,7 @@ import {
 } from "../contenu";
 import { toutLeTexteDesConditions } from "../conditions-generales/conditions";
 import { DESCRIPTION_DE_L_OFFRE, DESCRIPTION_DU_SERVICE, jsonLdDuTour } from "../jsonld";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 const RACINE = process.cwd();
 const lire = (chemin: string) => readFileSync(join(RACINE, chemin), "utf8");
@@ -341,7 +342,8 @@ describe("🔴 la landing ouverte : indexable, canonique, partageable ; la page 
   it("le layout rend la page indexable quand le Tour est ouvert", () => {
     const layout = sansCommentaires(lire("src/app/tour-france-ia/layout.tsx"));
     expect(layout).toContain("robots: TOUR_PUBLIC ?");
-    expect(layout).toContain("{ index: true, follow: true }");
+    expect(layout).toContain("TOUR_PUBLIC ? ROBOTS_INDEXABLE :");
+    expect(ROBOTS_INDEXABLE).toMatchObject({ index: true, follow: true });
   });
 
   it("canonique relative résolue contre la production, sans hreflang", () => {
@@ -407,7 +409,7 @@ describe("🔴 la page n'embarque rien de la coquille d'Axion", () => {
     expect(page).toContain("if (!TOUR_PUBLIC) await connection();");
     const layout = sansCommentaires(lire("src/app/tour-france-ia/layout.tsx"));
     expect(layout).toMatch(
-      /robots: TOUR_PUBLIC \? \{ index: true, follow: true \} : \{ index: false, follow: false \}/,
+      /robots: TOUR_PUBLIC \? ROBOTS_INDEXABLE : \{ index: false, follow: false \}/,
     );
     expect(layout).toMatch(/<html\s+lang="fr"/);
   });

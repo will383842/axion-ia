@@ -15,6 +15,7 @@ import {
 import { buildProductMetadata } from "@/lib/seo";
 
 import { FAMILLES, avecVille, type FamillePrestation } from "./contenu";
+import { ROBOTS_INDEXABLE } from "@/lib/seo/apercus-larges";
 
 /** Ajoutée par le gabarit du site (`layout.tsx`) : elle compte dans la longueur du titre servi. */
 const MARQUE = " · Axion-IA.com";
@@ -59,6 +60,6 @@ export async function metaPrestationVille(
     ...meta,
     ...(marqueDeborde ? { title: { absolute: titre } } : {}),
     ...(ancien.alternates ? { alternates: ancien.alternates } : {}),
-    robots: { index: indexable, follow: true },
+    robots: indexable ? ROBOTS_INDEXABLE : { index: false, follow: true },
   };
 }
