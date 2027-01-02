@@ -177,3 +177,105 @@ describe("métier et taille", () => {
     });
   });
 });
+
+describe("« Où ? »", () => {
+  const champ = (html: string) => /<input [^>]*name="ou"[^>]*>/.exec(html)?.[0] ?? "";
+  const titre = (html: string) => texte(/<h2[^>]*>[\s\S]*?<\/h2>/.exec(html)?.[0] ?? "").trim();
+
+  it("un champ de texte à la place de la liste, prérempli avec sa commune", async () => {
+    const html = await page();
+    expect(html).not.toContain("<select");
+    expect(champ(html)).toContain('value="Bron (69)"');
+    expect(champ(html)).toContain("min-h-[56px]");
+    expect(champ(html)).toContain("text-[18px]");
+    expect(demande().filtres).toEqual({ ville: "69029" });
+    expect(demande()).not.toHaveProperty("departements");
+    expect(titre(html)).toBe("Près de chez vous");
+    expect(preparerDemande(demande())!.communesInsee).toContain("69029");
+    expect(texte(html)).not.toContain("commençant par votre département");
+  });
+
+  it("commune inconnue : son département", async () => {
+    h.adresse = "1 rue Test, 69999 Ailleurs";
+    const html = await page();
+    expect(champ(html)).toContain('value="Rhône (département 69)"');
+    expect(demande().departements).toEqual(["69"]);
+    expect(demande().filtres).toBeUndefined();
+    expect(titre(html)).toBe("Près de chez vous");
+  });
+
+  it("sans adresse : champ vide, rien n'est lu", async () => {
+    h.adresse = null;
+    const html = await page();
+    expect(champ(html)).toContain('value=""');
+    expect(h.rechercher).not.toHaveBeenCalled();
+  });
+
+  it("une seule commune : on cherche autour d'elle, « Autour de … »", async () => {
+    const html = await chercher({ ou: "villeurbanne" });
+    expect(demande().filtres).toEqual({ ville: "69266" });
+    expect(demande().departementReference).toBe("69");
+    expect(titre(html)).toBe("Autour de Villeurbanne");
+    expect(champ(html)).toContain('value="villeurbanne"');
+    expect(html).toContain('type="hidden" name="ou" value="villeurbanne"');
+  });
+
+  it("plusieurs : « Laquelle ? » avec le département ; le choix relance, le reste est gardé", async () => {
+    const html = await chercher({ ou: "Vienne", metier: "garages", texte: "auto" });
+    expect(h.rechercher).not.toHaveBeenCalled();
+    expect(texte(html)).toContain("Laquelle ?");
+    expect(texte(html)).toContain("Vienne, Isère (38)");
+    expect(texte(html)).toContain("Tout le département : Vienne (86)");
+    const choix = [...html.matchAll(/<form[^>]*>(?:(?!<\/form>)[\s\S])*?<\/form>/g)]
+      .map((m) => m[0])
+      .find((f) => f.includes('value="Vienne (38)"'))!;
+    expect(choix).toContain('name="metier" value="garages"');
+    expect(choix).toContain('name="texte" value="auto"');
+    expect(choix).toContain("min-h-[56px]");
+    const apres = await chercher({ ou: "Vienne (38)", metier: "garages", texte: "auto" });
+    expect(demande().filtres).toEqual({ ville: "38544", metier: "garages" });
+    expect(titre(apres)).toBe("Autour de Vienne");
+  });
+
+  it("aucune : la phrase, la saisie gardée, rien n'est lu", async () => {
+    const html = await chercher({ ou: "Nullepart" });
+    expect(h.rechercher).not.toHaveBeenCalled();
+    expect(texte(html)).toContain("Nous ne trouvons pas cette ville.");
+    expect(champ(html)).toContain('value="Nullepart"');
+  });
+
+  it.each([
+    ["Isère", "38"],
+    ["38", "38"],
+  ])("un département (%j) : il est cherché", async (ou, code) => {
+    await chercher({ ou });
+    expect(demande().departements).toEqual([code]);
+    expect(demande().filtres).toBeUndefined();
+  });
+
+  it("champ vidé : toute la France, en commençant par son département", async () => {
+    const html = await chercher({ ou: "", texte: "atelier" });
+    expect(demande()).not.toHaveProperty("departements");
+    expect(demande().filtres).toBeUndefined();
+    expect(texte(html)).toContain("commençant par votre département");
+  });
+
+  it("la taille avec une ville : on cherche", async () => {
+    await chercher({ ou: "Bron", taille: "petite" });
+    expect(demande().filtres).toEqual({ ville: "69029", taille: "petite" });
+  });
+
+  it("rien de saisi dans une adresse de page", async () => {
+    for (const ou of ["Villeurbanne", "Vienne", "Nullepart"]) {
+      const html = await chercher({ ou });
+      for (const [, a] of html.matchAll(/(?:href|action)="([^"]*)"/g))
+        expect(a).not.toMatch(/Villeurbanne|Vienne|Nullepart/i);
+    }
+  });
+
+  it("« critère requis » parle de la ville, pas de la liste", async () => {
+    h.rechercher.mockResolvedValue({ etat: "critere_requis" });
+    const html = await chercher({ ou: "" });
+    expect(texte(html)).toContain("Écrivez une ville ou un département");
+  });
+});

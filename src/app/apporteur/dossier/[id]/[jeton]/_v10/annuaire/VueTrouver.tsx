@@ -10,6 +10,13 @@
 import type { ReactNode } from "react";
 
 import { FILTRES_DISPONIBLES } from "@/features/apporteurs-reseau/annuaire/filtres/disponibles";
+import {
+  communeDeLAdresse,
+  resoudreLieu,
+  valeurDuLieu,
+  type Departement,
+  type Ville,
+} from "@/features/apporteurs-reseau/annuaire/filtres/lieu";
 import type { EntrepriseAnnuaire } from "@/features/apporteurs-reseau/annuaire/format";
 import {
   lireFicheEntreprise,
@@ -59,20 +66,38 @@ function Caches({ id, jeton }: Lien) {
   );
 }
 
+function Avis({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
+      {children}
+    </p>
+  );
+}
+
 function Message({ etat }: { etat: Refus }) {
   if (etat === "eteint") return null;
   return (
-    <p role="status" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
-      {T.messages[etat]}
-    </p>
+    <Avis>
+      {FILTRES_DISPONIBLES && etat === "critere_requis" ? T.critereAvecVille : T.messages[etat]}
+    </Avis>
   );
+}
+
+/** « Où ? » : sa commune si une seule est possible, sinon son département, sinon rien. */
+function lieuDeDepart(adresse: string | null): string {
+  const commune = communeDeLAdresse(adresse);
+  if (commune) return valeurDuLieu(commune);
+  const code = departementDepuisAdresse(adresse);
+  const nom = code ? nomDepartementSansArticle(code) : null;
+  return code && nom ? valeurDuLieu({ genre: "departement", code, nom }) : "";
 }
 
 function Formulaire({
   recherche,
   reference,
+  ou,
   ...lien
-}: Lien & { recherche: Recherche | null; reference: string | null }) {
+}: Lien & { recherche: Recherche | null; reference: string | null; ou: string }) {
   return (
     <Bloc fond="encre" className="sb-tete">
       <h1 className="sb-titre-page">
@@ -89,18 +114,29 @@ function Formulaire({
         <div className="grid gap-4 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] min-[700px]:items-end">
           <label className="block">
             <span className="block font-bold">{T.departement}</span>
-            <select
-              name="departement"
-              defaultValue={recherche?.departement ?? reference ?? ""}
-              className={CHAMP}
-            >
-              <option value="">{T.touteLaFrance}</option>
-              {DEPARTEMENTS.map((d) => (
-                <option key={d.code} value={d.code}>
-                  {d.code} · {d.nom}
-                </option>
-              ))}
-            </select>
+            {FILTRES_DISPONIBLES ? (
+              <input
+                name="ou"
+                maxLength={80}
+                autoComplete="off"
+                placeholder={T.exempleLieu}
+                defaultValue={ou}
+                className={CHAMP}
+              />
+            ) : (
+              <select
+                name="departement"
+                defaultValue={recherche?.departement ?? reference ?? ""}
+                className={CHAMP}
+              >
+                <option value="">{T.touteLaFrance}</option>
+                {DEPARTEMENTS.map((d) => (
+                  <option key={d.code} value={d.code}>
+                    {d.code} · {d.nom}
+                  </option>
+                ))}
+              </select>
+            )}
           </label>
           <label className="block">
             <span className="block font-bold">{T.texte}</span>
@@ -147,12 +183,52 @@ function AutrePage({
       <input type="hidden" name="departement" value={recherche.departement} />
       <input type="hidden" name="texte" value={recherche.texte} />
       <input type="hidden" name="page" value={page} />
+      {recherche.ou !== undefined ? <input type="hidden" name="ou" value={recherche.ou} /> : null}
       {recherche.metier ? <input type="hidden" name="metier" value={recherche.metier} /> : null}
       {recherche.taille ? <input type="hidden" name="taille" value={recherche.taille} /> : null}
       <button type="submit" className={CONTOUR}>
         {libelle}
       </button>
     </form>
+  );
+}
+
+/** Plusieurs endroits possibles : on demande lequel, le reste de la recherche est gardé. */
+function Laquelle({
+  choix,
+  recherche,
+  ...lien
+}: Lien & { choix: (Ville | Departement)[]; recherche: Recherche }) {
+  return (
+    <>
+      <h2 className="text-fg text-[24px] leading-tight font-extrabold">{T.laquelle}</h2>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[700px]:grid-cols-2">
+        {choix.map((c) => (
+          <li key={`${c.genre}-${c.code}`}>
+            <form action={chercherEntreprisesAction}>
+              <Caches {...lien} />
+              <input type="hidden" name="ou" value={valeurDuLieu(c)} />
+              <input type="hidden" name="texte" value={recherche.texte} />
+              {recherche.metier ? (
+                <input type="hidden" name="metier" value={recherche.metier} />
+              ) : null}
+              {recherche.taille ? (
+                <input type="hidden" name="taille" value={recherche.taille} />
+              ) : null}
+              <button type="submit" className={CONTOUR}>
+                {c.genre === "ville"
+                  ? T.communeDuDepartement(
+                      c.nom,
+                      nomDepartementSansArticle(c.departement) ?? c.departement,
+                      c.departement,
+                    )
+                  : T.toutLeDepartement(c.nom, c.code)}
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -168,29 +244,47 @@ async function Resultats({
   carnet?: Carnet | undefined;
 }) {
   const reference = departementDepuisAdresse(dossier.adresse);
-  // Son département, sans nom saisi : c'est « Près de chez vous », qu'on l'ait demandé ou non.
-  const pres = reference !== null && recherche.departement === reference && !recherche.texte;
+  const lien = { id: dossier.id, jeton };
+  // Filtres allumés : « Où ? » décide du lieu ; sinon la liste des départements.
+  const lieu =
+    FILTRES_DISPONIBLES && recherche.ou !== undefined ? resoudreLieu(recherche.ou) : null;
+  if (lieu?.genre === "plusieurs")
+    return <Laquelle {...lien} choix={lieu.choix} recherche={recherche} />;
+  if (lieu?.genre === "inconnu") return <Avis>{T.villeIntrouvable}</Avis>;
+  const departement = lieu
+    ? lieu.genre === "departement"
+      ? lieu.code
+      : ""
+    : recherche.departement;
+  const ville = lieu?.genre === "ville" ? lieu : null;
+  // Chez lui (sa commune, ou son département sans nom saisi) : c'est « Près de chez vous ».
+  const chezLui = ville
+    ? ville.code === communeDeLAdresse(dossier.adresse)?.code
+    : reference !== null && departement === reference;
+  const pres = chezLui && !recherche.texte;
   const titre = (
-    <h2 className={pres ? "text-fg text-[24px] leading-tight font-extrabold" : "sr-only"}>
-      {pres ? T.pres : T.resultats}
+    <h2 className={pres || ville ? "text-fg text-[24px] leading-tight font-extrabold" : "sr-only"}>
+      {pres ? T.pres : ville ? T.autourDe(ville.nom) : T.resultats}
     </h2>
   );
   const metier = FILTRES_DISPONIBLES ? recherche.metier : undefined;
   const taille = FILTRES_DISPONIBLES ? recherche.taille : undefined;
   // La taille seule n'est pas un critère pour l'annuaire : on demande un lieu avant de lire.
-  if (taille && !metier && !recherche.departement && recherche.texte.length < 3)
+  if (taille && !metier && !ville && !departement && recherche.texte.length < 3)
     return (
       <>
         {titre}
-        <p role="status" className="bg-sand text-fg rounded-2xl px-4 py-3 text-[18px] font-bold">
-          {T.tailleSansLieu}
-        </p>
+        <Avis>{T.tailleSansLieu}</Avis>
       </>
     );
-  const filtres = { ...(metier && { metier }), ...(taille && { taille }) };
+  const filtres = {
+    ...(ville && { ville: ville.code }),
+    ...(metier && { metier }),
+    ...(taille && { taille }),
+  };
   const r = await rechercherEntreprises(dossier.id, {
     departementReference: reference,
-    ...(recherche.departement && { departements: [recherche.departement] }),
+    ...(departement && { departements: [departement] }),
     texte: recherche.texte,
     page: recherche.page,
     ...(Object.keys(filtres).length > 0 && { filtres }),
@@ -202,11 +296,10 @@ async function Resultats({
         <Message etat={r.etat} />
       </>
     );
-  const lien = { id: dossier.id, jeton };
   return (
     <>
       {titre}
-      {reference && !recherche.departement ? (
+      {reference && !departement && !ville ? (
         <p className="text-fg-soft text-[18px]">{T.depuisChezVous}</p>
       ) : null}
       {r.tropLarge ? <p className="text-fg text-[18px] font-bold">{T.large}</p> : null}
@@ -359,9 +452,10 @@ export async function VueTrouver({
   const chemin = cheminTrouver(dossier.id, jeton);
   const reference = departementDepuisAdresse(dossier.adresse);
   // À l'ouverture, sans rien taper. Jamais en « voir comme lui » : ses demandes du jour sont à lui.
-  const aLOuverture =
+  const depart = FILTRES_DISPONIBLES ? lieuDeDepart(dossier.adresse) : "";
+  const aLOuverture: Recherche | null =
     !recherche && reference && jeton !== JETON_EMPRUNT
-      ? { departement: reference, texte: "", page: 1 }
+      ? { departement: reference, texte: "", page: 1, ...(FILTRES_DISPONIBLES && { ou: depart }) }
       : null;
   const lue = recherche ?? aLOuverture;
   const ancre = ancreResultats(recherche?.page ?? 1);
@@ -393,7 +487,13 @@ export async function VueTrouver({
           </p>
         ) : null}
         {fiche === null ? (
-          <Formulaire id={dossier.id} jeton={jeton} recherche={recherche} reference={reference} />
+          <Formulaire
+            id={dossier.id}
+            jeton={jeton}
+            recherche={recherche}
+            reference={reference}
+            ou={recherche?.ou ?? depart}
+          />
         ) : (
           <a
             href={`${chemin}#${ancre}`}

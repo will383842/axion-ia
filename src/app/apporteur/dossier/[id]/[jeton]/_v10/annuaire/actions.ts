@@ -56,6 +56,7 @@ function filtresChoisis(fd: FormData) {
   const metier = champ(fd, "metier", 20);
   const taille = champ(fd, "taille", 20);
   return {
+    ...(fd.has("ou") && { ou: champ(fd, "ou", 80).trim() }),
     ...(nafDuMetier(metier) && { metier }),
     ...(Object.hasOwn(TAILLES, taille) && { taille }),
   };
