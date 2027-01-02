@@ -26,7 +26,7 @@ import { prisma } from "@/lib/prisma";
 import { jourEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
 
 import { CorpsB } from "../../../_communs/CorpsB";
-import { ReglementTexte } from "../../../_v10/challenge/ReglementTexte";
+import { ReglementTexte } from "../ReglementTexte";
 import { premierDuMois, TEXTES_CHALLENGE_V10 as TC } from "../../../_v10/textes-v10/challenge";
 import { Coquille } from "../../../Coquille";
 import { EspaceCadre } from "../../../EspaceCadre";

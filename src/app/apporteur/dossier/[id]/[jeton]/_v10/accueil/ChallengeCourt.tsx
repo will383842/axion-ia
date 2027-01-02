@@ -73,6 +73,8 @@ export function ChallengeCourt({
       {etat ? <p>{etat}</p> : null}
       {dates ? <p>{dates}</p> : null}
       <Montant vue={vue} c={c} fini={fini} />
+      {/* La restriction du règlement suit le montant, sur chaque écran. */}
+      {vue.nonCumulAuReglement ? <p>{C.nonCumul}</p> : null}
       {href ? (
         <a
           href={href}
@@ -139,7 +141,7 @@ function Montant({
     }
   } else if (aNiveaux && !ligne?.prime) {
     const unite = (vue.seuil === 1 ? LIBELLE_PRODUIT : LIBELLE_PRODUIT_PLURIEL)[vue.produit];
-    return dire(insecable(`${vue.seuil} ${unite}\u00a0: ${montantEnLettres(vue.primeHtCents)} HT`));
+    return dire(`${vue.seuil} ${unite}\u00a0: ${montantEnLettres(vue.primeHtCents)} HT`);
   }
   const total = ["enregistree", "validee", "versee"].includes(ligne?.prime?.etat ?? "")
     ? ligne!.totalEnregistreHtCents

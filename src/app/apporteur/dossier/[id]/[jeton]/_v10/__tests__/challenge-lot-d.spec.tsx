@@ -16,7 +16,7 @@ import { commissionJourneeIaCents, euros } from "@/features/apporteurs-reseau/re
 import { PRIX_REFERENCE_JOURNEE_IA_CENTS } from "@/features/apporteurs-reseau/regles";
 
 import { lireSuiteDePremiersPas } from "../../_vues/VueChallenge";
-import { ReglementTexte } from "../challenge/ReglementTexte";
+import { ReglementTexte } from "../../challenge/reglement/ReglementTexte";
 import { VueChallengeV10 } from "../VueChallengeV10";
 import { CeQueVousTouchez } from "../challenge/CeQueVousTouchez";
 import { exemplesDeGains } from "../challenge/lecture-gains-presentation";
