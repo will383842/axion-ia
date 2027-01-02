@@ -55,7 +55,8 @@ export async function ouvrirSessionPortail(
     select: { id: true },
   });
 
-  // Relecture : un « Révoquer » passé entre la lecture et la création ne laisse aucune session vivante.
+  // Relecture : si le lien est déjà révoqué ici, la session créée est refermée. Ce contrôle ne couvre
+  // pas tout à lui seul : `revoquerAcces` repasse aussi une seconde fois.
   const relu = await lireLien();
   if (relu === null || relu.revoked) {
     await fermerSessionPortail(jeton);

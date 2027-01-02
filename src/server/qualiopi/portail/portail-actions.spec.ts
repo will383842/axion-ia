@@ -699,7 +699,7 @@ describe("revoquerPortailAccesAction", () => {
     vi.clearAllMocks();
     mockRequireAdminWrite.mockResolvedValue({ userId: "admin-uuid-1" });
     mockLogActivity.mockResolvedValue(undefined);
-    mockRevoquerAcces.mockResolvedValue(undefined);
+    mockRevoquerAcces.mockResolvedValue({ liens: 2, sessions: 3 });
   });
 
   it("retourne { data: { id } } sur succes", async () => {
@@ -723,6 +723,13 @@ describe("revoquerPortailAccesAction", () => {
     expect(mockLogActivity).toHaveBeenCalledOnce();
     const logCall = mockCall<{ action: string }>(mockLogActivity);
     expect(logCall.action).toBe("qualiopi.portail.revoquer_acces");
+  });
+
+  it("journalise les liens et les sessions séparément", async () => {
+    await revoquerPortailAccesAction({ id: ACCES_UUID });
+
+    const logCall = mockCall<{ changes: unknown }>(mockLogActivity);
+    expect(logCall.changes).toEqual({ revoked: true, nbAccesRevoques: 2, nbSessionsFermees: 3 });
   });
 
   it("retourne { error } si id n'est pas un UUID", async () => {

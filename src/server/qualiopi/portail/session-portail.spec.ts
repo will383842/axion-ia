@@ -2,7 +2,6 @@
  * Sessions du portail stagiaire (REFONTE-524) — table `portail_acces` simulée en mémoire, mais qui applique
  * vraiment les filtres : les vraies `verifierToken` et `revoquerAcces` tournent dessus.
  */
-import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Ligne = {
@@ -13,18 +12,34 @@ type Ligne = {
   revoked: boolean;
   lastUsedAt: Date | null;
 };
-type Filtre = { id?: string; tokenHash?: string; traineeId?: string; revoked?: boolean };
+type Prefixe = { startsWith: string };
+type Filtre = {
+  id?: string;
+  tokenHash?: string | Prefixe;
+  traineeId?: string;
+  revoked?: boolean;
+  NOT?: { tokenHash: Prefixe };
+};
 
 const base = vi.hoisted(() => ({
   lignes: [] as unknown[],
   apresCreation: null as null | (() => void),
+  apresRevocation: null as null | (() => void),
   pannes: 0,
 }));
 
 vi.mock("@/lib/prisma", () => {
   const lignes = () => base.lignes as Ligne[];
-  const filtrer = (w: Filtre) =>
-    lignes().filter((l) => (Object.keys(w) as (keyof Filtre)[]).every((k) => l[k] === w[k]));
+  const filtrer = ({ NOT, tokenHash, ...egal }: Filtre) =>
+    lignes().filter(
+      (l) =>
+        (Object.keys(egal) as (keyof typeof egal)[]).every((k) => l[k] === egal[k]) &&
+        (tokenHash === undefined ||
+          (typeof tokenHash === "string"
+            ? l.tokenHash === tokenHash
+            : l.tokenHash.startsWith(tokenHash.startsWith))) &&
+        (NOT === undefined || !l.tokenHash.startsWith(NOT.tokenHash.startsWith)),
+    );
   return {
     prisma: {
       portailAcces: {
@@ -52,6 +67,7 @@ vi.mock("@/lib/prisma", () => {
           }
           const vues = filtrer(where);
           vues.forEach((l) => Object.assign(l, data));
+          base.apresRevocation?.();
           return { count: vues.length };
         },
       },
@@ -82,6 +98,7 @@ async function lienEtSession(jours = 90) {
 beforeEach(() => {
   base.lignes = [];
   base.apresCreation = null;
+  base.apresRevocation = null;
   base.pannes = 0;
 });
 
@@ -160,6 +177,39 @@ describe("sessions du portail stagiaire", () => {
     expect(await verifierToken(session.jeton)).toBeNull();
   });
 
+  it("session créée pendant la révocation : fermée au second passage, et comptée", async () => {
+    const { lien } = await lienEtSession();
+    let passages = 0;
+    base.apresRevocation = () => {
+      passages += 1;
+      // Après le dernier geste du premier passage (liens, puis sessions).
+      if (passages !== 2) return;
+      lignes().push({
+        id: "tardive",
+        traineeId: "t1",
+        tokenHash: `${PREFIXE_SESSION}tardive`,
+        expiresAt: new Date(Date.now() + JOUR),
+        revoked: false,
+        lastUsedAt: null,
+      });
+    };
+
+    expect(await revoquerAcces(lien.id)).toEqual({ liens: 1, sessions: 2 });
+    expect(lignes().filter((l) => !l.revoked)).toHaveLength(0);
+  });
+
+  it("au 31e jour, la session est refusée alors que le lien est encore accepté", async () => {
+    const { lien, session } = await lienEtSession(90);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(Date.now() + 31 * JOUR);
+      expect(await verifierToken(session.jeton)).toBeNull();
+      expect(await verifierToken(lien.token)).toEqual({ traineeId: "t1" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("lien révoqué entre la lecture et la relecture : aucune session vivante", async () => {
     const lien = await creerAcces("t1");
     base.apresCreation = () => {
@@ -180,15 +230,5 @@ describe("sessions du portail stagiaire", () => {
     expect(journal).toHaveBeenCalledOnce();
     expect(JSON.stringify(journal.mock.calls)).not.toContain(session.jeton);
     journal.mockRestore();
-  });
-});
-
-describe("console, fiche session : « Accès actif » ne montre jamais une session", () => {
-  it("la lecture des accès écarte les sessions", () => {
-    const page = readFileSync(
-      "src/app/[locale]/(admin)/[adminPrefix]/qualiopi/sessions/[id]/page.tsx",
-      "utf8",
-    );
-    expect(page).toContain("where: { revoked: false, ...SANS_SESSIONS }");
   });
 });

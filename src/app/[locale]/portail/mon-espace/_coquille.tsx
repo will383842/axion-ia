@@ -176,7 +176,8 @@ export async function CoquilleStagiaire({ section, locale, children }: CoquilleS
  */
 const MESSAGES_REFUS: Record<RaisonRefus, string> = {
   absente: "Vous n’êtes pas connecté. Utilisez le lien qui vous a été transmis par courriel.",
-  expiree: "Votre lien a expiré ou a été révoqué. Demandez-en un nouveau pour vous reconnecter.",
+  expiree:
+    "Votre session est fermée ou a expiré. Rouvrez le lien reçu par e-mail, ou demandez-en un nouveau.",
   introuvable: "Votre profil est introuvable. Contactez Axion-IA.com.",
 };
 

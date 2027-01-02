@@ -94,7 +94,14 @@ export async function GET(request: NextRequest, { params }: RouteContext): Promi
   const result = await verifierToken(token);
   if (!result) return refus();
 
-  const session = await ouvrirSessionPortail(token);
+  let session: Awaited<ReturnType<typeof ouvrirSessionPortail>>;
+  try {
+    session = await ouvrirSessionPortail(token);
+  } catch (err) {
+    // Nom de l'erreur seul : un message d'erreur peut reprendre les valeurs de la requête.
+    console.error("[portail] session non ouverte :", err instanceof Error ? err.name : "inconnue");
+    return refus();
+  }
   if (!session) return refus();
 
   // Poser le cookie HttpOnly avant la redirection. Le cookie porte la session, jamais le jeton du lien.

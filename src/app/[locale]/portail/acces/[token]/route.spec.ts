@@ -149,6 +149,21 @@ describe("portail/acces/[token] — le lien est échangé contre une session (RE
     expect(setPortailCookie).not.toHaveBeenCalled();
   });
 
+  it("écriture de la session impossible : refus, journal sans jeton, ni cookie ni trace", async () => {
+    ouvrir.mockRejectedValue(new Error("écriture refusée pour tok"));
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const r = await appel();
+
+    expect(r.status).toBe(302);
+    expect(r.headers.get("location")).toMatch(/acces-invalide$/);
+    expect(setPortailCookie).not.toHaveBeenCalled();
+    expect(trace).not.toHaveBeenCalled();
+    expect(journal).toHaveBeenCalledOnce();
+    expect(JSON.stringify(journal.mock.calls.map((c) => c.map(String)))).not.toContain("tok");
+    journal.mockRestore();
+  });
+
   it("session non ouverte (lien révoqué entre-temps) : refus, ni cookie ni trace", async () => {
     ouvrir.mockResolvedValue(null);
     const r = await appel();

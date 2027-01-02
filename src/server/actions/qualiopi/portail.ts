@@ -1125,7 +1125,7 @@ export async function revoquerPortailAccesAction(input: {
   // 🔴 2026-08-25 — révoque TOUS les accès vivants du stagiaire, pas seulement
   // celui affiché : `creerAcces` n'invalide pas les précédents, et l'écran n'en
   // montre qu'un. Le geste ne coupait donc pas ce qu'il annonçait.
-  const nbRevoques = await revoquerAcces(id);
+  const revoques = await revoquerAcces(id);
 
   await logQualiopiActivity({
     action: "qualiopi.portail.revoquer_acces",
@@ -1133,7 +1133,11 @@ export async function revoquerPortailAccesAction(input: {
     targetId: id,
     // Le COMPTE, pas un booléen : un journal qui écrit « revoked: true » sans
     // dire combien laisse croire qu'un seul accès existait.
-    changes: { revoked: true, nbAccesRevoques: nbRevoques },
+    changes: {
+      revoked: true,
+      nbAccesRevoques: revoques.liens,
+      nbSessionsFermees: revoques.sessions,
+    },
     session,
   });
 
