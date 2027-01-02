@@ -206,6 +206,11 @@ function paragrapheSuivantTolere(texte: string): boolean {
 
 const BLOC_EXEMPLE = /<!--apport:A-->([\s\S]*?)<!--\/apport-->/g;
 const ETIQUETTE_EXEMPLE = /exemple type, non tiré d['’]un client réel/i;
+const texteVisible = (html: string): string =>
+  texteDe(sansBalisesEnLigne(nettoyer(html))).replace(/\s+/g, " ");
+/** Le bloc porte l'étiquette d'un exemple inventé en texte visible. */
+export const porteEtiquetteExemple = (html: string): boolean =>
+  ETIQUETTE_EXEMPLE.test(texteVisible(html));
 /**
  * La base garde le corps SANS marqueurs (dépôt, chaîne) et les blocs à part. Remet les marqueurs
  * autour de chaque bloc `A` retrouvé à l'identique ; un bloc retouché depuis n'est pas retrouvé.
@@ -388,7 +393,7 @@ function repererExemples(html: string, titreArticle: string): string {
     .replace(/[\uE001-\uE004]/g, "")
     .replace(BLOC_EXEMPLE, (entier, interieur: string, position: number, champ: string) => {
       if (/<!--\s*apport/i.test(interieur)) return entier;
-      const visible = texteDe(sansBalisesEnLigne(nettoyer(interieur))).replace(/\s+/g, " ");
+      const visible = texteVisible(interieur);
       if (!ETIQUETTE_EXEMPLE.test(visible)) return entier;
       const ferme = `${DEBUT_FERME}${entier}${FIN_FERME}`;
       const contexte = contexteDuBloc(
@@ -618,6 +623,16 @@ export function evaluerB03(c: ContenuPorte): ResultatBrut {
     raison: "Un prix écrit ne correspond à aucun tarif de la source unique.",
     preuves: ecarts,
   };
+}
+
+/** Les phrases qui font échouer B03 et leurs montants, pour les citer. Même lecture que `evaluerB03`. */
+export function prixEnCause(
+  c: ContenuPorte,
+): Array<{ readonly phrase: string; readonly montants: ReadonlyArray<string> }> {
+  return phrasesSituees(c).flatMap((p) => {
+    const montants = prixFautifs(p);
+    return montants.length > 0 ? [{ phrase: p.texte.trim(), montants }] : [];
+  });
 }
 
 export interface MontantsDExemple {

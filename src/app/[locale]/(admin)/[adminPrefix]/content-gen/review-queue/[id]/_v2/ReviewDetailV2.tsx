@@ -34,6 +34,7 @@ import { analyserReserves } from "@/server/content-gen/fact-check/derogation-res
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
 import { PointsEnDoute } from "@/features/console-contenus/relire/PointsEnDoute";
 import { pointsEnDoute } from "@/features/console-contenus/relire/points-en-doute";
+import { lireBlocages } from "@/features/console-contenus/relire/contexte-blocage";
 import {
   MESSAGE_PART_EN_PUBLICATION,
   NOTE_DELAI_PUBLICATION,
@@ -273,7 +274,12 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     inputPayload: review.job.inputPayload,
   });
   const enDoute = estEnAttente
-    ? pointsEnDoute(review.job.contentType, review.job.outputJsonRaw, adresse)
+    ? pointsEnDoute(
+        review.job.contentType,
+        review.job.outputJsonRaw,
+        adresse,
+        await lireBlocages(id),
+      )
     : [];
   // « Publier quand même » (super_admin) : la liste complète de ce que la publication ignorera.
   let problemes: string[] = [];

@@ -32,6 +32,12 @@ import {
   type JobAPublier,
 } from "@/server/content-gen/publication/adresse-finale";
 import {
+  MESSAGE_REECRITURE_EN_COURS,
+  STATUTS_JOB_EN_REECRITURE,
+  STATUTS_JOB_NON_APPROUVABLES,
+  refusStatutJob,
+} from "@/server/content-gen/publication/statuts-non-approuvables";
+import {
   CLE_FORCAGE_SOUS_SEUIL,
   MOTIF_MAX_FORCAGE,
   evaluerForcageSousSeuil,
@@ -106,7 +112,6 @@ import {
 import { refusFaitDementi } from "@/server/content-gen/faits-dementis";
 import { notesDerogation } from "@/server/content-gen/publication/derogation-totale";
 import { listerProblemesDesFiches } from "@/server/content-gen/publication/problemes-fiches";
-import { MESSAGE_QUARANTAINE } from "@/server/content-gen/publication/motifs-retenue";
 import { marqueRelectureObligatoire } from "@/server/content-gen/quality/marque-relecture";
 import { formuleRefuseeEstBloquante } from "@/server/content-gen/brand/formules-refusees";
 import { requireAdmin } from "./_auth";
@@ -280,28 +285,6 @@ const STATUTS_JOB_NON_REPRENABLES = [
 ] as const;
 
 /**
- * Statuts d'un job dont le texte est en cours de (ré)écriture : la fiche, restée `pending` avec
- * l'ANCIEN texte, ne doit pas être approuvée (le nouveau texte partirait sans avoir été lu).
- */
-const STATUTS_JOB_EN_REECRITURE = [
-  "queued",
-  "running",
-  "generating_text",
-  "generating_image",
-  "running_qa",
-  "quality_improving",
-] as const;
-
-/** Statuts qu'aucune approbation SANS dérogation ne franchit (rejoués dans la requête atomique). */
-const STATUTS_JOB_NON_APPROUVABLES = [
-  ...STATUTS_JOB_EN_REECRITURE,
-  "quarantined_critical",
-] as const;
-
-const MESSAGE_REECRITURE_EN_COURS =
-  "Ce texte est en cours de réécriture : attendez qu'il soit terminé, puis relisez-le.";
-
-/**
  * Prix Axion, promesse de financement (texte et adresse publiée) et texte caché, jugés sur le texte ACTUEL : aucune approbation
  * ne les franchit. Fiche ou job absent : les autres gardes répondent (« introuvable », « déjà traitée »).
  */
@@ -370,14 +353,7 @@ async function lireRefusFiche(
       },
     },
   });
-  const statut = fiche?.job?.status;
-  const reecriture =
-    statut === "quarantined_critical"
-      ? MESSAGE_QUARANTAINE
-      : typeof statut === "string" &&
-          (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
-        ? MESSAGE_REECRITURE_EN_COURS
-        : null;
+  const reecriture = refusStatutJob(fiche?.job?.status);
   return { reecriture, texte: refusDuTexte(fiche?.job) };
 }
 
@@ -390,12 +366,7 @@ async function refusReecriture(id: string, sousDerogation = false): Promise<stri
     where: { id },
     select: { job: { select: { status: true } } },
   });
-  const statut = fiche?.job?.status;
-  if (statut === "quarantined_critical" && !sousDerogation) return MESSAGE_QUARANTAINE;
-  return typeof statut === "string" &&
-    (STATUTS_JOB_EN_REECRITURE as ReadonlyArray<string>).includes(statut)
-    ? MESSAGE_REECRITURE_EN_COURS
-    : null;
+  return refusStatutJob(fiche?.job?.status, sousDerogation);
 }
 
 const MESSAGE_JOB_DEJA_REPRIS =
