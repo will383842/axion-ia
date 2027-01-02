@@ -2,7 +2,7 @@
  * Landing « Devenir collaborateur : apporteur d'affaires » v2027, corps SERVEUR : aucun JavaScript client (aucun
  * « use client » ici ni en dessous). Rendu seulement si `pageNouvelle("landing-apporteurs", locale)` (aperçu admin, ou
  * clé à « nouvelle »), après le choix `PageRejoindre` de `page.tsx` (zone équipe, lecture seule).
- * Aucun prix tapé : commission lue de `pricing.ts` ; aucun montant de prime (ils changent chaque mois).
+ * Aucun prix tapé : commission lue de `pricing.ts` ; aucun montant de prime (ils changent dans l'année).
  * Captures : seulement les vraies (`captures-2027.ts`), jamais d'image provisoire.
  * CSS : `public/refonte/pages/landing-apporteurs.css` (fichier statique, sous `.p27`).
  *
@@ -68,7 +68,7 @@ export interface ReglagesCorpsApporteurs {
   fil?: ReactNode;
   /** Bloc « Qui est Axion-IA.com » au pied : la principale seulement (pas de texte en double). */
   identite?: boolean;
-  /** Bloc « Challenges du mois », après les primes : `/apporteur-affaires` seulement. */
+  /** Bloc « Des primes en plus », après les primes : `/apporteur-affaires` seulement. */
   challenges?: ReactNode;
 }
 

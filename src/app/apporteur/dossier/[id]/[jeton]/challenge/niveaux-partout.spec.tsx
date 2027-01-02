@@ -25,7 +25,7 @@ import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApe
 import { EncartChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/challenge/EncartChallenge";
 import { EncartChallengeConsole } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/ChallengeConsole";
 import { AnnonceEtReglements } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/AnnonceEtReglements";
-import { PrimeDuMois } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/PrimeDuMois";
+import { ChallengeCourt } from "@/app/apporteur/dossier/[id]/[jeton]/_v10/accueil/ChallengeCourt";
 import { VueChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueChallenge";
 
 import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
@@ -83,7 +83,14 @@ const rendus = (vue: Awaited<ReturnType<typeof lire>>) => {
   return {
     encart: renderToStaticMarkup(<EncartChallenge vue={vue} id="a" jeton="j" />),
     console: renderToStaticMarkup(<EncartChallengeConsole vue={vue} />),
-    v10: renderToStaticMarkup(<PrimeDuMois vue={vue} contexte={ctx} />),
+    // Comme l'Accueil : une carte courte par challenge.
+    v10: renderToStaticMarkup(
+      <>
+        {[vue, ...(vue.autres ?? [])].map((v) => (
+          <ChallengeCourt key={v.id} vue={v} contexte={ctx} />
+        ))}
+      </>,
+    ),
     onglet: renderToStaticMarkup(
       <VueChallenge ctx={ctx} affiche={{ enCours: vue, aVenir: null }} />,
     ),
@@ -237,7 +244,7 @@ describe("rendu identique", () => {
     const vue = { ...(await lire()), acceptationRequise: true };
     const contexte = { mode: "apporteur" as const, id: "a", jeton: "j", base: "/b" };
     for (const html of [
-      renderToStaticMarkup(<PrimeDuMois vue={vue} contexte={contexte} />),
+      renderToStaticMarkup(<ChallengeCourt vue={vue} contexte={contexte} />),
       renderToStaticMarkup(<AnnonceEtReglements annonce={vue} contexte={contexte} />),
     ]) {
       expect(html).toContain("Votre accord est demandé avant tout versement.");

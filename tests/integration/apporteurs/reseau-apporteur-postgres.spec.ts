@@ -64,6 +64,11 @@ describe.skipIf(!jetable)("réseau apporteurs : écriture conditionnelle sur Pos
         },
       });
     }
+    // Fiche accusée : seule elle part encore par la photo sans empreinte (§ m).
+    const le = new Date("2026-12-01T00:00:00.000Z");
+    await prisma.crmReseauSynchro.create({
+      data: { apporteurId: id, dernierEssaiLe: le, acquitteLe: le },
+    });
   });
 
   afterAll(async () => {

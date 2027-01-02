@@ -30,6 +30,37 @@ const v2027 = fichiersSous(resolve(RACINE, "src/app"), (f) =>
 const pagesApp = fichiersSous(resolve(RACINE, "src/app"), (f) => /[\\/]page\.tsx$/.test(f));
 const socleFichiers = fichiersSous(SOCLE, (f) => /\.(tsx?)$/.test(f));
 
+// Même graphe que `atteints`, mais chaque fichier n'est lu qu'une fois : plus de cent routes partagent les
+// mêmes modules, et les relire bloquait le fil assez longtemps pour que Vitest perde son rapport en CI.
+const directs = new Map<string, string[]>();
+/** Imports directs d'un fichier, vus par `atteints` : chaque enfant est noté puis exclu, donc non suivi. */
+function importsDirects(f: string): string[] {
+  let enfants = directs.get(f);
+  if (!enfants) {
+    const trouves: string[] = [];
+    atteints(RACINE, [f], (g) => g !== f && trouves.push(g) > 0);
+    directs.set(f, (enfants = trouves));
+  }
+  return enfants;
+}
+function clientsAtteints(entrees: string[], exclure: (f: string) => boolean = () => false) {
+  const vus = new Set<string>();
+  const pile = [...entrees];
+  while (pile.length) {
+    const f = pile.pop() as string;
+    if (vus.has(f) || exclure(f)) continue;
+    vus.add(f);
+    pile.push(...importsDirects(f));
+  }
+  return [...vus].filter(clientUneFois);
+}
+const clients = new Map<string, boolean>();
+function clientUneFois(f: string): boolean {
+  let c = clients.get(f);
+  if (c === undefined) clients.set(f, (c = estClient(f)));
+  return c;
+}
+
 describe("interrupteur des pages", () => {
   it("pages.ts : aucune importation, au moins 65 clés, seules les clés listées (groupes 1 à 3) à « nouvelle »", () => {
     const src = sansCommentaires(lire("src/lib/refonte/pages.ts"));
@@ -256,10 +287,8 @@ describe("aucun JavaScript client ajouté", () => {
           : fichiersSous(route, (f) => /[\\/](page\.tsx|route\.ts)$/.test(f));
       // Le `layout.tsx` du segment est déjà servi avec l'ancienne page : ses modules client sont « déjà présents ».
       if (existsSync(join(route, "layout.tsx"))) entrees.push(join(route, "layout.tsx"));
-      const dejaPresents = new Set(
-        [...atteints(RACINE, entrees, (f) => /[\\/]_v2027[\\/]/.test(f))].filter(estClient),
-      );
-      for (const c of [...atteints(RACINE, fichiers)].filter(estClient)) {
+      const dejaPresents = new Set(clientsAtteints(entrees, (f) => /[\\/]_v2027[\\/]/.test(f)));
+      for (const c of clientsAtteints(fichiers)) {
         // Exception voulue (allumage de /contact) : le formulaire court à 3 champs est un îlot client NOUVEAU ;
         // l'ancien formulaire complet reste intact pour l'ancienne page et ses autres usages.
         if (/[\\/]FormulaireContactCourt\.tsx$/.test(c)) continue;

@@ -19,6 +19,7 @@ import { accesDemandesContactAllume } from "@/server/equipe/demandes/acces-colla
 
 import { lireVueEmail } from "../changement-email-lecture";
 import { DepotPiece } from "../DepotPiece";
+import { TEXTE_INFORMATION_CRM } from "../_communs/InformationCrm";
 import { MonCompteBancaireB } from "../MonCompteBancaireB";
 import { MonAdresseEmail } from "../MonAdresseEmail";
 import { CompteEtat } from "../_vues/CompteEtat";
@@ -377,9 +378,26 @@ export async function VueMonCompteV10({
             <li>{T.donnees.durees.autres}</li>
           </ul>
         </div>
+        <div data-rgpd="crm" className="grid gap-1">
+          <h3 className="text-fg text-[18px] font-bold">{T.donnees.crm}</h3>
+          <p className="text-fg-soft text-[18px] leading-relaxed">{TEXTE_INFORMATION_CRM}</p>
+        </div>
         {lien(`${espace}/aide?sujet=donnees`, T.donnees.demander)}
         {demandesContact ? lien(`${espace}/ma-page/demandes-contact`, T.donnees.contacts) : null}
-        {lien("/fr/politique-confidentialite", T.donnees.politique)}
+        {enConsole ? (
+          <LienInerte texte={T.donnees.politique} />
+        ) : (
+          // Page publique : aucun `Referer`, sinon l'adresse de l'espace (jeton compris) la suivrait.
+          <a
+            href="/fr/politique-confidentialite"
+            className={LIEN}
+            target="_blank"
+            rel="noreferrer noopener"
+            referrerPolicy="no-referrer"
+          >
+            {T.donnees.politique}
+          </a>
+        )}
       </CarteCompte>
 
       <CarteCompte
