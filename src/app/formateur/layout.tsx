@@ -27,7 +27,7 @@ const fraunces = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://axion-ia.com"),
-  title: "Dossier de formateur — Axion-IA",
+  title: "Dossier de formateur — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
   openGraph: null,
