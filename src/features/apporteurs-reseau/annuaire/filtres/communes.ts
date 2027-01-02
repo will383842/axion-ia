@@ -36,7 +36,7 @@ function villeDeLArrondissement(code: string): string | null {
   return null;
 }
 
-function normaliser(texte: string): string {
+export function normaliser(texte: string): string {
   return texte
     .normalize("NFD")
     .replace(/\p{M}/gu, "")

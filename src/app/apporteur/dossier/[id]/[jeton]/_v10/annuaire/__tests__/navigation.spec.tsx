@@ -116,16 +116,35 @@ describe("ouvert à la personne", () => {
     expect(entree).toContain("min-h-[48px]");
   });
 
-  it("barre du bas : cinq entrées, dans l'ordre, sans débordement à 320 px", async () => {
+  it("barre du bas : cinq mots courts, « Gains » à la place de « Commissions »", async () => {
     const b = barre(await cadre());
-    expect(liens(b).slice(0, 4)).toEqual(["Accueil", "Trouver", "Entreprises", "Commissions"]);
-    expect(texte(b)).toMatch(/^Accueil Trouver Entreprises Commissions Plus/);
+    expect(liens(b).slice(0, 4)).toEqual(["Accueil", "Trouver", "Entreprises", "Gains"]);
+    expect(texte(b)).toMatch(/^Accueil Trouver Entreprises Gains Plus/);
+    expect(b).not.toContain("Commissions<");
+    const gains = /<a [^>]*aria-label="Gains : mes commissions"[^>]*>/.exec(b)?.[0] ?? "";
+    expect(gains).toContain(`href="${BASE}/mes-commissions"`);
     expect(b).toContain(`href="${LIEN}"`);
-    // Deux rangées (3 + 2) sous 600 px : cinq mots à 18 px ne tiennent pas sur une.
-    expect(b).toContain("max-[599px]:grid-cols-6");
+  });
+
+  it("barre du bas : une rangée dès 360 px, à 18 px ; deux sous 360 px", async () => {
+    const b = barre(await cadre());
+    // Largeurs selon le mot (et non des colonnes égales) ; la grille ne vaut que sous 360 px.
+    expect(b).toContain("[&amp;&gt;a]:flex-auto");
+    expect(b).toContain("[&amp;&gt;a]:px-0");
+    expect(b).toContain("max-[359px]:grid-cols-6");
+    expect(b).not.toContain("max-[599px]");
     expect(b).toContain("max-[239px]:grid-cols-1");
     expect(b).toContain("min-h-[56px]");
     expect(b).toContain("text-[1.125rem]");
+    // La feuille « Plus » garde ses marges : les règles visent les cases, jamais le <dialog>.
+    expect(b).not.toContain("[&amp;&gt;*]");
+  });
+
+  it("sans « Trouver » : « Commissions », comme avant", async () => {
+    vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "");
+    const b = barre(await cadre());
+    expect(liens(b)).toContain("Commissions");
+    expect(b).not.toContain("Gains");
   });
 
   it("page « Trouver » : elle seule est marquée active", async () => {

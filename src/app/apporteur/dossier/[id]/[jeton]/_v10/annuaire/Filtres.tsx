@@ -1,5 +1,9 @@
 // « Quel métier ? » et « Quelle taille ? » : boutons radio ordinaires, sans JavaScript, toutes les
-// pastilles visibles. Montés seulement si `CANAL_SAIT_FILTRER` (voir `filtres-canal.ts`).
+// pastilles visibles. Les valeurs sont celles des calculs (`filtres/`), montées sous
+// `FILTRES_DISPONIBLES`.
+
+import { FAMILLES_METIERS } from "@/features/apporteurs-reseau/annuaire/filtres/metiers";
+import { TAILLES } from "@/features/apporteurs-reseau/annuaire/filtres/tailles";
 
 import { TEXTES_TROUVER as T } from "./textes";
 
@@ -9,23 +13,29 @@ const PASTILLE =
 function Groupe({
   nom,
   question,
-  choix,
+  tous,
+  libelles,
+  choisi,
 }: {
   nom: string;
   question: string;
-  choix: readonly (readonly [string, string])[];
+  /** Le libellé du choix vide : rien n'est filtré. */
+  tous: string;
+  libelles: Readonly<Record<string, string>>;
+  choisi: string;
 }) {
+  const coche = Object.hasOwn(libelles, choisi) ? choisi : "";
   return (
     <fieldset>
       <legend className="font-bold">{question}</legend>
       <div className="mt-1 flex flex-wrap gap-2">
-        {choix.map(([valeur, libelle]) => (
+        {[["", tous] as const, ...Object.entries(libelles)].map(([valeur, libelle]) => (
           <label key={valeur} className={PASTILLE}>
             <input
               type="radio"
               name={nom}
               value={valeur}
-              defaultChecked={valeur === ""}
+              defaultChecked={valeur === coche}
               className="sr-only"
             />
             {libelle}
@@ -36,11 +46,27 @@ function Groupe({
   );
 }
 
-export function FiltresTrouver() {
+/** Les libellés dans l'ordre des listes de calcul : une valeur sans libellé ne compile pas. */
+const enOrdre = <C extends string>(valeurs: object, libelles: Readonly<Record<C, string>>) =>
+  Object.fromEntries((Object.keys(valeurs) as C[]).map((v) => [v, libelles[v]]));
+
+export function FiltresTrouver({ metier, taille }: { metier: string; taille: string }) {
   return (
     <div className="space-y-4">
-      <Groupe nom="metier" question={T.metier} choix={T.metiers} />
-      <Groupe nom="taille" question={T.taille} choix={T.tailles} />
+      <Groupe
+        nom="metier"
+        question={T.metier}
+        tous={T.tousMetiers}
+        libelles={enOrdre(FAMILLES_METIERS, T.metiers)}
+        choisi={metier}
+      />
+      <Groupe
+        nom="taille"
+        question={T.taille}
+        tous={T.toutesTailles}
+        libelles={enOrdre(TAILLES, T.tailles)}
+        choisi={taille}
+      />
     </div>
   );
 }
