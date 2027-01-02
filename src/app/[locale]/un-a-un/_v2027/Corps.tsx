@@ -11,6 +11,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { CarteFranceUnique } from "@/components/carte-france/CarteFranceUnique";
 import { BandeauNuit } from "@/components/pages-2027/socle/BandeauNuit";
 import { BoutonAppel } from "@/components/pages-2027/socle/BoutonAppel";
@@ -242,6 +243,8 @@ export async function CorpsCoaching2027() {
           ))}
         </ol>
       </Section>
+
+      <AffichesDeLaPage chemin="/un-a-un" />
 
       {/* 4. Ce que le coaching remet */}
       <Section fond="peche" id="livrable" etiquette="t-livrable">

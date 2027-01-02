@@ -6,6 +6,7 @@
  */
 import Link from "next/link";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { Faq } from "@/components/pages-2027/socle/Faq";
 import { FeuillePage2027, FeuillePages2027 } from "@/components/pages-2027/socle/FeuillePages2027";
 import { FilAriane } from "@/components/pages-2027/socle/FilAriane";
@@ -311,6 +312,8 @@ export function PageSituation({ dates, ...brut }: DonneesSituation) {
           </div>
         </Section>
       ) : null}
+
+      <AffichesDeLaPage chemin={cheminSituation(brut.situation.slug)} />
 
       <Section fond="sable" id="questions" etiquette="cs-t-questions">
         <div className="cc-faq">

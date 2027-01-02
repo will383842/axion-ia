@@ -171,6 +171,8 @@ export const routing = defineRouting({
     "/plan-du-site": "/plan-du-site",
     // Refonte 2027 : « Retrouvez Axion-IA.com » (FR seulement, 404 tant que la clé `retrouvez` n'est pas allumée).
     "/retrouvez": "/retrouvez",
+    // Affiches et flyers (FR seulement ; /en/affiches-ia renvoie vers la page française).
+    "/affiches-ia": "/affiches-ia",
 
     // Sprint S+2 City Domination — 4e verticale `un-a-un` (décision Will
     // Option A 2026-05-18). Naming brand canonique `un-a-un` (URL +

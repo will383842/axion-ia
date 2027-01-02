@@ -75,11 +75,14 @@ import {
   formatDominant,
   normaliserTitre,
   verifierTitres,
+  motCleBrut,
+  motCleRemplacable,
   type Gabarit,
   type PageLue,
   type ProblemeTitre,
   motsSignificatifs,
 } from "./structure-hn";
+import { presenceMotCle } from "./seo-article";
 
 export const NOTE_TERRAIN_MIN_CARACTERES = 40;
 /** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
@@ -852,6 +855,7 @@ export const SYSTEM_STRATEG = [
   CONSIGNE_DONNEES,
   "Titres : le H1 est imposé par le plan ; tu rédiges seulement metaTitre.\n" + META_TITLE_RULE,
   "Mot-clé SEO : quand le bloc plan-mot-cle est fourni, il est IMPOSÉ (recopie-le tel quel dans motCle). Le plan doit le faire apparaître dans au moins un H2, et le H1 le porte ; la réponse directe qui ouvre l'article le contiendra, ce que le rédacteur recevra comme consigne. Fournis 3 à 7 requetesSecondaires (jamais plus de 7), distinctes du mot-clé, proches de l'intention.",
+  "Le mot-clé est une requête, pas une phrase : dans le H1, les H2 et les questions, emploie ses mots avec les articles et prépositions du français.",
   CONSIGNE_VALEURS_ADMISES,
   CONSIGNE_FORMES_STRATEG,
   'Réponds uniquement par un objet JSON (verdict "brief", "pas_d_angle" ou "intention_hors_article" ; raison : OBLIGATOIRE pour pas_d_angle et intention_hors_article, une phrase de 500 caractères au plus ; aucuneSourcePublique : booléen, true seulement pour pas_d_angle faute de toute source publique exploitable ; apportInsuffisant : booléen, true seulement pour pas_d_angle quand les pages lues disent déjà tout et qu’aucun apport n’est possible ; champs intention, sousIntention, gabaritCible, motCle, h1, metaTitre, lecteur, angleUnique, lacunesConcurrents, pagesLues[{url,format}], questions[{question,origine,reference,principale}], faitsACollecter, planHn[{type,intitule,question,blocAttendu}], faqPrevue, apportsReserves[{type,description}], appelAction "diagnostic" ou "journee-ia" (identifiants internes : ne les écris jamais dans le texte, aucun titre, aucune phrase ne les reprend), liensInternes, cluster, requetesSecondaires, champSemantique, entites).',
@@ -1580,10 +1584,58 @@ function valider(
   // Refus (ou redemande unique) ; jamais de coupe automatique du plan.
   const nbH2HorsBornes = plan.length < H2_MIN || plan.length > H2_MAX;
   if (nbH2HorsBornes) problemes.push("h2_nombre");
+  // Titre au mot-clé recopié brut (H2 hors étape, mot-clé remplaçable) : le code prend la question réelle
+  // à laquelle le H2 répond, sinon le mot-clé en étiquette (un seul titre de ce type), sans appel de plus.
+  // Aucune forme ne convient : le titre reste, signalé par `verifierTitres`.
+  const titresPris = new Set([h1, ...plan.map((p) => p.intitule)].map(normaliserTitre));
+  const etiquette = `${motCle.charAt(0).toUpperCase()}${motCle.slice(1)} : ce que cela change pour votre entreprise`;
+  const titreAdmis = (p: (typeof plan)[number], titre: string) =>
+    !titresPris.has(normaliserTitre(titre)) &&
+    verifierTitres({ h1, motCle, plan: [{ ...p, intitule: titre }], gabarit }).every(
+      (t) => !["h2_longueur", "h2_generique", "motcle_brut"].includes(t),
+    );
+  const remplacables = plan.map(
+    (p) =>
+      p.type !== "etape" &&
+      gabarit !== "selection" &&
+      motCleRemplacable(motCle) &&
+      motCleBrut(p.intitule, motCle),
+  );
   const planRemappe = plan.map((p) => ({
     ...p,
     question: p.question === null ? null : (ancienVersNouveau.get(p.question) ?? null),
   }));
+  /** Rangs des H2 qui ont pris leur question. */
+  let parQuestion: number[] = [];
+  const poserTitre = (rang: number, titre: string) => {
+    titresPris.add(normaliserTitre(titre));
+    planRemappe[rang] = { ...planRemappe[rang]!, intitule: titre };
+    notes.push(`H2 au mot-clé recopié brut remplacé : « ${plan[rang]!.intitule} » → « ${titre} »`);
+  };
+  /** Étiquette, ou retour au titre d'origine (signalé) si elle est déjà prise ou ne convient pas. */
+  const poserEtiquette = (rang: number) => {
+    parQuestion = parQuestion.filter((r) => r !== rang);
+    if (titreAdmis(plan[rang]!, etiquette)) poserTitre(rang, etiquette);
+    else planRemappe[rang] = { ...planRemappe[rang]!, intitule: plan[rang]!.intitule };
+  };
+  planRemappe.forEach((p, rang) => {
+    if (!remplacables[rang]) return;
+    const question = p.question === null ? undefined : gardees[p.question]?.question;
+    if (
+      question !== undefined &&
+      question.endsWith("?") &&
+      estAutonome(question) &&
+      !questionRefusee(question) &&
+      titreAdmis(plan[rang]!, question)
+    ) {
+      parQuestion.push(rang);
+      poserTitre(rang, question);
+    } else poserEtiquette(rang);
+  });
+  // Le remplacement ne fait jamais perdre au plan son dernier H2 portant le mot-clé.
+  const [premier] = parQuestion;
+  if (premier !== undefined && !planRemappe.some((p) => presenceMotCle(p.intitule, motCle)))
+    poserEtiquette(premier);
   for (const p of plan) {
     if (
       p.question !== null &&
@@ -1705,6 +1757,14 @@ function valider(
     }
   }
   const faqPrevue = prevue.faq;
+  // Un titre de remplacement ne se redit pas en FAQ : retiré s'il en reste assez, sinon étiquette.
+  for (const rang of [...parQuestion]) {
+    const cle = cleQuestion(planRemappe[rang]!.intitule);
+    const autresEnFaq = faqPrevue.filter((i) => cleQuestion(gardees[i]!.question) !== cle);
+    if (autresEnFaq.length === faqPrevue.length) continue;
+    if (sousLeMinimum(autresEnFaq)) poserEtiquette(rang);
+    else faqPrevue.splice(0, faqPrevue.length, ...autresEnFaq);
+  }
   // FORME : une question non couverte est ajoutée à la FAQ prévue (avertissement).
   if (prevue.nonCouvertes > 0) avertissements.push("question_non_couverte");
   // FORME : FAQ trop courte. Gabarit libre : bascule sur « guide » ; gabarit imposé : avertissement.

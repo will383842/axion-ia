@@ -1,7 +1,7 @@
 import "server-only";
 
 /**
- * Pose le nom, le téléphone et le QR sur la page 48 du fond. Les pages 1 à 47 ne sont ni redessinées ni
+ * Pose le nom, le téléphone et le QR sur la dernière page du fond. Les autres pages ne sont ni redessinées ni
  * recompressées : leurs flux sont recopiés tels quels. Chargé par la route PDF seulement (pdf-lib).
  */
 import fontkit from "@pdf-lib/fontkit";
@@ -18,9 +18,6 @@ import {
 import { choisirPoliceNom } from "../police-nom/choisir";
 
 const MM = 72 / 25.4;
-/** Hauteur des capitales de Manrope (part du corps) : la ligne est centrée sur elles dans sa zone. */
-const CAPITALES = 0.72;
-
 const couleur = (hex: string): RGB => {
   const n = Number.parseInt(hex.slice(1), 16);
   return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
@@ -32,30 +29,34 @@ function origine(page: PDFPage): { x: number; haut: number } {
   return { x: b.x, haut: b.y + b.height };
 }
 
-/** Une seule ligne, à gauche : trop longue, son corps est réduit ; elle n'est jamais coupée. */
-function ecrire(
+/**
+ * Une seule ligne, à gauche, posée sur sa ligne de base. Trop longue, son corps est réduit ; elle n'est
+ * jamais coupée. La police est intégrée entière : le découpage de fontkit peut perdre des signes.
+ */
+async function ecrire(
   page: PDFPage,
-  police: PDFFont,
-  texte: string,
+  saisi: string,
   zone: (typeof ZONES)["nom" | "telephone"],
   decalage: number,
-): void {
-  const largeur = police.widthOfTextAtSize(texte, zone.corpsPt);
-  const corps = Math.min(zone.corpsPt, (zone.corpsPt * zone.largeur * MM) / largeur);
+): Promise<void> {
+  const choix = await choisirPoliceNom(saisi, zone.graisse);
+  if (!choix.nom) return;
+  const police: PDFFont = await page.doc.embedFont(choix.police);
+  const largeur = police.widthOfTextAtSize(choix.nom, zone.corpsPt);
   const o = origine(page);
-  page.drawText(texte, {
+  page.drawText(choix.nom, {
     x: o.x + (zone.x + decalage) * MM,
-    y:
-      o.haut -
-      (zone.y + decalage + zone.hauteur) * MM +
-      (zone.hauteur * MM - corps * CAPITALES) / 2,
-    size: corps,
+    y: o.haut - (zone.base + decalage) * MM,
+    size: Math.min(zone.corpsPt, (zone.corpsPt * zone.largeur * MM) / largeur),
     font: police,
     color: couleur(zone.couleur),
   });
 }
 
-/** Le QR, dans le carré blanc déjà imprimé (zone calme d'un module comprise, comme sur les flyers). */
+/**
+ * Le QR, dans la carte blanche déjà imprimée. Zone calme : un module dans le carré (comme sur les flyers),
+ * plus les 3 mm de la carte. Le blanc dessiné ici ne dépasse jamais le carré.
+ */
 function dessinerQr(page: PDFPage, url: string, decalage: number): void {
   const { x, y, cote, couleur: encre } = ZONES.qr;
   const o = origine(page);
@@ -79,7 +80,7 @@ function dessinerQr(page: PDFPage, url: string, decalage: number): void {
   }
 }
 
-/** Lève si le fond est illisible ou n'a pas 48 pages. */
+/** Lève si le fond est illisible ou n'a pas le nombre de pages attendu. */
 export async function assemblerCatalogue(
   fond: Uint8Array,
   modele: ModeleCatalogue,
@@ -90,15 +91,10 @@ export async function assemblerCatalogue(
     throw new Error(`catalogue : ${doc.getPageCount()} pages au lieu de ${PAGES_CATALOGUE}`);
   }
   doc.registerFontkit(fontkit);
-  // NFC : un accent saisi à part (« e » puis U+0301) redevient une seule lettre.
-  const telephone = (modele.telephone ?? "").normalize("NFC");
-  const choix = await choisirPoliceNom(modele.nom, 800, telephone);
-  // Police entière (pas de découpage à l'intégration) : le découpage de fontkit peut perdre des signes.
-  const police = await doc.embedFont(choix.police);
   const page = doc.getPage(PAGES_CATALOGUE - 1);
   const decalage = DECALAGE_MM[sortie];
-  if (choix.nom) ecrire(page, police, choix.nom, ZONES.nom, decalage);
-  if (telephone) ecrire(page, police, telephone, ZONES.telephone, decalage);
+  await ecrire(page, modele.nom, ZONES.nom, decalage);
+  if (modele.telephone) await ecrire(page, modele.telephone, ZONES.telephone, decalage);
   dessinerQr(page, modele.urlQr, decalage);
   return doc.save({ updateFieldAppearances: false });
 }

@@ -71,8 +71,8 @@ export const TEXTES_SUPPORTS = {
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   catalogue: {
     titre: "Le catalogue à votre nom",
-    phrase:
-      "48 pages à montrer à vos clients. La dernière page porte votre nom, vos coordonnées et votre QR code.",
+    phrase: (pages: number) =>
+      `${pages} pages à montrer à vos clients. La dernière page porte votre nom, vos coordonnées et votre QR code.`,
     lire: "Lire",
     imprimer: "Imprimer (A4)",
     faireImprimer: "Faire imprimer",
@@ -104,6 +104,56 @@ export const TEXTES_SUPPORTS = {
       "Choisissez le format carte de visite, 85 × 55 mm, recto verso.",
       "Déposez le PDF sans le modifier.",
       "Vérifiez l'aperçu : nom, téléphone, e-mail et QR code ne doivent pas être coupés, puis validez.",
+    ],
+  },
+  tiroirs: {
+    question: "À qui parlez-vous\u00a0?",
+    publics: { entreprise: "Entreprise", association: "Association, mairie" },
+    liste: {
+      "premiere-rencontre": {
+        titre: "Première rencontre",
+        phrase: "Le catalogue, ma carte",
+        sansCatalogue: "Ma carte, un flyer",
+        question: "Que lui laisser\u00a0?",
+      },
+      probleme: {
+        titre: "Un problème",
+        phrase: "Argent, ventes, temps",
+        question: "Que vous dit cette personne\u00a0?",
+      },
+      offre: {
+        titre: "Une offre",
+        phrase: "Journée IA, formations",
+        question: "Qu'est-ce qui l'intéresse\u00a0?",
+      },
+      apres: {
+        titre: "Après la Journée IA",
+        phrase: "La suite à lui laisser",
+        question: null,
+      },
+    },
+    toujours: "Toujours avec vous",
+    pourVous: "Pour vous seul",
+    retour: "Les supports",
+    retourSupport: "Revenir au support",
+    devant: "Devant",
+    dos: "Dos",
+    dire: "Vous pouvez dire",
+    suivant: "Support suivant",
+    voir: "Voir",
+    imprimer: "Imprimer",
+    faireImprimer: "Faire imprimer",
+    commentCommander: "Comment commander\u00a0?",
+    dosDansPdf: "Le dos se trouve dans le PDF, avec «\u00a0Imprimer\u00a0».",
+  },
+  // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
+  impression: {
+    etapes: [
+      "Commandez chaque support seul, en A4 (210 × 297 mm), recto-verso.",
+      "Importez le «\u00a0PDF pour l'imprimeur\u00a0» tel quel, sans le redimensionner ni le recadrer : il porte déjà son fond perdu, et aucun trait de coupe.",
+      "Un seul support par fichier : ne réunissez pas plusieurs supports sur une même feuille.",
+      MES_SUPPORTS.commanderFichesEtapes[3],
+      MES_SUPPORTS.commanderFichesEtapes[4],
     ],
   },
   imprimer: {

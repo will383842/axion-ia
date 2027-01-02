@@ -350,3 +350,42 @@ describe("🔴 D2-5-01 — la filiation d'un report", () => {
     expect(select.sessionRemplacement.take).toBe(1);
   });
 });
+
+describe("une ligne de session n'est pas un accès portail (REFONTE-524)", () => {
+  type Where = { NOT?: { tokenHash: { startsWith: string } } };
+
+  /** Applique le filtre demandé aux lignes d'accès, comme le ferait la base. */
+  function avecLignes(hachages: string[]) {
+    sessionFindMany.mockImplementation(async (args: unknown) => {
+      const where = (
+        args as {
+          select: {
+            enrollments: {
+              select: { trainee: { select: { portailAcces: { where: Where } } } };
+            };
+          };
+        }
+      ).select.enrollments.select.trainee.select.portailAcces.where;
+      const prefixe = where.NOT?.tokenHash.startsWith;
+      const s = sessionAJ3();
+      s.enrollments[0]!.trainee.portailAcces = hachages
+        .filter((h) => prefixe === undefined || !h.startsWith(prefixe))
+        .map((id) => ({ id }));
+      return [s];
+    });
+  }
+  const accesManquant = async () =>
+    (await prochainesEcheances({ maintenant: MAINTENANT })).echeances.some(
+      (e) => e.etape.cle === "acces_portail",
+    );
+
+  it("seule une session en base : l'accès reste à générer", async () => {
+    avecLignes(["s:abc"]);
+    expect(await accesManquant()).toBe(true);
+  });
+
+  it("un lien en base : l'étape est faite", async () => {
+    avecLignes(["0f3a", "s:abc"]);
+    expect(await accesManquant()).toBe(false);
+  });
+});

@@ -1464,12 +1464,12 @@
   },
   {
     "source": "/catalogue/index.html",
-    "destination": "/fr/formations",
+    "destination": "/fr/catalogue",
     "permanent": false
   },
   {
     "source": "/catalogue/:path+",
-    "destination": "/fr/formations",
+    "destination": "/fr/catalogue",
     "permanent": false
   },
   {

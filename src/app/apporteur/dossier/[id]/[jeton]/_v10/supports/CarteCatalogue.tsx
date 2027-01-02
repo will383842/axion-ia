@@ -3,6 +3,7 @@
 
 import { catalogue2027Actif } from "@/features/apporteurs-reseau/supports/catalogue-2027/interrupteur";
 import { poidsCatalogue } from "@/features/apporteurs-reseau/supports/catalogue-2027/disponibilite";
+import { PAGES_CATALOGUE } from "@/features/apporteurs-reseau/supports/catalogue-2027/modele";
 import { tailleLisible } from "@/features/apporteurs-reseau/taille-lisible";
 
 import { lienDocument, type ContexteEspace } from "../../_vues/contexte";
@@ -51,7 +52,7 @@ export async function CarteCatalogue({
         <h2 id="titre-catalogue" className="text-fg text-[22px] leading-snug font-extrabold">
           {T.catalogue.titre}
         </h2>
-        <p className="mt-2 text-[18px] leading-relaxed">{T.catalogue.phrase}</p>
+        <p className="mt-2 text-[18px] leading-relaxed">{T.catalogue.phrase(PAGES_CATALOGUE)}</p>
         <ul className="mt-4 flex flex-col gap-3">
           <Geste href={pdf} libelle={T.catalogue.lire} poids={poids.bureau} />
           <Geste href={vers("?dl=1")} libelle={T.catalogue.imprimer} poids={poids.bureau} />
