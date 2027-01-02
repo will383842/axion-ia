@@ -550,6 +550,9 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    · commissions d'apporteur : une facture d'essai ne fonde aucune commission.
   "src/features/apporteurs-reseau/passage-quotidien.ts",
   "src/features/apporteurs-reseau/presentations-mesure.ts",
+  //    · prime du mois comprise (lots 4a/4b) : les ventes du mois qui attendent leur commission sont lues
+  //      sur les factures, sans celles d'essai (`FACTURE_HORS_ESSAI`, lecture seule). Accord du propriétaire, 02/01/2027.
+  "src/features/apporteurs-reseau/challenge-prime-comprise.ts",
   // ── Espace formateur & portail stagiaire : consommateurs assumés du domaine,
   //    au même titre que `[locale]/portail/` déjà autorisé plus haut.
   "src/app/[locale]/espace-formateur/page.tsx",

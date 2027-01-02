@@ -265,6 +265,7 @@ describe("la page d'un support", () => {
     expect([...ordre].sort((a, b) => a - b)).toEqual(ordre);
     expect([...h.matchAll(/data-geste="([^"]+)"/g)].map((m) => m[1])).toEqual([
       "voir",
+      "envoyer",
       "imprimer",
       "faire-imprimer",
     ]);
@@ -324,6 +325,54 @@ describe("la page d'un support", () => {
       }
     },
   );
+});
+
+describe("le bouton « Envoyer »", () => {
+  const gestes = (h: string) => [...h.matchAll(/data-geste="([^"]+)"/g)].map((m) => m[1]);
+  // Les boutons et liens pleins (fond terracotta), hors teintes douces.
+  const pleins = (h: string) =>
+    [...h.matchAll(/<(?:a|button)\b[^>]*\bbg-terracotta(?![-\w])[^>]*>/g)].map((m) => m[0]);
+
+  it.each(["formations", "journee-ia", "carte", "prochaine-etape"])(
+    "%s : entre « Voir » et « Imprimer », seul bouton plein",
+    async (cle) => {
+      const h = await rendre({ support: cle });
+      expect(gestes(h)).toEqual(["voir", "envoyer", "imprimer", "faire-imprimer"]);
+      // Le formulaire de la carte (accord de la mention) est remis en contour par la page.
+      const ailleurs = h.replace(/<form\b[\s\S]*?<\/form>/g, "");
+      expect(pleins(ailleurs)).toHaveLength(1);
+      expect(pleins(ailleurs)[0]).toContain('data-geste="envoyer"');
+      if (cle === "carte") expect(h).toContain("[&amp;_form_button]:bg-paper");
+      // Sans JavaScript, la place du bouton disparaît ; les trois autres restent des liens.
+      expect(h).toMatch(/<li class="w-full noscript:hidden"><div data-envoyer="">/);
+      expect(texte(h)).toContain("À une personne à la fois, quand elle est d'accord.");
+    },
+  );
+
+  it("sans téléphone au dossier, catalogue, « Voir » et liste : pas de bouton", async () => {
+    for (const q of [{}, { tiroir: "offre" }, { support: "catalogue" }])
+      expect(await rendre(q), JSON.stringify(q)).not.toContain('data-geste="envoyer"');
+    expect(await rendre({ support: "formations", voir: "1" })).not.toContain("data-envoyer");
+    process.env.APPORTEUR_FLYERS_PRIX_ENABLED = "true";
+    const dossier = DOSSIERS[ID]!;
+    const telephone = dossier.telephone;
+    dossier.telephone = "";
+    try {
+      const h = await rendre({ support: "formations" });
+      expect(h).toContain("data-sans-telephone");
+      expect(h).not.toContain("data-envoyer");
+    } finally {
+      dossier.telephone = telephone;
+    }
+  });
+
+  it("le message proposé ne porte rien de l'espace ni de la personne", async () => {
+    const h = await rendre({ support: "formations" });
+    const zone = /<textarea[^>]*>([\s\S]*?)<\/textarea>/.exec(h)![1]!;
+    expect(zone).toContain("Axion-IA.com");
+    for (const interdit of [ID, `jeton-${ID}`, "/apporteur", "Lea", "Marchand", "0612"])
+      expect(zone).not.toContain(interdit);
+  });
 });
 
 describe("lisible et utilisable au clavier", () => {

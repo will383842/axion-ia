@@ -68,6 +68,44 @@ export const TEXTES_SUPPORTS = {
     sansTelephone:
       "Ce flyer porte votre numéro de téléphone, qui manque à votre dossier. Écrivez-nous pour l'ajouter.",
   },
+  // Les flyers à remplir (A5 et dépliant) : noms, format annoncé, façon de les faire imprimer.
+  a5: {
+    noms: {
+      "journee-ia": "La Journée IA",
+      formations: "Formations IA en entreprise",
+      automatisations: "Automatisations",
+      audit: "L’audit IA approfondi",
+      dirigeants: "Dirigeants\u00a0: tête-à-tête et conférences",
+      offres: "Toutes nos offres",
+      "apports-ia": "Ce que l’IA apporte",
+      "loi-ia": "La loi européenne sur l’IA",
+      "prochaine-etape": "La prochaine étape",
+      "depliant-offres": "Le dépliant de nos offres",
+      tresorerie: "Trésorerie",
+      "masse-salariale": "Masse salariale",
+      "chiffre-affaires": "Chiffre d’affaires",
+      marges: "Marges",
+      recrutement: "Recrutement",
+      organisation: "Organisation",
+      rentabilite: "Rentabilité",
+      "clients-perdus": "Clients perdus",
+    },
+    format: { a5: "A5, recto verso", depliant: "A4 plié en deux" },
+    faces: {
+      a5: ["Devant", "Dos"],
+      depliant: ["Extérieur", "Intérieur"],
+    },
+    commander: {
+      a5: "Commandez en A5 (148 × 210 mm), recto verso.",
+      depliant: "Commandez en A4 (297 × 210 mm à plat), recto verso, plié en deux.",
+    },
+    imprimerChezMoi: "Ouvrez le PDF, puis imprimez-le recto verso, à la taille réelle.",
+    parFormat: {
+      a5: "Flyers A5\u00a0: 148 × 210 mm, recto verso.",
+      depliant: "Dépliant\u00a0: A4 (297 × 210 mm à plat), recto verso, plié en deux.",
+      a4: "Autres supports\u00a0: A4 (210 × 297 mm), recto verso.",
+    },
+  },
   kit: { phrase: "Pour présenter votre activité sur vos réseaux." },
   catalogue: {
     titre: "Le catalogue à votre nom",
@@ -145,6 +183,20 @@ export const TEXTES_SUPPORTS = {
     faireImprimer: "Faire imprimer",
     commentCommander: "Comment commander\u00a0?",
     dosDansPdf: "Le dos se trouve dans le PDF, avec «\u00a0Imprimer\u00a0».",
+  },
+  // Le bouton « Envoyer » : le FICHIER part par le partage du téléphone, jamais une adresse de l'espace.
+  envoyer: {
+    bouton: "Envoyer",
+    preparation: "Préparation…",
+    echec: "Le fichier n'est pas prêt. Réessayez.",
+    consigne: "À une personne à la fois, quand elle est d'accord.",
+    libelle: "Votre message",
+    message:
+      "Bonjour, voici un document d’Axion-IA.com. Souhaitez-vous que nous en parlions\u00a0?",
+    telecharger: "Télécharger",
+    copier: "Copier le message",
+    copie: "Message copié.",
+    copieRefusee: "Le message est sélectionné : copiez-le.",
   },
   // « Bien imprimer » de l'écran en tiroirs, quand le kit à imprimer est éteint.
   impression: {

@@ -133,6 +133,8 @@ export const MODELES_DECRAN: readonly string[] = [
     "/supports/catalogue/pdf",
     "/supports/dossier-media/pdf",
     "/supports/fiche/[cle]/pdf",
+    "/supports/flyer-a5/[cle]/apercu/[face]",
+    "/supports/flyer-a5/[cle]/pdf",
     "/supports/flyer/[cle]/pdf",
     "/supports/kit-reseaux",
     "/supports/kit-reseaux/[reseau]/[visuel]/png",
