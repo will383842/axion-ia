@@ -183,13 +183,31 @@ describe("le fichier en échec", () => {
     ["429", () => appel.mockResolvedValue(reponsePdf(10, "text/plain", 429))],
     ["pas un PDF", () => appel.mockResolvedValue(reponsePdf(10, "text/html"))],
     ["coupure", () => appel.mockRejectedValue(new TypeError("réseau"))],
-  ])("%s : le message d'échec, le bouton inactif", async (_, casser) => {
+  ])("%s : le message d'échec, le bouton actif relance le chargement", async (_, casser) => {
     casser();
     await montrer();
     expect(screen.getByRole("alert").textContent).toBe(T.echec);
-    expect(bouton(T.bouton).disabled).toBe(true);
+    expect(bouton(T.bouton).disabled).toBe(false);
+    let livrer!: (r: Response) => void;
+    appel.mockReturnValue(new Promise((ok) => (livrer = ok)));
     await toucher(T.bouton);
+    // Nouvel essai en cours : ni ancien message, ni partage, ni second appel possible.
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(bouton(T.preparation).disabled).toBe(true);
+    expect(appel).toHaveBeenCalledTimes(2);
     expect(partage).not.toHaveBeenCalled();
+    await act(async () => livrer(reponsePdf()));
+    await toucher(T.bouton);
+    expect(partage).toHaveBeenCalledTimes(1);
+  });
+
+  it("un second échec redit le message et laisse réessayer", async () => {
+    appel.mockRejectedValue(new TypeError("réseau"));
+    await montrer();
+    await toucher(T.bouton);
+    expect(screen.getByRole("alert").textContent).toBe(T.echec);
+    expect(bouton(T.bouton).disabled).toBe(false);
+    expect(appel).toHaveBeenCalledTimes(2);
   });
 });
 

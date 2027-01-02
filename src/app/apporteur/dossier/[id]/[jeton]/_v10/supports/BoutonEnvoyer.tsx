@@ -39,6 +39,8 @@ export function BoutonEnvoyer({
 }): React.JSX.Element {
   const [fichier, setFichier] = useState<File | null>(null);
   const [echec, setEchec] = useState(false);
+  /** Augmente à chaque « Réessayez » : le fichier est redemandé. */
+  const [essai, setEssai] = useState(0);
   /** L'adresse locale du fichier : posée seulement quand le partage de fichier est impossible. */
   const [repli, setRepli] = useState<string | null>(null);
   const [message, setMessage] = useState(T.message);
@@ -64,7 +66,12 @@ export function BoutonEnvoyer({
       }
     })();
     return () => arret.abort();
-  }, [pdf, nomFichier]);
+  }, [pdf, nomFichier, essai]);
+
+  const reessayer = () => {
+    setEchec(false);
+    setEssai((n) => n + 1);
+  };
 
   useEffect(
     () => () => {
@@ -109,8 +116,8 @@ export function BoutonEnvoyer({
       ) : (
         <button
           type="button"
-          onClick={fichier ? () => void envoyer(fichier) : undefined}
-          disabled={!fichier}
+          onClick={fichier ? () => void envoyer(fichier) : echec ? reessayer : undefined}
+          disabled={!fichier && !echec}
           data-geste="envoyer"
           className={`${classePlein} ${inactif} w-full sm:w-auto sm:min-w-[16rem]`}
         >
