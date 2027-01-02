@@ -260,6 +260,17 @@ describe("veille, le 18", () => {
       .filter((l) => l.includes("à corriger"));
     expect(defauts).toEqual(["• Annonce décidée : NON (à corriger)."]);
   });
+
+  it("challenge de janvier, pas décidé : l'alerte part le 18 décembre de l'année d'avant", async () => {
+    h.challenges[0] = challenge("A", {
+      debutLe: jour("2032-01-01"),
+      finLe: jour("2032-01-31"),
+      annonceDecision: null,
+      annonceDecideeAt: null,
+    });
+    await passage("2031-12-18");
+    expect(recus()).toContain("challenge_veille_defaut");
+  });
 });
 
 describe("bilan, le lendemain", () => {
@@ -312,6 +323,22 @@ describe("bilan, le lendemain", () => {
 });
 
 describe("silence et fin de série", () => {
+  it("tous les réglages éteints, aucun challenge attendu : silence", async () => {
+    for (const nom of ["ANNONCE", "PRIMES", "PALIERS"])
+      vi.stubEnv(`APPORTEUR_CHALLENGES_${nom}_ENABLED`, "");
+    // Aucun challenge, puis seulement un « Premiers pas » et un suspendu.
+    for (const liste of [
+      [],
+      [challenge("A", { niveau: "demarrage" }), challenge("C", { suspenduLe: jour("2031-05-01") })],
+    ]) {
+      h.challenges = liste;
+      for (const j of ["2031-05-10", "2031-05-18", "2031-05-24"])
+        await etapeAnnonceChallenge(matin(j));
+    }
+    expect(h.internes).toEqual([]);
+    expect(h.envois).toEqual([]);
+  });
+
   it("10 juillet, aucun challenge dû : rien", async () => {
     await passage("2031-07-10");
     expect(recus()).toEqual([]);
@@ -344,8 +371,24 @@ describe("l'envoi", () => {
     expect(h.apporteurs.map((a) => a["email"])).not.toContain(h.internes[0]!.a);
   });
 
-  // Pas fait : l'essai de l'annonce « éteint : aucun appel à la base » l'interdit (voir la PR).
-  it.todo("réglage éteint : l'étape du worker appelle quand même la veille");
+  it("annonce éteinte, le 10 puis le 18 : « ÉTEINT (à corriger) », aucun e-mail à un apporteur", async () => {
+    vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "");
+    await etapeAnnonceChallenge(matin("2031-05-10"));
+    await etapeAnnonceChallenge(matin("2031-05-18"));
+    // Le jour d'annonce venu : toujours aucun envoi, aucune ligne, aucune décision modifiée.
+    await etapeAnnonceChallenge(matin("2031-05-20"));
+    expect(recus()).toEqual(["challenge_veille_preavis", "challenge_veille_defaut"]);
+    for (const code of recus())
+      expect(messageDe(String(code))).toContain(
+        "Réglage de l'annonce dans le worker : ÉTEINT (à corriger).",
+      );
+    expect(h.internes.map((i) => i.gabarit)).toEqual(Array(2).fill("qualiopi-alerte-interne"));
+    const adresses = h.apporteurs.map((a) => a["email"]);
+    expect(h.internes.filter((i) => adresses.includes(i.a))).toEqual([]);
+    expect(h.envois).toEqual([]);
+    expect(h.lignes).toEqual([]);
+    expect(h.challenges[0]!["annonceDecision"]).toBe("a_envoyer");
+  });
 });
 
 describe("état du passage", () => {

@@ -2,7 +2,7 @@
  * Challenges d'apporteurs — l'ÉTAPE du worker qui envoie l'annonce d'un challenge (fiche A3).
  *
  * Appelée par le passage quotidien (worker), hors de Next : aucun import qui tire le module réservé au serveur. ÉTEINTE tant que
- * `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` ne vaut pas exactement « true ». Le site DÉCIDE (colonne
+ * `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` ne vaut pas exactement « true » (seule la veille de l'équipe tourne alors). Le site DÉCIDE (colonne
  * `annonce_decision`), le worker ENVOIE : seul un challenge publié dont la décision est `a_envoyer` est
  * lu. Une décision vide (tout challenge d'avant la fonction) n'envoie jamais rien.
  *
@@ -329,7 +329,8 @@ async function ecrireLigne(
 }
 
 export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
-  if (!challengesAnnonceActifs()) return;
+  // Éteinte : rien n'est envoyé, mais la veille part : c'est l'oubli qu'elle doit signaler.
+  if (!challengesAnnonceActifs()) return veiller(maintenant);
   try {
     await envoyerLesAnnonces(maintenant);
   } finally {

@@ -1,25 +1,7 @@
-// Challenges réservés : aucune page ne lit l'encart ou l'annonce sans dire QUI regarde ; le rappel « annonce pas
-// décidée » part le 18 du mois d'avant, et seulement pour un challenge qui s'annonce. Données INVENTÉES.
+// Challenges réservés : aucune page ne lit l'encart ou l'annonce sans dire QUI regarde. Données INVENTÉES.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-type Ligne = Record<string, unknown>;
-const h = vi.hoisted(() => ({
-  lignes: [] as Ligne[],
-  alertes: [] as Array<Record<string, unknown>>,
-}));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { challengeApporteur: { findMany: async () => h.lignes } },
-}));
-vi.mock("../alerte-interne", () => ({
-  alerteInterne: async (a: Record<string, unknown>) => {
-    h.alertes.push(a);
-    return true;
-  },
-}));
-
-import { etapeAlerteAnnonceNonDecidee } from "../challenge-alerte-annonce";
+import { describe, expect, it } from "vitest";
 
 const LECTEURS =
   /\b(lireEncartChallenge|lireAnnonceChallenge|lireEncartPourEspace|lireAnnoncePourEspace|lireAffichePourEspace)\(/g;
@@ -79,62 +61,5 @@ describe("aucune page ne lit l'encart ou l'annonce sans identifiant", () => {
       ),
     );
     expect(fautes).toEqual([]);
-  });
-});
-
-describe("« Challenge publié, annonce pas décidée »", () => {
-  const jour = (j: string) => new Date(`${j}T00:00:00.000Z`);
-  const ligne = (id: string, plus: Ligne = {}): Ligne => ({
-    id,
-    titre: "Challenge d'essai",
-    statut: "publie",
-    niveau: "mensuel",
-    annonceDecision: null,
-    suspenduLe: null,
-    debutLe: jour("2031-06-01"),
-    ...plus,
-  });
-  const passage = (j: string) => etapeAlerteAnnonceNonDecidee(new Date(`${j}T07:00:00.000Z`));
-
-  beforeEach(() => {
-    vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "true");
-    h.alertes = [];
-    h.lignes = [ligne("c1")];
-  });
-
-  it("rien avant le 18 du mois d'avant ; le 18, une alerte, avec la même clé ensuite", async () => {
-    await passage("2031-05-17");
-    expect(h.alertes).toEqual([]);
-    await passage("2031-05-18");
-    await passage("2031-05-19");
-    expect(h.alertes.map((a) => a["jobId"])).toEqual([
-      "challenge-annonce-pas-decidee-c1",
-      "challenge-annonce-pas-decidee-c1",
-    ]);
-    expect(h.alertes[0]).toMatchObject({ titre: "Challenge publié, annonce pas décidée" });
-  });
-
-  it("annonces éteintes : aucune alerte", async () => {
-    vi.stubEnv("APPORTEUR_CHALLENGES_ANNONCE_ENABLED", "");
-    await passage("2031-05-18");
-    expect(h.alertes).toEqual([]);
-  });
-
-  it("janvier : le 18 décembre de l'année d'avant", async () => {
-    h.lignes = [ligne("c1", { debutLe: jour("2032-01-01") })];
-    await passage("2031-12-18");
-    expect(h.alertes).toHaveLength(1);
-  });
-
-  it.each([
-    ["Premiers pas", { niveau: "demarrage" }],
-    ["suspendu", { suspenduLe: jour("2031-05-01") }],
-    ["annonce décidée", { annonceDecision: "a_envoyer" }],
-    ["brouillon", { statut: "brouillon" }],
-    ["commencé", { debutLe: jour("2031-05-18") }],
-  ])("jamais pour : %s", async (_nom, plus) => {
-    h.lignes = [ligne("c1", plus)];
-    await passage("2031-05-18");
-    expect(h.alertes).toEqual([]);
   });
 });
