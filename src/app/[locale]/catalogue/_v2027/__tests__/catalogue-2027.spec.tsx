@@ -257,6 +257,24 @@ describe("images, feuille et JavaScript", () => {
     expect(prioritaires[0]).toContain(srcJpegDessin(DESSINS_CATALOGUE.couverture));
   });
 
+  it("`display: contents` ne vise que les `<picture>` des dessins, pas celui du bandeau de fin", () => {
+    const css = readFileSync(resolve(RACINE, "public/refonte/pages/catalogue.css"), "utf8");
+    const vises = [...css.matchAll(/([^{}]*)\{[^{}]*display:\s*contents/g)].map((m) =>
+      (m[1] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").trim(),
+    );
+    expect(vises).toContain('.p27[data-page="catalogue"] picture.cat-img');
+    expect(vises.filter((s) => /\bpicture(?!\.cat-img)/.test(s))).toEqual([]);
+    const pictures = [...sansScripts.matchAll(/<picture\b[^>]*>[\s\S]*?<\/picture>/g)].map(
+      (m) => m[0],
+    );
+    const bandeau = pictures.filter((p) => p.includes("p27-nuit-fen"));
+    expect(bandeau).toHaveLength(1);
+    expect(bandeau[0]).not.toContain("cat-img");
+    for (const p of pictures.filter((p) => p.includes("/refonte/pages/catalogue/"))) {
+      expect(p).toContain('<picture class="cat-img">');
+    }
+  });
+
   it("aucun « use client » dans _v2027 ; feuille ≤ 20 Ko, sans couleur en dur, cantonnée à la page", () => {
     for (const f of readdirSync(DOSSIER).filter((n) => /\.tsx?$/.test(n))) {
       expect(readFileSync(resolve(DOSSIER, f), "utf8"), f).not.toMatch(/^\s*["']use client["']/m);
@@ -285,14 +303,62 @@ describe("dessins : Google Images, plan des images et données structurées", ()
       const n = images.find((i) => String(i.contentUrl).endsWith(srcJpegDessin(d)))!;
       expect(n, d.fichier).toBeTruthy();
       expect(n.description).toBe(d.alt);
-      for (const champ of ["name", "caption", "width", "height", "license", "acquireLicensePage"]) {
+      for (const champ of [
+        "name",
+        "caption",
+        "width",
+        "height",
+        "creditText",
+        "creator",
+        "author",
+      ]) {
         expect(n[champ], `${d.fichier} ${champ}`).toBeTruthy();
       }
-      for (const champ of ["creditText", "copyrightNotice", "creator", "author"]) {
-        expect(n[champ], `${d.fichier} ${champ}`).toBeTruthy();
+      // Dessin fait avec une IA : ni licence, ni titulaire, ni « © ».
+      for (const cle of ["license", "acquireLicensePage", "copyrightHolder", "copyrightNotice"]) {
+        expect(n, d.fichier).not.toHaveProperty(cle);
       }
       // La légende est un texte que la page montre.
       expect(texte, d.fichier).toContain(String(n.caption).replace(/\s+/g, " "));
+    }
+  });
+
+  it("le XMP des JPEG garde le crédit, sans licence, titulaire ni « © »", () => {
+    for (const d of dessins) {
+      const octets = readFileSync(resolve(RACINE, "public", srcJpegDessin(d).slice(1)));
+      const debut = octets.indexOf("<x:xmpmeta");
+      const fin = octets.indexOf("</x:xmpmeta>");
+      expect(debut, d.fichier).toBeGreaterThan(0);
+      const xmp = octets.subarray(debut, fin).toString("utf8");
+      expect(xmp, d.fichier).toContain("<photoshop:Credit>Axion-IA.com</photoshop:Credit>");
+      expect(xmp, d.fichier).not.toMatch(
+        /©|creativecommons|CC BY|dc:rights|WebStatement|UsageTerms|Licensor|CopyrightOwner/i,
+      );
+    }
+  });
+
+  it("les anciennes adresses courtes des dessins, déjà publiées, existent toujours", () => {
+    const anciens = [
+      "audit",
+      "automatisations",
+      "couverture",
+      "dirigeant",
+      "formations",
+      "journee",
+      "marges",
+      "mise-en-place",
+      "organisation",
+      "plan",
+      "productivite",
+      "recrutement",
+      "reste",
+      "secteurs",
+      "tresorerie",
+      "ventes",
+    ];
+    for (const nom of anciens) {
+      const chemin = `public/refonte/pages/catalogue/${nom}.svg`;
+      expect(existsSync(resolve(RACINE, chemin)), chemin).toBe(true);
     }
   });
 
