@@ -13,9 +13,8 @@ export const TEXTES_ENTREPRISES = {
   ecrire: "Écrire",
   commentCaMarche: "Comment ça marche",
   etiquetteOnglets: "Dans cette rubrique",
-  ongletDeclarations: "Vos déclarations",
+  ongletDeclarations: "Mes déclarations",
   ongletDemandes: "Demandes reçues",
-  ongletTrouver: "Trouver",
   ongletEchanges: "Mes échanges",
 
   declarer: "Déclarer une entreprise",

@@ -1,6 +1,6 @@
 // DS-5 (liste et formulaire repris par DS-6 : cartes groupées, feuille) : « Mes entreprises » (onglets, bande de résumé) et « Demandes reçues » dans le nouveau design.
 // Rendu serveur, sans navigateur. Les pages sont appelées avec l'interrupteur V10 allumé.
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -136,15 +136,22 @@ const texte = (x: string) =>
 
 const cartes = (html: string) => [...html.matchAll(/data-carte="([^"]+)"/g)].map((m) => m[1]);
 
-const vue = async (etat?: string, ctx: typeof ctxApporteur | typeof ctxConsole = ctxApporteur) =>
-  renderToStaticMarkup(
-    await VueEntreprisesV10({
-      dossier: dossier as never,
-      contexte: ctx,
-      etat,
-      declaration: () => <div id="declaration-mock" />,
-    }),
-  );
+/** Annuaire allumé, le cadre lit l'ouverture : il se rend en flux, pas d'un seul coup. */
+const rendre = async (el: React.ReactElement) => {
+  const flux = await renderToReadableStream(el);
+  await flux.allReady;
+  return (await new Response(flux).text()).replace(/<!-- -->/g, "");
+};
+
+const vue = async (etat?: string, ctx: typeof ctxApporteur | typeof ctxConsole = ctxApporteur) => {
+  const el = await VueEntreprisesV10({
+    dossier: dossier as never,
+    contexte: ctx,
+    etat,
+    declaration: () => <div id="declaration-mock" />,
+  });
+  return process.env.APPORTEUR_ANNUAIRE_ENABLED === "true" ? rendre(el) : renderToStaticMarkup(el);
+};
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -215,39 +222,39 @@ describe("regroupement et bande de résumé", () => {
 });
 
 describe("onglets", () => {
-  it("« Vos déclarations » et « Demandes reçues » seulement", async () => {
+  it("« Mes déclarations » et « Demandes reçues » seulement", async () => {
     const html = await vue();
     const t = texte(html);
-    expect(t).toContain("Vos déclarations");
+    expect(t).toContain("Mes déclarations");
     expect(t).toContain("Demandes reçues");
     for (const absent of ["Trouver", "Ma liste", "Mes échanges"]) expect(t).not.toContain(absent);
     expect(html).toContain(`href="${BASE}/demandes"`);
   });
 
-  it("« Trouver » et « Mes échanges » mènent à l'annuaire, réglage allumé seulement, jamais en vue administrateur", async () => {
+  it("« Mes échanges » mène à l'annuaire, réglage allumé seulement, jamais en vue administrateur ; « Trouver » n'est plus un onglet", async () => {
     const lien = `href="${BASE}/entreprises/trouver"`;
     const echanges = `href="${BASE}/entreprises/echanges"`;
     expect(await vue()).not.toContain(lien);
     expect(await vue()).not.toContain(echanges);
     vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
-    expect(await vue()).toContain(lien);
+    expect(await vue()).not.toContain(lien);
     expect(await vue()).toContain(echanges);
     expect(texte(await vue(undefined, ctxConsole))).not.toContain("Trouver");
     vi.unstubAllEnvs();
   });
 
-  it("« Vos déclarations » est l'onglet actif sur cette page", () => {
+  it("« Mes déclarations » est l'onglet actif sur cette page", () => {
     const html = renderToStaticMarkup(
       <OngletsEntreprises contexte={ctxApporteur} actif="declarations" avecDemandes />,
     );
-    expect(html).toMatch(/aria-current="page"[^>]*>Vos déclarations/);
+    expect(html).toMatch(/aria-current="page"[^>]*>Mes déclarations/);
   });
 
   it("« Demandes reçues » absent quand equipe.fenetre_rappel est éteint", async () => {
     h.fenetre = false;
     const t = texte(await vue());
     expect(t).not.toContain("Demandes reçues");
-    expect(t).toContain("Vos déclarations");
+    expect(t).toContain("Mes déclarations");
   });
 });
 
@@ -486,38 +493,44 @@ describe("les mêmes onglets sur les cinq écrans", () => {
   const params = Promise.resolve({ id: ID, jeton: JETON });
   const commun = { dossier: dossier as never, contexte: ctxApporteur };
 
-  it("annuaire et carnet ouverts : les cinq, partout, dans le même ordre", async () => {
+  it("annuaire et carnet ouverts : les quatre, partout, dans le même ordre", async () => {
     vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     h.carnet = true;
-    const ecrans = [
-      await VueEntreprisesV10(commun),
-      await VueEntreprisesV10({ ...commun, vue: "carnet" }),
-      await VueTrouver({ ...commun, jeton: JETON, recherche: null, fiche: null }),
-      await VueEchanges({ ...commun, jeton: JETON }),
-      await DemandesPage({ params }),
-    ].map((e) => onglets(renderToStaticMarkup(e)));
-    expect(ecrans).toEqual(
-      Array(5).fill("Vos déclarations Trouver Mes échanges Demandes reçues Mon carnet"),
+    const ecrans = await Promise.all(
+      [
+        await VueEntreprisesV10(commun),
+        await VueEntreprisesV10({ ...commun, vue: "carnet" }),
+        await VueEchanges({ ...commun, jeton: JETON }),
+        await DemandesPage({ params }),
+      ].map(async (e) => onglets(await rendre(e))),
     );
+    expect(ecrans).toEqual(
+      Array(4).fill("Mes déclarations Mes échanges Demandes reçues Mon carnet"),
+    );
+    // « Trouver » est au menu : sa page ne porte plus les onglets de « Mes entreprises ».
+    const trouver = await VueTrouver({ ...commun, jeton: JETON, recherche: null, fiche: null });
+    expect(onglets(await rendre(trouver))).toBe("");
   });
 
   it("contrat d'avant la 2.13 : ni « Trouver » ni « Mes échanges », nulle part", async () => {
     vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
     vi.stubEnv("APPORTEUR_ESPACE_V10_ENABLED", "true");
     h.annuaire = false;
-    const ecrans = [await VueEntreprisesV10(commun), await DemandesPage({ params })].map((e) =>
-      onglets(renderToStaticMarkup(e)),
+    const ecrans = await Promise.all(
+      [await VueEntreprisesV10(commun), await DemandesPage({ params })].map(async (e) =>
+        onglets(await rendre(e)),
+      ),
     );
     h.annuaire = true;
-    expect(ecrans).toEqual(Array(2).fill("Vos déclarations Demandes reçues"));
+    expect(ecrans).toEqual(Array(2).fill("Mes déclarations Demandes reçues"));
   });
 
   it("dossier restreint : ni « Trouver » ni « Mes échanges », qui répondraient 404", async () => {
     vi.stubEnv("APPORTEUR_ANNUAIRE_ENABLED", "true");
-    const html = renderToStaticMarkup(
+    const html = await rendre(
       await VueEntreprisesV10({ ...commun, dossier: { ...dossier, restreint: true } as never }),
     );
-    expect(onglets(html)).toBe("Vos déclarations Demandes reçues");
+    expect(onglets(html)).toBe("Mes déclarations Demandes reçues");
   });
 });

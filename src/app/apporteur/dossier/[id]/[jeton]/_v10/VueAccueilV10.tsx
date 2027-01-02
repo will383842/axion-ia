@@ -386,7 +386,7 @@ export async function VueAccueilV10({
     (await annuaireOuvert(dossier)) && {
       cle: "trouver",
       libelle: T.raccourciTrouver,
-      icone: "entreprises",
+      icone: "recherche",
       href: lienDocument(contexte, "/entreprises/trouver"),
     },
     page?.etat === "en_ligne" && {

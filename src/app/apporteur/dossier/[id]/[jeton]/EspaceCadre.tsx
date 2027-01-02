@@ -280,6 +280,8 @@ export function EspaceCadre(p: {
   signeLe?: Date | string | null | undefined;
   /** Nouvel espace seulement : la page est « Mes réseaux et outils ». */
   surOutils?: boolean;
+  /** Nouvel espace seulement : la page est « Trouver des entreprises » ; son entrée seule est marquée. */
+  surTrouver?: boolean;
   /** Une ligne sous le titre (« Ma page web : pour booster votre visibilité »). */
   sousTitre?: string;
   /** Nouvel espace seulement : le titre posé sur un bandeau de tête. L'espace actuel l'ignore. */

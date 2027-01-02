@@ -168,11 +168,11 @@ describe("écran", () => {
     expect(texte(await page("a1", "jeton-a"))).toContain("Déclaration envoyée");
   });
 
-  it("aucun SIRET ni SIREN dans une adresse ; les trois onglets", async () => {
+  it("aucun SIRET ni SIREN dans une adresse ; les onglets, « Trouver » sorti au menu", async () => {
     const html = await page("a1", "jeton-a");
     for (const [, adresse] of html.matchAll(/href="([^"]*)"/g))
       expect(adresse).not.toMatch(/\d{9}/);
-    for (const o of ["Vos déclarations", "Trouver", "Mes échanges"])
-      expect(texte(html)).toContain(o);
+    for (const o of ["Mes déclarations", "Mes échanges"]) expect(texte(html)).toContain(o);
+    expect(html).not.toContain("/entreprises/trouver");
   });
 });
