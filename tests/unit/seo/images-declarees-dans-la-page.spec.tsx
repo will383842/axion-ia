@@ -45,6 +45,7 @@ vi.mock("next-intl", async (importOriginal) => ({
   useTranslations: () => Object.assign((cle: string) => cle, { rich: (c: string) => c }),
 }));
 
+import Affiches from "@/app/[locale]/affiches-ia/page";
 import APropos from "@/app/[locale]/a-propos/page";
 import Certification from "@/app/[locale]/certification-qualiopi/page";
 import Fiche from "@/app/[locale]/equipe/[slug]/page";
@@ -56,6 +57,7 @@ import { getPageImages, PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
 type Page = (props: { params: Promise<never> }) => unknown;
 
 const PAGES: ReadonlyArray<readonly [string, Page, Record<string, string>]> = [
+  ["/affiches-ia", Affiches as unknown as Page, {}],
   ["/a-propos", APropos as unknown as Page, {}],
   ["/equipe/williams", Fiche as unknown as Page, { slug: "williams" }],
   ["/secteurs", Secteurs as unknown as Page, {}],

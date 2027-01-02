@@ -83,9 +83,8 @@ export function reglesDeRedirection(racinesApp: readonly string[]): RegleRedirec
       // middleware et des pages, l'interrupteur `PRIX_PUBLICS_AFFICHES` ne les atteint pas.
       // Une redirection TEMPORAIRE passe AVANT le système de fichiers : elle les masque sans les
       // supprimer (un QR imprimé, un e-mail déjà envoyé y pointent).
-      //   · `/catalogue/*` — le feuilletoir : un prix par offre, p. 36 « Tous nos tarifs ».
-      //     `:path+` exige un segment : `/catalogue` nu reste au middleware (→ /fr/catalogue,
-      //     qui redirige elle-même tant que les prix sont masqués).
+      //   · `/catalogue/*` — l'ancien feuilletoir : il mène à la page `/fr/catalogue` (REFONTE-562).
+      //     `:path+` exige un segment : `/catalogue` nu reste au middleware (→ /fr/catalogue).
       //   · le PDF « Devenir apporteur d'affaires » : commissions et prix de vente.
       // Garde : `src/content/__tests__/fichiers-publics-a-prix-masques.spec.ts`.
       // Les fichiers vivent désormais sous docs/pdf-hors-ligne-certification/ (ils ne sont plus
@@ -96,12 +95,12 @@ export function reglesDeRedirection(racinesApp: readonly string[]): RegleRedirec
       // tests/unit/ci/public-sans-certification-ni-opco.spec.ts (le motif `:path+` la couvre aussi).
       {
         source: "/catalogue/index.html",
-        destination: "/fr/formations",
+        destination: "/fr/catalogue",
         permanent: false,
       },
       {
         source: "/catalogue/:path+",
-        destination: "/fr/formations",
+        destination: "/fr/catalogue",
         // 307 et non 308 : masquage réversible (R7) ; une 308 se met en cache pour
         // toujours et survivrait au rétablissement.
         permanent: false,

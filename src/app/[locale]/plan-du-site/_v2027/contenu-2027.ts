@@ -18,8 +18,8 @@ export const CHEMIN = "/plan-du-site";
 export const TITRE_META = "Plan du site : les pages principales · Axion-IA.com";
 export const DESCRIPTION_META =
   "Plan du site d’Axion-IA.com : les pages principales par thème, prestations, ressources, qui nous sommes, informations légales. Trouvez la bonne page.";
-export const DATE_MAJ_ISO = "2026-12-19";
-export const DATE_MAJ_LISIBLE = "19 décembre 2026";
+export const DATE_MAJ_ISO = "2027-01-01";
+export const DATE_MAJ_LISIBLE = "1er janvier 2027";
 
 export const FIL = [
   { nom: "Accueil", href: "/" },
@@ -80,6 +80,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/un-a-un", nom: "Coaching IA" },
       { href: "/fr/sites-web-augmentes", nom: "Sites web IA" },
       { href: "/fr/tarifs", nom: "Tarifs" },
+      { href: "/fr/catalogue", nom: "Catalogue 2027" },
       ...LIENS_POUR,
       ...LIENS_CAS_USAGE,
     ],
@@ -111,6 +112,7 @@ export const RUBRIQUES: ReadonlyArray<Rubrique> = [
       { href: "/fr/comparaisons", nom: "Comparatifs" },
       { href: "/fr/observatoire-ia", nom: "Observatoire IA" },
       { href: "/fr/galerie", nom: "Banque d’images" },
+      { href: "/fr/affiches-ia", nom: "Affiches et flyers" },
       { href: "/fr/ressources", nom: "Toutes les ressources" },
     ],
   },
