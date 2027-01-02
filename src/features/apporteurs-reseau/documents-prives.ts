@@ -51,6 +51,13 @@ export const CLE_R2_FICHE_LOI_IA = `${PREFIXE_DOCUMENTS_APPORTEURS}fiche-loi-ia.
 export const CLE_R2_CATALOGUE_2027 = `${PREFIXE_DOCUMENTS_APPORTEURS}catalogue-2027-apporteur-fond.pdf`;
 
 /**
+ * Le fond d'un FLYER À REMPLIR (`<clé>-fond.pdf`), servi seulement par la route `…/supports/flyer-a5/<clé>/pdf`.
+ * Comme le catalogue : clé fixe, hors registre des versions. Les clés sont celles de `supports/flyers-a5/modele`.
+ */
+export const cleFondFlyerA5 = (cle: string): string =>
+  `${PREFIXE_DOCUMENTS_APPORTEURS}${cle}-fond.pdf`;
+
+/**
  * Lit un PDF d'apporteur sur le stockage privé : `null` s'il est absent, vide, pas un PDF, ou si
  * R2 est indisponible. Ne lève jamais ; l'absence est journalisée (alerte, sans donnée perso).
  */
