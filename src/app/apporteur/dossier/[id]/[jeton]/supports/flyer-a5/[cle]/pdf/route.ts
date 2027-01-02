@@ -2,9 +2,9 @@
 //
 // `/apporteur/dossier/<id>/<jeton>/supports/flyer-a5/<clé>/pdf[?sortie=imprimeur][&dl=1]`.
 // Mêmes gardes que les flyers : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple exclu,
-// interrupteur des fiches, NOUVEL espace ; et `APPORTEUR_FLYERS_A5_ENABLED`. Clé inconnue, pas de téléphone au
-// dossier : 404 neutre. Fond absent ou illisible : « pas disponible », jamais un flyer vide. Jamais en cache
-// partagé, jamais indexé, nom de fichier neutre.
+// interrupteur des fiches, NOUVEL espace ; et `APPORTEUR_FLYERS_A5_ENABLED`. Clé inconnue : 404 neutre. Sans
+// téléphone au dossier, le nom prend sa place. Fond absent ou illisible, ni téléphone ni nom écrivable : « pas
+// disponible », jamais un flyer vide. Jamais en cache partagé, jamais indexé, nom de fichier neutre.
 
 import { getClientIp } from "@/lib/client-ip";
 import { dispositionDemandee } from "@/lib/content-disposition";
@@ -66,8 +66,7 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
-    const telephone = telephoneFlyer(dossier.telephone);
-    if (!telephone) return introuvable();
+    const telephone = telephoneFlyer(dossier.telephone) ?? "";
     const code = await assurerCodeCarte(dossier.id);
     if (!code) return introuvable();
     const fond = await lirePdfPrive(cleFondFlyerA5(flyer.cle), `fond du flyer ${flyer.cle}`);
@@ -83,7 +82,10 @@ export async function GET(
         sortie,
       );
     } catch (err) {
-      console.error(`[flyer-a5-pdf] fond inutilisable (« ${flyer.cle} »)`, nomErreurNeutre(err));
+      console.error(
+        `[flyer-a5-pdf] document non fabriqué (« ${flyer.cle} »)`,
+        nomErreurNeutre(err),
+      );
       return indisponible();
     }
     const nomFichier = `axion-ia-flyer-${flyer.cle}${sortie === "imprimeur" ? "-imprimeur" : ""}.pdf`;
