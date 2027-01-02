@@ -30,6 +30,9 @@ const HABILLAGE: Readonly<Record<CleTiroir, { fond: Fond; icone: NomIcone }>> = 
 const TUILE =
   "bg-paper border-border text-fg flex min-h-[56px] items-center gap-4 rounded-2xl border p-3 text-[20px] font-bold";
 
+/** Les vignettes au format fini (sans fond perdu), en pixels ; les anciens flyers sont en 640 × 898. */
+const VIGNETTE_A5 = { a5: [640, 908], depliant: [1280, 905] } as const;
+
 /** L'image déjà en ligne d'un support (jamais les images en `data:`, trop lourdes pour une vignette). */
 function vignette(ctx: ContexteEspace, s: SupportDispo): string | null {
   if (s.genre === "a5") return apercuA5(ctx, s.cle, "recto");
@@ -86,8 +89,8 @@ export function TiroirOuvert({
                       <img
                         src={image}
                         alt=""
-                        width={s.genre === "a5" && s.flyer.format === "depliant" ? 1280 : 640}
-                        height={s.genre === "a5" && s.flyer.format === "depliant" ? 912 : 898}
+                        width={s.genre === "a5" ? VIGNETTE_A5[s.flyer.format][0] : 640}
+                        height={s.genre === "a5" ? VIGNETTE_A5[s.flyer.format][1] : 898}
                         loading="lazy"
                         className="h-auto w-14 shrink-0 rounded-md"
                       />
@@ -222,7 +225,7 @@ export function Tiroirs({
   const formats = new Set<Format>();
   const imprimables = supports.flatMap((s) => {
     const chemin =
-      s.genre === "a5" && s.flyer.telephone
+      s.genre === "a5" && s.flyer.pdf
         ? `/supports/flyer-a5/${s.cle}/pdf`
         : s.genre === "affiche"
           ? `/supports/fiche/${s.cle}/pdf`

@@ -2,8 +2,8 @@ import "server-only";
 
 /**
  * Ce que l'écran dessine par-dessus l'aperçu : nom, téléphone et QR de la personne, aux cotes et avec la
- * police du PDF (`assemblage.ts`). La longueur de chaque ligne est imposée au dessin, pour que l'aperçu ait
- * exactement la largeur du PDF.
+ * police du PDF (`assemblage.ts` ; sans téléphone : le nom à sa place). La longueur de chaque ligne est imposée
+ * au dessin, pour que l'aperçu ait exactement la largeur du PDF.
  */
 import fontkit from "@pdf-lib/fontkit";
 
@@ -36,7 +36,7 @@ export interface LigneApercu {
 
 export interface FaceApercu {
   readonly lignes: readonly LigneApercu[];
-  /** Rectangles en mm depuis le coin de la page avec fond perdu. */
+  /** Comme les lignes : en mm depuis le coin de la page avec fond perdu (cotes de `modele.ts`). */
   readonly qr: readonly RectQr[];
 }
 
@@ -46,9 +46,8 @@ export interface FlyerA5PourVue {
   readonly page: FlyerA5["page"];
   /** Recto puis verso ; `null` : rien n'y est écrit. */
   readonly faces: readonly (FaceApercu | null)[];
-  readonly nom: string;
-  /** `null` : pas de téléphone au dossier, donc pas de PDF. */
-  readonly telephone: string | null;
+  /** `false` : ni téléphone ni nom ne s'écrivent, donc pas de PDF. */
+  readonly pdf: boolean;
 }
 
 interface Ecriture {
@@ -81,13 +80,14 @@ function ligne(e: Ecriture, zone: ZoneTexte): LigneApercu[] {
   ];
 }
 
+/** `grande` : la ligne de la zone du téléphone ; `petite` : celle du nom, absente sans téléphone. */
 const face = (
   zones: ZonesFace,
-  nom: Ecriture,
-  telephone: Ecriture | null,
+  grande: Ecriture,
+  petite: Ecriture | null,
   url: string,
 ): FaceApercu => ({
-  lignes: [...ligne(nom, zones.nom), ...(telephone ? ligne(telephone, zones.telephone) : [])],
+  lignes: [...(petite ? ligne(petite, zones.nom) : []), ...ligne(grande, zones.telephone)],
   qr: modulesQr(url, zones.qr.cote).map((r) => ({
     ...r,
     x: zones.qr.x + r.x,
@@ -104,8 +104,9 @@ export async function lireFlyersA5PourVue(
   if (cles.length === 0) return [];
   const saisiNom = nomFlyer(dossier.prenom, dossier.nom);
   const telephone = telephoneFlyer(dossier.telephone);
-  const nom = await ecriture(saisiNom, 700);
-  const tel = telephone ? await ecriture(telephone, 800) : null;
+  // Comme le PDF : le téléphone en grand et le nom dessous ; sans téléphone, le nom seul à sa place.
+  const grande = await ecriture(telephone ?? saisiNom, 800);
+  const petite = telephone ? await ecriture(saisiNom, 700) : null;
   const url = urlCarte(code);
   return cles.map((cle) => {
     const f = flyerA5(cle)!;
@@ -113,9 +114,8 @@ export async function lireFlyersA5PourVue(
       cle,
       format: f.format,
       page: f.page,
-      faces: f.faces.map((z) => (z ? face(z, nom, tel, url) : null)),
-      nom: saisiNom,
-      telephone,
+      faces: f.faces.map((z) => (z ? face(z, grande, petite, url) : null)),
+      pdf: grande.texte !== "",
     };
   });
 }

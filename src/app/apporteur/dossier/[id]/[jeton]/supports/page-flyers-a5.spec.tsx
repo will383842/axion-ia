@@ -1,5 +1,8 @@
+// @vitest-environment node
 // Les 18 flyers à remplir dans les quatre tiroirs. Données fictives, stockage simulé.
+import { PDFDocument } from "pdf-lib";
 import { renderToStaticMarkup } from "react-dom/server";
+import { getDocumentProxy } from "unpdf";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const DOSSIERS = vi.hoisted(() =>
@@ -88,6 +91,8 @@ vi.mock("@/features/apporteurs-reseau/pour-demarrer/etat", () => ({
   lirePageEnLigne: async () => true,
 }));
 
+import { assemblerFlyerA5 } from "@/features/apporteurs-reseau/supports/flyers-a5/assemblage";
+import { fabriquerFondA5 } from "@/features/apporteurs-reseau/supports/flyers-a5/__tests__/fond-essai";
 import {
   CLES_SITUATIONS,
   flyerA5,
@@ -291,29 +296,6 @@ describe("les 18 déposés", () => {
     expect(t).not.toContain("A5, recto verso");
   });
 
-  it("l'aperçu est aux cotes du PDF : nom, téléphone, QR", async () => {
-    const h = await rendre({ support: "tresorerie" });
-    const [recto, verso] = [...h.matchAll(/<svg data-apercu-a5[\s\S]*?<\/svg>/g)].map((m) => m[0]);
-    const zones = flyerA5("tresorerie")!.faces;
-    for (const [svg, z] of [
-      [recto!, zones[0]!],
-      [verso!, zones[1]!],
-    ] as const) {
-      expect(svg).toContain('viewBox="3 3 148 210"');
-      expect(svg).toContain(`x="${z.nom.x}" y="${z.nom.base}"`);
-      expect(svg).toContain(`x="${z.telephone.x}" y="${z.telephone.base}"`);
-      expect(texte(svg)).toContain("Lea Marchand");
-      expect(texte(svg)).toContain("06 12 34 56 78");
-      const xs = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)];
-      expect(Math.min(...xs.map((m) => Number(m[1])))).toBeCloseTo(z.qr.x, 2);
-      expect(Math.min(...xs.map((m) => Number(m[2])))).toBeCloseTo(z.qr.haut, 2);
-      expect(Math.max(...xs.map((m) => Number(m[1]) + Number(m[3])))).toBeCloseTo(
-        z.qr.x + z.qr.cote,
-        2,
-      );
-    }
-  });
-
   it("deux apporteurs : chacun son nom, ses liens et son QR", async () => {
     const [un, deux] = await Promise.all(ids.map((id) => rendre({ support: "tresorerie" }, id)));
     const qr = (h: string) => [...h.matchAll(/<rect [^>]*>/g)].map((m) => m[0]).join("");
@@ -323,22 +305,6 @@ describe("les 18 déposés", () => {
     expect(deux).not.toContain("Marchand");
     expect(deux).not.toContain(ID);
     expect(qr(un!)).not.toBe(qr(deux!));
-  });
-
-  it("sans téléphone : le nom à sa place, ni téléphone ni bouton de PDF", async () => {
-    const dossier = DOSSIERS[ID]!;
-    const telephone = dossier.telephone;
-    dossier.telephone = "";
-    try {
-      const h = await rendre({ support: "tresorerie" });
-      expect(h).toContain("data-sans-telephone");
-      expect(texte(h)).toContain("Lea Marchand");
-      expect(h).not.toContain("06 12");
-      expect(h).not.toContain("data-envoyer");
-      expect(liens(h).some((l) => l.includes("/pdf"))).toBe(false);
-    } finally {
-      dossier.telephone = telephone;
-    }
   });
 
   it("« Bien imprimer » dit le format des flyers montrés ; jamais un lien public", async () => {
@@ -360,6 +326,17 @@ describe("les 18 déposés", () => {
     const page = await rendre({ support: "formations" });
     expect(texte(page)).toContain("148 × 210 mm");
     expect(liens(page)).not.toContain(`${BASE}/supports?#bien-imprimer`);
+  });
+
+  it("les vignettes ont les dimensions du format fini", async () => {
+    const vignettes = async (q: Record<string, string>) =>
+      [...(await rendre(q)).matchAll(/<img [^>]*>/g)]
+        .map((m) => m[0])
+        .filter((b) => b.includes("flyer-a5"))
+        .map((b) => [/width="(\d+)"/.exec(b)![1], /height="(\d+)"/.exec(b)![1]].join("x"));
+    const premiere = await vignettes({ tiroir: "premiere-rencontre" });
+    expect([...premiere].sort()).toEqual(["1280x905", "640x908", "640x908", "640x908"]);
+    expect(new Set(await vignettes(PROBLEME))).toEqual(new Set(["640x908"]));
   });
 
   it("18 px au moins, zones de clic de 48 px", async () => {
@@ -390,5 +367,139 @@ describe("un seul fond déposé", () => {
   it("une situation seule ouvre « Un problème »", async () => {
     deposer("marges");
     expect(lignes(await rendre(PROBLEME))).toEqual(["marges"]);
+  });
+});
+
+const MM = 72 / 25.4;
+const nombre = (balise: string, attribut: string) =>
+  Number(new RegExp(` ${attribut}="([\\d.]+)"`).exec(balise)![1]);
+
+/** La sortie « chez moi » : textes (mm depuis le coin haut gauche de la page APRÈS la coupe). */
+async function textesDuPdf(cle: string, nom: string, telephone: string) {
+  const flyer = flyerA5(cle)!;
+  const pdf = await assemblerFlyerA5(
+    flyer,
+    await fabriquerFondA5(flyer),
+    { nom, telephone, urlQr: "https://axion-ia.com/c/abcdefghjk" },
+    "bureau",
+  );
+  const coupe = (await PDFDocument.load(pdf)).getPages()[0]!.getCropBox();
+  const doc = await getDocumentProxy(new Uint8Array(pdf));
+  return Promise.all(
+    [1, 2].map(async (n) =>
+      (await (await doc.getPage(n)).getTextContent()).items.flatMap((i) =>
+        "str" in i && i.str.trim() && !i.str.startsWith("fond ")
+          ? [
+              {
+                texte: i.str,
+                x: (i.transform[4]! - coupe.x) / MM,
+                base: (coupe.y + coupe.height - i.transform[5]!) / MM,
+                corps: (i.transform[0]! as number) / MM,
+                longueur: i.width / MM,
+              },
+            ]
+          : [],
+      ),
+    ),
+  );
+}
+
+describe.each([
+  ["A5", "tresorerie", 148],
+  ["dépliant", "depliant-offres", 297],
+] as const)("l'aperçu montre la page comme après la coupe : %s", (_n, cle, largeurFinie) => {
+  beforeEach(() => deposer(...TOUS));
+
+  it.each([
+    ["avec téléphone", "0612345678", "06 12 34 56 78"],
+    ["sans téléphone", "", ""],
+  ])("%s : les positions du PDF moins 3 mm", async (_c, saisi, ecrit) => {
+    const dossier = DOSSIERS[ID]!;
+    const avant = dossier.telephone;
+    dossier.telephone = saisi;
+    try {
+      const h = await rendre({ support: cle });
+      const svgs = [...h.matchAll(/<svg data-apercu-a5[\s\S]*?<\/svg>/g)].map((m) => m[0]);
+      expect(svgs).toHaveLength(2);
+      const pdf = await textesDuPdf(cle, "Lea Marchand", ecrit);
+      for (const [i, svg] of svgs.entries()) {
+        expect(svg).toContain(`viewBox="3 3 ${largeurFinie} 210"`);
+        // L'image (format fini, sans fond perdu) couvre exactement le repère.
+        const image = /<image [^>]*>/.exec(svg)![0];
+        expect([
+          nombre(image, "x"),
+          nombre(image, "y"),
+          nombre(image, "width"),
+          nombre(image, "height"),
+        ]).toEqual([3, 3, largeurFinie, 210]);
+        const lignes = [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((m) => ({
+          texte: m[2]!,
+          x: nombre(` ${m[1]}`, "x") - 3,
+          base: nombre(` ${m[1]}`, "y") - 3,
+          corps: Number(/font:\d+ ([\d.]+)px/.exec(m[1]!)![1]),
+          longueur: nombre(` ${m[1]}`, "textLength"),
+        }));
+        const attendues = pdf[i]!;
+        expect(lignes.map((l) => l.texte).sort()).toEqual(attendues.map((l) => l.texte).sort());
+        for (const a of attendues) {
+          const l = lignes.find((v) => v.texte === a.texte)!;
+          expect(Math.abs(l.x - a.x), `${a.texte} x`).toBeLessThan(0.1);
+          expect(Math.abs(l.base - a.base), `${a.texte} base`).toBeLessThan(0.1);
+          expect(Math.abs(l.corps - a.corps), `${a.texte} corps`).toBeLessThan(0.05);
+          expect(Math.abs(l.longueur - a.longueur), `${a.texte} longueur`).toBeLessThan(0.5);
+        }
+        if (!ecrit && attendues.length > 0) expect(svg).toMatch(/font:800 /);
+        const zone = flyerA5(cle)!.faces[i]?.qr;
+        const rects = [...svg.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)];
+        if (!zone) {
+          expect(rects).toHaveLength(0);
+          continue;
+        }
+        expect(Math.min(...rects.map((m) => Number(m[1])))).toBeCloseTo(zone.x, 2);
+        expect(Math.min(...rects.map((m) => Number(m[2])))).toBeCloseTo(zone.haut, 2);
+        expect(Math.max(...rects.map((m) => Number(m[1]) + Number(m[3])))).toBeCloseTo(
+          zone.x + zone.cote,
+          2,
+        );
+      }
+    } finally {
+      dossier.telephone = avant;
+    }
+  });
+});
+
+describe("sans téléphone au dossier", () => {
+  const dossier = DOSSIERS[ID]!;
+  const { telephone, prenom, nom } = dossier;
+  beforeEach(() => {
+    deposer(...TOUS);
+    dossier.telephone = "";
+  });
+  afterEach(() => Object.assign(dossier, { telephone, prenom, nom }));
+  const gestes = (h: string) => [...h.matchAll(/data-geste="([^"]+)"/g)].map((m) => m[1]);
+  const PDF = `${BASE}/supports/flyer-a5/tresorerie/pdf`;
+
+  it("le nom s'écrit : les mêmes boutons et la même liste de PDF que les autres", async () => {
+    const h = await rendre({ support: "tresorerie" });
+    expect(gestes(h)).toEqual(["voir", "envoyer", "imprimer", "faire-imprimer"]);
+    expect(h).not.toContain("data-sans-telephone");
+    expect(liens(h)).toContain(PDF);
+    expect(liens(h)).toContain(`${PDF}?sortie=imprimeur`);
+    // La liste « Bien imprimer » : les PDF pour un imprimeur.
+    expect(liens(await rendre())).toContain(`${PDF}?sortie=imprimeur`);
+  });
+
+  it("ni téléphone ni nom écrivable : pas de PDF, et la page le dit", async () => {
+    Object.assign(dossier, { prenom: "王", nom: "小明" });
+    const muet = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const h = await rendre({ support: "tresorerie" });
+      expect(gestes(h)).toEqual(["voir"]);
+      expect(h).toContain("data-sans-telephone");
+      expect(liens(h).some((l) => l.includes("/pdf"))).toBe(false);
+      expect(liens(await rendre()).some((l) => l.includes("flyer-a5"))).toBe(false);
+    } finally {
+      muet.mockRestore();
+    }
   });
 });

@@ -46,8 +46,8 @@
  * LES FLYERS À REMPLIR : un fichier à clé fixe par flyer (`<clé>-fond.pdf`), fond perdu de 3 mm compris
  * (154 × 216 mm, 2 pages ; dépliant 303 × 216 mm). Même règle d'archive que le catalogue.
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./fond.pdf --appliquer
- * et leurs deux aperçus (`<clé>-recto.webp`, `<clé>-verso.webp`) : WebP, zone de contact vide, fond perdu
- * compris, 640 px de large (dépliant 1280). L'écran ne montre un flyer que si les TROIS fichiers sont là.
+ * et leurs deux aperçus (`<clé>-recto.webp`, `<clé>-verso.webp`) : WebP, zone de contact vide, au format
+ * FINI, sans fond perdu : 640 × 908 px (dépliant 1280 × 905), à 2 px près. L'écran ne montre un flyer que si les TROIS fichiers sont là.
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./recto.webp --recto --appliquer
  *   pnpm tsx scripts/apporteurs/deposer-document-joint.ts flyer-a5 tresorerie ./verso.webp --verso --appliquer
  *
@@ -87,7 +87,11 @@ import {
   CLE_R2_CATALOGUE_2027_IMPRIMEUR,
   PAGES_CATALOGUE,
 } from "@/features/apporteurs-reseau/supports/catalogue-2027/modele";
-import { flyerA5, FLYERS_A5 } from "@/features/apporteurs-reseau/supports/flyers-a5/modele";
+import {
+  FLYERS_A5,
+  flyerA5,
+  FOND_PERDU_MM,
+} from "@/features/apporteurs-reseau/supports/flyers-a5/modele";
 import { enteteObjetR2, getObjectBufferR2, isR2Configured, uploadToR2 } from "@/lib/r2-storage";
 
 /** Place laissée au contrat lui-même (quelques centaines de Ko) dans le plafond de l'e-mail. */
@@ -333,7 +337,7 @@ async function deposerFlyerA5(
   await remplacerFond(cleFondFlyerA5(flyer.cle), chemin, pdf, `${flyer.cle}-fond`, appliquer);
 }
 
-/** Un aperçu de flyer à remplir : WebP aux dimensions de la page avec fond perdu, vérifiées avant dépôt. */
+/** Un aperçu de flyer à remplir : WebP au format fini (la page après la coupe), vérifié avant dépôt. */
 async function deposerApercuA5(
   cleFlyer: string | undefined,
   chemin: string | undefined,
@@ -353,14 +357,16 @@ async function deposerApercuA5(
   const { default: sharp } = await import("sharp");
   const meta = await sharp(image).metadata();
   const largeur = flyer.format === "depliant" ? 1280 : 640;
-  const hauteur = Math.round((largeur * flyer.page.hauteur) / flyer.page.largeur);
+  const hauteur = Math.round(
+    (largeur * (flyer.page.hauteur - 2 * FOND_PERDU_MM)) / (flyer.page.largeur - 2 * FOND_PERDU_MM),
+  );
   // La zone de contact est dessinée par-dessus en mm : un autre cadrage la décalerait.
   if (
     meta.format !== "webp" ||
     meta.width !== largeur ||
     Math.abs((meta.height ?? 0) - hauteur) > 2
   ) {
-    console.error(`Refusé : il faut un WebP de ${largeur} × ${hauteur} px (fond perdu compris).`);
+    console.error(`Refusé : il faut un WebP de ${largeur} × ${hauteur} px (sans fond perdu).`);
     process.exit(1);
   }
   await remplacerFond(

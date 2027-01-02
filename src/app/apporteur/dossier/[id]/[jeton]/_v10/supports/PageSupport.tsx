@@ -170,24 +170,26 @@ function FaceA5({
   rang: 0 | 1;
   libelle: string;
 }): React.JSX.Element {
-  const { largeur, hauteur } = flyer.page;
-  const largeurFinie = largeur - 2 * FOND_PERDU_MM;
-  const hauteurFinie = hauteur - 2 * FOND_PERDU_MM;
+  // L'image est au format FINI, le dessin aux cotes avec fond perdu : le repère commence à la coupe.
+  const fini = {
+    x: FOND_PERDU_MM,
+    y: FOND_PERDU_MM,
+    width: flyer.page.largeur - 2 * FOND_PERDU_MM,
+    height: flyer.page.hauteur - 2 * FOND_PERDU_MM,
+  };
   const dessus = flyer.faces[rang];
   const image = apercuA5(ctx, flyer.cle, rang === 0 ? "recto" : "verso");
   return (
     <svg
       data-apercu-a5={flyer.cle}
-      viewBox={`${FOND_PERDU_MM} ${FOND_PERDU_MM} ${largeurFinie} ${hauteurFinie}`}
-      width={largeurFinie}
-      height={hauteurFinie}
+      viewBox={`${fini.x} ${fini.y} ${fini.width} ${fini.height}`}
+      width={fini.width}
+      height={fini.height}
       role="img"
       aria-label={[libelle, ...(dessus?.lignes.map((l) => l.texte) ?? [])].join(", ")}
       className="border-border block h-auto w-full rounded-xl border"
     >
-      {image ? (
-        <image href={image} width={largeur} height={hauteur} preserveAspectRatio="none" />
-      ) : null}
+      {image ? <image href={image} {...fini} preserveAspectRatio="none" /> : null}
       {dessus?.lignes.map((l) => (
         <text
           key={l.base}
@@ -341,7 +343,7 @@ function pdfDe(ctx: ContexteEspace, s: SupportRange): { bureau: string; imprimeu
     return l ? { bureau: l, imprimeur: `${l}?sortie=imprimeur` } : null;
   }
   if (s.genre === "a5") {
-    const l = s.flyer.telephone ? lienDocument(ctx, `/supports/flyer-a5/${s.cle}/pdf`) : null;
+    const l = s.flyer.pdf ? lienDocument(ctx, `/supports/flyer-a5/${s.cle}/pdf`) : null;
     return l ? { bureau: l, imprimeur: `${l}?sortie=imprimeur` } : null;
   }
   if (s.genre === "flyer" && s.personne) {
@@ -444,8 +446,7 @@ export async function PageSupport({
   }
   const pdf = pdfDe(ctx, s);
   const console_ = ctx.mode === "console";
-  const sansTelephone =
-    (s.genre === "flyer" && !s.personne) || (s.genre === "a5" && !s.flyer.telephone);
+  const sansTelephone = (s.genre === "flyer" && !s.personne) || (s.genre === "a5" && !s.flyer.pdf);
   // La carte garde son écran complet (mention, trois PDF, guide) : c'est lui qui porte ses deux faces.
   const carte = s.genre === "carte" ? await CarteDeVisite({ ctx, carte: s.carte, q: "" }) : null;
   return (
