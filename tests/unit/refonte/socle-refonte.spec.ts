@@ -88,6 +88,7 @@ describe("interrupteur", () => {
     const allumes = [
       "accueil",
       "tarifs",
+      "catalogue",
       "journee-ia",
       "audit",
       "prix-audit-ia",

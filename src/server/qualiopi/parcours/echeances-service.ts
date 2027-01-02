@@ -30,6 +30,7 @@
  * domaine.
  */
 
+import { SANS_SESSIONS } from "@/server/qualiopi/portail/session-portail";
 import { prisma } from "@/lib/prisma";
 import { bilanContresignature } from "@/server/qualiopi/emargement/contresignatures-manquantes";
 import { SESSION_REELLE } from "@/server/qualiopi/essai/perimetre";
@@ -433,7 +434,7 @@ export async function prochainesEcheances(options?: {
               prenom: true,
               nom: true,
               portailAcces: {
-                where: { revoked: false, expiresAt: { gt: maintenant } },
+                where: { revoked: false, expiresAt: { gt: maintenant }, ...SANS_SESSIONS },
                 take: 1,
                 select: { id: true },
               },

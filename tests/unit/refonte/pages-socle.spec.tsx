@@ -69,6 +69,7 @@ describe("interrupteur des pages", () => {
     const allumees = [
       "accueil",
       "tarifs",
+      "catalogue",
       "journee-ia",
       "audit",
       "prix-audit-ia",

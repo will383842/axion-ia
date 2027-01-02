@@ -405,6 +405,9 @@
     },
     "departement": {
       "motif": "^/fr/implantations/departement/[^/]+$"
+    },
+    "catalogue": {
+      "chemin": "/fr/catalogue"
     }
   }
 }

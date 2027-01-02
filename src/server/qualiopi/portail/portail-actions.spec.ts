@@ -55,6 +55,10 @@ vi.mock("@/server/qualiopi/portail/cookie", () => ({
   clearPortailCookie: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock("@/server/qualiopi/portail/session-portail", () => ({
+  fermerSessionPortail: vi.fn().mockResolvedValue(undefined),
+}));
+
 vi.mock("@/server/qualiopi/portail/rgpd-service", () => ({
   creerDemandeRgpd: vi.fn(),
 }));
@@ -93,6 +97,7 @@ import {
 } from "@/server/qualiopi/portail/portail-service";
 import { getPortailToken, clearPortailCookie } from "@/server/qualiopi/portail/cookie";
 import { creerDemandeRgpd } from "@/server/qualiopi/portail/rgpd-service";
+import { fermerSessionPortail } from "@/server/qualiopi/portail/session-portail";
 import { enqueueEmail } from "@/server/queue/queues";
 import { soumettreReponses } from "@/server/qualiopi/satisfaction/satisfaction-service";
 import { encryptPii } from "@/lib/pii-crypto";
@@ -167,6 +172,24 @@ describe("quitterPortailAction", () => {
     expect("data" in result).toBe(true);
     if (!("data" in result)) return;
     expect(result.data.ok).toBe(true);
+  });
+
+  it("ferme la session côté serveur avant d'effacer le cookie (REFONTE-524)", async () => {
+    mockGetPortailToken.mockResolvedValue("s.session");
+    await quitterPortailAction();
+
+    expect(fermerSessionPortail).toHaveBeenCalledWith("s.session");
+    expect(vi.mocked(fermerSessionPortail).mock.invocationCallOrder[0]).toBeLessThan(
+      mockClearPortailCookie.mock.invocationCallOrder[0] as number,
+    );
+  });
+
+  it("sans cookie : rien à fermer, le cookie est quand même effacé", async () => {
+    mockGetPortailToken.mockResolvedValue(null);
+    await quitterPortailAction();
+
+    expect(fermerSessionPortail).not.toHaveBeenCalled();
+    expect(mockClearPortailCookie).toHaveBeenCalledOnce();
   });
 });
 
@@ -676,7 +699,7 @@ describe("revoquerPortailAccesAction", () => {
     vi.clearAllMocks();
     mockRequireAdminWrite.mockResolvedValue({ userId: "admin-uuid-1" });
     mockLogActivity.mockResolvedValue(undefined);
-    mockRevoquerAcces.mockResolvedValue(undefined);
+    mockRevoquerAcces.mockResolvedValue({ liens: 2, sessions: 3 });
   });
 
   it("retourne { data: { id } } sur succes", async () => {
@@ -700,6 +723,13 @@ describe("revoquerPortailAccesAction", () => {
     expect(mockLogActivity).toHaveBeenCalledOnce();
     const logCall = mockCall<{ action: string }>(mockLogActivity);
     expect(logCall.action).toBe("qualiopi.portail.revoquer_acces");
+  });
+
+  it("journalise les liens et les sessions séparément", async () => {
+    await revoquerPortailAccesAction({ id: ACCES_UUID });
+
+    const logCall = mockCall<{ changes: unknown }>(mockLogActivity);
+    expect(logCall.changes).toEqual({ revoked: true, nbAccesRevoques: 2, nbSessionsFermees: 3 });
   });
 
   it("retourne { error } si id n'est pas un UUID", async () => {

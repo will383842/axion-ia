@@ -17,7 +17,7 @@ import { FormulaireRetrouver } from "./FormulaireRetrouver";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Retrouver mon espace de formateur — Axion-IA" },
+  title: { absolute: "Retrouver mon espace de formateur — Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
