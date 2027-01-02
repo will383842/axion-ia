@@ -291,6 +291,8 @@ describe("primes : le compte du site et un compte indépendant", () => {
     dureeIndividuelleJours: 120,
     departAuPlusTotLe: "2031-01-01",
     entrantsJusquAu: "2031-12-31",
+    reserveApresId: null,
+    reserveApres: null,
   };
 
   it("4 000 répartitions : période de chacun, prix minimum, unités, dates, exclusions", () => {

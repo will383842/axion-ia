@@ -44,6 +44,7 @@ import {
 } from "./challenge-avenant";
 import { alerteInterne } from "./alerte-interne";
 import { creationCarteOuverte, naitAuFranchissement } from "./challenge-carte-annee";
+import { periodeDeLaPersonne } from "./challenge-periode-personne";
 import {
   lireNiveauxDeLaPersonne,
   phrasesPrimeCompriseValides,
@@ -2927,6 +2928,9 @@ export async function creerPrimeManuelle(
     });
     if (!apporteur || (await idsDossiersEssai([apporteurId])).has(apporteurId))
       return refus("inconnu");
+    // Réservé : sans période (« Premiers pas » pas fini), aucune prime, même à la main.
+    if (challenge.reserveApresId && !(await periodeDeLaPersonne(challengeId, apporteurId)))
+      return refus("pieces");
     const paliers = (
       await lirePaliers([
         {
@@ -3077,7 +3081,7 @@ export async function appliquerAmelioration(
       c.niveau === "demarrage"
         ? await prisma.challengeApporteur.findMany({
             where: { statut: "publie" },
-            select: { niveau: true, debutLe: true, finLe: true },
+            select: { niveau: true, debutLe: true, finLe: true, reserveApresId: true },
           })
         : [];
     const garde = gardePrimeComprise({
@@ -3087,6 +3091,7 @@ export async function appliquerAmelioration(
       moisRecouvrant: mensuels.some(
         (m) =>
           niveauDe(m) === "mensuel" &&
+          !m.reserveApresId &&
           periodesSeChevauchent(
             { debutLe: enJour(m.debutLe)!, finLe: enJour(m.finLe)! },
             { debutLe: enJour(c.debutLe)!, finLe: enJour(c.finLe)! },
@@ -3109,6 +3114,7 @@ export async function appliquerAmelioration(
       reglement: apres.reglement,
       affiche: afficheDepuisBase(c.affiche),
       produitsEligibles: c.produitsEligibles,
+      reserveApresId: c.reserveApresId,
     };
     const empreinte = empreinteChallenge(regle, apres.paliers);
     const fait = await prisma.$transaction(async (tx) => {

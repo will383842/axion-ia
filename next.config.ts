@@ -450,6 +450,12 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
         ],
       },
+      // Anciens aperçus de flyers (espace apporteur) : toujours publics et affichés, mais hors des moteurs,
+      // pour ne pas concurrencer la galerie publique des affiches.
+      {
+        source: "/images/apporteurs/flyers-2027/:fichier",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
       // Films des pages d'atterrissage (`public/videos/`, ex. VSL apporteurs) : nom de
       // fichier VERSIONNÉ (`…-v1.mp4`), donc cache long et immuable (1 an). Un film refait
       // prend un nouveau nom. Sans cette règle, Cloudflare revalide chaque lecture.

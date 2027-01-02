@@ -66,7 +66,9 @@ import {
   rattraperPaliers,
   type Palier,
 } from "./challenge-paliers";
+import { chargerReferences } from "./challenge-periode-personne";
 import { lireNiveauxDeLaPersonne, type NiveauxLus } from "./challenge-prime-comprise";
+import { refusDuReserve } from "./challenge-regles-propres";
 import { reglementRegardeLaCommande } from "./contrat-primes-reglement";
 import {
   commandesHorsContrat,
@@ -1137,6 +1139,9 @@ export async function recompterPrime(
     departAuPlusTotLe?: Date | null;
     entrantsDepuis?: Date | null;
     entrantsJusquAu?: Date | null;
+    /** Challenge réservé : la référence, lue ici si l'appelant ne l'a pas attachée. */
+    reserveApresId?: string | null;
+    reserveApres?: ReglesFenetre | null;
     /** La fenêtre enregistrée sur la prime à sa création : elle ne rétrécit jamais. */
     fenetreEnregistree?: Fenetre | null;
     niveau?: string | null;
@@ -1181,9 +1186,15 @@ export async function recompterPrime(
     excluAutoAchat,
     excluVentesAxion: reglementExclutVentesAxion(challenge.reglement),
     produits,
-    parPaiement: paliersActifs && naitAuFranchissement(challenge),
+    parPaiement:
+      paliersActifs &&
+      naitAuFranchissement({ ...challenge, reserveApresId: challenge.reserveApresId ?? null }),
   };
-  const regles = reglesFenetreDe(challenge);
+  const [avecReference] = await chargerReferences([
+    { ...challenge, reserveApresId: challenge.reserveApresId ?? null },
+  ]);
+  const regles = reglesFenetreDe(avecReference!);
+  const reserve = !!challenge.reserveApresId;
   const enregistree = challenge.fenetreEnregistree ?? null;
   if (paliersActifs && challenge.id) {
     const tenues = await journeesTenuesAilleurs(
@@ -1200,10 +1211,10 @@ export async function recompterPrime(
     }
     periode.prises = new Map([[apporteurId, tenues]]);
   }
-  if (challenge.pieces) {
+  if (challenge.pieces && !reserve) {
     // Prime créée à la main : ses pièces font foi, la période ne s'applique pas.
     Object.assign(periode, { debutLe: "0000-01-01", finLe: "9999-12-31", paiementJusquAu: null });
-  } else if (enregistree || (paliersActifs && aDesFenetresIndividuelles(regles))) {
+  } else if (enregistree || ((paliersActifs || reserve) && aDesFenetresIndividuelles(regles))) {
     const signatures = await lireSignatures([apporteurId]);
     const f = reunirFenetres(
       enregistree,
@@ -1211,7 +1222,11 @@ export async function recompterPrime(
         ? fenetreIndividuelle(regles, signatures.get(apporteurId) ?? null)
         : enregistree,
     );
-    periode.fenetres = new Map([[apporteurId, f && bornerALArchivage(f, challenge)]]);
+    const bornee = f && bornerALArchivage(f, challenge);
+    // Réservé, créée à la main : ses pièces, et seulement celles facturées dans sa période.
+    periode.fenetres = new Map([
+      [apporteurId, bornee && challenge.pieces ? { ...bornee, paiementJusquAu: null } : bornee],
+    ]);
   }
   const pieces = challenge.pieces ? new Set(challenge.pieces) : null;
   const retenues = pieces ? lues.filter((l) => pieces.has(l.numero)) : lues;
@@ -1417,6 +1432,8 @@ export type ChallengeACompter = {
   entrantsDepuis?: Date | null;
   entrantsJusquAu?: Date | null;
   suspenduLe: Date | null;
+  reserveApresId: string | null;
+  reserveApres?: ReglesFenetre | null;
 };
 
 /**
@@ -1428,7 +1445,7 @@ export type ChallengeACompter = {
  * créée à la main ou que ce passage ne peut plus recalculer les garde sans en recevoir ; une prime à valider est redistribuée.
  */
 export async function repartirEntreChallenges(
-  challenges: ChallengeACompter[],
+  demandes: ChallengeACompter[],
   lues: readonly JourneeLue[],
   signatures: Map<string, string | null>,
   aujourdhui: string,
@@ -1436,6 +1453,7 @@ export async function repartirEntreChallenges(
   paliersDe: ReadonlyMap<string, readonly Palier[] | null>,
 ): Promise<Map<string, Map<string, Map<string, number>>>> {
   const out = new Map<string, Map<string, Map<string, number>>>();
+  const challenges = await chargerReferences(demandes);
   if (!challenges.some((c) => aDesFenetresIndividuelles(reglesFenetreDe(c)))) return out;
   const ids = [...new Set(lues.map((l) => l.apporteurId))];
   const manquants = ids.filter((a) => !signatures.has(a));
@@ -1591,9 +1609,11 @@ export async function repartirEntreChallenges(
 
 /** La fenêtre et la durée du challenge, telles que le constat les lit. */
 export function reglesDuConstat(c: ChallengeACompter, paliersActifs: boolean): ReglesFenetre {
+  const reserve = { reserveApresId: c.reserveApresId, reserveApres: c.reserveApres ?? null };
   return paliersActifs
-    ? reglesFenetreDe(c)
+    ? reglesFenetreDe({ ...c, ...reserve })
     : {
+        ...reserve,
         debutLe: jour(c.debutLe),
         finLe: jour(c.finLe),
         paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
@@ -1606,7 +1626,7 @@ export function reglesDuConstat(c: ChallengeACompter, paliersActifs: boolean): R
  * constat et par la simulation de la console (lot 5-C5).
  */
 export async function compteDuChallenge(
-  c: ChallengeACompter,
+  demande: ChallengeACompter,
   o: {
     lues: readonly JourneeLue[];
     paliersActifs: boolean;
@@ -1624,6 +1644,7 @@ export async function compteDuChallenge(
   },
 ) {
   const { lues, paliersActifs, existantes, signatures } = o;
+  const c = (await chargerReferences([demande]))[0]!;
   // Décisions à la main de CE challenge (lot 5-D12) : le constat les respecte.
   const luesDuChallenge = paliersActifs
     ? appliquerDecisions(lues, await lireDecisionsJournees(c.id))
@@ -1728,6 +1749,7 @@ export function niveauxPubliesIntacts(
     | "reglement"
     | "affiche"
     | "reglementSha256"
+    | "reserveApresId"
   >,
   paliers: readonly Palier[],
 ): boolean {
@@ -1745,6 +1767,7 @@ export function niveauxPubliesIntacts(
       affiche: afficheDepuisBase(f.affiche),
       produitsEligibles: f.produitsEligibles,
       reglementSha256: f.reglementSha256,
+      reserveApresId: f.reserveApresId,
     },
     [...paliers],
   );
@@ -1783,6 +1806,8 @@ export async function constaterChallengesAvecEtat(
         // Colonnes des paliers lues SEULEMENT quand ils sont allumés : éteint, rien ne change.
         ...(paliersActifs
           ? {
+              // Réservé : tout challenge réservé a un niveau, il n'est donc pas lu paliers éteints.
+              reserveApresId: true,
               version: true,
               reglementSha256: true,
               primeHtCents: true,
@@ -1797,7 +1822,7 @@ export async function constaterChallengesAvecEtat(
           : {}),
       },
     });
-    const constatables = lus.filter(
+    const aCompter = lus.filter(
       (c) =>
         // Niveaux éteints : un challenge à niveaux n'est ni constaté, ni recompté, ni ajusté.
         (paliersActifs || (c.niveau ?? null) === null || c.niveau === "cooptation") &&
@@ -1807,6 +1832,9 @@ export async function constaterChallengesAvecEtat(
           statut: c.statut,
           archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
         }),
+    );
+    const constatables = await chargerReferences(
+      aCompter.map((c) => ({ ...c, reserveApresId: c.reserveApresId ?? null })),
     );
     const challenges = constatables.filter(
       (c) => options.challengeId === undefined || c.id === options.challengeId,
@@ -1835,6 +1863,8 @@ export async function constaterChallengesAvecEtat(
       ? constatables.filter((c) => niveauDe(c) !== "cooptation")
       : aConstater;
     let paliersDe = new Map<string, readonly Palier[] | null>();
+    // Réservé dont la référence ou le règlement ne concorde plus : aucune prime, une alerte.
+    const reservesRefuses = new Set<string>();
     if (paliersActifs) {
       const aPaliers = aLire.map((c) => ({
         id: c.id,
@@ -1857,6 +1887,11 @@ export async function constaterChallengesAvecEtat(
         : [];
       for (const f of figes)
         if (!niveauxPubliesIntacts(f, paliersDe.get(f.id) ?? [])) paliersDe.set(f.id, null);
+      for (const c of aLire)
+        if (refusDuReserve(c, c.reserveApres)) {
+          reservesRefuses.add(c.id);
+          paliersDe.set(c.id, null);
+        }
     }
     let lues: JourneeLue[];
     let nonReconnues: JourneeNonReconnue[];
@@ -1921,7 +1956,20 @@ export async function constaterChallengesAvecEtat(
       }
       const paliers = paliersActifs ? (paliersDe.get(c.id) ?? null) : null;
       const sansPaliers = paliersActifs && paliers === null;
-      if (sansPaliers) {
+      if (reservesRefuses.has(c.id)) {
+        interrompu = "paliers";
+        await alerteInterne({
+          jobId: `challenge-reserve-reference-${c.id}`,
+          code: "challenge_reserve_reference",
+          titre: "Challenge réservé : « Premiers pas » introuvable ou différent",
+          message:
+            "Le challenge « Premiers pas » de référence manque, ou le règlement ne dit pas la même durée ou la même date que lui : aucune prime n'est créée ni complétée (une prime validée dont les commandes sont remboursées est tout de même mise à reprendre).",
+          cibleType: "challenge",
+          cibleId: c.id,
+          niveau: "critique",
+          maintenant,
+        });
+      } else if (sansPaliers) {
         // Ni création ni recompte. Seule exception, comme pour le prix : une prime validée repassée sous le
         // seuil du challenge (sa première marche) est à reprendre, quels que soient les autres paliers.
         interrompu = "paliers";
@@ -2006,6 +2054,28 @@ export async function constaterChallengesAvecEtat(
           signatures,
           existantes,
         });
+      // Réservé : la période écrite sur la prime reste ; si le calcul du jour dit autre chose, on prévient.
+      if (c.reserveApresId && !reservesRefuses.has(c.id)) {
+        for (const p of existantes) {
+          const ecrite = p.creeePar ? null : fenetreDeLaPrime(p);
+          if (!ecrite) continue;
+          const calculee = fenetreIndividuelle(regles, signatures.get(p.apporteurId) ?? null);
+          const bornee = calculee && bornerALArchivage(calculee, c);
+          if (bornee && bornee.debutLe === ecrite.debutLe && bornee.finLe === ecrite.finLe)
+            continue;
+          await alerteInterne({
+            jobId: `challenge-reserve-periode-${p.id}`,
+            code: "challenge_reserve_periode",
+            titre: "Challenge réservé : la période d'une personne a changé",
+            message:
+              "La période écrite sur cette prime n'est plus celle que donnent sa contresignature et « Premiers pas ». Rien n'est modifié : à vérifier.",
+            cibleType: "challenge_prime",
+            cibleId: p.id,
+            niveau: "critique",
+            maintenant,
+          });
+        }
+      }
       const creationOuverte = (id: string) => {
         const f = fenetreDe(id);
         if (paliersActifs && naitAuFranchissement(c))

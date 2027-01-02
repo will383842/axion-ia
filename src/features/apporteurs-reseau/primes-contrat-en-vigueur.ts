@@ -14,6 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { jourParis } from "./autofacture-donnees";
 import { versionEnVigueur } from "./avenant/cible";
 import { lireAvenantsEnregistres } from "./avenant/depot";
+import { chargerReferences } from "./challenge-periode-personne";
+import { fenetreIndividuelle, reglesFenetreDe } from "./challenge-regles";
 import { contratCouvreLesPrimes } from "./contrat-primes";
 import {
   reglementDuSansAvenant,
@@ -134,8 +136,13 @@ async function fermesParUnRefus(
     select: {
       publieAt: true,
       finLe: true,
+      debutLe: true,
+      paiementJusquAu: true,
       dureeIndividuelleJours: true,
       departAuPlusTotLe: true,
+      entrantsDepuis: true,
+      entrantsJusquAu: true,
+      reserveApresId: true,
     },
   });
   const publieAt = c?.publieAt ?? null;
@@ -147,7 +154,8 @@ async function fermesParUnRefus(
   if (!c || publieAt === null || concernes.length === 0) return concernes;
 
   const duree = c.dureeIndividuelleJours;
-  const personnelle = duree !== null || reglementPeriodePersonnelle(challenge.reglement);
+  const personnelle =
+    duree !== null || !!c.reserveApresId || reglementPeriodePersonnelle(challenge.reglement);
   const signeLe = new Map(
     personnelle
       ? (
@@ -158,11 +166,15 @@ async function fermesParUnRefus(
         ).map((a) => [a.id, a.signeParSocieteAt])
       : [],
   );
+  const [reserve] = c.reserveApresId ? await chargerReferences([c]) : [];
   const dernierJour = (id: string): string | null => {
     if (!personnelle) return c.finLe.toISOString().slice(0, 10);
     const signe = signeLe.get(id);
-    if (duree === null || !signe) return null;
+    if (!signe) return null;
     const signature = jourParis(signe);
+    // Réservé : sa période, celle que lit tout le reste.
+    if (reserve) return fenetreIndividuelle(reglesFenetreDe(reserve), signature)?.finLe ?? null;
+    if (duree === null) return null;
     const depart = c.departAuPlusTotLe?.toISOString().slice(0, 10) ?? signature;
     return jourPlus(signature > depart ? signature : depart, duree);
   };

@@ -12,6 +12,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { Carte } from "@/components/admin/ui/console";
 import { consoleDessinActif } from "@/features/apporteurs-reseau/design-v10/interrupteur-console-dessin";
 import { periodeEnLettres } from "@/features/apporteurs-reseau/challenge-regles";
+import { demarragePublie } from "@/features/apporteurs-reseau/challenge-periode-personne";
 import {
   LIBELLES_RECOMPENSE,
   niveauxAProposer,
@@ -57,6 +58,7 @@ async function lireBrouillonsAPaliers() {
       entrantsJusquAu: true,
       fenetreMois: true,
       plafondBeneficiaires: true,
+      reserveApresId: true,
     },
   });
   const paliers = await prisma.challengePalier.findMany({
@@ -94,9 +96,10 @@ export default async function NouveauChallengePage({
   if (challengesPaliersActifs()) {
     const sp = (await searchParams) ?? {};
     const base = `/fr/${adminPrefix}/apporteurs/challenges`;
-    const [reglages, brouillons] = await Promise.all([
+    const [reglages, brouillons, demarrage] = await Promise.all([
       lireReglagesChallenges(),
       lireBrouillonsAPaliers(),
+      demarragePublie(),
     ]);
     const modele = brouillons.find((b) => b.c.id === sp.depuis);
     const marchesMax = Number(reglages.marches_max.valeur ?? 1);
@@ -141,6 +144,7 @@ export default async function NouveauChallengePage({
         <FormulaireChallengePaliers
           key={modele?.c.id ?? "neuf"}
           depuis={modele?.c.id}
+          reserve={{ possible: demarrage !== null }}
           dessin={consoleDessinActif()}
           marchesMax={marchesMax}
           niveaux={niveauxAProposer(challengesCooptationActifs())}
@@ -158,6 +162,7 @@ export default async function NouveauChallengePage({
                   couleurFamille: modele.c.couleurFamille ?? "",
                   accrocheEmail: modele.c.accrocheEmail ?? "",
                   reglement: modele.c.reglement,
+                  ...(modele.c.reserveApresId ? { reserve: "oui" } : {}),
                   ...textesDesRegles(reglesPropresDe(modele.c)),
                 }
               : {},
@@ -176,7 +181,7 @@ export default async function NouveauChallengePage({
           vu={sp.vu}
           brouillons={brouillons.map(({ c, paliers }) => ({
             id: c.id,
-            titre: c.titre,
+            titre: c.reserveApresId ? `${c.titre} · Réservé` : c.titre,
             periode: periodeEnLettres(enJour(c.debutLe), enJour(c.finLe)),
             reglement: c.reglement,
             marches: paliers.map((p) => ({

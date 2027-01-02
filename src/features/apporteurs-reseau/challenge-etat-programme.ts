@@ -222,6 +222,7 @@ async function conditionNiveaux(): Promise<Condition> {
             affiche: afficheDepuisBase(c.affiche),
             produitsEligibles: c.produitsEligibles,
             reglementSha256: c.reglementSha256,
+            reserveApresId: c.reserveApresId,
           },
           lus,
         )
