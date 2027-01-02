@@ -1,4 +1,4 @@
-// Un faux catalogue FABRIQUÉ pour les essais : 48 pages A4 (ou 216 × 303 mm pour l'imprimeur), jamais le vrai.
+// Un faux catalogue FABRIQUÉ pour les essais : 16 pages A4 (ou 216 × 303 mm pour l'imprimeur), jamais le vrai.
 import { randomBytes } from "node:crypto";
 
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
@@ -9,12 +9,12 @@ const MM = 72 / 25.4;
 export interface OptionsFond {
   readonly pages?: number;
   readonly imprimeur?: boolean;
-  /** Poids visé : des images de bruit (incompressibles) sont posées sur les pages 1 à 47. */
+  /** Poids visé : des images de bruit (incompressibles) sont posées sur les pages 1 à 15. */
   readonly poidsOctets?: number;
 }
 
 export async function fabriquerFond(o: OptionsFond = {}): Promise<Buffer> {
-  const pages = o.pages ?? 48;
+  const pages = o.pages ?? 16;
   const doc = await PDFDocument.create();
   const police = await doc.embedFont(StandardFonts.Helvetica);
   const [l, h] = o.imprimeur ? [216 * MM, 303 * MM] : [595.28, 841.89];
@@ -35,13 +35,13 @@ export async function fabriquerFond(o: OptionsFond = {}): Promise<Buffer> {
         p.drawImage(await doc.embedJpg(jpg), { x: 50, y: 500, width: 200, height: 200 });
       }
     } else {
-      // Dernière page : fond sombre et carré blanc du QR, comme l'imprimé.
+      // Dernière page : fond sombre et carte blanche du QR (3 mm autour du QR), comme l'imprimé.
       p.drawRectangle({ x: 0, y: 0, width: l, height: h, color: rgb(0.45, 0.2, 0.15) });
       p.drawRectangle({
-        x: (157.5 + d) * MM,
-        y: h - (154.3 + d) * MM,
-        width: 31 * MM,
-        height: 31 * MM,
+        x: (16 + d) * MM,
+        y: h - (167.41 + d) * MM,
+        width: 58 * MM,
+        height: 58 * MM,
         color: rgb(1, 1, 1),
       });
     }
