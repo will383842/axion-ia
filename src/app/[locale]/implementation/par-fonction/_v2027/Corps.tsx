@@ -5,6 +5,7 @@
  */
 import Link from "next/link";
 
+import { AffichesDeLaPage } from "@/components/affiches/AffichesDeLaPage";
 import { CadrePage2027 } from "@/components/pages-2027/socle/CadrePage2027";
 import { JsonLd } from "@/components/pages-2027/socle/JsonLd";
 import { Section } from "@/components/pages-2027/socle/Section";
@@ -89,6 +90,8 @@ export function CorpsParFonction2027() {
           ))}
         </div>
       </Section>
+
+      <AffichesDeLaPage chemin="/implementation/par-fonction" />
 
       <FaqImp id="faq-par-fonction" titre={H2_FAQ_FONCTION} questions={FAQ_FONCTION} />
 

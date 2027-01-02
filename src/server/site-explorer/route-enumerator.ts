@@ -630,6 +630,7 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
  * sont pas recensées une par une.
  */
 export const CLE_PAGE_SANS_ANCIENNE_VERSION: Readonly<Record<string, PageRefonte>> = {
+  "/fr/affiches-ia": "affiches",
   "/fr/ce-que-l-ia-fait": "cas-usage-hub",
   "/fr/ce-que-l-ia-fait/tableaux-de-bord-sans-excel": "cas-usage",
   "/fr/ce-que-l-ia-fait/trier-les-e-mails": "cas-usage",

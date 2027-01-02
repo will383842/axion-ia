@@ -30,6 +30,7 @@ const STRATEGIC_PATHS = [
   { path: "/fr/connaissances", label: "connaissances" },
   { path: "/fr/faq", label: "faq" },
   { path: "/fr/contact", label: "contact" },
+  { path: "/fr/affiches-ia", label: "affiches-ia" },
 ] as const;
 
 test.describe("a11y WCAG 2.2 AA @a11y", () => {

@@ -86,6 +86,11 @@ const ADMIS: ReadonlyArray<readonly [string, string, string]> = [
   ["/memo-isere", "altFr", "servant un client"],
   // Prospects à démarcher par le commercial recruté.
   ["/memo-isere", "nameFr", "clients à démarcher"],
+  // Flyer dessiné : « Clients perdus » est le sujet traité, ni un client ni un résultat montrés.
+  ["/affiches-ia", "nameFr", "Flyer Clients perdus : vos bons clients s’en vont"],
+  ["/affiches-ia", "nameEn", "Flyer Clients perdus : vos bons clients s’en vont"],
+  ["/affiches-ia", "altFr", "Flyer Clients perdus : un tableau de fiches clients"],
+  ["/affiches-ia", "altEn", "Flyer Clients perdus : un tableau de fiches clients"],
 ];
 
 const CHAMPS = ["nameFr", "nameEn", "altFr", "altEn"] as const;

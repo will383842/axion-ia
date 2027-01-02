@@ -274,6 +274,7 @@ export const ADRESSES_REFONTE: Readonly<Record<PageRefonte, AdresseRefonte>> = {
     modifiable: true,
   },
   retrouvez: { chemin: "/fr/retrouvez", libelle: "Retrouvez Axion-IA.com", modifiable: true },
+  affiches: { chemin: "/fr/affiches-ia", libelle: "Affiches et flyers", modifiable: true },
   "landing-annonce": {
     chemin: "/fr/indeed",
     libelle: "Landings d'annonce (exemple : Indeed)",

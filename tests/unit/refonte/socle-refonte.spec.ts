@@ -130,6 +130,7 @@ describe("interrupteur", () => {
       // Allumage lot 5 : annonces (Indeed, Le Bon Coin) et page « Retrouvez Axion-IA.com ».
       "landing-annonce",
       "retrouvez",
+      "affiches",
       "espace-ressources",
       "espace-client",
       "verifier-attestation",
