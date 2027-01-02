@@ -58,9 +58,9 @@ const appel = (requete = "", id = ID, jeton = "jeton") =>
   GET(new Request(`https://exemple.test/x${requete}`), {
     params: Promise.resolve({ id, jeton }),
   });
-const textePage48 = async (r: Response) => {
+const textePage16 = async (r: Response) => {
   const pdf = await getDocumentProxy(new Uint8Array(await r.arrayBuffer()));
-  return (await extractText(pdf, { mergePages: false })).text[47]!;
+  return (await extractText(pdf, { mergePages: false })).text[15]!;
 };
 
 beforeAll(async () => {
@@ -95,7 +95,7 @@ describe("catalogue 2027 : la route", () => {
     expect(r.headers.get("Content-Disposition")).toBe(
       'inline; filename="axion-ia-catalogue-2027.pdf"',
     );
-    const t = await textePage48(r);
+    const t = await textePage16(r);
     expect(t).toContain("Camille Martin");
     expect(t).toContain("06 00 00 00 00");
     expect(etat.cles).toEqual([CLE_R2_CATALOGUE_2027]);
@@ -110,7 +110,7 @@ describe("catalogue 2027 : la route", () => {
     etat.dossier = { ...etat.dossier, telephone: null };
     const r = await appel();
     expect(r.status).toBe(200);
-    const t = await textePage48(r);
+    const t = await textePage16(r);
     expect(t).toContain("Camille Martin");
     expect(t).not.toMatch(/\d{2} \d{2}/);
   });
@@ -165,6 +165,14 @@ describe("catalogue 2027 : la route", () => {
     expect(etat.limites[0]!.cle).toMatch(/^apporteur-dossier:catalogue:/);
     etat.debit = false;
     expect((await appel()).status).toBe(429);
+  });
+
+  it.each([15, 48])("fond de %i pages : non servi, erreur journalisée", async (pages) => {
+    etat.objets.set(CLE_R2_CATALOGUE_2027, await fabriquerFond({ pages }));
+    const journal = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await appel()).status).toBe(404);
+    expect(journal).toHaveBeenCalledWith("[catalogue-pdf] assemblage en échec", expect.anything());
+    journal.mockRestore();
   });
 
   it("document absent ou illisible : 404 neutre", async () => {
